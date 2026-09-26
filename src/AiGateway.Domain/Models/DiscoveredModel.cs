@@ -23,7 +23,12 @@ public sealed class DiscoveredModel
     public DateTimeOffset DiscoveredAt { get; private set; }
     public ModelDiscoveryState State { get; private set; }
 
-    public void MarkAvailable() => State = ModelDiscoveryState.Available;
+    public void MarkAvailable()
+    {
+        State = ModelDiscoveryState.Available;
+        DiscoveredAt = DateTimeOffset.UtcNow;
+    }
+
     public void MarkUnavailable() => State = ModelDiscoveryState.Unavailable;
 }
 
