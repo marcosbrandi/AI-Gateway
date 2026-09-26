@@ -11,3 +11,5 @@ public static class ModelCatalogRegistration
         services.AddSingleton<IModelCatalog, ModelCatalogService>();
         return services;
     }
+
+}
