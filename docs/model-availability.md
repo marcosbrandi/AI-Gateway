@@ -71,3 +71,43 @@ A discovered model may be unavailable because:
 The catalog and router use the same candidate eligibility state.
 
 The catalog explains why an offer is usable or unusable; the router consumes that state.
+
+## Persistent catalog lifecycle
+
+The discovery result is persisted in PostgreSQL in the `discovered_models` table.
+
+The synchronization flow is:
+
+```text
+Provider registry
+      |
+      v
+Enabled providers
+      |
+      v
+OpenAI-compatible /models discovery
+      |
+      v
+Reconciliation
+  |           |
+  |           +--> models no longer returned -> Unavailable
+  |
+  +--------------> new/current models -> Available
+      |
+      v
+PostgreSQL Model Catalog
+      |
+      v
+IModelCatalog
+      |
+      v
+AUTO / Admin UI
+```
+
+The catalog is therefore not rebuilt by querying every provider on each read. Discovery is an explicit synchronization operation, while catalog reads use the persisted state.
+
+For the foundation implementation, an internal endpoint triggers synchronization:
+
+`POST /internal/models/synchronize`
+
+The synchronization result reports providers processed, models discovered, models added, models reactivated, and models marked unavailable.
