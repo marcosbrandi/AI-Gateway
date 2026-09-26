@@ -8,7 +8,7 @@ public static class ModelCatalogRegistration
     public static IServiceCollection AddModelCatalog(
         this IServiceCollection services)
     {
-        services.AddSingleton<IModelCatalog, PostgresModelCatalog>();\n        services.AddSingleton<IModelCatalogSynchronizer, ModelCatalogSynchronizer>();
+        services.AddSingleton<IModelCatalog, PostgresModelCatalog>();\n        services.AddSingleton<IModelClassifier, SeedModelClassifier>();\n        services.AddSingleton<IModelCatalogSynchronizer, ModelCatalogSynchronizer>();
         return services;
     }
 
