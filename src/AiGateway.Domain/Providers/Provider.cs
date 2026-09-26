@@ -9,7 +9,8 @@ public sealed class Provider
         string name,
         ProviderCategory category,
         ProviderProtocol protocol,
-        Uri? baseUrl)
+        Uri? baseUrl,
+        string? credentialReference = null)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Provider id is required.", nameof(id));
@@ -22,6 +23,7 @@ public sealed class Provider
         Category = category;
         Protocol = protocol;
         BaseUrl = baseUrl;
+        CredentialReference = credentialReference;
         Enabled = false;
         DiscoveryEnabled = true;
     }
@@ -31,6 +33,7 @@ public sealed class Provider
     public ProviderCategory Category { get; private set; }
     public ProviderProtocol Protocol { get; private set; }
     public Uri? BaseUrl { get; private set; }
+    public string? CredentialReference { get; private set; }
     public bool Enabled { get; private set; }
     public bool DiscoveryEnabled { get; private set; }
 
