@@ -61,6 +61,9 @@ public sealed class ModelCatalogSynchronizer(
                     continue;
                 }
 
+                var identity = ModelIdentityResolver.Resolve(provider, model.ModelId);
+                model.SetIdentity(identity.VendorId, identity.CanonicalModelId);
+
                 var classification = classifier.Classify(provider, model.ModelId);
                 model.SetClassification(
                     classification.Capabilities,
@@ -83,6 +86,9 @@ public sealed class ModelCatalogSynchronizer(
                 {
                     continue;
                 }
+
+                var identity = ModelIdentityResolver.Resolve(provider, model.ModelId);
+                model.SetIdentity(identity.VendorId, identity.CanonicalModelId);
 
                 var classification = classifier.Classify(provider, model.ModelId);
                 model.SetClassification(

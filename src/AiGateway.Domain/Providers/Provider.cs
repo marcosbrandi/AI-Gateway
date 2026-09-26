@@ -31,6 +31,7 @@ public sealed class Provider
         PricingClassHint = ModelPricingClass.Unknown;
         AllowanceTypeHint = ModelAllowanceType.Unknown;
         DiscoveryEnabled = true;
+        DiscoveryMode = ProviderDiscoveryMode.OpenAiModelsEndpoint;
     }
 
     public string Id { get; private set; } = string.Empty;
@@ -39,11 +40,31 @@ public sealed class Provider
     public ProviderProtocol Protocol { get; private set; }
     public Uri? BaseUrl { get; private set; }
     public string? CredentialReference { get; private set; }
+    public string? ModelsPath { get; private set; }
+    public string? ChatCompletionsPath { get; private set; }
+    public string? ResponsesPath { get; private set; }
+    public string? VendorHint { get; private set; }
     public bool Enabled { get; private set; }
     public bool DiscoveryEnabled { get; private set; }
+    public ProviderDiscoveryMode DiscoveryMode { get; private set; }
     public ModelCapabilities CapabilityHints { get; private set; }
     public ModelPricingClass PricingClassHint { get; private set; }
     public ModelAllowanceType AllowanceTypeHint { get; private set; }
+
+    public void ConfigureEndpoints(
+        string? modelsPath,
+        string? chatCompletionsPath,
+        string? responsesPath)
+    {
+        ModelsPath = NormalizePath(modelsPath);
+        ChatCompletionsPath = NormalizePath(chatCompletionsPath);
+        ResponsesPath = NormalizePath(responsesPath);
+    }
+
+    public void SetDiscoveryMode(ProviderDiscoveryMode mode) => DiscoveryMode = mode;
+
+    public void SetVendorHint(string? vendorHint) =>
+        VendorHint = string.IsNullOrWhiteSpace(vendorHint) ? null : vendorHint.Trim();
 
     public void SetClassificationHints(
         ModelCapabilities capabilities,
@@ -59,6 +80,11 @@ public sealed class Provider
     public void Disable() => Enabled = false;
     public void EnableDiscovery() => DiscoveryEnabled = true;
     public void DisableDiscovery() => DiscoveryEnabled = false;
+
+    private static string? NormalizePath(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+            ? null
+            : value.Trim().TrimStart('/');
 }
 
 public enum ProviderCategory
@@ -70,4 +96,10 @@ public enum ProviderCategory
 public enum ProviderProtocol
 {
     OpenAiCompatible
+}
+
+public enum ProviderDiscoveryMode
+{
+    OpenAiModelsEndpoint,
+    RunwareModelSearch
 }

@@ -137,3 +137,34 @@ Runtime policy will progressively replace or enrich these hints with provider/mo
 This distinction is intentional:
 
 > **Seed metadata describes what we currently know; runtime state determines what is currently usable.**
+
+## Provider identity versus model identity
+
+The catalog must not collapse a provider offer into the model itself.
+
+```text
+Canonical model
+      |
+      +-- Provider offer A
+      |     provider = Google AI Studio
+      |     upstream model id = gemini-3.1-pro
+      |
+      +-- Provider offer B
+            provider = Runware
+            upstream model id = google:gemini@3.1-pro
+```
+
+The routing engine will evaluate each offer independently for credentials, capability fit, pricing policy, quota, health and retirement.
+
+Runware is currently represented as a paid/promotional-credit upstream and is **not** an automatic free candidate. Its promotional onboarding credit must not be classified as recurring free capacity.
+
+## Discovery protocol rule
+
+The provider protocol (`OpenAiCompatible`) describes the inference contract. Discovery has its own mode because an OpenAI-compatible inference API may expose a non-OpenAI catalog/discovery API.
+
+Current modes include:
+
+- `OpenAiModelsEndpoint`
+- `RunwareModelSearch`
+
+This prevents the Gateway from silently assuming `GET /models` where the upstream does not document it.

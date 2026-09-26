@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using System.Text.Json;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
@@ -27,13 +26,20 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
         CancellationToken cancellationToken)
     {
         var provider = _registry.Get(providerId)
-            ?? throw new InvalidOperationException($"Provider '{providerId}' was not found.");
+            ?? throw new InvalidOperationException(
+                $"Provider '{providerId}' was not found.");
 
         if (!provider.Enabled || !provider.DiscoveryEnabled)
             return Array.Empty<DiscoveredModel>();
 
-        if (provider.Protocol != ProviderProtocol.OpenAiCompatible || provider.BaseUrl is null)
+        if (provider.Protocol != ProviderProtocol.OpenAiCompatible ||
+            provider.BaseUrl is null)
             return Array.Empty<DiscoveredModel>();
+
+        if (provider.DiscoveryMode != ProviderDiscoveryMode.OpenAiModelsEndpoint)
+            return Array.Empty<DiscoveredModel>();
+
+        var modelsPath = provider.ModelsPath ?? "models";
 
         using var client = _httpClientFactory.CreateClient("provider-discovery");
         client.BaseAddress = provider.BaseUrl;
@@ -45,7 +51,7 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
         client.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credential);
 
-        using var response = await client.GetAsync("models", cancellationToken);
+        using var response = await client.GetAsync(modelsPath, cancellationToken);
         response.EnsureSuccessStatusCode();
 
         var document = await response.Content.ReadFromJsonAsync<OpenAiModelsResponse>(
@@ -53,7 +59,11 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
 
         return document?.Data?
             .Where(model => !string.IsNullOrWhiteSpace(model.Id))
-            .Select(model => new DiscoveredModel(provider.Id, model.Id!))
+            .Select(model => new DiscoveredModel(
+                provider.Id,
+                model.Id!,
+                provider.VendorHint ?? provider.Id,
+                model.Id!))
             .ToArray()
             ?? Array.Empty<DiscoveredModel>();
     }

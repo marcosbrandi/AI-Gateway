@@ -74,3 +74,51 @@ Provider discovery produces the current upstream model set. The Gateway reconcil
 - The persisted catalog becomes the read model consumed by the Admin UI and, later, the routing engine.
 
 This preserves model lifecycle information while keeping the upstream `/models` endpoint authoritative for current discovery.
+
+## Provider, vendor and model identity
+
+The Gateway distinguishes three concepts:
+
+```text
+Provider
+  = upstream API endpoint + credentials + protocol + operational state
+
+Vendor
+  = underlying model owner/family namespace
+
+Model
+  = canonical model identity independent of the provider offer
+```
+
+A persisted discovered record is therefore a **Model × Provider offer**. Its `ModelId` is the upstream/provider model identifier, while `VendorId` and `CanonicalModelId` describe the underlying model identity.
+
+Examples:
+
+```text
+Google AI Studio
+  provider: google-ai-studio
+  vendor:   google
+  model:    gemini-3.1-pro
+
+Runware
+  provider: runware
+  vendor:   google
+  model:    gemini@3.1-pro
+  upstream model id: google:gemini@3.1-pro
+```
+
+This allows the same underlying model to appear through multiple provider offers without treating the offers as the same operational route.
+
+## Runware
+
+Runware is classified as a **HostedGateway** upstream.
+
+The OpenAI-compatible inference surface is documented at:
+
+`https://api.runware.ai/v1/chat/completions`
+
+Runware uses AIR model identifiers such as `google:gemini@3.1-pro` and supports OpenAI-compatible streaming.
+
+The current Runware documentation does **not** establish `GET /v1/models` as its model discovery mechanism. Its native Model Search API uses `taskType: modelSearch`.
+
+Therefore Runware is seeded with discovery disabled until a dedicated discovery adapter is implemented and verified. This is intentional: **a provider being OpenAI-compatible for inference does not imply that its discovery protocol is OpenAI-compatible.**

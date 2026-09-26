@@ -47,6 +47,14 @@ public sealed class JsonProviderSeedLoader
             baseUrl,
             entry.Auth?.CredentialReference);
 
+        provider.ConfigureEndpoints(
+            entry.ModelsPath,
+            entry.ChatCompletionsPath,
+            entry.ResponsesPath);
+
+        provider.SetVendorHint(entry.VendorHint);
+        provider.SetDiscoveryMode(ParseDiscoveryMode(entry.DiscoveryMode));
+
         provider.SetClassificationHints(
             ParseCapabilities(entry.Capabilities),
             ParsePricingClass(entry.InitialPolicy?.EconomicClass),
@@ -74,6 +82,16 @@ public sealed class JsonProviderSeedLoader
                 ProviderProtocol.OpenAiCompatible,
             _ => throw new InvalidOperationException(
                 $"Unsupported provider protocol '{value}'.")
+        };
+
+    private static ProviderDiscoveryMode ParseDiscoveryMode(string? value) =>
+        value?.Trim().ToLowerInvariant() switch
+        {
+            null or "" or "openai-models" or "openai-models-endpoint" =>
+                ProviderDiscoveryMode.OpenAiModelsEndpoint,
+            "runware-model-search" => ProviderDiscoveryMode.RunwareModelSearch,
+            _ => throw new InvalidOperationException(
+                $"Unsupported provider discovery mode '{value}'.")
         };
 
     private static ModelCapabilities ParseCapabilities(
@@ -108,7 +126,8 @@ public sealed class JsonProviderSeedLoader
             "free" or "free-capable" or "recurring-free" or "one-time-free-allowance" =>
                 ModelPricingClass.Free,
             "cheap" => ModelPricingClass.Cheap,
-            "paid" or "trial-or-paid" => ModelPricingClass.Paid,
+            "paid" or "trial-or-paid" or "promotional-credit" =>
+                ModelPricingClass.Paid,
             _ => ModelPricingClass.Unknown
         };
 
@@ -118,6 +137,7 @@ public sealed class JsonProviderSeedLoader
             "recurring-free" => ModelAllowanceType.Recurring,
             "one-time-free-allowance" => ModelAllowanceType.OneTime,
             "trial-or-paid" => ModelAllowanceType.Trial,
+            "promotional-credit" => ModelAllowanceType.Promotional,
             _ => ModelAllowanceType.Unknown
         };
 }

@@ -4,14 +4,8 @@ internal sealed record ProviderSeedDocument(
     int SchemaVersion,
     string CatalogVersion,
     string Description,
-    ProviderSeedRules Rules,
+    IReadOnlyList<string> Rules,
     IReadOnlyList<ProviderSeedEntry> Providers);
-
-internal sealed record ProviderSeedRules(
-    bool SecretsExcluded,
-    bool RuntimeDiscoveryAuthoritative,
-    bool ManualModelRegistrationDisabled,
-    bool ProvidersDisabledByDefault);
 
 internal sealed record ProviderSeedEntry(
     string Id,
@@ -22,6 +16,8 @@ internal sealed record ProviderSeedEntry(
     string? ModelsPath,
     string? ChatCompletionsPath,
     string? ResponsesPath,
+    string? VendorHint,
+    string? DiscoveryMode,
     ProviderSeedAuth Auth,
     ProviderSeedDiscovery Discovery,
     IReadOnlyList<string>? Capabilities,
@@ -32,7 +28,8 @@ internal sealed record ProviderSeedAuth(
     string CredentialReference);
 
 internal sealed record ProviderSeedDiscovery(
-    bool Enabled);
+    bool Enabled,
+    bool DynamicModels);
 
 internal sealed record ProviderSeedPolicy(
     bool Enabled,

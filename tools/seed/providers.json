@@ -35,7 +35,13 @@
         "economicClass": "free-capable",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "vision", "reasoning", "tools"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools"
+      ],
       "source": "https://ai.google.dev/gemini-api/docs/openai",
       "notes": "Google documents OpenAI-compatible access and GET /models. Free availability and limits are runtime/provider-policy data."
     },
@@ -63,7 +69,12 @@
         "economicClass": "free-capable",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "tools", "reasoning"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools",
+        "reasoning"
+      ],
       "source": "https://console.groq.com/docs/openai",
       "notes": "OpenAI-compatible base URL is documented by Groq. Exact free limits are intentionally not hard-coded."
     },
@@ -91,7 +102,12 @@
         "economicClass": "free-capable",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "reasoning", "tools"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "reasoning",
+        "tools"
+      ],
       "source": "https://docs.api.nvidia.com/nim/re/reference/llm-apis",
       "notes": "NVIDIA documents the LLM API at integrate.api.nvidia.com and OpenAI-compatible chat completions."
     },
@@ -119,7 +135,12 @@
         "economicClass": "free-capable",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "reasoning", "tools"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "reasoning",
+        "tools"
+      ],
       "source": "https://inference-docs.cerebras.ai/",
       "notes": "Initial endpoint follows the provider's OpenAI-compatible API pattern. Runtime discovery remains authoritative."
     },
@@ -147,7 +168,12 @@
         "economicClass": "free-capable",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "reasoning", "tools"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "reasoning",
+        "tools"
+      ],
       "source": "https://docs.mistral.ai/resources/migration-guides",
       "notes": "Mistral documents an OpenAI-compatible base URL. Experiment/free eligibility must be evaluated at runtime."
     },
@@ -175,7 +201,14 @@
         "economicClass": "free-capable",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "vision", "reasoning", "tools", "embeddings"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools",
+        "embeddings"
+      ],
       "source": "https://openrouter.ai/docs/quickstart",
       "notes": "OpenRouter is an upstream gateway rather than a model provider. The AI Gateway may use it as an explicit upstream, but must retain ownership of its own AUTO routing."
     },
@@ -192,7 +225,9 @@
         "type": "bearer",
         "credentialRequired": true,
         "credentialName": "CLOUDFLARE_API_TOKEN",
-        "configurationRequired": ["account_id"]
+        "configurationRequired": [
+          "account_id"
+        ]
       },
       "discovery": {
         "enabled": true,
@@ -204,7 +239,11 @@
         "economicClass": "free-capable",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "embeddings"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "embeddings"
+      ],
       "source": "https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/",
       "notes": "The base URL requires the Cloudflare account ID. Workers AI also exposes non-OpenAI-native endpoints; this seed uses the documented compatibility API."
     },
@@ -232,7 +271,13 @@
         "economicClass": "trial-or-paid",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "tools", "embeddings", "audio"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools",
+        "embeddings",
+        "audio"
+      ],
       "source": "https://docs.cohere.com/docs/compatibility-api",
       "notes": "Cohere documents an OpenAI Compatibility API. Commercial/production restrictions and trial limits must be evaluated before AUTO eligibility."
     },
@@ -260,7 +305,14 @@
         "economicClass": "free-capable",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "vision", "reasoning", "tools", "embeddings"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools",
+        "embeddings"
+      ],
       "source": "https://infron.ai/models",
       "notes": "Hosted multi-provider gateway researched as an upstream candidate. Do not route Gateway AUTO to an upstream AUTO alias; select explicit model/provider offers."
     },
@@ -288,7 +340,13 @@
         "economicClass": "recurring-free",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat", "streaming", "vision", "reasoning", "tools"],
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools"
+      ],
       "source": "https://www.cleanapis.com/",
       "notes": "Research snapshot: third-party proxy with a reported recurring free allowance. Availability, terms and model catalog must be revalidated by discovery/runtime policy."
     },
@@ -316,9 +374,47 @@
         "economicClass": "one-time-free-allowance",
         "allowPaidFallback": false
       },
-      "capabilities": ["chat"],
+      "capabilities": [
+        "chat"
+      ],
       "source": "https://apmix.ai/",
       "notes": "Research snapshot from Sep 2026: reported 10M-token one-time allowance across Space Bunny Free and DeepSeek V4 Flash Free. Base URL was intentionally left unset until verified."
+    },
+    {
+      "id": "runware",
+      "name": "Runware",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://api.runware.ai/v1",
+      "modelsPath": null,
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "vendorHint": null,
+      "discoveryMode": "runware-model-search",
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "RUNWARE_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "promotional-credit",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "reasoning",
+        "tools",
+        "vision"
+      ],
+      "source": "https://runware.ai/docs/platform/openai",
+      "notes": "OpenAI-compatible LLM inference is verified. Current Runware documentation uses a native modelSearch API for catalog discovery rather than documenting GET /v1/models; discovery remains disabled until a dedicated Runware discovery adapter is implemented and verified. New-user credits are promotional, not recurring free capacity."
     }
   ]
 }
