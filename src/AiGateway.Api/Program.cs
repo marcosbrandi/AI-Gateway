@@ -19,6 +19,7 @@ builder.Services.AddSingleton<IProviderRegistry>(
 
 builder.Services.AddProviderDiscovery();
 builder.Services.AddModelCatalog();
+builder.Services.AddProviderReadiness();
 
 var app = builder.Build();
 
@@ -54,6 +55,15 @@ app.MapGet("/internal/models", async (
         model.DiscoveredAt,
         model.State
     }));
+});
+
+
+app.MapGet("/internal/providers/readiness", async (
+    AiGateway.Application.Providers.ProviderReadinessService readiness,
+    CancellationToken cancellationToken) =>
+{
+    var results = await readiness.GetAllAsync(cancellationToken);
+    return Results.Ok(results);
 });
 
 app.Run();
