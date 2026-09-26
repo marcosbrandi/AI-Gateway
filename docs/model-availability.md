@@ -111,3 +111,29 @@ For the foundation implementation, an internal endpoint triggers synchronization
 `POST /internal/models/synchronize`
 
 The synchronization result reports providers processed, models discovered, models added, models reactivated, and models marked unavailable.
+
+## Classification stage
+
+Discovery and classification are separate concerns.
+
+```text
+Provider /models
+      ↓
+Discovered model
+      ↓
+Model classifier
+      ↓
+Capabilities
+Pricing class
+Allowance type
+      ↓
+PostgreSQL catalog
+```
+
+The initial foundation classifier consumes provider seed metadata as **classification hints**. These hints are not treated as proof of current availability, quota, or pricing.
+
+Runtime policy will progressively replace or enrich these hints with provider/model-specific observations.
+
+This distinction is intentional:
+
+> **Seed metadata describes what we currently know; runtime state determines what is currently usable.**
