@@ -17,6 +17,7 @@ builder.Services.AddHostedService<ProviderRegistryHostedService>();
 builder.Services.AddProviderDiscovery();
 builder.Services.AddModelCatalog();\nbuilder.Services.AddModelDiscovery(builder.Configuration);
 builder.Services.AddProviderReadiness();
+builder.Services.AddQuotaTracking();
 
 var app = builder.Build();
 
