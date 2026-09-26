@@ -12,3 +12,4 @@ public static class QuotaRegistration
         services.AddSingleton<IQuotaResponseObserver, QuotaResponseObserver>();
         return services;
     }
+}

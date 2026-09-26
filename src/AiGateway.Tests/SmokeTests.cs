@@ -1,3 +1,5 @@
+using Xunit;
+
 namespace AiGateway.Tests;
 
 public sealed class SmokeTests

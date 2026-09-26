@@ -23,7 +23,9 @@ internal sealed record ProviderSeedEntry(
     string? ChatCompletionsPath,
     string? ResponsesPath,
     ProviderSeedAuth Auth,
-    ProviderSeedDiscovery Discovery,\n    IReadOnlyList<string>? Capabilities,\n    ProviderSeedPolicy? InitialPolicy);
+    ProviderSeedDiscovery Discovery,
+    IReadOnlyList<string>? Capabilities,
+    ProviderSeedPolicy? InitialPolicy);
 
 internal sealed record ProviderSeedAuth(
     string Type,

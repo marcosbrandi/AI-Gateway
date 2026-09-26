@@ -8,7 +8,8 @@ namespace AiGateway.Infrastructure.Models;
 
 public sealed class ModelCatalogSynchronizer(
     IProviderRegistry providerRegistry,
-    IProviderDiscovery providerDiscovery,\n    IModelClassifier classifier,
+    IProviderDiscovery providerDiscovery,
+    IModelClassifier classifier,
     IDbContextFactory<AiGatewayDbContext> dbContextFactory)
     : IModelCatalogSynchronizer
 {

@@ -1,7 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
+using AiGateway.Application.Quota;
 using AiGateway.Domain.Quota;
-using AiGateway.Infrastructure.Quota;
+using Xunit;
 
 namespace AiGateway.Tests;
 
