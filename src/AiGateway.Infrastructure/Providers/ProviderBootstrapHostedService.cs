@@ -14,11 +14,7 @@ public sealed class ProviderBootstrapHostedService(
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        var path = Path.Combine(
-            environment.ContentRootPath,
-            "tools",
-            "seed",
-            "providers.json");
+        var path = Path.Combine(environment.ContentRootPath, "providers.json");
 
         if (!File.Exists(path))
         {
