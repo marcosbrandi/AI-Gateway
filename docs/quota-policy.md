@@ -24,7 +24,7 @@ public enum QuotaUnit
 
 ## Quota state
 
-A quota observation should capture:
+A quota observation captures:
 - Provider
 - Model
 - Scope
@@ -37,6 +37,73 @@ A quota observation should capture:
 - ObservedAt
 - Confidence
 - Source
+
+Quota is runtime state. Provider documentation and seed data may describe expected limits, but observed state is not hard-coded as permanent truth.
+
+## Runtime observation
+
+The gateway preserves observations in PostgreSQL rather than overwriting a single quota row:
+
+```text
+Provider / Model
+       ↓
+Upstream response
+       ↓
+Quota header parser
+       ↓
+QuotaObservation
+       ↓
+PostgreSQL history
+       ↓
+Latest operational state
+       ↓
+Routing eligibility
+```
+
+The current implementation observes common HTTP rate-limit conventions:
+- `x-ratelimit-limit-requests`
+- `x-ratelimit-remaining-requests`
+- `x-ratelimit-used-requests`
+- `x-ratelimit-reset-requests`
+- corresponding `*-tokens` headers
+- `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`
+- `Retry-After` on HTTP 429 responses
+
+The parser accepts reset values expressed as delta seconds, Unix timestamps, duration strings such as `30s` / `1m`, and HTTP date values. Malformed values are ignored rather than promoted to routing state.
+
+A 429 with only `Retry-After` is recorded as a request quota observation with zero remaining capacity until the retry time. HTTP 429 is the standard status for rate limiting and `Retry-After` can indicate the required delay. citeturn3search0turn3search5
+
+Header values are treated as observations, not guarantees of future availability. Rate-limit headers can describe a current window and can change between requests. citeturn2search0
+
+## Confidence
+
+```csharp
+public enum QuotaConfidence
+{
+    Unknown,
+    Documented,
+    Discovered,
+    Observed,
+    Inferred
+}
+```
+
+Runtime response headers are recorded with `Observed` confidence.
+
+## Application contracts
+
+The foundation exposes:
+- `IQuotaTracker.GetAsync(...)`
+- `IQuotaTracker.RecordAsync(...)`
+- `IQuotaResponseObserver.ObserveAsync(...)`
+
+`IQuotaTracker.GetAsync` returns the newest observation for each `Scope × Unit` while retaining the complete observation history in PostgreSQL.
+
+## Internal diagnostics
+
+`GET /internal/quota?providerId={providerId}&modelId={modelId}`
+
+The endpoint returns the latest operational quota state for the selected provider/model.
 
 ## Policy dimensions
 
@@ -68,36 +135,3 @@ AUTO
 The exact ordering is configurable.
 
 A free-only policy must never silently become a paid request.
-
-## Operational rule
-
-Provider limits must not be hard-coded as permanent truth. The Gateway should prefer provider documentation, discovery metadata and observed response headers where available.
-
-## Runtime quota observations
-
-Quota is modeled as an observation rather than a permanent provider property.
-
-```text
-Provider / Model
-       ↓
-Quota source
-       ↓
-QuotaObservation
-       ↓
-PostgreSQL
-       ↓
-Latest operational state
-       ↓
-Routing eligibility
-```
-
-Each observation records its source, timestamp and confidence. This allows the Gateway to distinguish documented limits from observed response-header data and other runtime signals.
-
-The foundation exposes:
-
-- `IQuotaTracker.GetAsync(...)`
-- `IQuotaTracker.RecordAsync(...)`
-
-The persisted table is `quota_observations`.
-
-The tracker intentionally stores observations instead of overwriting a single quota record. This preserves the basis for later reconciliation, expiration and confidence handling.

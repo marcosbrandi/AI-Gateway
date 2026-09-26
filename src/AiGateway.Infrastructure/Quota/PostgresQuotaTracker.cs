@@ -23,9 +23,16 @@ public sealed class PostgresQuotaTracker(
         if (modelId is not null)
             query = query.Where(x => x.ModelId == modelId);
 
-        return await query
+        var observations = await query
             .OrderByDescending(x => x.ObservedAt)
             .ToArrayAsync(cancellationToken);
+
+        // History remains persisted; callers receive the latest observation
+        // for each quota scope/unit pair because that is the operational state.
+        return observations
+            .GroupBy(x => new { x.Scope, x.Unit })
+            .Select(group => group.First())
+            .ToArray();
     }
 
     public async Task RecordAsync(

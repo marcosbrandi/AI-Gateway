@@ -1,5 +1,6 @@
 using AiGateway.Domain.Models;
-using AiGateway.Domain.Providers;\nusing AiGateway.Domain.Quota;
+using AiGateway.Domain.Providers;
+using AiGateway.Domain.Quota;
 using Microsoft.EntityFrameworkCore;
 
 namespace AiGateway.Infrastructure.Persistence;
@@ -8,7 +9,8 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     : DbContext(options)
 {
     public DbSet<Provider> Providers => Set<Provider>();
-    public DbSet<DiscoveredModel> DiscoveredModels => Set<DiscoveredModel>();\n    public DbSet<QuotaObservation> QuotaObservations => Set<QuotaObservation>();
+    public DbSet<DiscoveredModel> DiscoveredModels => Set<DiscoveredModel>();
+    public DbSet<QuotaObservation> QuotaObservations => Set<QuotaObservation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,11 +34,18 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.ModelId).HasMaxLength(300);
             entity.Property(x => x.Scope).HasConversion<string>().HasMaxLength(50);
             entity.Property(x => x.Unit).HasConversion<string>().HasMaxLength(50);
-            entity.Property(x => x.Window).HasMaxLength(100);
+            entity.Property(x => x.Confidence).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.Window).HasMaxLength(200);
             entity.Property(x => x.Source).HasMaxLength(500).IsRequired();
-            entity.Property(x => x.Confidence).HasPrecision(5, 4);
             entity.Property(x => x.ObservedAt).IsRequired();
-            entity.HasIndex(x => new { x.ProviderId, x.ModelId, x.ObservedAt });
+            entity.HasIndex(x => new
+            {
+                x.ProviderId,
+                x.ModelId,
+                x.Scope,
+                x.Unit,
+                x.ObservedAt
+            });
         });
 
         modelBuilder.Entity<DiscoveredModel>(entity =>
@@ -45,7 +54,10 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.HasKey(x => new { x.ProviderId, x.ModelId });
             entity.Property(x => x.ProviderId).HasMaxLength(100);
             entity.Property(x => x.ModelId).HasMaxLength(300);
-            entity.Property(x => x.State).HasConversion<string>().HasMaxLength(50);\n            entity.Property(x => x.Capabilities).HasConversion<int>();\n            entity.Property(x => x.PricingClass).HasConversion<string>().HasMaxLength(50);\n            entity.Property(x => x.AllowanceType).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.State).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.Capabilities).HasConversion<int>();
+            entity.Property(x => x.PricingClass).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.AllowanceType).HasConversion<string>().HasMaxLength(50);
             entity.Property(x => x.DiscoveredAt).IsRequired();
         });
     }

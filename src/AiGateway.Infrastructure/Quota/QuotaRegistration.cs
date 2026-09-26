@@ -9,6 +9,6 @@ public static class QuotaRegistration
         this IServiceCollection services)
     {
         services.AddSingleton<IQuotaTracker, PostgresQuotaTracker>();
+        services.AddSingleton<IQuotaResponseObserver, QuotaResponseObserver>();
         return services;
     }
-}

@@ -14,9 +14,13 @@ public sealed class QuotaObservation
         long? used,
         DateTimeOffset? resetAt,
         string? window,
-        decimal confidence,
-        string source)
+        QuotaConfidence confidence,
+        string source,
+        DateTimeOffset? observedAt = null)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(source);
+
         ProviderId = providerId;
         ModelId = modelId;
         Scope = scope;
@@ -28,7 +32,7 @@ public sealed class QuotaObservation
         Window = window;
         Confidence = confidence;
         Source = source;
-        ObservedAt = DateTimeOffset.UtcNow;
+        ObservedAt = observedAt ?? DateTimeOffset.UtcNow;
     }
 
     public long Id { get; private set; }
@@ -42,6 +46,6 @@ public sealed class QuotaObservation
     public DateTimeOffset? ResetAt { get; private set; }
     public string? Window { get; private set; }
     public DateTimeOffset ObservedAt { get; private set; }
-    public decimal Confidence { get; private set; }
+    public QuotaConfidence Confidence { get; private set; }
     public string Source { get; private set; } = string.Empty;
 }

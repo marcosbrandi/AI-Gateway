@@ -1,21 +1,24 @@
 using AiGateway.Application.Providers;
-using AiGateway.Infrastructure.Providers;
+using AiGateway.Application.Quota;
 using AiGateway.Infrastructure.Models;
 using AiGateway.Infrastructure.Persistence;
+using AiGateway.Infrastructure.Providers;
+using AiGateway.Infrastructure.Quota;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddPersistence(builder.Configuration);\nbuilder.Services.AddHostedService<DatabaseInitializationHostedService>();
+builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddProviderBootstrap();
 builder.Services.AddSingleton<JsonProviderSeedLoader>();
 builder.Services.AddHostedService<ProviderBootstrapHostedService>();
-
 
 builder.Services.AddSingleton<IProviderRegistry, PostgresProviderRegistry>();
 builder.Services.AddHostedService<ProviderRegistryHostedService>();
 
 builder.Services.AddProviderDiscovery();
-builder.Services.AddModelCatalog();\nbuilder.Services.AddModelDiscovery(builder.Configuration);
+builder.Services.AddModelCatalog();
+builder.Services.AddModelDiscovery(builder.Configuration);
 builder.Services.AddProviderReadiness();
 builder.Services.AddQuotaTracking();
 
@@ -39,7 +42,6 @@ app.MapGet("/internal/providers", (IProviderRegistry registry) =>
         provider.DiscoveryEnabled
     })));
 
-
 app.MapPost("/internal/models/synchronize", async (
     AiGateway.Application.Models.IModelCatalogSynchronizer synchronizer,
     CancellationToken cancellationToken) =>
@@ -47,7 +49,6 @@ app.MapPost("/internal/models/synchronize", async (
     var result = await synchronizer.SynchronizeAsync(cancellationToken);
     return Results.Ok(result);
 });
-
 
 app.MapGet("/internal/models", async (
     AiGateway.Application.Models.IModelCatalog catalog,
@@ -64,13 +65,43 @@ app.MapGet("/internal/models", async (
     }));
 });
 
-
 app.MapGet("/internal/providers/readiness", async (
     AiGateway.Application.Providers.ProviderReadinessService readiness,
     CancellationToken cancellationToken) =>
 {
     var results = await readiness.GetAllAsync(cancellationToken);
     return Results.Ok(results);
+});
+
+app.MapGet("/internal/quota", async (
+    string providerId,
+    string? modelId,
+    IQuotaTracker tracker,
+    CancellationToken cancellationToken) =>
+{
+    if (string.IsNullOrWhiteSpace(providerId))
+        return Results.BadRequest(new { error = "providerId is required" });
+
+    var observations = await tracker.GetAsync(
+        providerId,
+        modelId,
+        cancellationToken);
+
+    return Results.Ok(observations.Select(observation => new
+    {
+        observation.ProviderId,
+        observation.ModelId,
+        observation.Scope,
+        observation.Unit,
+        observation.Limit,
+        observation.Remaining,
+        observation.Used,
+        observation.ResetAt,
+        observation.Window,
+        observation.ObservedAt,
+        observation.Confidence,
+        observation.Source
+    }));
 });
 
 app.Run();
