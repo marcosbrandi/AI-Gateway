@@ -7,4 +7,11 @@
     <ProjectReference Include="..\AiGateway.Application\AiGateway.Application.csproj" />
     <ProjectReference Include="..\AiGateway.Infrastructure\AiGateway.Infrastructure.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\tools\seed\providers.json"
+             Link="providers.json"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
