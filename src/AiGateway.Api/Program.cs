@@ -14,14 +14,8 @@ var seedPath = Path.Combine(
     builder.Environment.ContentRootPath,
     "providers.json");
 
-var providers = File.Exists(seedPath)
-    ? await new JsonProviderSeedLoader().LoadAsync(
-        seedPath,
-        builder.Environment.ApplicationStopping)
-    : Array.Empty<AiGateway.Domain.Providers.Provider>();
-
-builder.Services.AddSingleton<IProviderRegistry>(
-    new InMemoryProviderRegistry(providers));
+builder.Services.AddSingleton<IProviderRegistry, PostgresProviderRegistry>();
+builder.Services.AddHostedService<ProviderRegistryHostedService>();
 
 builder.Services.AddProviderDiscovery();
 builder.Services.AddModelCatalog();
