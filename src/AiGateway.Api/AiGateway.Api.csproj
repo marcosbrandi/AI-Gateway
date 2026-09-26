@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>AiGateway.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AiGateway.Application\AiGateway.Application.csproj" />
+    <ProjectReference Include="..\AiGateway.Infrastructure\AiGateway.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
