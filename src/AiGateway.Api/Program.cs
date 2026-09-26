@@ -1,5 +1,6 @@
 using AiGateway.Application.Providers;
 using AiGateway.Infrastructure.Providers;
+using AiGateway.Infrastructure.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,9 @@ var providers = File.Exists(seedPath)
 
 builder.Services.AddSingleton<IProviderRegistry>(
     new InMemoryProviderRegistry(providers));
+
+builder.Services.AddProviderDiscovery();
+builder.Services.AddModelCatalog();
 
 var app = builder.Build();
 
@@ -35,5 +39,21 @@ app.MapGet("/internal/providers", (IProviderRegistry registry) =>
         provider.Enabled,
         provider.DiscoveryEnabled
     })));
+
+
+app.MapGet("/internal/models", async (
+    AiGateway.Application.Models.IModelCatalog catalog,
+    CancellationToken cancellationToken) =>
+{
+    var models = await catalog.GetAvailableAsync(cancellationToken);
+
+    return Results.Ok(models.Select(model => new
+    {
+        model.ProviderId,
+        model.ModelId,
+        model.DiscoveredAt,
+        model.State
+    }));
+});
 
 app.Run();
