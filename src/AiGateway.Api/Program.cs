@@ -10,9 +10,6 @@ builder.Services.AddProviderBootstrap();
 builder.Services.AddSingleton<JsonProviderSeedLoader>();
 builder.Services.AddHostedService<ProviderBootstrapHostedService>();
 
-var seedPath = Path.Combine(
-    builder.Environment.ContentRootPath,
-    "providers.json");
 
 builder.Services.AddSingleton<IProviderRegistry, PostgresProviderRegistry>();
 builder.Services.AddHostedService<ProviderRegistryHostedService>();
@@ -40,6 +37,15 @@ app.MapGet("/internal/providers", (IProviderRegistry registry) =>
         provider.Enabled,
         provider.DiscoveryEnabled
     })));
+
+
+app.MapPost("/internal/models/synchronize", async (
+    AiGateway.Application.Models.IModelCatalogSynchronizer synchronizer,
+    CancellationToken cancellationToken) =>
+{
+    var result = await synchronizer.SynchronizeAsync(cancellationToken);
+    return Results.Ok(result);
+});
 
 
 app.MapGet("/internal/models", async (
