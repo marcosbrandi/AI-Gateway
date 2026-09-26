@@ -9,6 +9,8 @@ public static class ProviderBootstrapRegistration
     {
         services.AddScoped<ProviderBootstrapper>();
         services.AddSingleton<AiGateway.Infrastructure.Providers.PostgresProviderRegistry>();
+        services.AddSingleton<AiGateway.Infrastructure.Providers.JsonProviderSeedLoader>();
+        services.AddHostedService<AiGateway.Infrastructure.Providers.ProviderBootstrapHostedService>();
         return services;
     }
 }
