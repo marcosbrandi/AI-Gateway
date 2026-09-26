@@ -10,13 +10,16 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
 {
     private readonly IProviderRegistry _registry;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IProviderCredentialStore _credentials;
 
     public OpenAiCompatibleProviderDiscovery(
         IProviderRegistry registry,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        IProviderCredentialStore credentials)
     {
         _registry = registry;
         _httpClientFactory = httpClientFactory;
+        _credentials = credentials;
     }
 
     public async Task<IReadOnlyCollection<DiscoveredModel>> DiscoverAsync(
@@ -34,6 +37,13 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
 
         using var client = _httpClientFactory.CreateClient("provider-discovery");
         client.BaseAddress = provider.BaseUrl;
+
+        var credential = await _credentials.GetAsync(provider.Id, cancellationToken);
+        if (string.IsNullOrWhiteSpace(credential))
+            return Array.Empty<DiscoveredModel>();
+
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credential);
 
         using var response = await client.GetAsync("models", cancellationToken);
         response.EnsureSuccessStatusCode();
