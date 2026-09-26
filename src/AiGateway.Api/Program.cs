@@ -6,6 +6,9 @@ using AiGateway.Infrastructure.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddProviderBootstrap();
+builder.Services.AddSingleton<JsonProviderSeedLoader>();
+builder.Services.AddHostedService<ProviderBootstrapHostedService>();
 
 var seedPath = Path.Combine(
     builder.Environment.ContentRootPath,
