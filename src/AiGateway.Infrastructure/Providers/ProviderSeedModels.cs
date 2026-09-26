@@ -33,3 +33,9 @@ internal sealed record ProviderSeedAuth(
 
 internal sealed record ProviderSeedDiscovery(
     bool Enabled);
+
+internal sealed record ProviderSeedPolicy(
+    bool Enabled,
+    bool AutoCandidate,
+    string EconomicClass,
+    bool AllowPaidFallback);
