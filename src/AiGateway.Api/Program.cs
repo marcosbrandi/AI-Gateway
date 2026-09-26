@@ -1,8 +1,11 @@
 using AiGateway.Application.Providers;
 using AiGateway.Infrastructure.Providers;
 using AiGateway.Infrastructure.Models;
+using AiGateway.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddPersistence(builder.Configuration);
 
 var seedPath = Path.Combine(
     builder.Environment.ContentRootPath,
