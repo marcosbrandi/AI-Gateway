@@ -18,6 +18,9 @@ public static class InfrastructureRegistration
         services.AddDbContext<AiGatewayDbContext>(options =>
             options.UseNpgsql(connectionString));
 
+        services.AddPooledDbContextFactory<AiGatewayDbContext>(options =>
+            options.UseNpgsql(connectionString));
+
         return services;
     }
 }
