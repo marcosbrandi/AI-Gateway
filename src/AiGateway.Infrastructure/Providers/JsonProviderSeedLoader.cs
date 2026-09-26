@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
 
 namespace AiGateway.Infrastructure.Providers;
@@ -31,18 +32,92 @@ public sealed class JsonProviderSeedLoader
 
     private static Provider Map(ProviderSeedEntry entry)
     {
-        if (!Enum.TryParse<ProviderCategory>(entry.Category, true, out var category))
-            throw new InvalidOperationException(
-                $"Unsupported provider category '{entry.Category}'.");
-
-        if (!Enum.TryParse<ProviderProtocol>(entry.Protocol, true, out var protocol))
-            throw new InvalidOperationException(
-                $"Unsupported provider protocol '{entry.Protocol}'.");
+        var category = ParseCategory(entry.Category);
+        var protocol = ParseProtocol(entry.Protocol);
 
         Uri? baseUrl = null;
         if (!string.IsNullOrWhiteSpace(entry.BaseUrl))
             baseUrl = new Uri(entry.BaseUrl, UriKind.Absolute);
 
-        return new Provider(entry.Id, entry.Name, category, protocol, baseUrl, entry.Auth?.CredentialReference);
+        var provider = new Provider(
+            entry.Id,
+            entry.Name,
+            category,
+            protocol,
+            baseUrl,
+            entry.Auth?.CredentialReference);
+
+        provider.SetClassificationHints(
+            ParseCapabilities(entry.Capabilities),
+            ParsePricingClass(entry.InitialPolicy?.EconomicClass),
+            ParseAllowanceType(entry.InitialPolicy?.EconomicClass));
+
+        if (entry.Discovery is { Enabled: false })
+            provider.DisableDiscovery();
+
+        return provider;
     }
+
+    private static ProviderCategory ParseCategory(string value) =>
+        value.Trim().ToLowerInvariant() switch
+        {
+            "direct" or "provider" or "hosted" => ProviderCategory.Direct,
+            "hosted-gateway" or "gateway" => ProviderCategory.HostedGateway,
+            _ => throw new InvalidOperationException(
+                $"Unsupported provider category '{value}'.")
+        };
+
+    private static ProviderProtocol ParseProtocol(string value) =>
+        value.Trim().ToLowerInvariant() switch
+        {
+            "openai-compatible" or "openaicompatible" =>
+                ProviderProtocol.OpenAiCompatible,
+            _ => throw new InvalidOperationException(
+                $"Unsupported provider protocol '{value}'.")
+        };
+
+    private static ModelCapabilities ParseCapabilities(
+        IReadOnlyList<string>? values)
+    {
+        var capabilities = ModelCapabilities.None;
+
+        foreach (var value in values ?? Array.Empty<string>())
+        {
+            capabilities |= value.Trim().ToLowerInvariant() switch
+            {
+                "chat" => ModelCapabilities.Chat,
+                "reasoning" => ModelCapabilities.Reasoning,
+                "coding" => ModelCapabilities.Coding,
+                "vision" => ModelCapabilities.Vision,
+                "tools" or "toolcalling" or "tool-calling" =>
+                    ModelCapabilities.ToolCalling,
+                "streaming" => ModelCapabilities.Streaming,
+                "structured-output" or "structuredoutput" =>
+                    ModelCapabilities.StructuredOutput,
+                "embeddings" => ModelCapabilities.Embeddings,
+                _ => ModelCapabilities.None
+            };
+        }
+
+        return capabilities;
+    }
+
+    private static ModelPricingClass ParsePricingClass(string? value) =>
+        value?.Trim().ToLowerInvariant() switch
+        {
+            "free" or "free-capable" or "recurring-free" or "one-time-free-allowance" =>
+                ModelPricingClass.Free,
+            "cheap" => ModelPricingClass.Cheap,
+            "paid" or "trial-or-paid" => ModelPricingClass.Paid,
+            _ => ModelPricingClass.Unknown
+        };
+
+    private static ModelAllowanceType ParseAllowanceType(string? value) =>
+        value?.Trim().ToLowerInvariant() switch
+        {
+            "recurring-free" => ModelAllowanceType.Recurring,
+            "one-time-free-allowance" => ModelAllowanceType.OneTime,
+            "trial-or-paid" => ModelAllowanceType.Trial,
+            _ => ModelAllowanceType.Unknown
+        };
 }
