@@ -1,3 +1,5 @@
+using AiGateway.Admin;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()

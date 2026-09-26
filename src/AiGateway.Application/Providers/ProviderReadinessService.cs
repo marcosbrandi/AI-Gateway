@@ -1,3 +1,5 @@
+using AiGateway.Domain.Providers;
+
 namespace AiGateway.Application.Providers;
 
 public sealed class ProviderReadinessService
