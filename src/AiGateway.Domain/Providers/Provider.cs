@@ -1,4 +1,4 @@
-namespace AiGateway.Domain.Providers;
+using AiGateway.Domain.Models;\n\nnamespace AiGateway.Domain.Providers;
 
 public sealed class Provider
 {
@@ -24,7 +24,7 @@ public sealed class Provider
         Protocol = protocol;
         BaseUrl = baseUrl;
         CredentialReference = credentialReference;
-        Enabled = false;
+        Enabled = false;\n        CapabilityHints = ModelCapabilities.Chat;\n        PricingClassHint = ModelPricingClass.Unknown;\n        AllowanceTypeHint = ModelAllowanceType.Unknown;
         DiscoveryEnabled = true;
     }
 
@@ -35,7 +35,7 @@ public sealed class Provider
     public Uri? BaseUrl { get; private set; }
     public string? CredentialReference { get; private set; }
     public bool Enabled { get; private set; }
-    public bool DiscoveryEnabled { get; private set; }
+    public bool DiscoveryEnabled { get; private set; }\n    public ModelCapabilities CapabilityHints { get; private set; }\n    public ModelPricingClass PricingClassHint { get; private set; }\n    public ModelAllowanceType AllowanceTypeHint { get; private set; }\n\n    public void SetClassificationHints(\n        ModelCapabilities capabilities,\n        ModelPricingClass pricingClass,\n        ModelAllowanceType allowanceType)\n    {\n        CapabilityHints = capabilities;\n        PricingClassHint = pricingClass;\n        AllowanceTypeHint = allowanceType;\n    }
 
     public void Enable() => Enabled = true;
     public void Disable() => Enabled = false;
