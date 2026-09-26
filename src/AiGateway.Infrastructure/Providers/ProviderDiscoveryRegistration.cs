@@ -1,0 +1,21 @@
+using AiGateway.Application.Providers;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AiGateway.Infrastructure.Providers;
+
+public static class ProviderDiscoveryRegistration
+{
+    public static IServiceCollection AddProviderDiscovery(
+        this IServiceCollection services)
+    {
+        services.AddHttpClient("provider-discovery", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("AiGateway/0.1");
+        });
+
+        services.AddSingleton<IProviderDiscovery, OpenAiCompatibleProviderDiscovery>();
+
+        return services;
+    }
+}
