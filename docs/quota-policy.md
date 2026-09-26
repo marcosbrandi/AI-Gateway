@@ -72,3 +72,32 @@ A free-only policy must never silently become a paid request.
 ## Operational rule
 
 Provider limits must not be hard-coded as permanent truth. The Gateway should prefer provider documentation, discovery metadata and observed response headers where available.
+
+## Runtime quota observations
+
+Quota is modeled as an observation rather than a permanent provider property.
+
+```text
+Provider / Model
+       ↓
+Quota source
+       ↓
+QuotaObservation
+       ↓
+PostgreSQL
+       ↓
+Latest operational state
+       ↓
+Routing eligibility
+```
+
+Each observation records its source, timestamp and confidence. This allows the Gateway to distinguish documented limits from observed response-header data and other runtime signals.
+
+The foundation exposes:
+
+- `IQuotaTracker.GetAsync(...)`
+- `IQuotaTracker.RecordAsync(...)`
+
+The persisted table is `quota_observations`.
+
+The tracker intentionally stores observations instead of overwriting a single quota record. This preserves the basis for later reconciliation, expiration and confidence handling.
