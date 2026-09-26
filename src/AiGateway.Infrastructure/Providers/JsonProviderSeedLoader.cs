@@ -43,6 +43,6 @@ public sealed class JsonProviderSeedLoader
         if (!string.IsNullOrWhiteSpace(entry.BaseUrl))
             baseUrl = new Uri(entry.BaseUrl, UriKind.Absolute);
 
-        return new Provider(entry.Id, entry.Name, category, protocol, baseUrl);
+        return new Provider(entry.Id, entry.Name, category, protocol, baseUrl, entry.Auth?.CredentialReference);
     }
 }
