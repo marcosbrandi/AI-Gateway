@@ -14,6 +14,7 @@ public static class ProviderDiscoveryRegistration
             client.DefaultRequestHeaders.UserAgent.ParseAdd("AiGateway/0.1");
         });
 
+        services.AddSingleton<IProviderCredentialStore, EnvironmentProviderCredentialStore>();
         services.AddSingleton<IProviderDiscovery, OpenAiCompatibleProviderDiscovery>();
 
         return services;
