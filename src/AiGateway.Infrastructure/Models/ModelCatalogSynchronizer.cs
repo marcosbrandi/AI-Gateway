@@ -61,6 +61,12 @@ public sealed class ModelCatalogSynchronizer(
                     continue;
                 }
 
+                var classification = classifier.Classify(provider, model.ModelId);
+                model.SetClassification(
+                    classification.Capabilities,
+                    classification.PricingClass,
+                    classification.AllowanceType);
+
                 if (model.State != ModelDiscoveryState.Available)
                     modelsReactivated++;
 
@@ -77,6 +83,12 @@ public sealed class ModelCatalogSynchronizer(
                 {
                     continue;
                 }
+
+                var classification = classifier.Classify(provider, model.ModelId);
+                model.SetClassification(
+                    classification.Capabilities,
+                    classification.PricingClass,
+                    classification.AllowanceType);
 
                 model.MarkAvailable();
                 db.DiscoveredModels.Add(model);
