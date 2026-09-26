@@ -5,8 +5,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 var seedPath = Path.Combine(
     builder.Environment.ContentRootPath,
-    "tools",
-    "seed",
     "providers.json");
 
 var providers = File.Exists(seedPath)
