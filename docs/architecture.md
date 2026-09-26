@@ -97,3 +97,30 @@ Unit, integration and routing-policy tests.
 7. The Admin UI does not call upstream providers directly.
 8. Streaming fallback should prefer pre-output failures to avoid duplicate side effects.
 9. Program startup remains small; feature and infrastructure registration uses extension classes.
+
+## Runtime startup sequence
+
+The API startup sequence now establishes the persistence and discovery foundation in this order:
+
+```text
+PostgreSQL
+    |
+    v
+Database initialization
+    |
+    v
+Provider seed synchronization
+    |
+    v
+PostgreSQL provider registry
+    |
+    v
+Model discovery cycle
+    |
+    v
+Persistent model catalog
+```
+
+The development foundation currently uses EF Core `EnsureCreatedAsync` to make the PostgreSQL schema available automatically. This is intentionally a bootstrap mechanism; production deployment should move to versioned EF Core migrations before production rollout.
+
+Model discovery runs as a background cycle with a configurable interval and can also be triggered explicitly through the internal synchronization endpoint.
