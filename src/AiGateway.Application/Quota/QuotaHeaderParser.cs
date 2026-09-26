@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using AiGateway.Domain.Quota;
 
-namespace AiGateway.Infrastructure.Quota;
+namespace AiGateway.Application.Quota;
 
 public static class QuotaHeaderParser
 {
@@ -17,30 +17,9 @@ public static class QuotaHeaderParser
         var now = observedAt ?? DateTimeOffset.UtcNow;
         var observations = new List<QuotaObservation>();
 
-        AddMetric(
-            observations,
-            providerId,
-            modelId,
-            headers,
-            "requests",
-            QuotaUnit.Requests,
-            now);
-
-        AddMetric(
-            observations,
-            providerId,
-            modelId,
-            headers,
-            "tokens",
-            QuotaUnit.Tokens,
-            now);
-
-        AddStandardRateLimit(
-            observations,
-            providerId,
-            modelId,
-            headers,
-            now);
+        AddMetric(observations, providerId, modelId, headers, "requests", QuotaUnit.Requests, now);
+        AddMetric(observations, providerId, modelId, headers, "tokens", QuotaUnit.Tokens, now);
+        AddStandardRateLimit(observations, providerId, modelId, headers, now);
 
         if (statusCode == HttpStatusCode.TooManyRequests &&
             !observations.Any(x => x.Unit == QuotaUnit.Requests))
@@ -89,7 +68,8 @@ public static class QuotaHeaderParser
             $"x-ratelimit-used-{suffix}",
             $"x-rate-limit-used-{suffix}");
 
-        var reset = GetReset(headers,
+        var reset = GetReset(
+            headers,
             observedAt,
             $"x-ratelimit-reset-{suffix}",
             $"x-rate-limit-reset-{suffix}");
@@ -205,16 +185,9 @@ public static class QuotaHeaderParser
             out var numeric) &&
             numeric >= 0)
         {
-            // Large values are commonly Unix timestamps; small values are
-            // conventionally delta-seconds.
-            if (numeric >= observedAt.ToUnixTimeSeconds() - 60)
-            {
-                resetAt = DateTimeOffset.FromUnixTimeSeconds(numeric);
-            }
-            else
-            {
-                resetAt = observedAt.AddSeconds(numeric);
-            }
+            resetAt = numeric >= observedAt.ToUnixTimeSeconds() - 60
+                ? DateTimeOffset.FromUnixTimeSeconds(numeric)
+                : observedAt.AddSeconds(numeric);
 
             return true;
         }
@@ -225,16 +198,11 @@ public static class QuotaHeaderParser
             return true;
         }
 
-        if (DateTimeOffset.TryParse(
+        return DateTimeOffset.TryParse(
             value,
             CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-            out resetAt))
-        {
-            return true;
-        }
-
-        return false;
+            out resetAt);
     }
 
     private static bool TryParseDuration(string value, out TimeSpan duration)
@@ -245,6 +213,7 @@ public static class QuotaHeaderParser
             return false;
 
         var unit = char.ToLowerInvariant(value[^1]);
+
         if (!decimal.TryParse(
             value[..^1],
             NumberStyles.Number,
@@ -289,12 +258,10 @@ public static class QuotaHeaderParser
 
     private static string? GetSingle(
         HttpResponseHeaders headers,
-        string name)
-    {
-        return headers.TryGetValues(name, out var values)
+        string name) =>
+        headers.TryGetValues(name, out var values)
             ? values.FirstOrDefault()
             : null;
-    }
 
     private static DateTimeOffset? TryGetRetryAt(
         HttpResponseHeaders headers,
@@ -317,15 +284,12 @@ public static class QuotaHeaderParser
             return observedAt.AddSeconds(seconds);
         }
 
-        if (DateTimeOffset.TryParse(
+        return DateTimeOffset.TryParse(
             value,
             CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-            out var retryAt))
-        {
-            return retryAt;
-        }
-
-        return null;
+            out var retryAt)
+            ? retryAt
+            : null;
     }
 }
