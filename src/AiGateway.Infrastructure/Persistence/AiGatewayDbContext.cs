@@ -30,7 +30,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.HasKey(x => new { x.ProviderId, x.ModelId });
             entity.Property(x => x.ProviderId).HasMaxLength(100);
             entity.Property(x => x.ModelId).HasMaxLength(300);
-            entity.Property(x => x.State).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.State).HasConversion<string>().HasMaxLength(50);\n            entity.Property(x => x.Capabilities).HasConversion<int>();\n            entity.Property(x => x.PricingClass).HasConversion<string>().HasMaxLength(50);\n            entity.Property(x => x.AllowanceType).HasConversion<string>().HasMaxLength(50);
             entity.Property(x => x.DiscoveredAt).IsRequired();
         });
     }
