@@ -5,7 +5,7 @@ using AiGateway.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddPersistence(builder.Configuration);\nbuilder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddProviderBootstrap();
 builder.Services.AddSingleton<JsonProviderSeedLoader>();
 builder.Services.AddHostedService<ProviderBootstrapHostedService>();
@@ -15,7 +15,7 @@ builder.Services.AddSingleton<IProviderRegistry, PostgresProviderRegistry>();
 builder.Services.AddHostedService<ProviderRegistryHostedService>();
 
 builder.Services.AddProviderDiscovery();
-builder.Services.AddModelCatalog();
+builder.Services.AddModelCatalog();\nbuilder.Services.AddModelDiscovery(builder.Configuration);
 builder.Services.AddProviderReadiness();
 
 var app = builder.Build();
