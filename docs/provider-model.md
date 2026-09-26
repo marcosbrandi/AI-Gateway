@@ -63,3 +63,14 @@ public interface ISecretStore;
 ```
 
 Exact contracts will be defined during implementation.
+
+## Runtime persistence
+
+Provider discovery produces the current upstream model set. The Gateway reconciles that set against PostgreSQL rather than treating discovery as a transient response.
+
+- New models are inserted as available.
+- Existing models returned by discovery are refreshed and remain available.
+- Existing models no longer returned by the provider are marked unavailable instead of being silently deleted.
+- The persisted catalog becomes the read model consumed by the Admin UI and, later, the routing engine.
+
+This preserves model lifecycle information while keeping the upstream `/models` endpoint authoritative for current discovery.
