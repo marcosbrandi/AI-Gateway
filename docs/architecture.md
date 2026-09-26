@@ -1,0 +1,99 @@
+# AI Gateway Architecture
+
+## Purpose
+
+The Gateway provides a stable OpenAI-compatible interface while keeping upstream AI infrastructure replaceable and dynamic.
+
+## Logical layers
+
+```text
+Client
+  |
+  v
+API / Authentication
+  |
+  v
+Application
+  |
+  +--> Model Resolver
+  +--> Router
+  +--> Fallback Policy
+  +--> Health / Quota
+  |
+  v
+Infrastructure
+  |
+  +--> Provider Discovery
+  +--> Provider Clients
+  +--> Persistence
+  +--> Secrets
+  +--> Telemetry
+```
+
+## Solution direction
+
+```text
+src/
+├── AiGateway.Api
+├── AiGateway.Admin
+├── AiGateway.Application
+├── AiGateway.Domain
+├── AiGateway.Infrastructure
+├── AiGateway.AppHost
+└── AiGateway.Tests
+```
+
+## Project responsibilities
+
+### AiGateway.Api
+Public data-plane API.
+
+Initial endpoints:
+- `GET /v1/models`
+- `POST /v1/chat/completions`
+
+Later:
+- `POST /v1/responses`
+- additional OpenAI-compatible endpoints as required
+
+### AiGateway.Admin
+Blazor administration experience.
+
+Initial areas:
+- Dashboard
+- Chat
+- Providers
+- Models
+- Routing
+- API Keys
+- Usage
+- Settings
+
+The Admin Chat uses the same Gateway routing pipeline as external clients.
+
+### AiGateway.Application
+Use cases, contracts, routing abstractions, and application orchestration.
+
+### AiGateway.Domain
+Provider, model, routing, quota, health, API-key and policy domain concepts.
+
+### AiGateway.Infrastructure
+EF Core, PostgreSQL, HTTP provider clients, discovery, secret storage integration, telemetry and external infrastructure.
+
+### AiGateway.AppHost
+Aspire orchestration only. Business logic must not depend on Aspire.
+
+### AiGateway.Tests
+Unit, integration and routing-policy tests.
+
+## Architectural rules
+
+1. Routing decisions belong to the Gateway.
+2. Providers are configuration-driven where they implement a supported protocol.
+3. Model discovery is dynamic; manual model registration is not authoritative.
+4. Model discovery does not imply operational usability.
+5. The Model Availability Catalog and router consume the same authoritative candidate state.
+6. Provider credentials are server-side secrets.
+7. The Admin UI does not call upstream providers directly.
+8. Streaming fallback should prefer pre-output failures to avoid duplicate side effects.
+9. Program startup remains small; feature and infrastructure registration uses extension classes.
