@@ -12,11 +12,11 @@ public static class InfrastructureRegistration
     {
         var connectionString = configuration.GetConnectionString("ai-gateway");
 
-        if (!string.IsNullOrWhiteSpace(connectionString))
-        {
-            services.AddDbContext<AiGatewayDbContext>(options =>
-                options.UseNpgsql(connectionString));
-        }
+        if (string.IsNullOrWhiteSpace(connectionString))
+            return services;
+
+        services.AddDbContext<AiGatewayDbContext>(options =>
+            options.UseNpgsql(connectionString));
 
         return services;
     }
