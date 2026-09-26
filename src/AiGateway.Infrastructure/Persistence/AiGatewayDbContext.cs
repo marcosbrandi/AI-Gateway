@@ -1,5 +1,5 @@
 using AiGateway.Domain.Models;
-using AiGateway.Domain.Providers;
+using AiGateway.Domain.Providers;\nusing AiGateway.Domain.Quota;
 using Microsoft.EntityFrameworkCore;
 
 namespace AiGateway.Infrastructure.Persistence;
@@ -8,7 +8,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     : DbContext(options)
 {
     public DbSet<Provider> Providers => Set<Provider>();
-    public DbSet<DiscoveredModel> DiscoveredModels => Set<DiscoveredModel>();
+    public DbSet<DiscoveredModel> DiscoveredModels => Set<DiscoveredModel>();\n    public DbSet<QuotaObservation> QuotaObservations => Set<QuotaObservation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,6 +22,21 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.Protocol).HasConversion<string>().HasMaxLength(50);
             entity.Property(x => x.BaseUrl).HasConversion<string>().HasMaxLength(500);
             entity.Property(x => x.CredentialReference).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<QuotaObservation>(entity =>
+        {
+            entity.ToTable("quota_observations");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.ProviderId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.ModelId).HasMaxLength(300);
+            entity.Property(x => x.Scope).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.Unit).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.Window).HasMaxLength(100);
+            entity.Property(x => x.Source).HasMaxLength(500).IsRequired();
+            entity.Property(x => x.Confidence).HasPrecision(5, 4);
+            entity.Property(x => x.ObservedAt).IsRequired();
+            entity.HasIndex(x => new { x.ProviderId, x.ModelId, x.ObservedAt });
         });
 
         modelBuilder.Entity<DiscoveredModel>(entity =>
