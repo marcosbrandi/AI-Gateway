@@ -1,0 +1,43 @@
+using AiGateway.Domain.Models;
+
+namespace AiGateway.Application.Routing;
+
+public sealed class RoutingEligibilityPolicy
+{
+    public RoutingCandidateEvaluation Evaluate(
+        RoutingCandidate candidate,
+        RoutingRequirements requirements,
+        bool healthEligible,
+        bool hasCredential,
+        bool quotaExhausted)
+    {
+        if (!candidate.Provider.Enabled)
+            return new(candidate, RoutingEligibilityStatus.ProviderDisabled, "Provider is disabled.");
+
+        if (!hasCredential)
+            return new(candidate, RoutingEligibilityStatus.MissingCredential, "Provider credential is not ready.");
+
+        if (!healthEligible)
+        {
+            var status = candidate.Model.ProviderId is null
+                ? RoutingEligibilityStatus.Unhealthy
+                : RoutingEligibilityStatus.Unhealthy;
+
+            return new(candidate, status, "Provider health is not eligible.");
+        }
+
+        if (candidate.Model.State != ModelDiscoveryState.Available)
+            return new(candidate, RoutingEligibilityStatus.PolicyBlocked, "Model is not available.");
+
+        if ((candidate.Model.Capabilities & requirements.RequiredCapabilities) != requirements.RequiredCapabilities)
+            return new(candidate, RoutingEligibilityStatus.CapabilityMismatch, "Model does not satisfy required capabilities.");
+
+        if (requirements.FreeOnly && candidate.Model.PricingClass != ModelPricingClass.Free)
+            return new(candidate, RoutingEligibilityStatus.PolicyBlocked, "Model is not classified as free.");
+
+        if (quotaExhausted)
+            return new(candidate, RoutingEligibilityStatus.QuotaExhausted, "Applicable quota is exhausted.");
+
+        return new(candidate, RoutingEligibilityStatus.Eligible);
+    }
+}
