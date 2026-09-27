@@ -158,8 +158,7 @@ app.MapGet("/internal/quota", async (
 
 app.MapPost("/internal/routing/execute", async (
     HttpRequest httpRequest,
-    IAutoRouter router,
-    IProviderExecutor executor,
+    IAutoExecutionService executionService,
     CancellationToken cancellationToken) =>
 {
     using var document = await JsonDocument.ParseAsync(
@@ -177,12 +176,6 @@ app.MapPost("/internal/routing/execute", async (
     if (!requestedModel.StartsWith("auto", StringComparison.OrdinalIgnoreCase))
         return Results.BadRequest(new { error = "This internal endpoint currently supports only AUTO models." });
 
-    var route = await router.RouteAsync(
-        new AiGateway.Application.Routing.AutoRoutingRequest(
-            requestedModel,
-            RoutingProfile: requestedModel),
-        cancellationToken);
-
     var node = JsonNode.Parse(document.RootElement.GetRawText())
         ?? throw new InvalidOperationException("Request body could not be parsed.");
 
@@ -190,8 +183,10 @@ app.MapPost("/internal/routing/execute", async (
 
     var body = JsonSerializer.SerializeToUtf8Bytes(node);
 
-    await using var result = await executor.ExecuteAsync(
-        route,
+    await using var result = await executionService.ExecuteAsync(
+        new AiGateway.Application.Routing.AutoRoutingRequest(
+            requestedModel,
+            RoutingProfile: requestedModel),
         new ProviderExecutionRequest(
             body,
             httpRequest.ContentType ?? "application/json"),
