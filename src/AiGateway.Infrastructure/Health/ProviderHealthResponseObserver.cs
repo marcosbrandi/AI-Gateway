@@ -6,6 +6,20 @@ public sealed class ProviderHealthResponseObserver(
     IProviderHealthTracker tracker)
     : IProviderHealthResponseObserver
 {
+    public async Task ObserveExceptionAsync(
+        string providerId,
+        Exception exception,
+        CancellationToken cancellationToken)
+    {
+        if (!ProviderHealthPolicy.IsRetryableException(exception))
+            return;
+
+        await tracker.RecordFailureAsync(
+            providerId,
+            exception.Message,
+            cancellationToken);
+    }
+
     public async Task ObserveAsync(
         string providerId,
         HttpResponseMessage response,
