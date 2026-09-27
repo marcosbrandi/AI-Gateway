@@ -42,7 +42,9 @@ public sealed class ProviderHealth
 
         Status = ConsecutiveFailures >= retirementThreshold
             ? ProviderHealthStatus.Retired
-            : ProviderHealthStatus.Degraded;
+            : ConsecutiveFailures == retirementThreshold - 1
+                ? ProviderHealthStatus.Unhealthy
+                : ProviderHealthStatus.Degraded;
 
         CooldownUntil = Status == ProviderHealthStatus.Retired
             ? now.Add(cooldown)
