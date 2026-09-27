@@ -88,8 +88,8 @@ public sealed class AutoRouterTests
         provider.Enable();
         provider.ConfigureInitialPolicy(
             enabled: true,
-            autoCandidate,
-            allowPaidFallback);
+            autoCandidate: autoCandidate,
+            allowPaidFallback: allowPaidFallback);
 
         return provider;
     }
