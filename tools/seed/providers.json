@@ -12,6 +12,41 @@
   ],
   "providers": [
     {
+      "id": "minimax",
+      "name": "MiniMax",
+      "category": "hosted",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://api.minimax.io/v1",
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": "responses",
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "MINIMAX_API_KEY"
+      },
+      "discovery": {
+        "enabled": true,
+        "dynamicModels": true,
+        "mode": "openai-models-endpoint"
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "paid-or-promotional-free",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools"
+      ],
+      "source": "https://platform.minimax.io/",
+      "notes": "Official MiniMax OpenAI-compatible API provider. M3.1-Flash-Preview is currently announced for MiniMax Code, not yet exposed as a public API model in the official API catalog; do not hard-code that model ID. Token Plan sk-cp credentials must be supplied outside the repository."
+    },
+    {
       "id": "google-ai-studio",
       "name": "Google AI Studio",
       "category": "hosted",
