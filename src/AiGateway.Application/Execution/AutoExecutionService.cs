@@ -1,0 +1,92 @@
+using AiGateway.Application.Health;
+using AiGateway.Application.Routing;
+
+namespace AiGateway.Application.Execution;
+
+public sealed class AutoExecutionService(
+    IAutoRouter router,
+    IProviderExecutor executor)
+    : IAutoExecutionService
+{
+    public async Task<ProviderExecutionResult> ExecuteAsync(
+        AutoRoutingRequest request,
+        ProviderExecutionRequest executionRequest,
+        CancellationToken cancellationToken)
+    {
+        var excludedProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        ProviderExecutionResult? lastRetryableResult = null;
+
+        while (true)
+        {
+            var routeRequest = request with
+            {
+                ExcludedProviders = excludedProviders
+            };
+
+            RouteDecision route;
+
+            try
+            {
+                route = await router.RouteAsync(routeRequest, cancellationToken);
+            }
+            catch (NoRouteAvailableException) when (lastRetryableResult is not null)
+            {
+                return lastRetryableResult;
+            }
+
+            try
+            {
+                var result = await executor.ExecuteAsync(
+                    route,
+                    executionRequest,
+                    cancellationToken);
+
+                if (!ProviderHealthPolicy.IsRetryableFailure(
+                        (System.Net.HttpStatusCode)result.StatusCode))
+                {
+                    await lastRetryableResult.DisposeIfPresentAsync();
+                    return result;
+                }
+
+                excludedProviders.Add(route.Provider);
+                await lastRetryableResult.DisposeIfPresentAsync();
+                lastRetryableResult = result;
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                excludedProviders.Add(route.Provider);
+
+                if (lastRetryableResult is not null)
+                    await lastRetryableResult.DisposeAsync();
+
+                lastRetryableResult = null;
+
+                if (!HasRetryableException())
+                    throw;
+            }
+            catch (Exception exception) when (
+                ProviderHealthPolicy.IsRetryableException(exception) &&
+                !cancellationToken.IsCancellationRequested)
+            {
+                excludedProviders.Add(route.Provider);
+
+                if (lastRetryableResult is not null)
+                    await lastRetryableResult.DisposeAsync();
+
+                lastRetryableResult = null;
+            }
+        }
+    }
+
+    private static bool HasRetryableException() => true;
+}
+
+internal static class ProviderExecutionResultExtensions
+{
+    public static async ValueTask DisposeIfPresentAsync(
+        this ProviderExecutionResult? result)
+    {
+        if (result is not null)
+            await result.DisposeAsync();
+    }
+}
