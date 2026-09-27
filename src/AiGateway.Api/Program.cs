@@ -1,5 +1,6 @@
 using AiGateway.Application.Providers;
 using AiGateway.Application.Quota;
+using AiGateway.Infrastructure.Routing;
 using AiGateway.Application.Health;
 using AiGateway.Infrastructure.Health;
 using AiGateway.Infrastructure.Models;
@@ -24,6 +25,7 @@ builder.Services.AddModelDiscovery(builder.Configuration);
 builder.Services.AddProviderReadiness();
 builder.Services.AddQuotaTracking();
 builder.Services.AddProviderHealth();
+builder.Services.AddRoutingFoundation();
 
 var app = builder.Build();
 
