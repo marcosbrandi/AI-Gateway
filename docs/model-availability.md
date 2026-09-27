@@ -138,6 +138,35 @@ This distinction is intentional:
 
 > **Seed metadata describes what we currently know; runtime state determines what is currently usable.**
 
+
+## Model-specific discovery metadata
+
+OpenAI-compatible `/models` discovery may expose model-specific capability metadata.
+
+The Gateway parses the model record independently from provider-level classification hints:
+
+```text
+/models
+  |
+  +--> capabilities
+  |      reasoning / coding / vision / tools / streaming / JSON / embeddings
+  |
+  +--> architecture.input_modalities
+         image -> Vision
+```
+
+When explicit model metadata is present, it is authoritative for that model's capabilities, including an explicit chat-only capability set.
+
+When the upstream does not expose model metadata, the provider's classifier remains the fallback.
+
+Published price fields do **not** by themselves classify a model as paid. Economics remain a separate routing concern because a published model price does not establish the access allowance available through a specific provider account.
+
+Therefore:
+
+> **Model capability metadata and provider access economics are separate signals.**
+
+This prevents a model catalog response from turning a published price into a false `Paid` routing classification.
+
 ## Provider identity versus model identity
 
 The catalog must not collapse a provider offer into the model itself.
