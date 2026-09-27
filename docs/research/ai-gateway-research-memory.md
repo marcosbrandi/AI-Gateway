@@ -997,3 +997,77 @@ The V2 documentation proves endpoint override and model aliasing, but it does no
 The compatibility barrier is now considered **solvable in principle without modifying the VS Code extension**:
 
 `VS Code extension → OpenCode V2 (provider opencode) → visible alias big-pickle → upstream modelID auto → hosted OpenAI-compatible router`
+
+
+## 39. Architecture Update — 2026-09-26 — Provider Health and Retirement Foundation
+
+The Gateway now has a first implementation foundation for provider health and retirement, aligned with the routing architecture described above.
+
+### Health states
+
+Provider health is represented independently from provider discovery and quota:
+
+```text
+Healthy
+Degraded
+Unhealthy
+Retired
+```
+
+The health state is persistent and belongs to the provider runtime state rather than the bootstrap seed.
+
+### Failure policy
+
+Retryable provider failures currently include:
+
+- HTTP 408
+- HTTP 429
+- HTTP 5xx
+- `HttpRequestException`
+- `TaskCanceledException`
+
+The current policy records consecutive retryable failures. The second consecutive retryable failure moves a provider to `Unhealthy`; three consecutive retryable failures retire the provider.
+
+Non-retryable ordinary 4xx responses do not count as provider-health failures.
+
+### Retirement and recovery
+
+The current foundation defines a retirement cooldown of 15 minutes and recovery-probe options:
+
+- automatic recovery enabled
+- probe timeout: 5 seconds
+- successful probes required: 1
+
+The health model and policy are implemented independently from the future Gateway execution pipeline. Actual HTTP exception observation and active recovery probing still need to be wired into the final provider execution path.
+
+### Architectural sequence
+
+Provider health is now part of the runtime routing state:
+
+```text
+Provider / Model identity
+        ↓
+Quota / Rate Limits
+        ↓
+Health / Retirement
+        ↓
+Routing Eligibility
+        ↓
+AUTO Router
+        ↓
+Gateway execution
+```
+
+### Implementation
+
+The current foundation includes:
+
+- `ProviderHealth` domain state
+- `IProviderHealthTracker`
+- `ProviderHealthPolicy`
+- PostgreSQL-backed health persistence
+- response observation contract and implementation
+- internal provider-health endpoint
+- unit tests for health state transitions and policy behavior
+
+The health foundation is intentionally not yet the final AUTO-router implementation. Routing eligibility remains the next integration boundary.
