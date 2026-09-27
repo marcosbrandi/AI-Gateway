@@ -15,6 +15,7 @@ public static class ExecutionRegistration
         });
 
         services.AddScoped<IProviderExecutor, OpenAiCompatibleProviderExecutor>();
+        services.AddScoped<IAutoExecutionService, AutoExecutionService>();
 
         return services;
     }
