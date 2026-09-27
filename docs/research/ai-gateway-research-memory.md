@@ -1245,3 +1245,109 @@ Pollinations and Runtime have documented endpoints in the research record, but r
 This makes tools/seed/providers.json a complete bootstrap inventory of the providers/upstreams already identified by this project, while preserving the rule that seed data does not imply runtime eligibility.
 
 Model IDs are still intentionally not hard-coded as the authoritative catalog. Dynamic discovery remains responsible for the runtime model inventory, and model-specific capabilities/economics must override provider-level defaults when the upstream exposes them.
+
+## 43. Research Update — 2026-09-27 — New free/low-cost API candidate revalidation
+
+A current revalidation of the recently circulated "new free AI API" candidates changed the inventory in several important ways.
+
+### GitHub Models — excluded
+
+GitHub Models must **not** be added to the provider catalog. Official GitHub documentation now states that GitHub Models was fully retired on July 30, 2026, including its playground, model catalog and inference API. It was a separate service from GitHub Copilot.
+
+Decision:
+- do not seed GitHub Models;
+- do not treat GitHub Copilot as a replacement provider without a separate research pass;
+- preserve the distinction between GitHub Models and Copilot.
+
+### Vercel AI Gateway — added as a disabled hosted-gateway candidate
+
+Vercel documents an OpenAI-compatible API at:
+
+`https://ai-gateway.vercel.sh/v1`
+
+The compatibility surface supports Chat Completions and Responses, and the documented model namespace uses creator/model identifiers.
+
+The current Vercel catalog also exposes `GET /v1/models`. Therefore the Gateway can use the standard OpenAI-compatible discovery path rather than inventing a provider-specific adapter.
+
+A particularly relevant current offer is:
+
+`stealth/pixel-canary`
+
+Vercel currently documents Pixel Canary as free for a limited time. Its model page also states that prompts and outputs may be retained for training by the provider, and ZDR is not available.
+
+Routing implication:
+- Vercel AI Gateway is a provider/hosted gateway;
+- Pixel Canary is a model/offer behind that provider;
+- the free economics belong to the specific model/offer, not to the provider as a whole;
+- the seed therefore remains disabled and `autoCandidate=false`;
+- model-level economics must eventually be represented independently from provider-level economics.
+
+This is a concrete example of the Provider × Vendor × Model separation required by the Gateway architecture.
+
+### Ollama Cloud — added as a disabled starter-credit candidate
+
+Official Ollama documentation confirms that cloud models are accessible through an OpenAI-compatible API with:
+
+`https://ollama.com/v1`
+
+The current Ollama Free plan is $0 and includes starter usage credits and access to starter models. Additional models can be unlocked with usage credits. The plan also has a one-request concurrency limit.
+
+Therefore Ollama Cloud is **not** classified as recurring-unlimited free capacity. It is seeded as a starter-credit provider and remains disabled until the runtime quota/economics model can represent the allowance accurately.
+
+The current provider seed uses:
+- OpenAI-compatible protocol;
+- `GET /models` discovery;
+- bearer credential reference;
+- `starter-credit` economic class;
+- `autoCandidate=false`.
+
+### AgentRouter — added as a disabled research candidate
+
+Current official AgentRouter documentation verifies:
+- OpenAI-compatible base URL: `https://co.agentrouter.org/v1`;
+- `/v1/models` as the model-listing surface;
+- model availability depends on the API key's resource pool;
+- the service is a multi-provider routing platform with load balancing and failover.
+
+The current official terms describe plan/prepaid-credit billing and do not sufficiently verify the promotional "$100/$200 free credits" claims circulating in community posts.
+
+Therefore:
+- AgentRouter is seeded with its verified endpoint;
+- discovery is enabled;
+- `autoCandidate=false`;
+- no free economics are assumed;
+- promotional-credit claims remain a research item rather than a routing policy fact.
+
+### Other candidates from the circulated list
+
+**Together AI:** not classified as free. Current official support documentation states that new accounts require a minimum $5 credit purchase and that Together does not currently offer a free trial.
+
+**ZenMux:** not classified as a free API. Its current Free Builder plan does not include API access; API access starts on a paid plan.
+
+**Cerebras:** retained as an existing provider but its free/credit economics require current runtime verification before being treated as recurring-free. The existing seed remains disabled.
+
+**Cohere:** retained as an existing provider. Current official documentation supports free trial keys with usage limits, so the existing `trial-or-paid` classification remains appropriate and AUTO remains disabled.
+
+**NVIDIA NIM:** retained as an existing provider. NVIDIA continues to publish model-specific Free Endpoint availability; this must be evaluated per discovered model rather than treating the whole provider as free.
+
+### Inventory result
+
+The bootstrap catalog now contains **27 providers**. The three additions from this research pass are:
+
+1. Vercel AI Gateway
+2. Ollama Cloud
+3. AgentRouter
+
+All three remain disabled and are not AUTO candidates.
+
+GitHub Models was deliberately not added because the service has been retired.
+
+### Architectural conclusion
+
+This research reinforces a central routing rule:
+
+> **"Free" is an attribute of a provider/model/account offer at a point in time, not a permanent property of a provider name.**
+
+The model catalog therefore needs to preserve provider-level and model-level economics independently, while runtime quota and health state determine actual eligibility.
+
+No new provider was enabled as a result of this research. The next implementation boundary remains the AUTO Router.
