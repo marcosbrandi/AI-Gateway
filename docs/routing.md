@@ -73,3 +73,25 @@ An external gateway can be configured as an upstream provider, but the Gateway s
 Free-first is a policy, not a hard-coded provider list.
 
 A candidate must satisfy the applicable quota, privacy, commercial-use, capability and health policies before it is eligible for `auto`.
+
+## Provider health and retirement
+
+Health is runtime state owned by the Gateway and evaluated independently from provider configuration, model discovery, quota and policy.
+
+Provider health progresses through:
+
+Healthy → Degraded → Unhealthy → Retired → recovery probe → Healthy
+
+Retryable health failures include HTTP 408, 429 and 5xx responses, plus connection/request timeout exceptions. Ordinary 4xx responses such as 400, 401, 403 and 404 are not treated as provider health failures.
+
+The initial policy is:
+
+- retirement threshold: 3 consecutive retryable failures
+- retirement cooldown: 15 minutes
+- recovery probe timeout: 5 seconds
+- successful probes required: 1
+- automatic retirement recovery: enabled
+
+A retired provider is excluded from normal routing until the cooldown permits a recovery probe. Health state is persisted in PostgreSQL so provider eligibility survives process restarts.
+
+Health does not replace quota. A 429 can contribute to health degradation while the quota subsystem separately records the observed rate-limit state. The future routing eligibility stage must evaluate both independently.
