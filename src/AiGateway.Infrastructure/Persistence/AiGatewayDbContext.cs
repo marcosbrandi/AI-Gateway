@@ -1,3 +1,4 @@
+using AiGateway.Domain.Health;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
 using AiGateway.Domain.Quota;
@@ -29,6 +30,16 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.ResponsesPath).HasMaxLength(300);
             entity.Property(x => x.VendorHint).HasMaxLength(100);
             entity.Property(x => x.DiscoveryMode).HasConversion<string>().HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<ProviderHealth>(entity =>
+        {
+            entity.ToTable("provider_health");
+            entity.HasKey(x => x.ProviderId);
+            entity.Property(x => x.ProviderId).HasMaxLength(100);
+            entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.LastError).HasMaxLength(1000);
+            entity.Property(x => x.ConsecutiveFailures).IsRequired();
         });
 
         modelBuilder.Entity<QuotaObservation>(entity =>
