@@ -45,6 +45,8 @@ public sealed class Provider
     public string? ResponsesPath { get; private set; }
     public string? VendorHint { get; private set; }
     public bool Enabled { get; private set; }
+    public bool AutoCandidate { get; private set; }
+    public bool AllowPaidFallback { get; private set; }
     public bool DiscoveryEnabled { get; private set; }
     public ProviderDiscoveryMode DiscoveryMode { get; private set; }
     public ModelCapabilities CapabilityHints { get; private set; }
@@ -74,6 +76,16 @@ public sealed class Provider
         CapabilityHints = capabilities;
         PricingClassHint = pricingClass;
         AllowanceTypeHint = allowanceType;
+    }
+
+    public void ConfigureInitialPolicy(
+        bool enabled,
+        bool autoCandidate,
+        bool allowPaidFallback)
+    {
+        Enabled = enabled;
+        AutoCandidate = autoCandidate;
+        AllowPaidFallback = allowPaidFallback;
     }
 
     public void Enable() => Enabled = true;
