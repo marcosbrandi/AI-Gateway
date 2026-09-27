@@ -60,6 +60,14 @@ public sealed class JsonProviderSeedLoader
             ParsePricingClass(entry.InitialPolicy?.EconomicClass),
             ParseAllowanceType(entry.InitialPolicy?.EconomicClass));
 
+        if (entry.InitialPolicy is not null)
+        {
+            provider.ConfigureInitialPolicy(
+                entry.InitialPolicy.Enabled,
+                entry.InitialPolicy.AutoCandidate,
+                entry.InitialPolicy.AllowPaidFallback);
+        }
+
         if (entry.Discovery is { Enabled: false })
             provider.DisableDiscovery();
 
