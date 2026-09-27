@@ -44,9 +44,13 @@ public sealed class OpenAiCompatibleProviderExecutor(
                 $"Credential for provider '{provider.Id}' is not configured.");
 
         var path = provider.ChatCompletionsPath ?? "chat/completions";
+        var endpoint = new Uri(
+            $"{provider.BaseUrl.AbsoluteUri.TrimEnd('/')}/{path.TrimStart('/')}",
+            UriKind.Absolute);
+
         using var message = new HttpRequestMessage(
             HttpMethod.Post,
-            new Uri(provider.BaseUrl, path));
+            endpoint);
 
         message.Content = new ByteArrayContent(request.Body.ToArray());
         message.Content.Headers.ContentType = new MediaTypeHeaderValue(request.ContentType);
