@@ -138,3 +138,22 @@ Optional query parameters:
 - `freeOnly=true|false`
 
 This endpoint is internal diagnostic infrastructure and is not yet the public OpenAI-compatible Gateway API.
+
+## AUTO Router foundation
+
+The first AUTO selection implementation is now present as an application service.
+
+The router:
+
+1. evaluates runtime eligibility;
+2. keeps only providers marked `autoCandidate=true`;
+3. prefers discovered models classified as `Free`;
+4. within the selected economic pool, prefers recurring allowances over one-time, trial and promotional allowances;
+5. uses stable provider/model identifiers as deterministic tie-breakers;
+6. permits paid fallback only when the provider explicitly has `allowPaidFallback=true`.
+
+The router produces a `RouteDecision` containing the requested logical model, selected provider, actual model and routing profile.
+
+This is intentionally only the **selection** stage. Provider execution, streaming-aware fallback and latency/performance scoring remain separate integration boundaries.
+
+A provider can therefore be enabled for explicit use without becoming an AUTO candidate. Conversely, `autoCandidate=true` is only a policy declaration; runtime eligibility, credentials, health, model discovery and quota still have to pass before selection.
