@@ -1,7 +1,7 @@
 {
   "$schema": "./providers.schema.json",
   "schemaVersion": 1,
-  "catalogVersion": "2026-09-26",
+  "catalogVersion": "2026-09-27",
   "description": "Bootstrap provider catalog for AI Gateway. Providers are seed data only; runtime discovery is authoritative for models and operational availability.",
   "rules": [
     "No provider secrets are stored in this file.",
@@ -787,6 +787,111 @@
         "tools"
       ],
       "notes": "Research candidate mentioned as a hosted OpenAI-compatible routing source. Current public endpoint and terms require verification."
+    },
+    {
+      "id": "vercel-ai-gateway",
+      "name": "Vercel AI Gateway",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://ai-gateway.vercel.sh/v1",
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": "responses",
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "VERCEL_AI_GATEWAY_API_KEY"
+      },
+      "discovery": {
+        "enabled": true,
+        "dynamicModels": true,
+        "mode": "openai-models-endpoint"
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "paid-or-promotional-free",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools"
+      ],
+      "source": "https://vercel.com/docs/ai-gateway",
+      "notes": "OpenAI-compatible hosted gateway. Provider access is generally paid/no-markup; specific model promotions can be free. Pixel Canary (stealth/pixel-canary) is currently documented as free for a limited time, so free economics remain model/offer-specific."
+    },
+    {
+      "id": "ollama-cloud",
+      "name": "Ollama Cloud",
+      "category": "hosted",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://ollama.com/v1",
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "OLLAMA_API_KEY"
+      },
+      "discovery": {
+        "enabled": true,
+        "dynamicModels": true,
+        "mode": "openai-models-endpoint"
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "starter-credit",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools"
+      ],
+      "source": "https://ollama.com/pricing",
+      "notes": "Official OpenAI-compatible cloud API. Current Free plan includes starter usage credits and starter models; additional models/usage use credits. Treat as starter allowance, not recurring-unlimited free capacity."
+    },
+    {
+      "id": "agentrouter",
+      "name": "AgentRouter",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://co.agentrouter.org/v1",
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "AGENTROUTER_API_KEY"
+      },
+      "discovery": {
+        "enabled": true,
+        "dynamicModels": true,
+        "mode": "openai-models-endpoint"
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "free-or-paid",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools"
+      ],
+      "source": "https://co.agentrouter.org/portal/guide",
+      "notes": "Official documentation verifies the OpenAI-compatible base URL and /v1/models discovery. Current official terms describe prepaid/plan-based billing; promotional free-credit claims were not sufficiently verified in official sources, so this remains a disabled research candidate."
     }
   ]
 }
