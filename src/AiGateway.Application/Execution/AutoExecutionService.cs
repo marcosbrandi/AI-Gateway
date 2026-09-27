@@ -15,6 +15,7 @@ public sealed class AutoExecutionService(
     {
         var excludedProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         ProviderExecutionResult? lastRetryableResult = null;
+        Exception? lastRetryableException = null;
 
         while (true)
         {
@@ -29,9 +30,14 @@ public sealed class AutoExecutionService(
             {
                 route = await router.RouteAsync(routeRequest, cancellationToken);
             }
-            catch (NoRouteAvailableException) when (lastRetryableResult is not null)
+            catch (NoRouteAvailableException) when (
+                lastRetryableResult is not null ||
+                lastRetryableException is not null)
             {
-                return lastRetryableResult;
+                if (lastRetryableResult is not null)
+                    return lastRetryableResult;
+
+                throw lastRetryableException!;
             }
 
             try
@@ -51,16 +57,20 @@ public sealed class AutoExecutionService(
                 excludedProviders.Add(route.Provider);
                 await lastRetryableResult.DisposeIfPresentAsync();
                 lastRetryableResult = result;
+                lastRetryableException = null;
             }
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 excludedProviders.Add(route.Provider);
+                lastRetryableException = new TimeoutException(
+                    $"Provider '{route.Provider}' request timed out.");
             }
             catch (Exception exception) when (
                 ProviderHealthPolicy.IsRetryableException(exception) &&
                 !cancellationToken.IsCancellationRequested)
             {
                 excludedProviders.Add(route.Provider);
+                lastRetryableException = exception;
             }
         }
     }
