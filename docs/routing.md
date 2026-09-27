@@ -95,3 +95,46 @@ The initial policy is:
 A retired provider is excluded from normal routing until the cooldown permits a recovery probe. Health state is persisted in PostgreSQL so provider eligibility survives process restarts.
 
 Health does not replace quota. A 429 can contribute to health degradation while the quota subsystem separately records the observed rate-limit state. The future routing eligibility stage must evaluate both independently.
+
+
+## Routing eligibility foundation
+
+The Gateway now has an explicit eligibility stage between model discovery/runtime state and the future AUTO router.
+
+Candidate evaluation currently considers, independently:
+
+1. provider enabled state;
+2. credential readiness;
+3. provider health eligibility;
+4. model discovery availability;
+5. required capabilities;
+6. free-only policy;
+7. observed quota exhaustion.
+
+The evaluation statuses are:
+
+```text
+Eligible
+MissingCredential
+QuotaExhausted
+Unhealthy
+Retired
+CapabilityMismatch
+PolicyBlocked
+ProviderDisabled
+```
+
+The eligibility service does not select a winner. It produces the authoritative candidate state that the future AUTO router can rank and execute.
+
+Diagnostic endpoint:
+
+```text
+GET /internal/routing/eligibility
+```
+
+Optional query parameters:
+
+- `requiredCapabilities`
+- `freeOnly=true|false`
+
+This endpoint is internal diagnostic infrastructure and is not yet the public OpenAI-compatible Gateway API.
