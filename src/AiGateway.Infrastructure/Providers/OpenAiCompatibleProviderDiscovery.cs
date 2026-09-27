@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text.Json;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Models;
@@ -70,7 +69,7 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
                 continue;
 
             var modelId = idElement.GetString()!;
-            var metadata = ModelDiscoveryMetadataParser.Parse(model);
+            var metadata = OpenAiModelMetadataParser.Parse(model);
 
             models.Add(new DiscoveredModel(
                 provider.Id,
@@ -79,69 +78,10 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
                 modelId,
                 metadata.Capabilities,
                 metadata.PricingClass,
-                metadata.AllowanceType));
+                metadata.AllowanceType,
+                metadata.HasMetadata));
         }
 
         return models;
     }
-
-    private static class ModelDiscoveryMetadataParser
-    {
-        public static ModelDiscoveryMetadata Parse(JsonElement model)
-        {
-            var capabilities = ModelCapabilities.Chat;
-            var hasCapabilityMetadata = false;
-
-            if (model.TryGetProperty("capabilities", out var capabilityElement) &&
-                capabilityElement.ValueKind == JsonValueKind.Array)
-            {
-                hasCapabilityMetadata = true;
-
-                foreach (var item in capabilityElement.EnumerateArray())
-                {
-                    if (item.ValueKind != JsonValueKind.String)
-                        continue;
-
-                    capabilities |= item.GetString()?.ToLowerInvariant() switch
-                    {
-                        "reasoning" => ModelCapabilities.Reasoning,
-                        "coding" => ModelCapabilities.Coding,
-                        "vision" => ModelCapabilities.Vision,
-                        "tools" or "tool_calling" or "tool-calling" => ModelCapabilities.ToolCalling,
-                        "streaming" => ModelCapabilities.Streaming,
-                        "json" or "structured_output" or "structured-output" => ModelCapabilities.StructuredOutput,
-                        "embeddings" => ModelCapabilities.Embeddings,
-                        _ => ModelCapabilities.None
-                    };
-                }
-            }
-
-            if (model.TryGetProperty("architecture", out var architecture) &&
-                architecture.ValueKind == JsonValueKind.Object &&
-                architecture.TryGetProperty("input_modalities", out var inputModalities) &&
-                inputModalities.ValueKind == JsonValueKind.Array)
-            {
-                hasCapabilityMetadata = true;
-
-                if (inputModalities.EnumerateArray().Any(x =>
-                    x.ValueKind == JsonValueKind.String &&
-                    string.Equals(x.GetString(), "image", StringComparison.OrdinalIgnoreCase)))
-                {
-                    capabilities |= ModelCapabilities.Vision;
-                }
-            }
-
-            return new ModelDiscoveryMetadata(
-                capabilities,
-                ModelPricingClass.Unknown,
-                ModelAllowanceType.Unknown,
-                hasCapabilityMetadata);
-        }
-    }
-
-    private sealed record ModelDiscoveryMetadata(
-        ModelCapabilities Capabilities,
-        ModelPricingClass PricingClass,
-        ModelAllowanceType AllowanceType,
-        bool HasCapabilityMetadata);
 }
