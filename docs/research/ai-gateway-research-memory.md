@@ -1351,3 +1351,81 @@ This research reinforces a central routing rule:
 The model catalog therefore needs to preserve provider-level and model-level economics independently, while runtime quota and health state determine actual eligibility.
 
 No new provider was enabled as a result of this research. The next implementation boundary remains the AUTO Router.
+
+
+## 44. Research Update — 2026-09-27 — RunAnywhere Wally / MiMo-V2.6-Pro
+
+A current revalidation of the circulated claim about free MiMo-V2.6-Pro at 320 tok/s confirms the underlying Wally offer, while narrowing what the Gateway should record as fact.
+
+### RunAnywhere / Wally
+
+RunAnywhere's current public material describes Wally as a hosted OpenAI-compatible API for open models. Its Terms of Service describe Wally specifically as a hosted OpenAI-compatible chat-completions API with a fixed catalog; the service is currently a preview and its model catalog and pricing can change. cite RunAnywhere Terms of Service
+
+The current Wally endpoint is publicly referenced as:
+
+`https://inference.runanywhere.ai/v1`
+
+Wally uses prepaid credits. RunAnywhere's current Terms state that every new account receives a **$5 welcome grant on first sign-in**. The grant is explicitly promotional credit, not a recurring free allowance. Requests consume the account balance at the current model price and fail when the balance is exhausted. cite RunAnywhere Terms of Service
+
+RunAnywhere also states that production Wally uses zero data retention for prompt and completion bodies, while retaining separate usage/billing records. cite RunAnywhere Privacy Policy
+
+### MiMo-V2.6-Pro
+
+Xiaomi's current official MiMo documentation identifies the model as:
+
+`mimo-v2.6-pro`
+
+The official API is OpenAI-compatible and supports the model through Chat Completions. Xiaomi documents a 1M-token context window, 128K maximum output, streaming, tool calling, structured output and multimodal understanding. cite Xiaomi MiMo model documentation
+
+Xiaomi also states that the model weights and technical materials are fully open-sourced and gives the lower-case model identifiers for API use. cite Xiaomi MiMo release documentation
+
+### 320 tok/s claim
+
+The **320 tok/s** figure is now verified as a RunAnywhere claim rather than an inferred model characteristic. RunAnywhere's public announcement says MiMo-V2.6-Pro is live on Wally and reports 320 tok/s on Wally, compared with 134 tok/s for the Xiaomi endpoint listed by Artificial Analysis at the time of the post. cite RunAnywhere MiMo-V2.6-Pro announcement
+
+The Gateway must therefore store 320 tok/s as time-sensitive provider/model performance telemetry or a promotional claim, not as an immutable property of MiMo-V2.6-Pro.
+
+### Economic classification
+
+Wally should be classified as **promotional-credit**, not recurring-free.
+
+The relevant distinction is:
+
+- Provider: RunAnywhere Wally
+- Vendor: Xiaomi
+- Model: `mimo-v2.6-pro`
+- Allowance: $5 promotional welcome grant for a new account
+- Recurring free: No
+- OpenAI-compatible: Yes
+- Current model offer: Yes
+- Public performance claim: 320 tok/s
+- AUTO candidate in current seed: No
+
+The model may be valuable to the Gateway's research inventory, but its promotional credit should not make it an unrestricted free AUTO candidate.
+
+### Seed decision
+
+A new disabled provider entry was added:
+
+`runanywhere-wally`
+
+It uses the verified Wally OpenAI-compatible endpoint, enables standard model discovery, references a server-side credential named `RUNANYWHERE_API_KEY`, and remains disabled with `autoCandidate=false`.
+
+The provider catalog therefore now contains **28 providers**.
+
+### Routing implication
+
+Wally is particularly useful as a concrete example of the project's Provider × Vendor × Model separation:
+
+`RunAnywhere Wally × Xiaomi × mimo-v2.6-pro`
+
+The same model may simultaneously exist through Xiaomi's direct API and other gateways. Each route has its own economics, quota, latency and privacy characteristics. The Gateway should discover and score the route actually being used rather than treating the model name alone as the provider.
+
+### Sources
+
+RunAnywhere Terms of Service: https://www.runanywhere.ai/legal/terms
+RunAnywhere Privacy Policy: https://www.runanywhere.ai/legal/privacy
+RunAnywhere Wally: https://www.runanywhere.ai/
+Xiaomi MiMo-V2.6-Pro: https://mimo.mi.com/models/en-US/mimo-v2.6-pro
+Xiaomi MiMo V2.6 release: https://mimo.mi.com/docs/en-US/news/latest/v2-6
+RunAnywhere MiMo-V2.6-Pro announcement: https://www.linkedin.com/posts/runanywhere_mimo-v26-pro-is-live-on-wally-the-day-after-activity-7508331869499879424-DiNj
