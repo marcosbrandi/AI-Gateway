@@ -9,6 +9,7 @@ public static class RoutingRegistration
     {
         services.AddSingleton<RoutingEligibilityPolicy>();
         services.AddScoped<IRoutingEligibilityService, RoutingEligibilityService>();
+        services.AddScoped<IAutoRouter, AutoRouter>();
 
         return services;
     }
