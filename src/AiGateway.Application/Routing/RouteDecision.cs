@@ -1,0 +1,16 @@
+using AiGateway.Domain.Models;
+
+namespace AiGateway.Application.Routing;
+
+public sealed record RouteDecision(
+    string RequestedModel,
+    string Provider,
+    string ActualModel,
+    string? RoutingProfile,
+    bool FallbackUsed);
+
+public sealed record AutoRoutingRequest(
+    string RequestedModel,
+    ModelCapabilities RequiredCapabilities = ModelCapabilities.Chat,
+    bool FreeOnly = false,
+    string? RoutingProfile = null);
