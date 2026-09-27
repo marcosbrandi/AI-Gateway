@@ -1,6 +1,8 @@
 using AiGateway.Application.Providers;
+using AiGateway.Application.Execution;
 using AiGateway.Application.Quota;
 using AiGateway.Infrastructure.Routing;
+using AiGateway.Infrastructure.Execution;
 using AiGateway.Application.Health;
 using AiGateway.Infrastructure.Health;
 using AiGateway.Infrastructure.Models;
@@ -26,6 +28,7 @@ builder.Services.AddProviderReadiness();
 builder.Services.AddQuotaTracking();
 builder.Services.AddProviderHealth();
 builder.Services.AddRoutingFoundation();
+builder.Services.AddProviderExecution();
 
 var app = builder.Build();
 
@@ -149,6 +152,39 @@ app.MapGet("/internal/quota", async (
         observation.Confidence,
         observation.Source
     }));
+});
+
+app.MapPost("/internal/routing/execute", async (
+    HttpRequest httpRequest,
+    IAutoRouter router,
+    IProviderExecutor executor,
+    CancellationToken cancellationToken) =>
+{
+    using var memory = new MemoryStream();
+    await httpRequest.Body.CopyToAsync(memory, cancellationToken);
+
+    var route = await router.RouteAsync(
+        new AiGateway.Application.Routing.AutoRoutingRequest("auto"),
+        cancellationToken);
+
+    await using var result = await executor.ExecuteAsync(
+        route,
+        new ProviderExecutionRequest(
+            memory.ToArray(),
+            httpRequest.ContentType ?? "application/json"),
+        cancellationToken);
+
+    foreach (var header in result.Headers)
+        httpRequest.HttpContext.Response.Headers[header.Key] = header.Value.ToArray();
+
+    httpRequest.HttpContext.Response.ContentType =
+        result.ContentType ?? "application/octet-stream";
+
+    httpRequest.HttpContext.Response.StatusCode = result.StatusCode;
+
+    await result.Content.CopyToAsync(
+        httpRequest.HttpContext.Response.Body,
+        cancellationToken);
 });
 
 app.Run();
