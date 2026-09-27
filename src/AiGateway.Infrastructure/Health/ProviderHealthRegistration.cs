@@ -10,6 +10,7 @@ public static class ProviderHealthRegistration
     {
         services.AddOptions<ProviderHealthOptions>();
         services.AddSingleton<IProviderHealthTracker, PostgresProviderHealthTracker>();
+        services.AddSingleton<IProviderHealthResponseObserver, ProviderHealthResponseObserver>();
         return services;
     }
 }
