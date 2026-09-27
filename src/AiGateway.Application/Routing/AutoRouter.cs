@@ -20,10 +20,15 @@ public sealed class AutoRouter(
         var candidates = evaluations
             .Where(evaluation => evaluation.IsEligible)
             .Where(evaluation => evaluation.Candidate.Provider.AutoCandidate)
+            .Where(evaluation =>
+                request.ExcludedProviders is null ||
+                !request.ExcludedProviders.Contains(
+                    evaluation.Candidate.Provider.Id,
+                    StringComparer.OrdinalIgnoreCase))
             .ToArray();
 
         if (candidates.Length == 0)
-            throw new InvalidOperationException("No eligible AUTO routing candidate is available.");
+            throw new NoRouteAvailableException("No eligible AUTO routing candidate is available.");
 
         var freeCandidates = candidates
             .Where(candidate => candidate.Candidate.Model.PricingClass == ModelPricingClass.Free)
@@ -34,7 +39,7 @@ public sealed class AutoRouter(
             : candidates.Where(candidate => candidate.Candidate.Provider.AllowPaidFallback).ToArray();
 
         if (selectedPool.Length == 0)
-            throw new InvalidOperationException("No eligible AUTO fallback candidate is available.");
+            throw new NoRouteAvailableException("No eligible AUTO fallback candidate is available.");
 
         var selected = selectedPool
             .OrderBy(candidate => AllowanceRank(candidate.Candidate.Model.AllowanceType))
@@ -49,7 +54,7 @@ public sealed class AutoRouter(
             selected.Provider.Id,
             selected.Model.ModelId,
             request.RoutingProfile,
-            FallbackUsed: false);
+            FallbackUsed: request.ExcludedProviders is { Count: > 0 });
     }
 
     private static int PricingRank(ModelPricingClass pricingClass) =>
