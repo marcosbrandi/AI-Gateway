@@ -64,11 +64,13 @@ public sealed class ModelCatalogSynchronizer(
                 var identity = ModelIdentityResolver.Resolve(provider, model.ModelId);
                 model.SetIdentity(identity.VendorId, identity.CanonicalModelId);
 
-                var classification = classifier.Classify(provider, model.ModelId);
-                model.SetClassification(
-                    classification.Capabilities,
-                    classification.PricingClass,
-                    classification.AllowanceType);
+                var discoveredModel = discovered.First(discoveredModel =>
+                    string.Equals(
+                        discoveredModel.ModelId,
+                        model.ModelId,
+                        StringComparison.OrdinalIgnoreCase));
+
+                ApplyClassification(model, provider, discoveredModel);
 
                 if (model.State != ModelDiscoveryState.Available)
                     modelsReactivated++;
@@ -90,11 +92,7 @@ public sealed class ModelCatalogSynchronizer(
                 var identity = ModelIdentityResolver.Resolve(provider, model.ModelId);
                 model.SetIdentity(identity.VendorId, identity.CanonicalModelId);
 
-                var classification = classifier.Classify(provider, model.ModelId);
-                model.SetClassification(
-                    classification.Capabilities,
-                    classification.PricingClass,
-                    classification.AllowanceType);
+                ApplyClassification(model, provider, model);
 
                 model.MarkAvailable();
                 db.DiscoveredModels.Add(model);
@@ -111,5 +109,31 @@ public sealed class ModelCatalogSynchronizer(
             modelsAdded,
             modelsReactivated,
             modelsMarkedUnavailable);
+    }
+
+    private void ApplyClassification(
+        DiscoveredModel target,
+        Provider provider,
+        DiscoveredModel discovered)
+    {
+        var hasDiscoveryMetadata =
+            discovered.Capabilities != ModelCapabilities.Chat ||
+            discovered.PricingClass != ModelPricingClass.Unknown ||
+            discovered.AllowanceType != ModelAllowanceType.Unknown;
+
+        if (hasDiscoveryMetadata)
+        {
+            target.SetClassification(
+                discovered.Capabilities,
+                discovered.PricingClass,
+                discovered.AllowanceType);
+            return;
+        }
+
+        var classification = classifier.Classify(provider, discovered.ModelId);
+        target.SetClassification(
+            classification.Capabilities,
+            classification.PricingClass,
+            classification.AllowanceType);
     }
 }
