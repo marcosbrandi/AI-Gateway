@@ -1,0 +1,115 @@
+using System.Net;
+using System.Net.Http.Headers;
+using AiGateway.Application.Execution;
+using AiGateway.Application.Health;
+using AiGateway.Application.Providers;
+using AiGateway.Application.Routing;
+
+namespace AiGateway.Infrastructure.Execution;
+
+public sealed class OpenAiCompatibleProviderExecutor(
+    IProviderRegistry registry,
+    IProviderCredentialStore credentials,
+    IHttpClientFactory httpClientFactory,
+    IProviderHealthTracker healthTracker)
+    : IProviderExecutor
+{
+    public async Task<ProviderExecutionResult> ExecuteAsync(
+        RouteDecision decision,
+        ProviderExecutionRequest request,
+        CancellationToken cancellationToken)
+    {
+        var provider = registry.Get(decision.Provider)
+            ?? throw new InvalidOperationException(
+                $"Provider '{decision.Provider}' was not found.");
+
+        if (!provider.Enabled)
+            throw new InvalidOperationException(
+                $"Provider '{provider.Id}' is disabled.");
+
+        if (provider.Protocol != Domain.Providers.ProviderProtocol.OpenAiCompatible)
+            throw new NotSupportedException(
+                $"Provider protocol '{provider.Protocol}' is not supported.");
+
+        if (provider.BaseUrl is null)
+            throw new InvalidOperationException(
+                $"Provider '{provider.Id}' has no base URL.");
+
+        var credential = await credentials.GetAsync(
+            provider.Id,
+            cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(credential))
+            throw new InvalidOperationException(
+                $"Credential for provider '{provider.Id}' is not configured.");
+
+        var path = provider.ChatCompletionsPath ?? "chat/completions";
+        using var message = new HttpRequestMessage(
+            HttpMethod.Post,
+            new Uri(provider.BaseUrl, path));
+
+        message.Content = new ByteArrayContent(request.Body.ToArray());
+        message.Content.Headers.ContentType = new MediaTypeHeaderValue(request.ContentType);
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
+
+        try
+        {
+            var client = httpClientFactory.CreateClient("provider-execution");
+            var response = await client.SendAsync(
+                message,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken);
+
+            if ((int)response.StatusCode is >= 200 and < 400)
+            {
+                await healthTracker.RecordSuccessAsync(
+                    provider.Id,
+                    cancellationToken);
+            }
+            else if (IsRetryable((int)response.StatusCode))
+            {
+                await healthTracker.RecordFailureAsync(
+                    provider.Id,
+                    $"HTTP {(int)response.StatusCode} from provider.",
+                    cancellationToken);
+            }
+
+            var headers = response.Headers
+                .Concat(response.Content.Headers)
+                .GroupBy(header => header.Key, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.SelectMany(header => header.Value),
+                    StringComparer.OrdinalIgnoreCase);
+
+            var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+
+            return new ProviderExecutionResult(
+                (int)response.StatusCode,
+                response.Content.Headers.ContentType?.ToString(),
+                stream,
+                headers);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            await healthTracker.RecordFailureAsync(
+                provider.Id,
+                "Provider request timed out.",
+                CancellationToken.None);
+
+            throw;
+        }
+        catch (HttpRequestException exception)
+        {
+            await healthTracker.RecordFailureAsync(
+                provider.Id,
+                exception.Message,
+                CancellationToken.None);
+
+            throw;
+        }
+    }
+
+    private static bool IsRetryable(int statusCode) =>
+        statusCode is 408 or 429 or >= 500;
+}
