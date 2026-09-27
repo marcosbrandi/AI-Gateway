@@ -1137,3 +1137,72 @@ It accepts optional capability and free-only requirements and exposes candidate 
 The next routing step is the AUTO router itself: resolve a requested alias/profile, rank eligible candidates using policy and runtime state, produce a `RouteDecision`, execute the selected provider/model, and apply retryable pre-output fallback.
 
 The public OpenAI-compatible Gateway endpoints are still not implemented at this stage.
+
+
+## 41. Research Update — 2026-09-27 — Clean APIs free tier revalidation
+
+A current review of the official Clean APIs site confirms that the previously seeded Clean APIs provider remains relevant to the Gateway architecture.
+
+### Current documented offer
+
+Clean APIs currently documents:
+
+- 5M tokens/month on the Free plan;
+- no card required for the Free plan;
+- access to all 33 models on the Free plan;
+- 60 requests/minute on the Free plan;
+- 100,000 tokens/minute on the Free plan;
+- OpenAI-compatible API;
+- streaming, tool calling and vision on the platform;
+- `GET /v1/models` for model discovery;
+- paid plans beginning at $3.50/month for 50M tokens.
+
+The official pricing page states that the monthly allowance covers both prompt and completion tokens and resets monthly. cite official Clean APIs pricing page
+
+### Model catalog observations
+
+The current official catalog includes models presented as:
+
+- `kimi-k3`;
+- `gemini-3.1-pro`;
+- `gpt-5.6-luna`;
+- multiple Claude Opus variants;
+- additional reasoning, coding, vision and tool-capable models.
+
+The social/post wording "Claude Opus" and "GPT-5.6" should therefore not be treated as exact model IDs. Runtime discovery remains authoritative for the actual catalog identifiers.
+
+### Free classification
+
+Clean APIs fits the Gateway's `recurring-free` economic category: the free allowance renews monthly, while usage beyond the allowance is billed against account balance if available. An empty balance returns HTTP 402 rather than silently creating a charge.
+
+This means the provider can remain an `auto` candidate for a free policy, but quota must remain first-class runtime state. The 5M monthly allowance is shared across the account rather than an independent unlimited free allocation per model.
+
+### Privacy and upstream dependency
+
+Clean APIs' current privacy policy says it does not store prompt/response content in its database and does not use prompts or outputs to train models. However, prompts are transmitted to the upstream provider serving the selected model, and that provider's own retention policy applies. Clean APIs also records usage metadata such as model, token counts, latency, HTTP status and API-key identity.
+
+Therefore the Gateway should classify Clean APIs as an intermediary/hosted-gateway provider and should not treat its own no-prompt-storage statement as equivalent to zero upstream data retention.
+
+### Architectural impact
+
+The existing seed entry is directionally correct:
+
+- category: `hosted-gateway`;
+- protocol: `openai-compatible`;
+- dynamic model discovery enabled;
+- `recurring-free` economic class;
+- `autoCandidate: true`;
+- paid fallback disabled.
+
+No provider-specific adapter is currently required for model discovery because the official documentation exposes an OpenAI-compatible `/v1/models` endpoint. The runtime catalog should still be authoritative over the seed snapshot.
+
+### Important routing implication
+
+Clean APIs is not itself evidence of cross-provider automatic fallback for a given request. Its terms describe the service as an intermediary that routes requests to third-party model providers, while model availability and behavior depend on the upstream provider. Our Gateway should therefore continue to treat Clean APIs as one provider candidate rather than assume that Clean APIs' internal routing eliminates the need for our own health/quota/fallback logic.
+
+### Sources
+
+Official Clean APIs pricing: https://www.cleanapis.com/pricing
+Official Clean APIs models: https://www.cleanapis.com/models
+Official Clean APIs privacy policy: https://www.cleanapis.com/privacy
+Official Clean APIs terms: https://www.cleanapis.com/terms
