@@ -97,7 +97,7 @@ app.MapGet("/internal/health/providers", async (
 
 app.MapGet("/internal/routing/eligibility", async (
     AiGateway.Application.Routing.IRoutingEligibilityService service,
-    ModelCapabilities? requiredCapabilities,
+    AiGateway.Domain.Models.ModelCapabilities? requiredCapabilities,
     bool freeOnly,
     CancellationToken cancellationToken) =>
 {
