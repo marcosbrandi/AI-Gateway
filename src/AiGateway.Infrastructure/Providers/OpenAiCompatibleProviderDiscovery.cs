@@ -35,11 +35,9 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
             provider.BaseUrl is null ||
             provider.DiscoveryMode != ProviderDiscoveryMode.OpenAiModelsEndpoint)
             return Array.Empty<DiscoveredModel>();
-
         var modelsPath = provider.ModelsPath ?? "models";
 
         using var client = _httpClientFactory.CreateClient("provider-discovery");
-        client.BaseAddress = provider.BaseUrl;
 
         var credential = await _credentials.GetAsync(provider.Id, cancellationToken);
         if (string.IsNullOrWhiteSpace(credential))
@@ -47,8 +45,9 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
 
         client.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credential);
-
-        using var response = await client.GetAsync(modelsPath, cancellationToken);
+        using var response = await client.GetAsync(
+            BuildEndpointUri(provider.BaseUrl, modelsPath),
+            cancellationToken);
         response.EnsureSuccessStatusCode();
 
         using var document = await JsonDocument.ParseAsync(
@@ -84,4 +83,7 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
 
         return models;
     }
+
+    private static Uri BuildEndpointUri(Uri baseUrl, string path) =>
+        new($"{baseUrl.AbsoluteUri.TrimEnd('/')}/{path.TrimStart('/')}");
 }
