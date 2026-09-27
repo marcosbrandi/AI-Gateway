@@ -11,7 +11,8 @@ public sealed class DiscoveredModel
         string? canonicalModelId = null,
         ModelCapabilities capabilities = ModelCapabilities.Chat,
         ModelPricingClass pricingClass = ModelPricingClass.Unknown,
-        ModelAllowanceType allowanceType = ModelAllowanceType.Unknown)
+        ModelAllowanceType allowanceType = ModelAllowanceType.Unknown,
+        bool hasDiscoveryMetadata = false)
     {
         if (string.IsNullOrWhiteSpace(providerId))
             throw new ArgumentException("Provider id is required.", nameof(providerId));
@@ -30,6 +31,7 @@ public sealed class DiscoveredModel
         Capabilities = capabilities;
         PricingClass = pricingClass;
         AllowanceType = allowanceType;
+        HasDiscoveryMetadata = hasDiscoveryMetadata;
     }
 
     public string ProviderId { get; private set; } = string.Empty;
@@ -41,6 +43,7 @@ public sealed class DiscoveredModel
     public ModelCapabilities Capabilities { get; private set; }
     public ModelPricingClass PricingClass { get; private set; }
     public ModelAllowanceType AllowanceType { get; private set; }
+    public bool HasDiscoveryMetadata { get; private set; }
 
     public void SetIdentity(string vendorId, string canonicalModelId)
     {
@@ -65,11 +68,14 @@ public sealed class DiscoveredModel
     public void SetClassification(
         ModelCapabilities capabilities,
         ModelPricingClass pricingClass,
-        ModelAllowanceType allowanceType)
+        ModelAllowanceType allowanceType,
+        bool? hasDiscoveryMetadata = null)
     {
         Capabilities = capabilities;
         PricingClass = pricingClass;
         AllowanceType = allowanceType;
+        if (hasDiscoveryMetadata.HasValue)
+            HasDiscoveryMetadata = hasDiscoveryMetadata.Value;
     }
 }
 
