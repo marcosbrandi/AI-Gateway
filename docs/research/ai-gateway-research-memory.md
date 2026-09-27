@@ -1206,3 +1206,42 @@ Official Clean APIs pricing: https://www.cleanapis.com/pricing
 Official Clean APIs models: https://www.cleanapis.com/models
 Official Clean APIs privacy policy: https://www.cleanapis.com/privacy
 Official Clean APIs terms: https://www.cleanapis.com/terms
+
+## 42. Bootstrap Provider Catalog Reconciliation — 2026-09-27
+
+The bootstrap catalog was expanded to preserve the provider/upstream inventory already identified in this research history.
+
+The seed now contains 24 entries:
+- 12 previously established seed providers;
+- 12 additional researched upstream/gateway candidates.
+
+The additional candidates are:
+- Experiential Labs
+- CodeCraft API
+- Token Harbor
+- Kira AI
+- OrcaRouter
+- APInex
+- Cheaper Inference
+- TokenForge
+- Phoenix Grove API
+- Pollinations
+- Runtime / Bad Theory Labs
+- Yingsuan
+
+### Seed policy
+
+Research inventory and runtime eligibility remain separate.
+
+For candidates whose current API base URL, discovery contract, terms, or free capacity are not sufficiently verified:
+- the provider is seeded disabled;
+- discovery remains disabled;
+- no endpoint is invented;
+- autoCandidate is false;
+- runtime credentials remain optional configuration rather than seed secrets.
+
+Pollinations and Runtime have documented endpoints in the research record, but remain disabled for AUTO pending current policy/runtime verification.
+
+This makes tools/seed/providers.json a complete bootstrap inventory of the providers/upstreams already identified by this project, while preserving the rule that seed data does not imply runtime eligibility.
+
+Model IDs are still intentionally not hard-coded as the authoritative catalog. Dynamic discovery remains responsible for the runtime model inventory, and model-specific capabilities/economics must override provider-level defaults when the upstream exposes them.
