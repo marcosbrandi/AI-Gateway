@@ -55,30 +55,15 @@ public sealed class AutoExecutionService(
             catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
                 excludedProviders.Add(route.Provider);
-
-                if (lastRetryableResult is not null)
-                    await lastRetryableResult.DisposeAsync();
-
-                lastRetryableResult = null;
-
-                if (!HasRetryableException())
-                    throw;
             }
             catch (Exception exception) when (
                 ProviderHealthPolicy.IsRetryableException(exception) &&
                 !cancellationToken.IsCancellationRequested)
             {
                 excludedProviders.Add(route.Provider);
-
-                if (lastRetryableResult is not null)
-                    await lastRetryableResult.DisposeAsync();
-
-                lastRetryableResult = null;
             }
         }
     }
-
-    private static bool HasRetryableException() => true;
 }
 
 internal static class ProviderExecutionResultExtensions
