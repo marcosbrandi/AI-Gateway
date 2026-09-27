@@ -123,7 +123,8 @@ public sealed class ModelCatalogSynchronizer(
             target.SetClassification(
                 discovered.Capabilities,
                 discovered.PricingClass,
-                discovered.AllowanceType);
+                discovered.AllowanceType,
+                true);
             return;
         }
 
