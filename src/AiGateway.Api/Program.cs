@@ -95,6 +95,31 @@ app.MapGet("/internal/health/providers", async (
     }));
 });
 
+app.MapGet("/internal/routing/eligibility", async (
+    AiGateway.Application.Routing.IRoutingEligibilityService service,
+    ModelCapabilities? requiredCapabilities,
+    bool freeOnly,
+    CancellationToken cancellationToken) =>
+{
+    var requirements = new AiGateway.Application.Routing.RoutingRequirements(
+        requiredCapabilities ?? AiGateway.Domain.Models.ModelCapabilities.Chat,
+        freeOnly);
+
+    var evaluations = await service.EvaluateAsync(requirements, cancellationToken);
+
+    return Results.Ok(evaluations.Select(item => new
+    {
+        item.Candidate.ProviderId,
+        item.Candidate.Provider.Name,
+        item.Candidate.Model.ModelId,
+        item.Candidate.Model.VendorId,
+        item.Candidate.Model.CanonicalModelId,
+        item.Status,
+        item.Reason,
+        item.IsEligible
+    }));
+});
+
 app.MapGet("/internal/quota", async (
     string providerId,
     string? modelId,
