@@ -40,6 +40,44 @@ public sealed class AutoExecutionServiceTests
     }
 
     [Fact]
+    public async Task ExhaustedFreeCandidate_AllowsConfiguredPaidFallback()
+    {
+        var freeProvider = CreateProvider("free");
+        var paidProvider = CreateProvider("paid");
+        paidProvider.ConfigureInitialPolicy(
+            enabled: true,
+            autoCandidate: true,
+            allowPaidFallback: true);
+
+        var freeModel = CreateModel(freeProvider.Id, "free-model");
+        var paidModel = CreateModel(
+            paidProvider.Id,
+            "paid-model",
+            ModelPricingClass.Paid,
+            ModelAllowanceType.None);
+
+        var router = new AutoRouter(new StubEligibilityService(
+            Evaluation(freeModel, freeProvider),
+            Evaluation(paidModel, paidProvider)));
+
+        var executor = new StubExecutor(
+            new ExecutionStep("free", 503),
+            new ExecutionStep("paid", 200));
+
+        var service = new AutoExecutionService(router, executor);
+
+        await using var result = await service.ExecuteAsync(
+            new AutoRoutingRequest("auto"),
+            new ProviderExecutionRequest("{}".ToUtf8Bytes()),
+            CancellationToken.None);
+
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal(
+            new[] { "free", "paid" },
+            executor.Calls);
+    }
+
+    [Fact]
     public async Task ClientError_DoesNotFallback()
     {
         var firstProvider = CreateProvider("first");
