@@ -41,6 +41,14 @@ Health / quota state
 Routing candidates
 ```
 
+## Model-level discovery metadata
+
+For OpenAI-compatible `/models` responses, the Gateway treats model-level capability metadata as authoritative when present. Supported capability signals include `reasoning`, `coding`, `vision`, `tools`/`tool_calling`, `streaming`, JSON/structured output, and embeddings. Vision is also derived from `architecture.input_modalities` when it contains `image`.
+
+If no model-level metadata is exposed, the provider classifier remains the fallback. Published pricing fields are deliberately not converted into `Paid` economics during discovery; pricing and allowance remain separate provider/account routing signals.
+
+This distinction keeps the catalog faithful to the upstream model metadata without confusing a model's published price with the access economics of a particular provider account.
+
 ## Core rule
 
 > **Known providers are bootstrap data; models are discovered dynamically.**
