@@ -131,19 +131,10 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
                 }
             }
 
-            var pricingClass = ModelPricingClass.Unknown;
-            var allowanceType = ModelAllowanceType.Unknown;
-
-            if (model.TryGetProperty("pricing", out var pricing) &&
-                pricing.ValueKind == JsonValueKind.Object)
-            {
-                pricingClass = ModelPricingClass.Paid;
-            }
-
             return new ModelDiscoveryMetadata(
                 capabilities,
-                pricingClass,
-                allowanceType,
+                ModelPricingClass.Unknown,
+                ModelAllowanceType.Unknown,
                 hasCapabilityMetadata);
         }
     }
