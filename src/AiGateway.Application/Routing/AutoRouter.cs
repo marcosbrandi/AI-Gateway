@@ -1,0 +1,74 @@
+using AiGateway.Domain.Models;
+
+namespace AiGateway.Application.Routing;
+
+public sealed class AutoRouter(
+    IRoutingEligibilityService eligibilityService)
+    : IAutoRouter
+{
+    public async Task<RouteDecision> RouteAsync(
+        AutoRoutingRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.RequestedModel))
+            throw new ArgumentException("Requested model is required.", nameof(request));
+
+        var evaluations = await eligibilityService.EvaluateAsync(
+            new RoutingRequirements(request.RequiredCapabilities, request.FreeOnly),
+            cancellationToken);
+
+        var candidates = evaluations
+            .Where(evaluation => evaluation.IsEligible)
+            .Where(evaluation => evaluation.Candidate.Provider.AutoCandidate)
+            .ToArray();
+
+        if (candidates.Length == 0)
+            throw new InvalidOperationException("No eligible AUTO routing candidate is available.");
+
+        var freeCandidates = candidates
+            .Where(candidate => candidate.Candidate.Model.PricingClass == ModelPricingClass.Free)
+            .ToArray();
+
+        var selectedPool = freeCandidates.Length > 0
+            ? freeCandidates
+            : candidates.Where(candidate => candidate.Candidate.Provider.AllowPaidFallback).ToArray();
+
+        if (selectedPool.Length == 0)
+            throw new InvalidOperationException("No eligible AUTO fallback candidate is available.");
+
+        var selected = selectedPool
+            .OrderBy(candidate => AllowanceRank(candidate.Candidate.Model.AllowanceType))
+            .ThenBy(candidate => PricingRank(candidate.Candidate.Model.PricingClass))
+            .ThenBy(candidate => candidate.Candidate.Provider.Id, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(candidate => candidate.Candidate.Model.ModelId, StringComparer.OrdinalIgnoreCase)
+            .First()
+            .Candidate;
+
+        return new RouteDecision(
+            request.RequestedModel,
+            selected.Provider.Id,
+            selected.Model.ModelId,
+            request.RoutingProfile,
+            FallbackUsed: false);
+    }
+
+    private static int PricingRank(ModelPricingClass pricingClass) =>
+        pricingClass switch
+        {
+            ModelPricingClass.Free => 0,
+            ModelPricingClass.Cheap => 1,
+            ModelPricingClass.Paid => 2,
+            _ => 3
+        };
+
+    private static int AllowanceRank(ModelAllowanceType allowanceType) =>
+        allowanceType switch
+        {
+            ModelAllowanceType.Recurring => 0,
+            ModelAllowanceType.OneTime => 1,
+            ModelAllowanceType.Trial => 2,
+            ModelAllowanceType.Promotional => 3,
+            ModelAllowanceType.None => 4,
+            _ => 5
+        };
+}
