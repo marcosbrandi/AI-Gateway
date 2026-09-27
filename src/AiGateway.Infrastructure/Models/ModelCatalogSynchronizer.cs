@@ -116,10 +116,7 @@ public sealed class ModelCatalogSynchronizer(
         Provider provider,
         DiscoveredModel discovered)
     {
-        var hasDiscoveryMetadata =
-            discovered.Capabilities != ModelCapabilities.Chat ||
-            discovered.PricingClass != ModelPricingClass.Unknown ||
-            discovered.AllowanceType != ModelAllowanceType.Unknown;
+        var hasDiscoveryMetadata = discovered.HasDiscoveryMetadata;
 
         if (hasDiscoveryMetadata)
         {
