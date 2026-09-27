@@ -1071,3 +1071,69 @@ The current foundation includes:
 - unit tests for health state transitions and policy behavior
 
 The health foundation is intentionally not yet the final AUTO-router implementation. Routing eligibility remains the next integration boundary.
+
+
+## 40. Architecture Update — 2026-09-26 — Routing Eligibility Foundation
+
+The Gateway now has an explicit runtime routing-eligibility stage between model discovery/runtime state and the future AUTO router.
+
+### Candidate evaluation
+
+Eligibility is evaluated independently across:
+
+- provider enabled state;
+- provider credential readiness;
+- provider health eligibility;
+- model discovery availability;
+- required capabilities;
+- free-only policy;
+- observed quota exhaustion.
+
+The resulting statuses are:
+
+```text
+Eligible
+MissingCredential
+QuotaExhausted
+Unhealthy
+Retired
+CapabilityMismatch
+PolicyBlocked
+ProviderDisabled
+```
+
+The eligibility layer intentionally does **not** select a winner. It produces the candidate state consumed by the future AUTO routing stage.
+
+### Runtime sequence
+
+The architecture is now:
+
+```text
+Provider / Model identity
+        ↓
+Quota / Rate Limits
+        ↓
+Health / Retirement
+        ↓
+Routing Eligibility
+        ↓
+AUTO Router
+        ↓
+Gateway execution
+```
+
+### Diagnostic surface
+
+An internal diagnostic endpoint is available at:
+
+```text
+GET /internal/routing/eligibility
+```
+
+It accepts optional capability and free-only requirements and exposes candidate eligibility without exposing provider credentials.
+
+### Implementation boundary
+
+The next routing step is the AUTO router itself: resolve a requested alias/profile, rank eligible candidates using policy and runtime state, produce a `RouteDecision`, execute the selected provider/model, and apply retryable pre-output fallback.
+
+The public OpenAI-compatible Gateway endpoints are still not implemented at this stage.
