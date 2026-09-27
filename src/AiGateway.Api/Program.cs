@@ -1,5 +1,7 @@
 using AiGateway.Application.Providers;
 using AiGateway.Application.Quota;
+using AiGateway.Application.Health;
+using AiGateway.Infrastructure.Health;
 using AiGateway.Infrastructure.Models;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Providers;
@@ -21,6 +23,7 @@ builder.Services.AddModelCatalog();
 builder.Services.AddModelDiscovery(builder.Configuration);
 builder.Services.AddProviderReadiness();
 builder.Services.AddQuotaTracking();
+builder.Services.AddProviderHealth();
 
 var app = builder.Build();
 
@@ -71,6 +74,23 @@ app.MapGet("/internal/providers/readiness", async (
 {
     var results = await readiness.GetAllAsync(cancellationToken);
     return Results.Ok(results);
+});
+
+app.MapGet("/internal/health/providers", async (
+    IProviderHealthTracker tracker,
+    CancellationToken cancellationToken) =>
+{
+    var health = await tracker.GetAllAsync(cancellationToken);
+    return Results.Ok(health.Select(item => new
+    {
+        item.ProviderId,
+        item.Status,
+        item.ConsecutiveFailures,
+        item.LastFailureAt,
+        item.LastSuccessAt,
+        item.CooldownUntil,
+        item.LastError
+    }));
 });
 
 app.MapGet("/internal/quota", async (
