@@ -415,6 +415,378 @@
       ],
       "source": "https://runware.ai/docs/platform/openai",
       "notes": "OpenAI-compatible LLM inference is verified. Current Runware documentation uses a native modelSearch API for catalog discovery rather than documenting GET /v1/models; discovery remains disabled until a dedicated Runware discovery adapter is implemented and verified. New-user credits are promotional, not recurring free capacity."
+    },
+    {
+      "id": "experiential-labs",
+      "name": "Experiential Labs",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "EXPERIENTIAL_LABS_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "free-or-paid",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate. Hosted catalog and provider waterfall/fallback were observed. Current API base URL and runtime contract are not verified; disabled until verified."
+    },
+    {
+      "id": "codecraft",
+      "name": "CodeCraft API",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "CODECRAFT_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "free-or-paid",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate. OpenAI-compatible upstream with a small dynamic catalog was observed. Endpoint and current commercial terms require verification."
+    },
+    {
+      "id": "token-harbor",
+      "name": "Token Harbor",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "TOKEN_HARBOR_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "free-or-paid",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate. Hosted unified gateway with free routes and failover was reported. Current endpoint and terms are not verified."
+    },
+    {
+      "id": "kira-ai",
+      "name": "Kira AI",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "KIRA_AI_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "free-or-paid",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate. Hosted OpenAI-compatible provider/gateway with dynamic catalog was observed. Current API contract requires verification."
+    },
+    {
+      "id": "orcarouter",
+      "name": "OrcaRouter",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "ORCAROUTER_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "free-or-paid",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate. Hosted multi-provider router with adaptive routing and a free route was observed. Current endpoint and terms require verification."
+    },
+    {
+      "id": "apninex",
+      "name": "APInex",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "APNINEX_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "free-or-paid",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate. Small hosted multi-provider gateway with free and low-cost routes. Current API endpoint requires verification."
+    },
+    {
+      "id": "cheaper-inference",
+      "name": "Cheaper Inference",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "CHEAPER_INFERENCE_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "paid-or-cheap",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate. Low-cost marketplace/gateway with price-aware routing and fallback. Primarily cheap rather than free; endpoint requires verification."
+    },
+    {
+      "id": "tokenforge",
+      "name": "TokenForge",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "TOKENFORGE_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "paid-or-credit",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate. Low-cost/credit gateway observed with multiple model families. Current endpoint requires verification."
+    },
+    {
+      "id": "phoenix-grove",
+      "name": "Phoenix Grove API",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "PHOENIX_GROVE_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "paid-or-cheap",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate. Hosted OpenAI-compatible API with model discovery, tools and image input was observed. Current endpoint requires verification."
+    },
+    {
+      "id": "pollinations",
+      "name": "Pollinations",
+      "category": "hosted",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://text.pollinations.ai",
+      "modelsPath": "models",
+      "chatCompletionsPath": "openai",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": false,
+        "credentialName": null
+      },
+      "discovery": {
+        "enabled": true,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": true,
+        "economicClass": "free",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Researched free hosted source. OpenAI-compatible text endpoint and model catalog were observed. Runtime availability and acceptable-use policy must be revalidated before enabling AUTO."
+    },
+    {
+      "id": "runtime",
+      "name": "Runtime / Bad Theory Labs",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://api.rntm.sh/v1",
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": "responses",
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "RUNTIME_API_KEY"
+      },
+      "discovery": {
+        "enabled": true,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "paid-or-promotional",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Official research verification confirms hosted multi-vendor routing, capability/health/cost/latency routing and pre-output fallback. Sustainable free tier is not established; keep out of free AUTO until policy verifies usable $0 routes."
+    },
+    {
+      "id": "yingsuan",
+      "name": "Yingsuan",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "YINGSUAN_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "free-or-paid",
+        "allowPaidFallback": true
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "tools"
+      ],
+      "notes": "Research candidate mentioned as a hosted OpenAI-compatible routing source. Current public endpoint and terms require verification."
     }
   ]
 }
