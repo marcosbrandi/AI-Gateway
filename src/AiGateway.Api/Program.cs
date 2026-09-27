@@ -1,5 +1,7 @@
 using AiGateway.Application.Providers;
 using AiGateway.Application.Execution;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using AiGateway.Application.Quota;
 using AiGateway.Infrastructure.Routing;
 using AiGateway.Infrastructure.Execution;
@@ -160,17 +162,38 @@ app.MapPost("/internal/routing/execute", async (
     IProviderExecutor executor,
     CancellationToken cancellationToken) =>
 {
-    using var memory = new MemoryStream();
-    await httpRequest.Body.CopyToAsync(memory, cancellationToken);
+    using var document = await JsonDocument.ParseAsync(
+        httpRequest.Body,
+        cancellationToken: cancellationToken);
+
+    if (!document.RootElement.TryGetProperty("model", out var modelElement) ||
+        modelElement.ValueKind != JsonValueKind.String ||
+        string.IsNullOrWhiteSpace(modelElement.GetString()))
+    {
+        return Results.BadRequest(new { error = "model is required" });
+    }
+
+    var requestedModel = modelElement.GetString()!;
+    if (!requestedModel.StartsWith("auto", StringComparison.OrdinalIgnoreCase))
+        return Results.BadRequest(new { error = "This internal endpoint currently supports only AUTO models." });
 
     var route = await router.RouteAsync(
-        new AiGateway.Application.Routing.AutoRoutingRequest("auto"),
+        new AiGateway.Application.Routing.AutoRoutingRequest(
+            requestedModel,
+            RoutingProfile: requestedModel),
         cancellationToken);
+
+    var node = JsonNode.Parse(document.RootElement.GetRawText())
+        ?? throw new InvalidOperationException("Request body could not be parsed.");
+
+    node["model"] = route.ActualModel;
+
+    var body = JsonSerializer.SerializeToUtf8Bytes(node);
 
     await using var result = await executor.ExecuteAsync(
         route,
         new ProviderExecutionRequest(
-            memory.ToArray(),
+            body,
             httpRequest.ContentType ?? "application/json"),
         cancellationToken);
 
@@ -185,6 +208,8 @@ app.MapPost("/internal/routing/execute", async (
     await result.Content.CopyToAsync(
         httpRequest.HttpContext.Response.Body,
         cancellationToken);
+
+    return Results.Empty;
 });
 
 app.Run();
