@@ -12,6 +12,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     public DbSet<Provider> Providers => Set<Provider>();
     public DbSet<DiscoveredModel> DiscoveredModels => Set<DiscoveredModel>();
     public DbSet<QuotaObservation> QuotaObservations => Set<QuotaObservation>();
+    public DbSet<ProviderHealth> ProviderHealth => Set<ProviderHealth>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
