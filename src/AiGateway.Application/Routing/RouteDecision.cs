@@ -13,4 +13,7 @@ public sealed record AutoRoutingRequest(
     string RequestedModel,
     ModelCapabilities RequiredCapabilities = ModelCapabilities.Chat,
     bool FreeOnly = false,
-    string? RoutingProfile = null);
+    string? RoutingProfile = null,
+    IReadOnlySet<string>? ExcludedProviders = null);
+
+public sealed class NoRouteAvailableException(string message) : InvalidOperationException(message);
