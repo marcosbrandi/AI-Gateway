@@ -157,3 +157,24 @@ The router produces a `RouteDecision` containing the requested logical model, se
 This is intentionally only the **selection** stage. Provider execution, streaming-aware fallback and latency/performance scoring remain separate integration boundaries.
 
 A provider can therefore be enabled for explicit use without becoming an AUTO candidate. Conversely, `autoCandidate=true` is only a policy declaration; runtime eligibility, credentials, health, model discovery and quota still have to pass before selection.
+
+## Provider execution foundation
+
+Provider execution is now separated from route selection through `IProviderExecutor`.
+
+Execution responsibilities:
+
+- resolve the selected provider from the registry;
+- resolve its credential from the configured credential store;
+- compose the provider endpoint without losing a `/v1` or other base-path prefix;
+- send OpenAI-compatible chat-completions requests with `ResponseHeadersRead`;
+- preserve the provider response stream instead of buffering it;
+- record successful responses and retryable HTTP failures in provider health.
+
+The current internal execution endpoint is:
+
+`POST /internal/routing/execute`
+
+It accepts an OpenAI-compatible JSON body with an `auto...` model, resolves the route, replaces the logical model with the selected provider model, and proxies the response.
+
+This endpoint is deliberately internal. Authentication, public API compatibility, explicit-model routing, retry/fallback orchestration, quota observation and production request limits remain separate work items.
