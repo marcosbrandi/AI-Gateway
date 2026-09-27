@@ -14,6 +14,18 @@ public sealed class ProviderHealthTests
     }
 
     [Fact]
+    public void Second_failure_marks_provider_unhealthy()
+    {
+        var health = new ProviderHealth("groq");
+        var now = DateTimeOffset.UtcNow;
+
+        health.RecordFailure(now, "timeout", 3, TimeSpan.FromMinutes(15));
+        health.RecordFailure(now.AddSeconds(1), "timeout", 3, TimeSpan.FromMinutes(15));
+
+        Assert.Equal(ProviderHealthStatus.Unhealthy, health.Status);
+    }
+
+    [Fact]
     public void Three_failures_retire_provider()
     {
         var health = new ProviderHealth("groq");
