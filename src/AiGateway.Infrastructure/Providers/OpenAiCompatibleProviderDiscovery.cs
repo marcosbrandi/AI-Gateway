@@ -68,7 +68,9 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
                 continue;
 
             var modelId = idElement.GetString()!;
-            var metadata = OpenAiModelMetadataParser.Parse(model);
+            var metadata = string.Equals(provider.Id, "opencode-zen", StringComparison.OrdinalIgnoreCase)
+                ? OpenCodeZenModelMetadataParser.Parse(modelId)
+                : OpenAiModelMetadataParser.Parse(model);
 
             models.Add(new DiscoveredModel(
                 provider.Id,
