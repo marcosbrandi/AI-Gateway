@@ -24,12 +24,41 @@ $text = $text.Trim()
 $modelMatch = [regex]::Match($text, '(?<models>\d+) AI models')
 $providerMatch = [regex]::Match($text, '(?<providers>\d+) Providers')
 
+# FreeLLM currently renders a paged catalog rather than exposing a documented
+# machine-readable feed. Capture the visible model/provider/free-status tuples
+# as a semantic signal so scheduled scans can detect catalog changes beyond a
+# whole-page hash change.
+$candidatePattern = '(?<model>[A-Za-z0-9][A-Za-z0-9._:/-]*) Open (?<provider>[A-Za-z0-9][A-Za-z0-9 .&-]+) Operational FREE(?<details>[^W]{0,500})'
+$candidateMatches = [regex]::Matches($text, $candidatePattern)
+
+$candidates = @(
+    $candidateMatches |
+        ForEach-Object {
+            [ordered]@{
+                model = $_.Groups["model"].Value
+                provider = $_.Groups["provider"].Value.Trim()
+                details = $_.Groups["details"].Value.Trim()
+            }
+        } |
+        Sort-Object model, provider
+)
+
+$candidateJson = $candidates | ConvertTo-Json -Compress -Depth 5
+$candidateSha256 = [Convert]::ToHexString(
+    [Security.Cryptography.SHA256]::HashData(
+        [Text.Encoding]::UTF8.GetBytes($candidateJson)
+    )
+).ToLowerInvariant()
+
 $scan = [ordered]@{
     source = $Url
     scannedAt = [DateTimeOffset]::UtcNow.ToString("o")
     contentSha256 = $sha256
+    catalogSignalSha256 = $candidateSha256
     modelCount = if ($modelMatch.Success) { [int]$modelMatch.Groups["models"].Value } else { $null }
     providerCount = if ($providerMatch.Success) { [int]$providerMatch.Groups["providers"].Value } else { $null }
+    visibleCandidateCount = $candidates.Count
+    candidates = $candidates
     sourceStatus = $response.StatusCode
 }
 
