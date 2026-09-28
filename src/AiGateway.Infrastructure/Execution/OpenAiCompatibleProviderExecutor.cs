@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Health;
 using AiGateway.Application.Providers;
@@ -20,39 +22,29 @@ public sealed class OpenAiCompatibleProviderExecutor(
         CancellationToken cancellationToken)
     {
         var provider = registry.Get(decision.Provider)
-            ?? throw new InvalidOperationException(
-                $"Provider '{decision.Provider}' was not found.");
+            ?? throw new InvalidOperationException($"Provider '{decision.Provider}' was not found.");
 
         if (!provider.Enabled)
-            throw new InvalidOperationException(
-                $"Provider '{provider.Id}' is disabled.");
+            throw new InvalidOperationException($"Provider '{provider.Id}' is disabled.");
 
         if (provider.Protocol != Domain.Providers.ProviderProtocol.OpenAiCompatible)
-            throw new NotSupportedException(
-                $"Provider protocol '{provider.Protocol}' is not supported.");
+            throw new NotSupportedException($"Provider protocol '{provider.Protocol}' is not supported.");
 
         if (provider.BaseUrl is null)
-            throw new InvalidOperationException(
-                $"Provider '{provider.Id}' has no base URL.");
+            throw new InvalidOperationException($"Provider '{provider.Id}' has no base URL.");
 
-        var credential = await credentials.GetAsync(
-            provider.Id,
-            cancellationToken);
+        var credential = await credentials.GetAsync(provider.Id, cancellationToken);
 
         if (string.IsNullOrWhiteSpace(credential))
-            throw new InvalidOperationException(
-                $"Credential for provider '{provider.Id}' is not configured.");
+            throw new InvalidOperationException($"Credential for provider '{provider.Id}' is not configured.");
 
         var path = provider.ChatCompletionsPath ?? "chat/completions";
         var endpoint = new Uri(
             $"{provider.BaseUrl.AbsoluteUri.TrimEnd('/')}/{path.TrimStart('/')}",
             UriKind.Absolute);
 
-        using var message = new HttpRequestMessage(
-            HttpMethod.Post,
-            endpoint);
-
-        message.Content = new ByteArrayContent(request.Body.ToArray());
+        using var message = new HttpRequestMessage(HttpMethod.Post, endpoint);
+        message.Content = new ByteArrayContent(BuildRequestBody(request.Body, decision.ActualModel));
         message.Content.Headers.ContentType = new MediaTypeHeaderValue(request.ContentType);
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
 
@@ -66,9 +58,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
 
             if ((int)response.StatusCode is >= 200 and < 400)
             {
-                await healthTracker.RecordSuccessAsync(
-                    provider.Id,
-                    cancellationToken);
+                await healthTracker.RecordSuccessAsync(provider.Id, cancellationToken);
             }
             else if (IsRetryable((int)response.StatusCode))
             {
@@ -100,7 +90,6 @@ public sealed class OpenAiCompatibleProviderExecutor(
                 provider.Id,
                 "Provider request timed out.",
                 CancellationToken.None);
-
             throw;
         }
         catch (HttpRequestException exception)
@@ -109,9 +98,28 @@ public sealed class OpenAiCompatibleProviderExecutor(
                 provider.Id,
                 exception.Message,
                 CancellationToken.None);
-
             throw;
         }
+    }
+
+    private static byte[] BuildRequestBody(
+        ReadOnlyMemory<byte> body,
+        string actualModel)
+    {
+        try
+        {
+            var node = JsonNode.Parse(body.Span);
+            if (node is JsonObject requestObject)
+            {
+                requestObject["model"] = actualModel;
+                return JsonSerializer.SerializeToUtf8Bytes(requestObject);
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return body.ToArray();
     }
 
     private static bool IsRetryable(int statusCode) =>
