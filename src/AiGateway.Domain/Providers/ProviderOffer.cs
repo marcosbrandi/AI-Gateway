@@ -1,0 +1,123 @@
+using AiGateway.Domain.Models;
+
+namespace AiGateway.Domain.Providers;
+
+/// <summary>
+/// Represents a concrete runtime offer for a provider-hosted model or service.
+/// An offer may come from a distributed network peer and can therefore have
+/// economics and health that differ from the provider itself.
+/// </summary>
+public sealed class ProviderOffer
+{
+    private ProviderOffer() { }
+
+    public ProviderOffer(
+        string providerId,
+        string modelId,
+        string? peerId = null,
+        string? networkId = null,
+        ModelPricingClass pricingClass = ModelPricingClass.Unknown,
+        ModelAllowanceType allowanceType = ModelAllowanceType.Unknown,
+        decimal? price = null,
+        string? priceCurrency = null,
+        string? priceUnit = null,
+        int? trustScore = null)
+    {
+        if (string.IsNullOrWhiteSpace(providerId))
+            throw new ArgumentException("Provider id is required.", nameof(providerId));
+
+        if (string.IsNullOrWhiteSpace(modelId))
+            throw new ArgumentException("Model id is required.", nameof(modelId));
+
+        if (price is < 0)
+            throw new ArgumentOutOfRangeException(nameof(price), "Price cannot be negative.");
+
+        ValidateTrustScore(trustScore);
+
+        ProviderId = providerId.Trim();
+        ModelId = modelId.Trim();
+        PeerId = Normalize(peerId);
+        NetworkId = Normalize(networkId);
+        PricingClass = pricingClass;
+        AllowanceType = allowanceType;
+        Price = price;
+        PriceCurrency = Normalize(priceCurrency);
+        PriceUnit = Normalize(priceUnit);
+        TrustScore = trustScore;
+        DiscoveredAt = DateTimeOffset.UtcNow;
+        LastObservedAt = DiscoveredAt;
+        State = ProviderOfferState.Available;
+    }
+
+    public string ProviderId { get; }
+    public string ModelId { get; }
+    public string? PeerId { get; private set; }
+    public string? NetworkId { get; private set; }
+    public ModelPricingClass PricingClass { get; private set; }
+    public ModelAllowanceType AllowanceType { get; private set; }
+    public decimal? Price { get; private set; }
+    public string? PriceCurrency { get; private set; }
+    public string? PriceUnit { get; private set; }
+    public int? TrustScore { get; private set; }
+    public DateTimeOffset DiscoveredAt { get; }
+    public DateTimeOffset LastObservedAt { get; private set; }
+    public ProviderOfferState State { get; private set; }
+
+    public bool IsFree =>
+        PricingClass == ModelPricingClass.Free &&
+        Price is null or 0;
+
+    public void UpdateEconomics(
+        ModelPricingClass pricingClass,
+        ModelAllowanceType allowanceType,
+        decimal? price,
+        string? priceCurrency,
+        string? priceUnit)
+    {
+        if (price is < 0)
+            throw new ArgumentOutOfRangeException(nameof(price), "Price cannot be negative.");
+
+        PricingClass = pricingClass;
+        AllowanceType = allowanceType;
+        Price = price;
+        PriceCurrency = Normalize(priceCurrency);
+        PriceUnit = Normalize(priceUnit);
+        Touch();
+    }
+
+    public void UpdateTrustScore(int? trustScore)
+    {
+        ValidateTrustScore(trustScore);
+        TrustScore = trustScore;
+        Touch();
+    }
+
+    public void MarkAvailable()
+    {
+        State = ProviderOfferState.Available;
+        Touch();
+    }
+
+    public void MarkUnavailable()
+    {
+        State = ProviderOfferState.Unavailable;
+        Touch();
+    }
+
+    private void Touch() => LastObservedAt = DateTimeOffset.UtcNow;
+
+    private static string? Normalize(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static void ValidateTrustScore(int? trustScore)
+    {
+        if (trustScore is < 0 or > 100)
+            throw new ArgumentOutOfRangeException(nameof(trustScore), "Trust score must be between 0 and 100.");
+    }
+}
+
+public enum ProviderOfferState
+{
+    Available,
+    Unavailable
+}
