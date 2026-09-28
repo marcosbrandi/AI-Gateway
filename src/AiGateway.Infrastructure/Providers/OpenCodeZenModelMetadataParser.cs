@@ -23,9 +23,7 @@ public static class OpenCodeZenModelMetadataParser
         {
             return new OpenAiModelDiscoveryMetadata(
                 ModelCapabilities.Chat |
-                ModelCapabilities.Coding |
-                ModelCapabilities.Streaming |
-                ModelCapabilities.ToolCalling,
+                ModelCapabilities.Coding,
                 ModelPricingClass.Free,
                 ModelAllowanceType.Promotional,
                 true);
