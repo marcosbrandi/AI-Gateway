@@ -28,11 +28,15 @@ jobs:
           $current = Get-Content artifacts/freellm-scan.json -Raw | ConvertFrom-Json
           $previousPath = "tools/research/freellm-latest.json"
           $changed = $true
+          $semanticChanged = $true
 
           if (Test-Path $previousPath) {
             $previous = Get-Content $previousPath -Raw | ConvertFrom-Json
             $changed = $current.contentSha256 -ne $previous.contentSha256
+            $semanticChanged = $current.catalogSignalSha256 -ne $previous.catalogSignalSha256
           }
+
+          "semantic_changed=$semanticChanged" >> $env:GITHUB_OUTPUT
 
           "changed=$changed" >> $env:GITHUB_OUTPUT
           Copy-Item artifacts/freellm-scan.json $previousPath -Force
