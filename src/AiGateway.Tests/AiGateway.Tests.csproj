@@ -21,5 +21,6 @@
   <ItemGroup>
     <ProjectReference Include="..\AiGateway.Application\AiGateway.Application.csproj" />
     <ProjectReference Include="..\AiGateway.Domain\AiGateway.Domain.csproj" />
+    <ProjectReference Include="..\AiGateway.Infrastructure\AiGateway.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
