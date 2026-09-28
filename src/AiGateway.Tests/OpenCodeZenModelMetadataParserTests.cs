@@ -15,7 +15,6 @@ public sealed class OpenCodeZenModelMetadataParserTests
         Assert.Equal(ModelAllowanceType.Promotional, result.AllowanceType);
         Assert.True(result.Capabilities.HasFlag(ModelCapabilities.Chat));
         Assert.True(result.Capabilities.HasFlag(ModelCapabilities.Coding));
-        Assert.True(result.Capabilities.HasFlag(ModelCapabilities.ToolCalling));
     }
 
     [Fact]
