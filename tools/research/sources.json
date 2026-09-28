@@ -1,0 +1,27 @@
+{
+  "$schema": "../schemas/research-source.schema.json",
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "freellm",
+      "name": "FreeLLM",
+      "url": "https://freellm.sh/",
+      "type": "free-model-catalog",
+      "purpose": "Discover currently operational free or promotional LLM access methods, providers, models, quotas and access requirements.",
+      "scanUrl": "https://freellm.sh/",
+      "finderUrl": "https://freellm.sh/finder",
+      "frequency": "weekly",
+      "authority": "discovery-only",
+      "verificationPolicy": [
+        "Use FreeLLM to discover candidates, not as the final authority for provider contracts, pricing, quota or terms.",
+        "Verify API endpoint, authentication, model availability, coding capability and current economics against the provider's official source before changing provider seed data.",
+        "Do not treat website-only chat access as an API provider.",
+        "Do not treat signup credits or promotional balances as recurring free capacity.",
+        "Do not enable a newly discovered provider in AUTO without runtime eligibility and quota/health policy support."
+      ],
+      "lastScanned": "2026-09-28",
+      "nextReview": "2026-10-05",
+      "notes": "FreeLLM currently exposes a 153-model/18-provider indexed snapshot in the web search result used for this scan. The catalog is described as continuously updated, so future scans should compare the current catalog against the previous scan rather than assuming a fixed model count."
+    }
+  ]
+}
