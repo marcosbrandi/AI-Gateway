@@ -28,7 +28,7 @@ $providerMatch = [regex]::Match($text, '(?<providers>\d+) Providers')
 # machine-readable feed. Capture the visible model/provider/free-status tuples
 # as a semantic signal so scheduled scans can detect catalog changes beyond a
 # whole-page hash change.
-$candidatePattern = '(?<model>[A-Za-z0-9][A-Za-z0-9._:/-]*) Open (?<provider>[A-Za-z0-9][A-Za-z0-9 .&-]+) Operational FREE(?<details>[^W]{0,500})'
+$candidatePattern = '(?<model>[A-Za-z0-9][A-Za-z0-9._:/-]*) Open (?<provider>.+?) Operational FREE(?<details>.*?)(?=(?:\s+[A-Za-z0-9][A-Za-z0-9._:/-]* Open )|$)'
 $candidateMatches = [regex]::Matches($text, $candidatePattern)
 
 $candidates = @(
