@@ -49,8 +49,8 @@ public sealed class ProviderOffer
         State = ProviderOfferState.Available;
     }
 
-    public string ProviderId { get; }
-    public string ModelId { get; }
+    public string ProviderId { get; } = string.Empty;
+    public string ModelId { get; } = string.Empty;
     public string? PeerId { get; private set; }
     public string? NetworkId { get; private set; }
     public ModelPricingClass PricingClass { get; private set; }
