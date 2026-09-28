@@ -1,7 +1,6 @@
 using AiGateway.Application.Providers;
 using AiGateway.Application.Execution;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using AiGateway.Application.Quota;
 using AiGateway.Infrastructure.Routing;
 using AiGateway.Infrastructure.Execution;
@@ -114,7 +113,7 @@ app.MapGet("/internal/routing/eligibility", async (
 
     return Results.Ok(evaluations.Select(item => new
     {
-        item.Candidate.ProviderId,
+        item.Candidate.Provider.Id,
         item.Candidate.Provider.Name,
         item.Candidate.Model.ModelId,
         item.Candidate.Model.VendorId,
@@ -176,12 +175,7 @@ app.MapPost("/internal/routing/execute", async (
     if (!requestedModel.StartsWith("auto", StringComparison.OrdinalIgnoreCase))
         return Results.BadRequest(new { error = "This internal endpoint currently supports only AUTO models." });
 
-    var node = JsonNode.Parse(document.RootElement.GetRawText())
-        ?? throw new InvalidOperationException("Request body could not be parsed.");
-
-    node["model"] = route.ActualModel;
-
-    var body = JsonSerializer.SerializeToUtf8Bytes(node);
+    var body = JsonSerializer.SerializeToUtf8Bytes(document.RootElement);
 
     await using var result = await executionService.ExecuteAsync(
         new AiGateway.Application.Routing.AutoRoutingRequest(
