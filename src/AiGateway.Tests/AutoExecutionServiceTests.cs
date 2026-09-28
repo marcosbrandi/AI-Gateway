@@ -30,13 +30,11 @@ public sealed class AutoExecutionServiceTests
 
         await using var result = await service.ExecuteAsync(
             new AutoRoutingRequest("auto"),
-            new ProviderExecutionRequest("{}".ToUtf8Bytes()),
+            new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
-        Assert.Equal(
-            new[] { "first", "second" },
-            executor.Calls);
+        Assert.Equal(new[] { "first", "second" }, executor.Calls);
     }
 
     [Fact]
@@ -44,10 +42,7 @@ public sealed class AutoExecutionServiceTests
     {
         var freeProvider = CreateProvider("free");
         var paidProvider = CreateProvider("paid");
-        paidProvider.ConfigureInitialPolicy(
-            enabled: true,
-            autoCandidate: true,
-            allowPaidFallback: true);
+        paidProvider.ConfigureInitialPolicy(true, true, true);
 
         var freeModel = CreateModel(freeProvider.Id, "free-model");
         var paidModel = CreateModel(
@@ -68,13 +63,11 @@ public sealed class AutoExecutionServiceTests
 
         await using var result = await service.ExecuteAsync(
             new AutoRoutingRequest("auto"),
-            new ProviderExecutionRequest("{}".ToUtf8Bytes()),
+            new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
-        Assert.Equal(
-            new[] { "free", "paid" },
-            executor.Calls);
+        Assert.Equal(new[] { "free", "paid" }, executor.Calls);
     }
 
     [Fact]
@@ -82,7 +75,6 @@ public sealed class AutoExecutionServiceTests
     {
         var firstProvider = CreateProvider("first");
         var secondProvider = CreateProvider("second");
-
         var firstModel = CreateModel(firstProvider.Id, "first-model");
         var secondModel = CreateModel(secondProvider.Id, "second-model");
 
@@ -98,7 +90,7 @@ public sealed class AutoExecutionServiceTests
 
         await using var result = await service.ExecuteAsync(
             new AutoRoutingRequest("auto"),
-            new ProviderExecutionRequest("{}".ToUtf8Bytes()),
+            new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
             CancellationToken.None);
 
         Assert.Equal(400, result.StatusCode);
@@ -110,7 +102,6 @@ public sealed class AutoExecutionServiceTests
     {
         var firstProvider = CreateProvider("first");
         var secondProvider = CreateProvider("second");
-
         var firstModel = CreateModel(firstProvider.Id, "first-model");
         var secondModel = CreateModel(secondProvider.Id, "second-model");
 
@@ -119,20 +110,18 @@ public sealed class AutoExecutionServiceTests
             Evaluation(secondModel, secondProvider)));
 
         var executor = new StubExecutor(
-            new ExecutionStep("first", new HttpRequestException("connection failed")),
+            new ExecutionStep("first", Exception: new HttpRequestException("connection failed")),
             new ExecutionStep("second", 200));
 
         var service = new AutoExecutionService(router, executor);
 
         await using var result = await service.ExecuteAsync(
             new AutoRoutingRequest("auto"),
-            new ProviderExecutionRequest("{}".ToUtf8Bytes()),
+            new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
-        Assert.Equal(
-            new[] { "first", "second" },
-            executor.Calls);
+        Assert.Equal(new[] { "first", "second" }, executor.Calls);
     }
 
     [Fact]
@@ -140,7 +129,6 @@ public sealed class AutoExecutionServiceTests
     {
         var firstProvider = CreateProvider("first");
         var secondProvider = CreateProvider("second");
-
         var firstModel = CreateModel(firstProvider.Id, "first-model");
         var secondModel = CreateModel(secondProvider.Id, "second-model");
 
@@ -156,13 +144,11 @@ public sealed class AutoExecutionServiceTests
 
         await using var result = await service.ExecuteAsync(
             new AutoRoutingRequest("auto"),
-            new ProviderExecutionRequest("{}".ToUtf8Bytes()),
+            new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
             CancellationToken.None);
 
         Assert.Equal(429, result.StatusCode);
-        Assert.Equal(
-            new[] { "first", "second" },
-            executor.Calls);
+        Assert.Equal(new[] { "first", "second" }, executor.Calls);
     }
 
     [Fact]
@@ -170,7 +156,6 @@ public sealed class AutoExecutionServiceTests
     {
         var firstProvider = CreateProvider("first");
         var secondProvider = CreateProvider("second");
-
         var firstModel = CreateModel(firstProvider.Id, "first-model");
         var secondModel = CreateModel(secondProvider.Id, "second-model");
 
@@ -182,7 +167,7 @@ public sealed class AutoExecutionServiceTests
         cancellation.Cancel();
 
         var executor = new StubExecutor(
-            new ExecutionStep("first", new OperationCanceledException(cancellation.Token)),
+            new ExecutionStep("first", Exception: new OperationCanceledException(cancellation.Token)),
             new ExecutionStep("second", 200));
 
         var service = new AutoExecutionService(router, executor);
@@ -190,7 +175,7 @@ public sealed class AutoExecutionServiceTests
         await Assert.ThrowsAsync<OperationCanceledException>(() =>
             service.ExecuteAsync(
                 new AutoRoutingRequest("auto"),
-                new ProviderExecutionRequest("{}".ToUtf8Bytes()),
+                new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
                 cancellation.Token));
 
         Assert.Equal(new[] { "first" }, executor.Calls);
@@ -210,21 +195,21 @@ public sealed class AutoExecutionServiceTests
             ProviderProtocol.OpenAiCompatible,
             new Uri("https://example.test"));
 
-        provider.ConfigureInitialPolicy(
-            enabled: true,
-            autoCandidate: true,
-            allowPaidFallback: false);
-
+        provider.ConfigureInitialPolicy(true, true, false);
         return provider;
     }
 
-    private static DiscoveredModel CreateModel(string providerId, string modelId)
+    private static DiscoveredModel CreateModel(
+        string providerId,
+        string modelId,
+        ModelPricingClass pricingClass = ModelPricingClass.Free,
+        ModelAllowanceType allowanceType = ModelAllowanceType.Recurring)
     {
         var model = new DiscoveredModel(providerId, modelId);
         model.SetClassification(
             ModelCapabilities.Chat,
-            ModelPricingClass.Free,
-            ModelAllowanceType.Recurring);
+            pricingClass,
+            allowanceType);
         model.MarkAvailable();
         return model;
     }
@@ -248,7 +233,6 @@ public sealed class AutoExecutionServiceTests
         : IProviderExecutor
     {
         private readonly Queue<ExecutionStep> _steps = new(steps);
-
         public List<string> Calls { get; } = [];
 
         public Task<ProviderExecutionResult> ExecuteAsync(
@@ -257,18 +241,16 @@ public sealed class AutoExecutionServiceTests
             CancellationToken cancellationToken)
         {
             Calls.Add(decision.Provider);
-
             var step = _steps.Dequeue();
 
             if (step.Exception is not null)
                 throw step.Exception;
 
-            return Task.FromResult(
-                new ProviderExecutionResult(
-                    step.StatusCode!.Value,
-                    "application/json",
-                    new MemoryStream(),
-                    new Dictionary<string, IEnumerable<string>>()));
+            return Task.FromResult(new ProviderExecutionResult(
+                step.StatusCode!.Value,
+                "application/json",
+                new MemoryStream(),
+                new Dictionary<string, IEnumerable<string>>()));
         }
     }
 }
