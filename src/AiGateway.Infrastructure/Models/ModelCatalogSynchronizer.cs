@@ -1,6 +1,7 @@
 using AiGateway.Application.Models;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Models;
+using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
