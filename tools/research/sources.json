@@ -22,6 +22,27 @@
       "lastScanned": "2026-09-28",
       "nextReview": "2026-10-05",
       "notes": "FreeLLM currently exposes a 153-model/18-provider indexed snapshot in the web search result used for this scan. The catalog is described as continuously updated, so future scans should compare the current catalog against the previous scan rather than assuming a fixed model count."
+    },
+    {
+      "id": "antseed",
+      "name": "Antseed",
+      "url": "https://antseed.com/",
+      "type": "distributed-inference-network",
+      "purpose": "Discover free or low-cost OpenAI-compatible inference offers exposed through Antseed's local buyer proxy and network catalog.",
+      "scanUrl": "https://antseed.com/",
+      "finderUrl": "https://antseed.com/",
+      "frequency": "weekly",
+      "authority": "discovery-only",
+      "verificationPolicy": [
+        "Treat Antseed as a distributed inference network/gateway, not as a conventional single upstream provider.",
+        "Verify the concrete model/service ID, price, trust, peer health and routing behavior at runtime before using an offer.",
+        "Do not assume a model advertised as FREE is permanently free; Antseed offers are peer-specific and can change.",
+        "Prefer the local buyer proxy contract for integration; public endpoints require separate authentication and tunnel configuration.",
+        "Do not enable Antseed in AUTO until AI Gateway can account for peer-level pricing, trust, health and free-offer changes."
+      ],
+      "lastScanned": "2026-09-28",
+      "nextReview": "2026-10-05",
+      "notes": "Official Antseed documentation exposes a local OpenAI-compatible proxy at 127.0.0.1:8377 and a dynamic /v1/models catalog. The current site advertises DeepSeek V4 Flash as FREE; DeepSeek's official API documentation states that the legacy deepseek-v4-flash ID temporarily routes to current DeepSeek-V4.1-Flash. Antseed is therefore a valid research candidate, but its distributed peer/routing model requires an adapter rather than treating it as a normal fixed provider."
     }
   ]
 }
