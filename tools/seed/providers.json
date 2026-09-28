@@ -1036,6 +1036,41 @@
       "notes": "OpenCode Zen is a curated OpenCode AI gateway. The current catalog includes limited-time free models such as Big Pickle, Space Bunny Free, LongCat 2.5 Preview Free, MiMo-V2.6-Flash Free, MiMo-V2.5 Free, Ling 3.0 Flash Fin Free, and Nemotron free models. Only models verified by the provider-specific classifier as free Chat Completions coding candidates enter AUTO."
     },
     {
+      "id": "antseed",
+      "name": "Antseed",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": "http://127.0.0.1:8377/v1",
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": "responses",
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": false,
+        "credentialName": null
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "peer-promotional-free",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "reasoning",
+        "coding",
+        "vision",
+        "tools"
+      ],
+      "source": "https://antseed.com/",
+      "notes": "Pending integration. Antseed is a distributed buyer proxy/network rather than a conventional fixed upstream. The local proxy exposes OpenAI/Anthropic-compatible endpoints at 127.0.0.1:8377 and a dynamic /v1/models catalog; its local API does not require an API key. The network currently advertises deepseek-v4-flash as FREE, which DeepSeek documents as a compatibility alias that routes to current DeepSeek-V4.1-Flash. Keep disabled until an Antseed-specific discovery/peer economics adapter is implemented; do not treat peer-level FREE offers as permanent provider quota."
+    },
+    {
       "id": "autoclaw",
       "name": "AutoClaw",
       "category": "hosted-agent",
