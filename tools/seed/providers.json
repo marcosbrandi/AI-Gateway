@@ -1,7 +1,7 @@
 {
   "$schema": "./providers.schema.json",
   "schemaVersion": 1,
-  "catalogVersion": "2026-09-27",
+  "catalogVersion": "2026-09-28",
   "description": "Bootstrap provider catalog for AI Gateway. Providers are seed data only; runtime discovery is authoritative for models and operational availability.",
   "rules": [
     "No provider secrets are stored in this file.",
@@ -963,6 +963,41 @@
       ],
       "source": "https://www.runanywhere.ai/",
       "notes": "Wally is a hosted OpenAI-compatible chat-completions API with a fixed open-model catalog. New accounts receive a $5 promotional welcome grant; it is not recurring free capacity. MiMo-V2.6-Pro is currently offered by Wally, with RunAnywhere publicly claiming 320 tok/s. Speed is offer/runtime telemetry, not a permanent model characteristic."
+    },
+    {
+      "id": "gonka-api",
+      "name": "Gonka API",
+      "category": "community-broker",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://hskyauefqcgbvgvxkluj.supabase.co/functions/v1/gonka",
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": null,
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "GONKA_API_KEY"
+      },
+      "discovery": {
+        "enabled": true,
+        "dynamicModels": true,
+        "mode": "openai-models-endpoint"
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "starter-credit",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools"
+      ],
+      "source": "https://gonka-api.org/for-agents",
+      "notes": "Easy GonkaAI community broker. Agent onboarding uses POST /agent-signup/<friend-code> and returns an access_token used as a Bearer credential. Base URL already contains the API version; do not append /v1. Agent starter balance is promotional credit, so the provider remains disabled for AUTO until runtime quota/policy tracking is established."
     }
   ]
 }
