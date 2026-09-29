@@ -2,7 +2,7 @@
 
 ## Status
 
-Seeded as a disabled hosted-gateway provider. Runtime discovery and execution verification are pending.
+Seeded as a disabled hosted-gateway provider. OpenAI Responses execution is now implemented as a first-class gateway execution protocol. Runtime discovery and live execution verification are still pending.
 
 ## Official API contract
 
@@ -41,15 +41,15 @@ Before enabling it:
 2. Run dynamic model discovery against `/provider/v1/models`.
 3. Preserve each model's `supported_endpoints` metadata.
 4. Add provider/model economics classification for verified promotional-free offers.
-5. Add runtime execution tests.
-6. Add OpenAI Responses execution support to AI Gateway so Responses-capable models can be routed without converting the request to Chat Completions.
-7. Verify health, retry and quota behavior.
+5. Add runtime execution tests. — completed for the generic Responses executor and routing protocol.
+6. Add OpenAI Responses execution support to AI Gateway so Responses-capable models can be routed without converting the request to Chat Completions. — completed.
+7. Verify health, retry and quota behavior against a live provider.
 
 ## Important architectural note
 
-The current AI Gateway executor uses the provider's Chat Completions path for execution. The new Command Code Responses API is therefore represented in seed data but is not yet used by the runtime.
+The AI Gateway now carries an explicit execution protocol on provider execution requests. `OpenAiResponses` selects the provider's configured `responsesPath`, while routing eligibility rejects candidates whose provider does not expose a Responses endpoint. The request body is forwarded in its Responses shape; the gateway only rewrites the `model` field to the selected actual model.
 
-Responses support should be implemented as a first-class execution protocol rather than provider-specific branching. The existing `responsesPath` field is the correct foundation for this.
+The remaining limitation is model-level endpoint compatibility: Command Code exposes `supported_endpoints` per model. The current generic discovery contract does not yet persist that field, so Command Code remains disabled until its provider-specific discovery adapter can preserve and enforce model-level endpoint support.
 
 ## Source policy
 
