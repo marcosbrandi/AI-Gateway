@@ -38,6 +38,64 @@ Upstream API
 
 The Gateway remains the routing authority. External gateways may be configured as upstream providers, but their own automatic routing must not become the Gateway's routing authority.
 
+## Provider incorporation register
+
+This table is the authoritative provider-level incorporation view. It intentionally separates **catalog classification**, **technical integration**, **AUTO policy**, and **runtime validation**. A provider being present in the seed catalog does not mean it is active or production-ready.
+
+### Status legend
+
+- **Foundation integrated** — provider is represented in the seed catalog and the generic gateway foundation can model/discover it, subject to the provider-specific notes below.
+- **AUTO candidate** — initial policy permits AUTO candidacy, but this does not mean the provider is currently enabled or runtime-validated.
+- **Explicit only** — represented for deliberate/manual use or future validation, but excluded from AUTO.
+- **Special adapter** — provider/network needs semantics beyond the generic OpenAI-compatible provider model.
+- **Research/pending** — candidate researched and seeded, but endpoint/credential/runtime contract is incomplete.
+- **Runtime validation pending** — code integration exists, but real discovery/execution has not yet been verified.
+
+| Provider | Economic classification | Integration status | AUTO | Current incorporation status |
+|---|---|---|---|---|
+| Google AI Studio | Free-capable | Foundation integrated | Candidate | Runtime eligibility/limits pending |
+| Groq | Free-capable | Foundation integrated | Candidate | Runtime validation pending |
+| NVIDIA NIM | Free-capable | Foundation integrated | Candidate | Runtime validation pending |
+| Cerebras | Free-capable | Foundation integrated | Candidate | Runtime validation pending |
+| Mistral | Free-capable | Foundation integrated | Candidate | Runtime validation pending |
+| OpenRouter | Free-capable / upstream gateway | Foundation integrated | Candidate | Explicit model selection; runtime validation pending |
+| Cloudflare Workers AI | Free-capable | Foundation integrated | Candidate | Account-specific configuration + runtime validation pending |
+| Infron | Free-capable / upstream gateway | Foundation integrated | Candidate | Runtime catalog/economics validation pending |
+| Clean APIs | Recurring-free claim | Foundation integrated | Candidate | Current terms/catalog must be revalidated at runtime |
+| Pollinations | Free | Foundation integrated | Candidate | Runtime availability/policy validation pending |
+| OpenCode Zen | Promotional-free | Provider-specific classifier implemented | Candidate + enabled | **Runtime discovery/request validation pending** |
+| Cohere | Trial-or-paid | Foundation integrated | No | Explicit use; AUTO excluded |
+| Runware | Promotional-credit | Seed + discovery mode reserved | No | Dedicated discovery adapter still pending |
+| APMIX | One-time-free allowance | Seed only | Candidate policy, disabled | Base URL/discovery contract pending |
+| Experiential Labs | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
+| CodeCraft API | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
+| Token Harbor | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
+| Kira AI | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
+| OrcaRouter | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
+| APInex | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
+| Cheaper Inference | Paid-or-cheap | Research seed | Paid fallback | Endpoint/contract pending |
+| TokenForge | Paid-or-credit | Research seed | Paid fallback | Endpoint/contract pending |
+| Phoenix Grove API | Paid-or-cheap | Research seed | Paid fallback | Endpoint/contract pending |
+| Runtime / Bad Theory Labs | Paid/promotional | Foundation integrated | Paid fallback | Runtime validation pending |
+| Yingsuan | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
+| Vercel AI Gateway | Paid/promotional-free | Foundation integrated | No | Runtime discovery/offer validation pending |
+| Ollama Cloud | Starter-credit | Foundation integrated | No | Runtime discovery/credit validation pending |
+| AgentRouter | Free-or-paid | Foundation integrated | No | Official free-credit status insufficient; runtime pending |
+| RunAnywhere Wally | Promotional-credit | Foundation integrated | No | Deliberately disabled; runtime validation only when requested |
+| Gonka API | Starter-credit | Foundation integrated | No | Runtime validation intentionally pending |
+| Command Code | Paid/plan-credit | Foundation integrated | No | **Model-level supported endpoints still missing; runtime validation pending** |
+| Antseed | Peer-promotional-free | Special adapter implemented | No | **Offer discovery implemented; live buyer-proxy validation pending** |
+| AutoClaw | Promotional-credit | Research seed | No | API/model/quota contract pending |
+
+### Provider incorporation rules
+
+1. **Seeded** does not mean **enabled**.
+2. **Enabled** does not mean **AUTO eligible**.
+3. **AUTO candidate** does not mean **runtime validated**.
+4. Promotional/starter/one-time credits are tracked separately from recurring free capacity.
+5. A provider cannot be promoted to production AUTO solely from research or a free-access claim.
+6. Providers with provider-specific semantics must use an adapter rather than being forced into the generic provider model.
+7. The table must be updated whenever a provider changes technical integration state, economic classification, AUTO policy, or runtime validation state.
 ## Status checklist
 
 ### Foundation
