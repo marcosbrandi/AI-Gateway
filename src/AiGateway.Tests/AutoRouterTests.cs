@@ -28,6 +28,28 @@ public sealed class AutoRouterTests
         Assert.Equal("free-model", result.ActualModel);
     }
 
+
+    [Fact]
+    public async Task ExplicitModel_SelectsTheRequestedModel()
+    {
+        var firstProvider = CreateProvider("first", autoCandidate: true, allowPaidFallback: false);
+        var requestedProvider = CreateProvider("requested", autoCandidate: false, allowPaidFallback: false);
+
+        var firstModel = CreateModel(firstProvider.Id, "other-model", ModelPricingClass.Free, ModelAllowanceType.Recurring);
+        var requestedModel = CreateModel(requestedProvider.Id, "requested-model", ModelPricingClass.Paid, ModelAllowanceType.None);
+
+        var router = new AutoRouter(new StubEligibilityService(
+            Evaluation(firstModel, firstProvider),
+            Evaluation(requestedModel, requestedProvider)));
+
+        var result = await router.RouteAsync(
+            new AutoRoutingRequest("requested-model"),
+            CancellationToken.None);
+
+        Assert.Equal("requested", result.Provider);
+        Assert.Equal("requested-model", result.ActualModel);
+    }
+
     [Fact]
     public async Task Auto_IgnoresProviderThatIsNotAnAutoCandidate()
     {
