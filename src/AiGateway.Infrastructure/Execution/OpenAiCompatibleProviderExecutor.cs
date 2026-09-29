@@ -6,6 +6,7 @@ using AiGateway.Application.Execution;
 using AiGateway.Application.Health;
 using AiGateway.Application.Providers;
 using AiGateway.Application.Routing;
+using AiGateway.Application.Execution;
 
 namespace AiGateway.Infrastructure.Execution;
 
@@ -38,7 +39,18 @@ public sealed class OpenAiCompatibleProviderExecutor(
         if (string.IsNullOrWhiteSpace(credential))
             throw new InvalidOperationException($"Credential for provider '{provider.Id}' is not configured.");
 
-        var path = provider.ChatCompletionsPath ?? "chat/completions";
+        var path = request.Protocol switch
+        {
+            ExecutionProtocol.OpenAiChatCompletions =>
+                provider.ChatCompletionsPath ?? "chat/completions",
+            ExecutionProtocol.OpenAiResponses =>
+                provider.ResponsesPath
+                ?? throw new NotSupportedException(
+                    $"Provider '{provider.Id}' does not expose an OpenAI Responses endpoint."),
+            _ => throw new NotSupportedException(
+                $"Execution protocol '{request.Protocol}' is not supported.")
+        };
+
         var endpoint = new Uri(
             $"{provider.BaseUrl.AbsoluteUri.TrimEnd('/')}/{path.TrimStart('/')}",
             UriKind.Absolute);
