@@ -32,10 +32,24 @@ public sealed class RoutingEligibilityPolicy
         if ((candidate.Model.Capabilities & requirements.RequiredCapabilities) != requirements.RequiredCapabilities)
             return new(candidate, RoutingEligibilityStatus.CapabilityMismatch, "Model does not satisfy required capabilities.");
 
-        if (requirements.ExecutionProtocol == ExecutionProtocol.OpenAiResponses &&
-            string.IsNullOrWhiteSpace(candidate.Provider.ResponsesPath))
+        if (requirements.ExecutionProtocol == ExecutionProtocol.OpenAiResponses)
         {
-            return new(candidate, RoutingEligibilityStatus.ProtocolMismatch, "Provider does not expose an OpenAI Responses endpoint.");
+            if (candidate.Model.HasExecutionProtocolMetadata)
+            {
+                if (!candidate.Model.SupportedExecutionProtocols.HasFlag(ModelExecutionProtocols.OpenAiResponses))
+                    return new(candidate, RoutingEligibilityStatus.ProtocolMismatch, "Model does not support OpenAI Responses.");
+            }
+            else if (string.IsNullOrWhiteSpace(candidate.Provider.ResponsesPath))
+            {
+                return new(candidate, RoutingEligibilityStatus.ProtocolMismatch, "Provider does not expose an OpenAI Responses endpoint.");
+            }
+        }
+
+        if (requirements.ExecutionProtocol == ExecutionProtocol.OpenAiChatCompletions &&
+            candidate.Model.HasExecutionProtocolMetadata &&
+            !candidate.Model.SupportedExecutionProtocols.HasFlag(ModelExecutionProtocols.OpenAiChatCompletions))
+        {
+            return new(candidate, RoutingEligibilityStatus.ProtocolMismatch, "Model does not support OpenAI Chat Completions.");
         }
 
         if (requirements.FreeOnly && candidate.Model.PricingClass != ModelPricingClass.Free)
