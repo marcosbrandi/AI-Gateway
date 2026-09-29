@@ -18,6 +18,7 @@ public sealed class ProviderOfferTests
             trustScore: 82);
 
         Assert.True(offer.IsFree);
+        Assert.NotEqual(Guid.Empty, offer.Id);
         Assert.Equal("peer-123", offer.PeerId);
         Assert.Equal("antseed-network", offer.NetworkId);
         Assert.Equal(82, offer.TrustScore);
