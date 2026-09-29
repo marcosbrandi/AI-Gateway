@@ -79,6 +79,10 @@ public sealed class JsonProviderSeedLoader
         {
             "direct" or "provider" or "hosted" => ProviderCategory.Direct,
             "hosted-gateway" or "gateway" => ProviderCategory.HostedGateway,
+            // Brokers and agent platforms resell or aggregate several vendors behind a
+            // single OpenAI-compatible endpoint, and namespace the model IDs they
+            // return. They therefore resolve identity the same way a gateway does.
+            "community-broker" or "hosted-agent" => ProviderCategory.HostedGateway,
             _ => throw new InvalidOperationException(
                 $"Unsupported provider category '{value}'.")
         };

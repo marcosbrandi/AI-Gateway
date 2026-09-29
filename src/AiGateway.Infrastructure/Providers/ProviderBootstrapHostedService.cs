@@ -14,7 +14,7 @@ public sealed class ProviderBootstrapHostedService(
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        var path = Path.Combine(environment.ContentRootPath, "providers.json");
+        var path = ResolveSeedPath(environment);
 
         if (!File.Exists(path))
         {
@@ -44,4 +44,19 @@ public sealed class ProviderBootstrapHostedService(
 
     public Task StopAsync(CancellationToken cancellationToken) =>
         Task.CompletedTask;
+
+    /// <summary>
+    /// The seed file is copied next to the assembly at build time, but under <c>dotnet run</c>
+    /// the content root is the project directory. Probe both locations.
+    /// </summary>
+    private static string ResolveSeedPath(IHostEnvironment environment)
+    {
+        var candidates = new[]
+        {
+            Path.Combine(environment.ContentRootPath, "providers.json"),
+            Path.Combine(AppContext.BaseDirectory, "providers.json")
+        };
+
+        return candidates.FirstOrDefault(File.Exists) ?? candidates[0];
+    }
 }

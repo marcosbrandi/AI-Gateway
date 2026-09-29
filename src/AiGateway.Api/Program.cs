@@ -16,10 +16,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
-builder.Services.AddProviderBootstrap();
-builder.Services.AddSingleton<JsonProviderSeedLoader>();
 
-builder.Services.AddSingleton<IProviderRegistry, PostgresProviderRegistry>();
+// AddProviderBootstrap registers the shared PostgresProviderRegistry singleton along
+// with the IProviderRegistry mapping and the bootstrap hosted service. Registering
+// IProviderRegistry again here would create a second, unpopulated cache.
+builder.Services.AddProviderBootstrap();
+
 builder.Services.AddHostedService<ProviderRegistryHostedService>();
 
 builder.Services.AddProviderDiscovery();
@@ -35,6 +37,24 @@ builder.Services.AddProviderExecution();
 var app = builder.Build();
 
 app.MapPublicApi();
+
+// A plain service index so the root URL is useful instead of a bare 404. This is
+// descriptive only and deliberately exposes no provider, credential, or quota data.
+app.MapGet("/", () => Results.Ok(new
+{
+    service = "ai-gateway",
+    routes = new object[]
+    {
+        new { method = "GET", path = "/health", description = "Liveness probe" },
+        new { method = "GET", path = "/v1/models", description = "List available models (bearer auth required)" },
+        new { method = "POST", path = "/v1/chat/completions", description = "OpenAI Chat Completions (bearer auth required)" },
+        new { method = "POST", path = "/v1/responses", description = "OpenAI Responses API (bearer auth required)" },
+        new { method = "GET", path = "/internal/providers", description = "Registered providers" },
+        new { method = "GET", path = "/internal/models", description = "Discovered models" },
+        new { method = "GET", path = "/internal/offers", description = "Discovered offers" },
+        new { method = "POST", path = "/internal/catalog/synchronize", description = "Run model and offer discovery" }
+    }
+}));
 
 app.MapGet("/health", () => Results.Ok(new
 {
