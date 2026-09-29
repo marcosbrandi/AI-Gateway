@@ -32,6 +32,12 @@ public sealed class RoutingEligibilityPolicy
         if ((candidate.Model.Capabilities & requirements.RequiredCapabilities) != requirements.RequiredCapabilities)
             return new(candidate, RoutingEligibilityStatus.CapabilityMismatch, "Model does not satisfy required capabilities.");
 
+        if (requirements.ExecutionProtocol == ExecutionProtocol.OpenAiResponses &&
+            string.IsNullOrWhiteSpace(candidate.Provider.ResponsesPath))
+        {
+            return new(candidate, RoutingEligibilityStatus.ProtocolMismatch, "Provider does not expose an OpenAI Responses endpoint.");
+        }
+
         if (requirements.FreeOnly && candidate.Model.PricingClass != ModelPricingClass.Free)
             return new(candidate, RoutingEligibilityStatus.PolicyBlocked, "Model is not classified as free.");
 
