@@ -70,7 +70,9 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
             var modelId = idElement.GetString()!;
             var metadata = string.Equals(provider.Id, "opencode-zen", StringComparison.OrdinalIgnoreCase)
                 ? OpenCodeZenModelMetadataParser.Parse(modelId)
-                : OpenAiModelMetadataParser.Parse(model);
+                : string.Equals(provider.Id, "command-code", StringComparison.OrdinalIgnoreCase)
+                    ? CommandCodeModelMetadataParser.Parse(model)
+                    : OpenAiModelMetadataParser.Parse(model);
 
             models.Add(new DiscoveredModel(
                 provider.Id,
@@ -80,7 +82,9 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
                 metadata.Capabilities,
                 metadata.PricingClass,
                 metadata.AllowanceType,
-                metadata.HasMetadata));
+                metadata.HasMetadata,
+                metadata.SupportedExecutionProtocols,
+                metadata.HasExecutionProtocolMetadata));
         }
 
         return models;
