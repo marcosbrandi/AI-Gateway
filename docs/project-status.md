@@ -83,7 +83,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 | AgentRouter | Free-or-paid | Foundation integrated | No | Official free-credit status insufficient; runtime pending |
 | RunAnywhere Wally | Promotional-credit | Foundation integrated | No | Deliberately disabled; runtime validation only when requested |
 | Gonka API | Starter-credit | Foundation integrated | No | Runtime validation intentionally pending |
-| Command Code | Paid/plan-credit | Foundation integrated | No | **Model-level supported endpoints still missing; runtime validation pending** |
+| Command Code | Paid/plan-credit | Model-level endpoint metadata integrated | No | **Runtime discovery/execution validation pending** |
 | Antseed | Peer-promotional-free | Special adapter implemented | No | **Offer discovery implemented; live buyer-proxy validation pending** |
 | AutoClaw | Promotional-credit | Research seed | No | API/model/quota contract pending |
 
@@ -123,7 +123,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Dynamic model discovery
 - [x] DiscoveredModel identity/classification/state
 - [x] Provider registry persisted in PostgreSQL
-- [ ] Persist model-level supported execution endpoints
+- [x] Persist model-level supported execution endpoints
 - [ ] Persist richer provider-offer metadata/capabilities where required
 
 ### Economics
@@ -150,7 +150,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Paid fallback selection
 - [x] Health tracking foundation
 - [x] Deterministic selection tie-breakers
-- [ ] Model-level execution protocol eligibility
+- [x] Model-level execution protocol eligibility
 - [ ] Latency/performance-aware ranking
 - [ ] Privacy/commercial policy engine beyond current contract
 - [ ] End-to-end runtime fallback validation
@@ -194,7 +194,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Background discovery synchronization
 - [x] Explicit internal synchronization endpoint
 - [x] Model-level capability metadata parsing
-- [ ] Model-level execution endpoint metadata
+- [x] Model-level execution endpoint metadata
 - [ ] Rich model economics/offer persistence
 - [ ] Public model availability API
 
@@ -218,9 +218,9 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Responses support
 - [x] Generic Responses routing implementation
 - [x] Generic Responses tests
-- [ ] Preserve model-level `supported_endpoints`
-- [ ] Enforce model-level endpoint compatibility
-- [ ] Provider-specific discovery parser/adapter
+- [x] Preserve model-level `supported_endpoints`
+- [x] Enforce model-level endpoint compatibility
+- [x] Provider-specific discovery parser/adapter
 - [ ] Runtime discovery validation
 - [ ] Real Responses execution validation
 - [ ] Health/retry/quota validation
@@ -387,12 +387,9 @@ This table is the authoritative provider-level incorporation view. It intentiona
 
 ## Immediate next steps
 
-1. Confirm CI for the latest Responses/Command Code changes.
-2. Add model-level execution endpoint metadata to `DiscoveredModel` and persistence.
-3. Implement Command Code-specific parsing of `supported_endpoints`.
-4. Enforce model-level protocol compatibility during routing.
-5. Add focused tests for model-level protocol eligibility.
-6. Runtime-validate Command Code and OpenCode Zen.
+1. Confirm CI for the latest model-level protocol/Command Code changes.
+2. Runtime-validate Command Code discovery and Responses execution.
+3. Runtime-validate OpenCode Zen discovery and Chat Completions execution.
 7. Continue Antseed runtime validation separately.
 8. Build the public OpenAI-compatible `/v1` surface.
 9. Add production EF migrations, Gateway API keys, usage accounting and observability.
@@ -409,6 +406,7 @@ The architecture documents contain the detailed design and are intentionally mor
 - Treat seed metadata as hints; runtime state determines operational eligibility.
 - Keep provider economics separate from model capabilities.
 - Keep model identity separate from provider offers.
+- Treat execution protocol support as model-level metadata when the upstream catalog exposes it.
 - Prefer deterministic, explainable routing decisions.
 - Keep selection, execution, health, quota and persistence as separate responsibilities.
 - Do not enable a provider in AUTO solely because it advertises free access.
