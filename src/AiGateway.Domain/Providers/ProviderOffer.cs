@@ -37,6 +37,7 @@ public sealed class ProviderOffer
 
         ValidateTrustScore(trustScore);
 
+        Id = Guid.NewGuid();
         ProviderId = providerId.Trim();
         ModelId = modelId.Trim();
         PeerId = Normalize(peerId);
@@ -55,6 +56,7 @@ public sealed class ProviderOffer
         State = ProviderOfferState.Available;
     }
 
+    public Guid Id { get; private set; }
     public string ProviderId { get; } = string.Empty;
     public string ModelId { get; } = string.Empty;
     public string? PeerId { get; private set; }
