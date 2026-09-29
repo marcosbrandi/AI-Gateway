@@ -10,7 +10,6 @@ using AiGateway.Infrastructure.Models;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Providers;
 using AiGateway.Infrastructure.Quota;
-using AiGateway.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +17,6 @@ builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddProviderBootstrap();
 builder.Services.AddSingleton<JsonProviderSeedLoader>();
-builder.Services.AddHostedService<ProviderBootstrapHostedService>();
 
 builder.Services.AddSingleton<IProviderRegistry, PostgresProviderRegistry>();
 builder.Services.AddHostedService<ProviderRegistryHostedService>();
