@@ -1,0 +1,125 @@
+@page "/catalog"
+@rendermode InteractiveServer
+@inject IHttpClientFactory HttpClientFactory
+
+<PageTitle>Catalog</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+    <MudText Typo="Typo.h4" GutterBottom="true">Catalog synchronization</MudText>
+    <MudText Typo="Typo.body1" Class="mb-4">
+        Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
+    </MudText>
+
+    <MudStack Row="true" Spacing="2" Class="mb-4">
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Disabled="@_running"
+                   OnClick="SynchronizeModelsAsync">
+            @( _running ? "Synchronizing..." : "Synchronize models" )
+        </MudButton>
+
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Secondary"
+                   Disabled="@_running"
+                   OnClick="SynchronizeOffersAsync">
+            @( _running ? "Synchronizing..." : "Synchronize offers" )
+        </MudButton>
+    </MudStack>
+
+    @if (!string.IsNullOrWhiteSpace(_message))
+    {
+        <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
+    }
+
+    @if (_result is not null)
+    {
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6" GutterBottom="true">Last synchronization</MudText>
+            <MudText>Models discovered: @_result.ModelsDiscovered</MudText>
+            <MudText>Models added: @_result.ModelsAdded</MudText>
+            <MudText>Models reactivated: @_result.ModelsReactivated</MudText>
+            <MudText>Models unavailable: @_result.ModelsMarkedUnavailable</MudText>
+        </MudPaper>
+    }
+
+    @if (_offerResult is not null)
+    {
+        <MudPaper Class="pa-4 mt-4">
+            <MudText Typo="Typo.h6" GutterBottom="true">Last offer synchronization</MudText>
+            <MudText>Offers discovered: @_offerResult.OffersDiscovered</MudText>
+            <MudText>Offers added: @_offerResult.OffersAdded</MudText>
+            <MudText>Offers updated: @_offerResult.OffersUpdated</MudText>
+            <MudText>Offers unavailable: @_offerResult.OffersMarkedUnavailable</MudText>
+        </MudPaper>
+    }
+</MudContainer>
+
+@code {
+    private bool _running;
+    private string? _message;
+    private Severity _severity = Severity.Info;
+    private ModelSyncResult? _result;
+    private OfferSyncResult? _offerResult;
+
+    private async Task SynchronizeModelsAsync()
+    {
+        await ExecuteAsync(async client =>
+        {
+            var response = await client.PostAsync("/internal/models/synchronize", null);
+            response.EnsureSuccessStatusCode();
+            _result = await response.Content.ReadFromJsonAsync<ModelSyncResult>();
+            _message = "Model synchronization completed.";
+        });
+    }
+
+    private async Task SynchronizeOffersAsync()
+    {
+        await ExecuteAsync(async client =>
+        {
+            var response = await client.PostAsync("/internal/offers/synchronize", null);
+            response.EnsureSuccessStatusCode();
+            _offerResult = await response.Content.ReadFromJsonAsync<OfferSyncResult>();
+            _message = "Offer synchronization completed.";
+        });
+    }
+
+    private async Task ExecuteAsync(Func<HttpClient, Task> action)
+    {
+        _running = true;
+        _message = null;
+
+        try
+        {
+            var client = HttpClientFactory.CreateClient("AiGateway");
+
+            if (client.BaseAddress is null)
+                throw new InvalidOperationException("AiGateway:ApiBaseUrl is not configured.");
+
+            await action(client);
+            _severity = Severity.Success;
+        }
+        catch (Exception exception)
+        {
+            _severity = Severity.Error;
+            _message = exception.Message;
+        }
+        finally
+        {
+            _running = false;
+        }
+    }
+
+    private sealed record ModelSyncResult(
+        int ProvidersProcessed,
+        int ModelsDiscovered,
+        int ModelsAdded,
+        int ModelsReactivated,
+        int ModelsMarkedUnavailable);
+
+    private sealed record OfferSyncResult(
+        int ProvidersProcessed,
+        int OffersDiscovered,
+        int OffersAdded,
+        int OffersUpdated,
+        int OffersMarkedUnavailable);
+}
