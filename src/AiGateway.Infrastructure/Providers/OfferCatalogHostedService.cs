@@ -13,6 +13,12 @@ public sealed class OfferCatalogHostedService(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (!options.Value.Enabled)
+        {
+            logger.LogInformation("Automatic offer discovery is disabled. Use the administrative synchronization action.");
+            return;
+        }
+
         var interval = options.Value.Interval <= TimeSpan.Zero
             ? TimeSpan.FromMinutes(15)
             : options.Value.Interval;
@@ -49,5 +55,6 @@ public sealed class OfferCatalogHostedService(
 
 public sealed class OfferCatalogOptions
 {
+    public bool Enabled { get; set; }
     public TimeSpan Interval { get; set; } = TimeSpan.FromMinutes(15);
 }
