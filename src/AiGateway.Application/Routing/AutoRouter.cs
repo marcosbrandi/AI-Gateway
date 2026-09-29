@@ -20,9 +20,22 @@ public sealed class AutoRouter(
                 request.ExecutionProtocol),
             cancellationToken);
 
-        var candidates = evaluations
+        var eligible = evaluations
             .Where(evaluation => evaluation.IsEligible)
-            .Where(evaluation => evaluation.Candidate.Provider.AutoCandidate)
+            .ToArray();
+
+        var explicitCandidates = eligible
+            .Where(evaluation =>
+                string.Equals(evaluation.Candidate.Model.ModelId, request.RequestedModel, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(evaluation.Candidate.Model.CanonicalModelId, request.RequestedModel, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+
+        var isAutoRequest = request.RequestedModel.StartsWith("auto", StringComparison.OrdinalIgnoreCase);
+
+        var candidates = (isAutoRequest ? eligible : explicitCandidates)
+            .Where(evaluation => isAutoRequest
+                ? evaluation.Candidate.Provider.AutoCandidate
+                : evaluation.Candidate.Provider.Enabled)
             .Where(evaluation =>
                 request.ExcludedProviders is null ||
                 !request.ExcludedProviders.Contains(
