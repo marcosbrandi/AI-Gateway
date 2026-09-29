@@ -580,10 +580,10 @@
       "name": "OrcaRouter",
       "category": "hosted-gateway",
       "protocol": "openai-compatible",
-      "baseUrl": null,
+      "baseUrl": "https://api.orcarouter.ai/v1",
       "modelsPath": "models",
       "chatCompletionsPath": "chat/completions",
-      "responsesPath": null,
+      "responsesPath": "responses",
       "auth": {
         "type": "bearer",
         "credentialRequired": true,
@@ -604,7 +604,7 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Hosted multi-provider router with adaptive routing and a free route was observed. Current endpoint and terms require verification."
+      "notes": "Official OpenAI-compatible API endpoint verified at https://api.orcarouter.ai/v1. Hy4 preview is listed with Chat Completions and Responses support. Current model-page pricing lists Hy4 preview at $75/$75 per 1M tokens; do not classify it as free from a promotional claim alone. Keep runtime economics and free-tier eligibility authoritative."
     },
     {
       "id": "apninex",
