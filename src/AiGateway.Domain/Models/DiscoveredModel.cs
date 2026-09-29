@@ -12,7 +12,9 @@ public sealed class DiscoveredModel
         ModelCapabilities capabilities = ModelCapabilities.Chat,
         ModelPricingClass pricingClass = ModelPricingClass.Unknown,
         ModelAllowanceType allowanceType = ModelAllowanceType.Unknown,
-        bool hasDiscoveryMetadata = false)
+        bool hasDiscoveryMetadata = false,
+        ModelExecutionProtocols supportedExecutionProtocols = ModelExecutionProtocols.None,
+        bool hasExecutionProtocolMetadata = false)
     {
         if (string.IsNullOrWhiteSpace(providerId))
             throw new ArgumentException("Provider id is required.", nameof(providerId));
@@ -32,6 +34,8 @@ public sealed class DiscoveredModel
         PricingClass = pricingClass;
         AllowanceType = allowanceType;
         HasDiscoveryMetadata = hasDiscoveryMetadata;
+        SupportedExecutionProtocols = supportedExecutionProtocols;
+        HasExecutionProtocolMetadata = hasExecutionProtocolMetadata;
     }
 
     public string ProviderId { get; private set; } = string.Empty;
@@ -44,6 +48,8 @@ public sealed class DiscoveredModel
     public ModelPricingClass PricingClass { get; private set; }
     public ModelAllowanceType AllowanceType { get; private set; }
     public bool HasDiscoveryMetadata { get; private set; }
+    public ModelExecutionProtocols SupportedExecutionProtocols { get; private set; }
+    public bool HasExecutionProtocolMetadata { get; private set; }
 
     public void SetIdentity(string vendorId, string canonicalModelId)
     {
@@ -65,6 +71,14 @@ public sealed class DiscoveredModel
 
     public void MarkUnavailable() => State = ModelDiscoveryState.Unavailable;
 
+    public void SetExecutionProtocols(
+        ModelExecutionProtocols supportedExecutionProtocols,
+        bool hasExecutionProtocolMetadata)
+    {
+        SupportedExecutionProtocols = supportedExecutionProtocols;
+        HasExecutionProtocolMetadata = hasExecutionProtocolMetadata;
+    }
+
     public void SetClassification(
         ModelCapabilities capabilities,
         ModelPricingClass pricingClass,
@@ -84,4 +98,13 @@ public enum ModelDiscoveryState
     Discovered,
     Available,
     Unavailable
+}
+
+
+[Flags]
+public enum ModelExecutionProtocols
+{
+    None = 0,
+    OpenAiChatCompletions = 1,
+    OpenAiResponses = 2
 }
