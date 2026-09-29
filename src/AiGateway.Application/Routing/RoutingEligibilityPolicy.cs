@@ -1,3 +1,4 @@
+using AiGateway.Application.Execution;
 using AiGateway.Domain.Models;
 
 namespace AiGateway.Application.Routing;
@@ -18,13 +19,7 @@ public sealed class RoutingEligibilityPolicy
             return new(candidate, RoutingEligibilityStatus.MissingCredential, "Provider credential is not ready.");
 
         if (!healthEligible)
-        {
-            var status = candidate.Model.ProviderId is null
-                ? RoutingEligibilityStatus.Unhealthy
-                : RoutingEligibilityStatus.Unhealthy;
-
-            return new(candidate, status, "Provider health is not eligible.");
-        }
+            return new(candidate, RoutingEligibilityStatus.Unhealthy, "Provider health is not eligible.");
 
         if (candidate.Model.State != ModelDiscoveryState.Available)
             return new(candidate, RoutingEligibilityStatus.PolicyBlocked, "Model is not available.");
