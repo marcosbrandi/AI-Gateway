@@ -1,0 +1,53 @@
+using AiGateway.Application.Providers;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace AiGateway.Infrastructure.Providers;
+
+public sealed class OfferCatalogHostedService(
+    IOfferCatalogSynchronizer synchronizer,
+    IOptions<OfferCatalogOptions> options,
+    ILogger<OfferCatalogHostedService> logger)
+    : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var interval = options.Value.Interval <= TimeSpan.Zero
+            ? TimeSpan.FromMinutes(15)
+            : options.Value.Interval;
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                var result = await synchronizer.SynchronizeAsync(stoppingToken);
+
+                logger.LogInformation(
+                    "Offer discovery completed. Providers={ProvidersProcessed}, Discovered={OffersDiscovered}, Added={OffersAdded}, Updated={OffersUpdated}, Unavailable={OffersMarkedUnavailable}.",
+                    result.ProvidersProcessed,
+                    result.OffersDiscovered,
+                    result.OffersAdded,
+                    result.OffersUpdated,
+                    result.OffersMarkedUnavailable);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(
+                    exception,
+                    "Offer discovery cycle failed.");
+            }
+
+            await Task.Delay(interval, stoppingToken);
+        }
+    }
+}
+
+public sealed class OfferCatalogOptions
+{
+    public TimeSpan Interval { get; set; } = TimeSpan.FromMinutes(15);
+}
