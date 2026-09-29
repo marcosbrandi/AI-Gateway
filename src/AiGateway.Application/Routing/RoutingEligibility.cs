@@ -15,6 +15,7 @@ public enum RoutingEligibilityStatus
     Unhealthy,
     Retired,
     CapabilityMismatch,
+    ProtocolMismatch,
     PolicyBlocked,
     ProviderDisabled
 }
