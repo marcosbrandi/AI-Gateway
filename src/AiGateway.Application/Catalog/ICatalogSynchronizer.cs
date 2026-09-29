@@ -1,3 +1,4 @@
+using AiGateway.Application.Providers;
 using AiGateway.Application.Models;
 
 namespace AiGateway.Application.Catalog;
