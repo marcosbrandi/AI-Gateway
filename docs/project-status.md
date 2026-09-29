@@ -176,10 +176,10 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Response/header/status forwarding
 - [x] Internal Chat Completions routing endpoint
 - [x] Internal Responses routing endpoint
-- [ ] Public `/v1/chat/completions`
-- [ ] Public `/v1/responses`
-- [ ] Public `/v1/models`
-- [ ] Explicit-model public routing
+- [x] Public `/v1/chat/completions`
+- [x] Public `/v1/responses`
+- [x] Public `/v1/models`
+- [x] Explicit-model public routing
 - [ ] Production request limits/body limits
 - [ ] Complete retry/fallback orchestration around pre-output failures
 
@@ -284,7 +284,8 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Environment-variable credential store
 - [x] Server-side provider credential lookup
 - [ ] Stable Gateway API keys
-- [ ] Public API authentication/authorization
+- [x] Temporary public API authentication via `AI_GATEWAY_API_KEY`
+- [ ] Persistent public API authentication/authorization
 - [ ] Admin authentication/authorization
 - [ ] Production secret-management integration
 - [ ] Credential rotation/audit model
