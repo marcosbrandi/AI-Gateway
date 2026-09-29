@@ -114,9 +114,9 @@ public static class PublicApiEndpoints
             });
         }
 
-        using (document)
+        using var ownedDocument = document;
 
-        if (!document.RootElement.TryGetProperty("model", out var modelElement) ||
+        if (!ownedDocument.RootElement.TryGetProperty("model", out var modelElement) ||
             modelElement.ValueKind != JsonValueKind.String ||
             string.IsNullOrWhiteSpace(modelElement.GetString()))
         {
@@ -124,7 +124,7 @@ public static class PublicApiEndpoints
         }
 
         var requestedModel = modelElement.GetString()!;
-        var body = JsonSerializer.SerializeToUtf8Bytes(document.RootElement);
+        var body = JsonSerializer.SerializeToUtf8Bytes(ownedDocument.RootElement);
 
         var result = await executionService.ExecuteAsync(
             new AutoRoutingRequest(
