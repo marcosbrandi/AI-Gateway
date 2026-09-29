@@ -14,7 +14,10 @@ public sealed class AutoRouter(
             throw new ArgumentException("Requested model is required.", nameof(request));
 
         var evaluations = await eligibilityService.EvaluateAsync(
-            new RoutingRequirements(request.RequiredCapabilities, request.FreeOnly),
+            new RoutingRequirements(
+                request.RequiredCapabilities,
+                request.FreeOnly,
+                request.ExecutionProtocol),
             cancellationToken);
 
         var candidates = evaluations
