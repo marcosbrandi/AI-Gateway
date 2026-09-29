@@ -62,6 +62,14 @@ app.MapPost("/internal/models/synchronize", async (
     return Results.Ok(result);
 });
 
+app.MapPost("/internal/catalog/synchronize", async (
+    AiGateway.Application.Catalog.ICatalogSynchronizer synchronizer,
+    CancellationToken cancellationToken) =>
+{
+    var result = await synchronizer.SynchronizeAsync(cancellationToken);
+    return Results.Ok(result);
+});
+
 app.MapPost("/internal/offers/synchronize", async (
     AiGateway.Application.Providers.IOfferCatalogSynchronizer synchronizer,
     CancellationToken cancellationToken) =>
