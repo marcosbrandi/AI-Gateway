@@ -8,8 +8,8 @@ public sealed record OpenAiModelDiscoveryMetadata(
     ModelPricingClass PricingClass,
     ModelAllowanceType AllowanceType,
     bool HasMetadata,
-    ModelExecutionProtocols SupportedExecutionProtocols,
-    bool HasExecutionProtocolMetadata);
+    ModelExecutionProtocols SupportedExecutionProtocols = ModelExecutionProtocols.None,
+    bool HasExecutionProtocolMetadata = false);
 
 public static class OpenAiModelMetadataParser
 {
