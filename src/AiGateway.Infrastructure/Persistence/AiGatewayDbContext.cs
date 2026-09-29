@@ -77,6 +77,8 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.Capabilities).HasConversion<int>();
             entity.Property(x => x.PricingClass).HasConversion<string>().HasMaxLength(50);
             entity.Property(x => x.AllowanceType).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.SupportedExecutionProtocols).HasConversion<int>();
+            entity.Property(x => x.HasExecutionProtocolMetadata).IsRequired();
             entity.Property(x => x.DiscoveredAt).IsRequired();
         });
     }
