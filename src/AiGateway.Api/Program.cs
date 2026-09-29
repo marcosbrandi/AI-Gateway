@@ -10,6 +10,7 @@ using AiGateway.Infrastructure.Models;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Providers;
 using AiGateway.Infrastructure.Quota;
+using AiGateway.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,8 @@ builder.Services.AddRoutingFoundation();
 builder.Services.AddProviderExecution();
 
 var app = builder.Build();
+
+app.MapPublicApi();
 
 app.MapGet("/health", () => Results.Ok(new
 {
