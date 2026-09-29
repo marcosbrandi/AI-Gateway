@@ -201,4 +201,52 @@ app.MapPost("/internal/routing/execute", async (
     return Results.Empty;
 });
 
+
+app.MapPost("/internal/routing/responses", async (
+    HttpRequest httpRequest,
+    IAutoExecutionService executionService,
+    CancellationToken cancellationToken) =>
+{
+    using var document = await JsonDocument.ParseAsync(
+        httpRequest.Body,
+        cancellationToken: cancellationToken);
+
+    if (!document.RootElement.TryGetProperty("model", out var modelElement) ||
+        modelElement.ValueKind != JsonValueKind.String ||
+        string.IsNullOrWhiteSpace(modelElement.GetString()))
+    {
+        return Results.BadRequest(new { error = "model is required" });
+    }
+
+    var requestedModel = modelElement.GetString()!;
+    if (!requestedModel.StartsWith("auto", StringComparison.OrdinalIgnoreCase))
+        return Results.BadRequest(new { error = "This internal endpoint currently supports only AUTO models." });
+
+    var body = JsonSerializer.SerializeToUtf8Bytes(document.RootElement);
+
+    await using var result = await executionService.ExecuteAsync(
+        new AiGateway.Application.Routing.AutoRoutingRequest(
+            requestedModel,
+            RoutingProfile: requestedModel),
+        new ProviderExecutionRequest(
+            body,
+            httpRequest.ContentType ?? "application/json",
+            ExecutionProtocol.OpenAiResponses),
+        cancellationToken);
+
+    foreach (var header in result.Headers)
+        httpRequest.HttpContext.Response.Headers[header.Key] = header.Value.ToArray();
+
+    httpRequest.HttpContext.Response.ContentType =
+        result.ContentType ?? "application/octet-stream";
+
+    httpRequest.HttpContext.Response.StatusCode = result.StatusCode;
+
+    await result.Content.CopyToAsync(
+        httpRequest.HttpContext.Response.Body,
+        cancellationToken);
+
+    return Results.Empty;
+});
+
 app.Run();
