@@ -7,7 +7,9 @@ public sealed record OpenAiModelDiscoveryMetadata(
     ModelCapabilities Capabilities,
     ModelPricingClass PricingClass,
     ModelAllowanceType AllowanceType,
-    bool HasMetadata);
+    bool HasMetadata,
+    ModelExecutionProtocols SupportedExecutionProtocols,
+    bool HasExecutionProtocolMetadata);
 
 public static class OpenAiModelMetadataParser
 {
@@ -15,6 +17,8 @@ public static class OpenAiModelMetadataParser
     {
         var capabilities = ModelCapabilities.Chat;
         var hasMetadata = false;
+        var supportedExecutionProtocols = ModelExecutionProtocols.None;
+        var hasExecutionProtocolMetadata = false;
 
         if (model.TryGetProperty("capabilities", out var capabilityElement) &&
             capabilityElement.ValueKind == JsonValueKind.Array)
@@ -55,10 +59,31 @@ public static class OpenAiModelMetadataParser
             }
         }
 
+        if (model.TryGetProperty("supported_endpoints", out var endpoints) &&
+            endpoints.ValueKind == JsonValueKind.Array)
+        {
+            hasExecutionProtocolMetadata = true;
+
+            foreach (var endpoint in endpoints.EnumerateArray())
+            {
+                if (endpoint.ValueKind != JsonValueKind.String)
+                    continue;
+
+                supportedExecutionProtocols |= endpoint.GetString()?.ToLowerInvariant() switch
+                {
+                    "chat/completions" or "chat_completions" => ModelExecutionProtocols.OpenAiChatCompletions,
+                    "responses" => ModelExecutionProtocols.OpenAiResponses,
+                    _ => ModelExecutionProtocols.None
+                };
+            }
+        }
+
         return new OpenAiModelDiscoveryMetadata(
             capabilities,
             ModelPricingClass.Unknown,
             ModelAllowanceType.Unknown,
-            hasMetadata);
+            hasMetadata,
+            supportedExecutionProtocols,
+            hasExecutionProtocolMetadata);
     }
 }
