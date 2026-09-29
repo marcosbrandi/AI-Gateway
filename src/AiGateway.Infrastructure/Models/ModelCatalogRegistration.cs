@@ -1,3 +1,4 @@
+using AiGateway.Application.Catalog;
 using AiGateway.Application.Models;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,7 @@ public static class ModelCatalogRegistration
         services.AddSingleton<IModelCatalog, PostgresModelCatalog>();
         services.AddSingleton<IModelClassifier, SeedModelClassifier>();
         services.AddSingleton<IModelCatalogSynchronizer, ModelCatalogSynchronizer>();
+        services.AddSingleton<ICatalogSynchronizer, CatalogSynchronizer>();
         return services;
     }
 }
