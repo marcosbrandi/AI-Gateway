@@ -1,7 +1,7 @@
 {
   "$schema": "./providers.schema.json",
   "schemaVersion": 1,
-  "catalogVersion": "2026-09-28",
+  "catalogVersion": "2026-09-29",
   "description": "Bootstrap provider catalog for AI Gateway. Providers are seed data only; runtime discovery is authoritative for models and operational availability.",
   "rules": [
     "No provider secrets are stored in this file.",
@@ -1034,6 +1034,42 @@
       ],
       "source": "https://opencode.ai/docs/en/zen/",
       "notes": "OpenCode Zen is a curated OpenCode AI gateway. The current catalog includes limited-time free models such as Big Pickle, Space Bunny Free, LongCat 2.5 Preview Free, MiMo-V2.6-Flash Free, MiMo-V2.5 Free, Ling 3.0 Flash Fin Free, and Nemotron free models. Only models verified by the provider-specific classifier as free Chat Completions coding candidates enter AUTO."
+    },
+    {
+      "id": "command-code",
+      "name": "Command Code",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://api.commandcode.ai/provider/v1",
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": "responses",
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "COMMAND_CODE_API_KEY"
+      },
+      "discovery": {
+        "enabled": true,
+        "dynamicModels": true,
+        "mode": "openai-models-endpoint"
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "paid-or-plan-credit",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "reasoning",
+        "coding",
+        "tools",
+        "vision"
+      ],
+      "source": "https://commandcode.ai/docs/provider",
+      "notes": "Official Command Code Provider API. GET /provider/v1/models exposes the live catalog and supported_endpoints per model. OpenAI Responses is supported for OpenAI and open models, while Claude models use /messages. API access is plan/credit based rather than a recurring free provider quota; keep disabled from AUTO until credentials, runtime discovery and execution are verified."
     },
     {
       "id": "antseed",
