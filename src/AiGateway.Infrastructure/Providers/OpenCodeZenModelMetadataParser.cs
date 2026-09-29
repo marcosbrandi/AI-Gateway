@@ -26,6 +26,8 @@ public static class OpenCodeZenModelMetadataParser
                 ModelCapabilities.Coding,
                 ModelPricingClass.Free,
                 ModelAllowanceType.Promotional,
+                true,
+                ModelExecutionProtocols.OpenAiChatCompletions,
                 true);
         }
 
@@ -33,6 +35,8 @@ public static class OpenCodeZenModelMetadataParser
             ModelCapabilities.Chat,
             ModelPricingClass.Unknown,
             ModelAllowanceType.Unknown,
+            false,
+            ModelExecutionProtocols.None,
             false);
     }
 }
