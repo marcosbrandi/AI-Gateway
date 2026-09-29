@@ -6,7 +6,6 @@ using AiGateway.Application.Execution;
 using AiGateway.Application.Health;
 using AiGateway.Application.Providers;
 using AiGateway.Application.Routing;
-using AiGateway.Application.Execution;
 
 namespace AiGateway.Infrastructure.Execution;
 
