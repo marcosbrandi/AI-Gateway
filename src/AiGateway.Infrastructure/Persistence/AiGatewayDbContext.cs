@@ -13,6 +13,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     public DbSet<DiscoveredModel> DiscoveredModels => Set<DiscoveredModel>();
     public DbSet<QuotaObservation> QuotaObservations => Set<QuotaObservation>();
     public DbSet<ProviderHealth> ProviderHealth => Set<ProviderHealth>();
+    public DbSet<ProviderOffer> ProviderOffers => Set<ProviderOffer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +64,26 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
                 x.Unit,
                 x.ObservedAt
             });
+        });
+
+        modelBuilder.Entity<ProviderOffer>(entity =>
+        {
+            entity.ToTable("provider_offers");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.ProviderId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.ModelId).HasMaxLength(300).IsRequired();
+            entity.Property(x => x.PeerId).HasMaxLength(300);
+            entity.Property(x => x.NetworkId).HasMaxLength(200);
+            entity.Property(x => x.PricingClass).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.AllowanceType).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.Price).HasPrecision(18, 8);
+            entity.Property(x => x.PriceCurrency).HasMaxLength(20);
+            entity.Property(x => x.PriceUnit).HasMaxLength(100);
+            entity.Property(x => x.InputPrice).HasPrecision(18, 8);
+            entity.Property(x => x.OutputPrice).HasPrecision(18, 8);
+            entity.Property(x => x.CachedInputPrice).HasPrecision(18, 8);
+            entity.Property(x => x.State).HasConversion<string>().HasMaxLength(50);
+            entity.HasIndex(x => new { x.ProviderId, x.ModelId });
         });
 
         modelBuilder.Entity<DiscoveredModel>(entity =>
