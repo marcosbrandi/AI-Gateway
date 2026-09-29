@@ -21,7 +21,10 @@ public sealed class ProviderOffer
         decimal? price = null,
         string? priceCurrency = null,
         string? priceUnit = null,
-        int? trustScore = null)
+        int? trustScore = null,
+        decimal? inputPrice = null,
+        decimal? outputPrice = null,
+        decimal? cachedInputPrice = null)
     {
         if (string.IsNullOrWhiteSpace(providerId))
             throw new ArgumentException("Provider id is required.", nameof(providerId));
@@ -29,7 +32,7 @@ public sealed class ProviderOffer
         if (string.IsNullOrWhiteSpace(modelId))
             throw new ArgumentException("Model id is required.", nameof(modelId));
 
-        if (price is < 0)
+        if (price is < 0 || inputPrice is < 0 || outputPrice is < 0 || cachedInputPrice is < 0)
             throw new ArgumentOutOfRangeException(nameof(price), "Price cannot be negative.");
 
         ValidateTrustScore(trustScore);
@@ -44,6 +47,9 @@ public sealed class ProviderOffer
         PriceCurrency = Normalize(priceCurrency);
         PriceUnit = Normalize(priceUnit);
         TrustScore = trustScore;
+        InputPrice = inputPrice;
+        OutputPrice = outputPrice;
+        CachedInputPrice = cachedInputPrice;
         DiscoveredAt = DateTimeOffset.UtcNow;
         LastObservedAt = DiscoveredAt;
         State = ProviderOfferState.Available;
@@ -59,13 +65,19 @@ public sealed class ProviderOffer
     public string? PriceCurrency { get; private set; }
     public string? PriceUnit { get; private set; }
     public int? TrustScore { get; private set; }
+    public decimal? InputPrice { get; private set; }
+    public decimal? OutputPrice { get; private set; }
+    public decimal? CachedInputPrice { get; private set; }
     public DateTimeOffset DiscoveredAt { get; }
     public DateTimeOffset LastObservedAt { get; private set; }
     public ProviderOfferState State { get; private set; }
 
     public bool IsFree =>
         PricingClass == ModelPricingClass.Free &&
-        Price is null or 0;
+        (Price is null or 0) &&
+        (InputPrice is null or 0) &&
+        (OutputPrice is null or 0) &&
+        (CachedInputPrice is null or 0);
 
     public void UpdateEconomics(
         ModelPricingClass pricingClass,
@@ -82,6 +94,21 @@ public sealed class ProviderOffer
         Price = price;
         PriceCurrency = Normalize(priceCurrency);
         PriceUnit = Normalize(priceUnit);
+        Touch();
+    }
+
+
+    public void UpdateTokenPricing(
+        decimal? inputPrice,
+        decimal? outputPrice,
+        decimal? cachedInputPrice)
+    {
+        if (inputPrice is < 0 || outputPrice is < 0 || cachedInputPrice is < 0)
+            throw new ArgumentOutOfRangeException(nameof(inputPrice), "Price cannot be negative.");
+
+        InputPrice = inputPrice;
+        OutputPrice = outputPrice;
+        CachedInputPrice = cachedInputPrice;
         Touch();
     }
 
