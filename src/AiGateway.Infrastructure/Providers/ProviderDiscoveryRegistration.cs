@@ -16,6 +16,7 @@ public static class ProviderDiscoveryRegistration
 
         services.AddSingleton<IProviderCredentialStore, EnvironmentProviderCredentialStore>();
         services.AddSingleton<IProviderDiscovery, OpenAiCompatibleProviderDiscovery>();
+        services.AddSingleton<IOfferDiscovery, AntseedOfferDiscovery>();
 
         return services;
     }
