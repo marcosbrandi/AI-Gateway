@@ -24,6 +24,7 @@ builder.Services.AddHostedService<ProviderRegistryHostedService>();
 
 builder.Services.AddProviderDiscovery();
 builder.Services.AddModelCatalog();
+builder.Services.AddOfferCatalog(builder.Configuration);
 builder.Services.AddModelDiscovery(builder.Configuration);
 builder.Services.AddProviderReadiness();
 builder.Services.AddQuotaTracking();
@@ -59,6 +60,42 @@ app.MapPost("/internal/models/synchronize", async (
 {
     var result = await synchronizer.SynchronizeAsync(cancellationToken);
     return Results.Ok(result);
+});
+
+app.MapPost("/internal/offers/synchronize", async (
+    AiGateway.Application.Providers.IOfferCatalogSynchronizer synchronizer,
+    CancellationToken cancellationToken) =>
+{
+    var result = await synchronizer.SynchronizeAsync(cancellationToken);
+    return Results.Ok(result);
+});
+
+app.MapGet("/internal/offers", async (
+    AiGateway.Application.Providers.IOfferCatalog catalog,
+    CancellationToken cancellationToken) =>
+{
+    var offers = await catalog.GetAvailableAsync(cancellationToken);
+
+    return Results.Ok(offers.Select(offer => new
+    {
+        offer.Id,
+        offer.ProviderId,
+        offer.ModelId,
+        offer.PeerId,
+        offer.NetworkId,
+        offer.PricingClass,
+        offer.AllowanceType,
+        offer.Price,
+        offer.PriceCurrency,
+        offer.PriceUnit,
+        offer.InputPrice,
+        offer.OutputPrice,
+        offer.CachedInputPrice,
+        offer.TrustScore,
+        offer.DiscoveredAt,
+        offer.LastObservedAt,
+        offer.State
+    }));
 });
 
 app.MapGet("/internal/models", async (
