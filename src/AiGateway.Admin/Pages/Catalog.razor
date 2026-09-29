@@ -14,8 +14,8 @@
         <MudButton Variant="Variant.Filled"
                    Color="Color.Primary"
                    Disabled="@_running"
-                   OnClick="SynchronizeModelsAsync">
-            @( _running ? "Synchronizing..." : "Synchronize models" )
+                   OnClick="SynchronizeAllAsync">
+            @( _running ? "Synchronizing..." : "Synchronize all" )
         </MudButton>
 
         <MudButton Variant="Variant.Filled"
@@ -61,14 +61,20 @@
     private ModelSyncResult? _result;
     private OfferSyncResult? _offerResult;
 
-    private async Task SynchronizeModelsAsync()
+    private async Task SynchronizeAllAsync()
     {
         await ExecuteAsync(async client =>
         {
-            var response = await client.PostAsync("/internal/models/synchronize", null);
+            var response = await client.PostAsync("/internal/catalog/synchronize", null);
             response.EnsureSuccessStatusCode();
-            _result = await response.Content.ReadFromJsonAsync<ModelSyncResult>();
-            _message = "Model synchronization completed.";
+            var result = await response.Content.ReadFromJsonAsync<CatalogSyncResult>();
+
+            if (result is null)
+                throw new InvalidOperationException("The catalog synchronization returned no result.");
+
+            _result = result.Models;
+            _offerResult = result.Offers;
+            _message = "Catalog synchronization completed.";
         });
     }
 
@@ -115,6 +121,10 @@
         int ModelsAdded,
         int ModelsReactivated,
         int ModelsMarkedUnavailable);
+
+    private sealed record CatalogSyncResult(
+        ModelSyncResult Models,
+        OfferSyncResult Offers);
 
     private sealed record OfferSyncResult(
         int ProvidersProcessed,
