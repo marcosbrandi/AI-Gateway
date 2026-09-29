@@ -28,14 +28,8 @@ public static class PublicApiEndpoints
 
             var authorization = context.HttpContext.Request.Headers.Authorization.ToString();
 
-            if (!authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(
-                    authorization["Bearer ".Length..].Trim(),
-                    expectedKey,
-                    StringComparison.Ordinal))
-            {
+            if (!GatewayApiAuthentication.IsBearerTokenValid(authorization, expectedKey))
                 return Results.Unauthorized();
-            }
 
             return await next(context);
         });
