@@ -179,6 +179,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Public `/v1/chat/completions`
 - [x] Public `/v1/responses`
 - [x] Public `/v1/models`
+- [x] Public API authentication contract tests
 - [x] Explicit-model public routing
 - [ ] Production request limits/body limits
 - [ ] Complete retry/fallback orchestration around pre-output failures
@@ -389,8 +390,8 @@ This table is the authoritative provider-level incorporation view. It intentiona
 ## Immediate next steps
 
 1. Confirm CI for the latest model-level protocol/Command Code changes.
-2. Runtime-validate Command Code discovery and Responses execution.
-3. Runtime-validate OpenCode Zen discovery and Chat Completions execution.
+2. Validate the public `/v1` contract and request limits.
+3. Runtime-validate Command Code discovery/Responses and OpenCode Zen Chat Completions.
 7. Continue Antseed runtime validation separately.
 8. Build the public OpenAI-compatible `/v1` surface.
 9. Add production EF migrations, Gateway API keys, usage accounting and observability.
