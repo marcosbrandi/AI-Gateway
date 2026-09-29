@@ -227,7 +227,8 @@ app.MapPost("/internal/routing/responses", async (
     await using var result = await executionService.ExecuteAsync(
         new AiGateway.Application.Routing.AutoRoutingRequest(
             requestedModel,
-            RoutingProfile: requestedModel),
+            RoutingProfile: requestedModel,
+            ExecutionProtocol: ExecutionProtocol.OpenAiResponses),
         new ProviderExecutionRequest(
             body,
             httpRequest.ContentType ?? "application/json",
