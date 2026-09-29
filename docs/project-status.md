@@ -7,11 +7,36 @@
 
 This file is the authoritative working status of the AI Gateway implementation. Update it whenever a material implementation, architecture, validation, or research status changes.
 
-## Current baseline
+## Deep review baseline
 
-The project already has the core foundation for dynamic provider/model discovery, classification, eligibility, AUTO routing, free-first policy, provider execution, OpenAI Chat Completions, and OpenAI Responses execution.
+A deep review of the prior project decisions, current `foundation/architecture` source tree, architecture/research documentation, tests, seed catalog and open issues was completed on 2026-09-29.
 
-The next architectural milestone is model-level endpoint compatibility, especially for Command Code.
+The review confirmed that the project is further along than the original foundation checklist suggested. PostgreSQL persistence, model catalog synchronization, quota observation, provider health persistence, Aspire scaffolding, and the MudBlazor Admin project already exist as foundation implementations.
+
+The main missing architectural piece in the current routing model is **model-level execution endpoint compatibility**, especially Command Code's `supported_endpoints`.
+
+## Current architecture
+
+```
+Client
+  |
+  v
+Public Gateway API                         [pending]
+  |
+  +--> Authentication                      [pending]
+  +--> Model / Capability Resolver         [foundation]
+  +--> Eligibility / Routing               [implemented foundation]
+  +--> Health / Quota / Policy             [implemented foundation]
+  +--> Execution                           [implemented foundation]
+  |
+  v
+Selected Provider + Model
+  |
+  v
+Upstream API
+```
+
+The Gateway remains the routing authority. External gateways may be configured as upstream providers, but their own automatic routing must not become the Gateway's routing authority.
 
 ## Status checklist
 
@@ -24,8 +49,11 @@ The next architectural milestone is model-level endpoint compatibility, especial
 - [x] Windows/PowerShell development workflow
 - [x] No JavaScript application dependency
 - [x] Configuration-driven provider seed
+- [x] Extension-based infrastructure registration
 - [x] GitHub Actions CI configured
 - [x] GitHub Pages site published
+- [x] Aspire AppHost scaffold
+- [x] PostgreSQL resource wired through Aspire
 
 ### Provider model
 - [x] Provider identity and policy
@@ -36,14 +64,21 @@ The next architectural milestone is model-level endpoint compatibility, especial
 - [x] Paid fallback policy
 - [x] Dynamic model discovery
 - [x] DiscoveredModel identity/classification/state
+- [x] Provider registry persisted in PostgreSQL
 - [ ] Persist model-level supported execution endpoints
+- [ ] Persist richer provider-offer metadata/capabilities where required
 
 ### Economics
 - [x] Free / Cheap / Paid classification
 - [x] Recurring / OneTime / Promotional / Trial / None allowance classification
 - [x] Free-first routing
 - [x] Explicit paid fallback policy
-- [ ] Full quota and usage accounting
+- [x] Quota domain model
+- [x] Quota observation persistence
+- [x] Common HTTP rate-limit header observation
+- [ ] Provider-specific quota/balance adapters
+- [ ] Token/request usage accounting across executions
+- [ ] Full quota headroom policy and reset handling
 
 ### Routing
 - [x] AUTO routing
@@ -51,23 +86,59 @@ The next architectural milestone is model-level endpoint compatibility, especial
 - [x] Credential eligibility
 - [x] Provider health eligibility
 - [x] Quota eligibility contract
-- [x] Execution protocol eligibility
+- [x] Execution protocol eligibility at provider level
 - [x] Provider exclusion support
 - [x] Free-first selection
 - [x] Paid fallback selection
 - [x] Health tracking foundation
+- [x] Deterministic selection tie-breakers
+- [ ] Model-level execution protocol eligibility
+- [ ] Latency/performance-aware ranking
+- [ ] Privacy/commercial policy engine beyond current contract
 - [ ] End-to-end runtime fallback validation
+
+### Health
+- [x] Provider health domain state
+- [x] PostgreSQL health persistence
+- [x] Retryable HTTP failure detection
+- [x] Retryable exception detection
+- [x] Consecutive failure threshold
+- [x] Retirement cooldown
+- [x] Recovery eligibility/probe foundation
+- [x] Health response observation
+- [ ] Full runtime failover/recovery validation
+- [ ] Operational health dashboard
 
 ### Execution
 - [x] OpenAI-compatible Chat Completions executor
 - [x] OpenAI Responses executor
 - [x] Model rewriting to selected actual model
+- [x] Base-path-safe provider endpoint construction
+- [x] ResponseHeadersRead / streaming-oriented proxying
 - [x] Response/header/status forwarding
 - [x] Internal Chat Completions routing endpoint
 - [x] Internal Responses routing endpoint
 - [ ] Public `/v1/chat/completions`
 - [ ] Public `/v1/responses`
 - [ ] Public `/v1/models`
+- [ ] Explicit-model public routing
+- [ ] Production request limits/body limits
+- [ ] Complete retry/fallback orchestration around pre-output failures
+
+### Model catalog and discovery
+- [x] Dynamic `/models` discovery for standard OpenAI-compatible providers
+- [x] Provider-specific discovery mode abstraction
+- [x] Runware discovery mode reserved
+- [x] Model identity resolution: Provider / Vendor / Canonical Model
+- [x] PostgreSQL discovered-model catalog
+- [x] Discovery reconciliation
+- [x] Missing upstream models marked Unavailable rather than deleted
+- [x] Background discovery synchronization
+- [x] Explicit internal synchronization endpoint
+- [x] Model-level capability metadata parsing
+- [ ] Model-level execution endpoint metadata
+- [ ] Rich model economics/offer persistence
+- [ ] Public model availability API
 
 ### OpenCode Zen
 - [x] Provider seed
@@ -75,9 +146,11 @@ The next architectural milestone is model-level endpoint compatibility, especial
 - [x] Provider-specific free/coding classification
 - [x] Big Pickle classification
 - [x] AUTO policy configured
+- [x] Parser tests
 - [ ] Runtime discovery validation
 - [ ] Real request validation
 - [ ] Health/fallback validation
+- [ ] Broader Zen protocols (Responses/Anthropic/Gemini/SystemOne) — intentionally not part of current validation scope
 
 ### Command Code
 - [x] Provider seed
@@ -89,6 +162,7 @@ The next architectural milestone is model-level endpoint compatibility, especial
 - [x] Generic Responses tests
 - [ ] Preserve model-level `supported_endpoints`
 - [ ] Enforce model-level endpoint compatibility
+- [ ] Provider-specific discovery parser/adapter
 - [ ] Runtime discovery validation
 - [ ] Real Responses execution validation
 - [ ] Health/retry/quota validation
@@ -103,9 +177,12 @@ The next architectural milestone is model-level endpoint compatibility, especial
 - [x] Reputation capture
 - [x] Token pricing capture
 - [x] Free-offer semantics documented
+- [x] ProviderOffer economics model
+- [x] Parser tests
 - [ ] Live buyer-proxy validation
 - [ ] Full peer/model routing integration
 - [ ] Quota/metering integration
+- [ ] Public/local endpoint policy integration
 - [ ] Enable in AUTO only after validation
 
 ### FreeLLM research
@@ -116,9 +193,11 @@ The next architectural milestone is model-level endpoint compatibility, especial
 - [x] PowerShell scanner
 - [x] Weekly GitHub Actions scan
 - [x] Discovery-only policy
+- [x] Semantic signal capture
 - [ ] Semantic candidate diff
 - [ ] Normalized candidate history
-- [ ] Review-friendly added/removed/changed/expiring classifications
+- [ ] Review-friendly added/removed/changed/new-API/new-coding/expiring classifications
+- [ ] Automatic research issue updates based on semantic deltas
 
 ### Other researched/pending providers
 - [x] Gonka API seed/research
@@ -128,34 +207,118 @@ The next architectural milestone is model-level endpoint compatibility, especial
 - [ ] Runtime validation for pending providers
 - [ ] No pending provider enters AUTO without validation
 
-### Persistence and operations
-- [ ] PostgreSQL persistence
-- [ ] EF Core persistence model
-- [ ] Provider/model catalog persistence
-- [ ] Usage tracking
-- [ ] Quota tracking
-- [ ] Rate-limit tracking
-- [ ] Provider/model retirement and recovery persistence
-- [ ] OpenTelemetry
-- [ ] Operational metrics
-- [ ] Distributed tracing
+### Persistence
+- [x] PostgreSQL / Npgsql foundation
+- [x] EF Core DbContext
+- [x] Provider persistence
+- [x] Discovered model persistence
+- [x] Provider health persistence
+- [x] Quota observation persistence
+- [x] Database bootstrap with `EnsureCreatedAsync`
+- [x] Design-time DbContext factory
+- [ ] Versioned EF Core migrations for production
+- [ ] Persistence for Gateway API keys
+- [ ] Persistence for usage/request records
+- [ ] Persistence for richer offers and routing decisions
 
-### Security and platform
+### Security and credentials
+- [x] Provider credential abstraction
+- [x] Environment-variable credential store
+- [x] Server-side provider credential lookup
 - [ ] Stable Gateway API keys
-- [ ] Credential management/secrets integration
 - [ ] Public API authentication/authorization
-- [ ] Admin authorization
-- [ ] Aspire orchestration
-- [ ] Backend deployment/hosting
+- [ ] Admin authentication/authorization
+- [ ] Production secret-management integration
+- [ ] Credential rotation/audit model
 
 ### Admin UI
-- [ ] Blazor Admin application
-- [ ] MudBlazor UI
+- [x] Blazor Admin project scaffold
+- [x] MudBlazor dependency
+- [x] Interactive Server foundation
+- [ ] Dashboard
+- [ ] Chat using the Gateway pipeline
 - [ ] Provider management
 - [ ] Model catalog
 - [ ] Health dashboard
 - [ ] Quota dashboard
 - [ ] Routing diagnostics
+- [ ] API key management
+- [ ] Settings
+
+### Observability
+- [ ] OpenTelemetry
+- [ ] Operational metrics
+- [ ] Distributed tracing
+- [ ] Structured routing decision diagnostics
+- [ ] Request/latency/token usage telemetry
+- [ ] Provider/model performance history
+
+### Deployment/platform
+- [x] Aspire AppHost foundation
+- [x] PostgreSQL resource orchestration
+- [x] API and Admin projects registered in AppHost
+- [x] GitHub Pages documentation site
+- [ ] Backend hosting/deployment
+- [ ] Production database deployment
+- [ ] Production secrets
+- [ ] Production observability
+
+## Provider policy and researched decisions
+
+### Enabled/eligible policy
+- A provider being discovered or seeded does not make it usable.
+- `enabled`, `autoCandidate`, credentials, health, quota, model availability and policy are independent signals.
+- A provider may be enabled for explicit use without being an AUTO candidate.
+- A provider must not enter AUTO solely because it advertises free access.
+- Promotional credits/offers are not treated as recurring free quota.
+
+### External gateways
+- OpenRouter, Infron, Clean APIs and similar services may be upstream providers.
+- The AI Gateway remains the routing authority.
+- Do not send Gateway `auto` to another provider's automatic router and create competing routing decisions.
+
+### Discovery
+- Manual model registration is not authoritative.
+- Provider seed data is bootstrap/configuration data.
+- Runtime discovery is authoritative for current upstream model availability.
+- Inference compatibility and discovery compatibility are separate concerns.
+- Runware therefore has a dedicated discovery mode rather than assuming `GET /models`.
+
+### Antseed
+- Antseed is a distributed network, not a conventional fixed upstream.
+- Its `antseed` AI-VPN alias is not a catalog model and must not be inserted as one.
+- FREE is an offer/peer-level network property, not permanent provider-wide quota.
+- Future abstraction is closer to Provider -> Network -> Offers -> Peer -> Model/Service.
+
+### OpenCode Zen
+- Current validation scope is Chat Completions.
+- Big Pickle is treated as a model, not as a generic AUTO router.
+- Broader Zen protocols are deliberately deferred until explicitly requested.
+
+### Command Code
+- Command Code exposes `supported_endpoints` per model.
+- Provider-level `responsesPath` is insufficient to prove a specific model supports Responses.
+- Command Code remains disabled until model-level endpoint metadata is preserved and enforced and live runtime validation succeeds.
+
+### Wally / Gonka / AutoClaw / MiniMax
+- These remain pending/disabled where runtime or economic validation is incomplete.
+- Promotional balances are not automatically converted into permanent free routing capacity.
+- Gonka runtime testing is intentionally paused until explicitly requested.
+
+## Explicitly rejected or avoided approaches
+
+- [x] No JavaScript-dependent application architecture
+- [x] No Linux-specific development workflow
+- [x] No giant `Program.cs`; infrastructure registration uses extension classes
+- [x] No static hard-coded model catalog as runtime authority
+- [x] No provider-wide boolean `free` model
+- [x] No automatic provider enablement from research sources
+- [x] No upstream router taking ownership of Gateway AUTO decisions
+- [x] No conversion of Responses requests into Chat Completions merely for convenience
+- [x] No treating Antseed's `antseed` alias as a model
+- [x] No treating promotional credits as recurring free quota
+- [x] No production claim of runtime validation without a real request
+- [x] No claim of CI green without a successful workflow for the current code state
 
 ## Active issues
 
@@ -167,20 +330,31 @@ The next architectural milestone is model-level endpoint compatibility, especial
 ## Immediate next steps
 
 1. Confirm CI for the latest Responses/Command Code changes.
-2. Add model-level execution endpoint metadata.
-3. Implement Command Code-specific discovery parsing for `supported_endpoints`.
+2. Add model-level execution endpoint metadata to `DiscoveredModel` and persistence.
+3. Implement Command Code-specific parsing of `supported_endpoints`.
 4. Enforce model-level protocol compatibility during routing.
-5. Runtime-validate Command Code and OpenCode Zen.
-6. Continue Antseed runtime validation separately.
-7. Build the public OpenAI-compatible `/v1` surface.
-8. Add persistence, quota/usage tracking, and operational observability.
+5. Add focused tests for model-level protocol eligibility.
+6. Runtime-validate Command Code and OpenCode Zen.
+7. Continue Antseed runtime validation separately.
+8. Build the public OpenAI-compatible `/v1` surface.
+9. Add production EF migrations, Gateway API keys, usage accounting and observability.
+
+## Documentation follow-up
+
+The architecture documents contain the detailed design and are intentionally more advanced than the public README. The root README and GitHub Pages landing page should be refreshed later so they no longer describe the project as merely an empty/foundation scaffold.
 
 ## Project rules
 
+- Preserve provider-specific semantics when a generic OpenAI-compatible abstraction is insufficient.
+- Keep research separate from runtime provider policy.
+- Verify provider contracts against official sources before changing provider policy.
+- Treat seed metadata as hints; runtime state determines operational eligibility.
+- Keep provider economics separate from model capabilities.
+- Keep model identity separate from provider offers.
+- Prefer deterministic, explainable routing decisions.
+- Keep selection, execution, health, quota and persistence as separate responsibilities.
 - Do not enable a provider in AUTO solely because it advertises free access.
 - Treat promotional credits/offers separately from recurring free quota.
-- Verify provider contracts against official sources before changing provider policy.
-- Preserve provider-specific semantics when a generic OpenAI-compatible abstraction is insufficient.
 - Do not convert Responses requests into Chat Completions merely for implementation convenience.
 - Do not mark runtime validation complete without an actual runtime test.
 - Do not mark CI green without a successful workflow for the current code state.
