@@ -30,4 +30,5 @@ public sealed record RoutingCandidateEvaluation(
 
 public sealed record RoutingRequirements(
     ModelCapabilities RequiredCapabilities,
-    bool FreeOnly = false);
+    bool FreeOnly = false,
+    ExecutionProtocol ExecutionProtocol = ExecutionProtocol.OpenAiChatCompletions);
