@@ -8,6 +8,9 @@ public sealed class AntseedOfferDiscovery(
     IProviderRegistry registry,
     IHttpClientFactory httpClientFactory) : IOfferDiscovery
 {
+    public bool CanDiscover(string providerId) =>
+        string.Equals(providerId, "antseed", StringComparison.OrdinalIgnoreCase);
+
     public async Task<IReadOnlyCollection<ProviderOffer>> DiscoverAsync(
         string providerId,
         CancellationToken cancellationToken)
