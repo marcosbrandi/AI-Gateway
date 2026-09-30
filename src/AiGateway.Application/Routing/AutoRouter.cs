@@ -57,14 +57,16 @@ public sealed class AutoRouter(
                     ? "No eligible AUTO fallback candidate is available."
                     : $"No eligible route is available for model '{request.RequestedModel}'.");
 
-        var selected = selectedPool
+        var selectedEvaluation = selectedPool
             .OrderBy(candidate => AllowanceRank(GetAllowance(candidate.Candidate)))
             .ThenBy(candidate => PricingRank(GetPricing(candidate.Candidate)))
             .ThenBy(candidate => candidate.Candidate.Provider.Id, StringComparer.OrdinalIgnoreCase)
             .ThenBy(candidate => candidate.Candidate.Model.ModelId, StringComparer.OrdinalIgnoreCase)
             .ThenBy(candidate => candidate.Candidate.Offer?.Id ?? Guid.Empty)
-            .First()
-            .Candidate;
+            .First();
+
+        var selected = selectedEvaluation.Candidate;
+        var explanations = BuildExplanations(evaluations, selected);
 
         return new RouteDecision(
             request.RequestedModel,
@@ -72,7 +74,38 @@ public sealed class AutoRouter(
             selected.Model.ModelId,
             request.RoutingProfile,
             FallbackUsed: request.ExcludedProviders is { Count: > 0 },
-            OfferId: selected.Offer?.Id);
+            OfferId: selected.Offer?.Id,
+            SelectionReason: BuildSelectionReason(selected, isAutoRequest),
+            CandidatesEvaluated: explanations);
+    }
+
+    private static IReadOnlyCollection<RoutingCandidateExplanation> BuildExplanations(
+        IReadOnlyCollection<RoutingCandidateEvaluation> evaluations,
+        RoutingCandidate selected)
+    {
+        return evaluations
+            .Select(evaluation => new RoutingCandidateExplanation(
+                evaluation.Candidate.Provider.Id,
+                evaluation.Candidate.Model.ModelId,
+                evaluation.Candidate.Offer?.Id,
+                evaluation.Status,
+                evaluation.Reason,
+                ReferenceEquals(evaluation.Candidate, selected)))
+            .ToArray();
+    }
+
+    private static string BuildSelectionReason(
+        RoutingCandidate selected,
+        bool isAutoRequest)
+    {
+        var source = selected.Offer is null
+            ? "model economics"
+            : "offer economics";
+
+        var mode = isAutoRequest ? "AUTO routing" : "explicit model routing";
+
+        return $"{mode} selected '{selected.Model.ModelId}' from '{selected.Provider.Id}' using {source}: " +
+               $"{GetAllowance(selected)} allowance and {GetPricing(selected)} pricing.";
     }
 
     private static RoutingCandidateEvaluation[] SelectAutoPool(
