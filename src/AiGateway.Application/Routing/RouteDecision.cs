@@ -9,7 +9,17 @@ public sealed record RouteDecision(
     string ActualModel,
     string? RoutingProfile,
     bool FallbackUsed,
-    Guid? OfferId = null);
+    Guid? OfferId = null,
+    string? SelectionReason = null,
+    IReadOnlyCollection<RoutingCandidateExplanation>? CandidatesEvaluated = null);
+
+public sealed record RoutingCandidateExplanation(
+    string Provider,
+    string Model,
+    Guid? OfferId,
+    RoutingEligibilityStatus Status,
+    string? Reason,
+    bool Selected);
 
 public sealed record AutoRoutingRequest(
     string RequestedModel,
