@@ -52,6 +52,34 @@ public sealed class RoutingEligibilityPolicyTests
     }
 
     [Fact]
+    public void FreeOnly_AcceptsFreeOfferOnPaidModel()
+    {
+        var provider = CreateEnabledProvider();
+        var model = new DiscoveredModel("test", "model");
+        model.MarkAvailable();
+        model.SetClassification(
+            ModelCapabilities.Chat,
+            ModelPricingClass.Paid,
+            ModelAllowanceType.None);
+
+        var freeOffer = new ProviderOffer(
+            provider.Id,
+            model.ModelId,
+            peerId: "free-peer",
+            pricingClass: ModelPricingClass.Free,
+            allowanceType: ModelAllowanceType.Promotional);
+
+        var result = new RoutingEligibilityPolicy().Evaluate(
+            new RoutingCandidate(model, provider, freeOffer),
+            new RoutingRequirements(ModelCapabilities.Chat, FreeOnly: true),
+            healthEligible: true,
+            hasCredential: true,
+            quotaExhausted: false);
+
+        Assert.Equal(RoutingEligibilityStatus.Eligible, result.Status);
+    }
+
+    [Fact]
     public void MissingCapability_IsRejected()
     {
         var provider = CreateEnabledProvider();
