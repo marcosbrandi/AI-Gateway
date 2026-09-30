@@ -10,6 +10,7 @@ namespace AiGateway.Application.Routing;
 
 public sealed class RoutingEligibilityService(
     IModelCatalog modelCatalog,
+    IOfferCatalog offerCatalog,
     IProviderRegistry providerRegistry,
     IProviderCredentialStore credentialStore,
     IProviderHealthTracker healthTracker,
@@ -22,7 +23,16 @@ public sealed class RoutingEligibilityService(
         CancellationToken cancellationToken)
     {
         var models = await modelCatalog.GetAvailableAsync(cancellationToken);
-        var results = new List<RoutingCandidateEvaluation>(models.Count);
+        var offers = await offerCatalog.GetAvailableAsync(cancellationToken);
+
+        var offersByModel = offers
+            .GroupBy(offer => ModelKey(offer.ProviderId, offer.ModelId))
+            .ToDictionary(
+                group => group.Key,
+                group => group.ToArray(),
+                StringComparer.OrdinalIgnoreCase);
+
+        var results = new List<RoutingCandidateEvaluation>();
 
         foreach (var model in models)
         {
@@ -39,7 +49,26 @@ public sealed class RoutingEligibilityService(
                 cancellationToken);
 
             var quotaExhausted = IsQuotaExhausted(observations);
+            var key = ModelKey(model.ProviderId, model.ModelId);
 
+            if (offersByModel.TryGetValue(key, out var modelOffers) && modelOffers.Length > 0)
+            {
+                foreach (var offer in modelOffers)
+                {
+                    results.Add(policy.Evaluate(
+                        new RoutingCandidate(model, provider, offer),
+                        requirements,
+                        healthEligible,
+                        !string.IsNullOrWhiteSpace(credential),
+                        quotaExhausted));
+                }
+
+                continue;
+            }
+
+            // Keep model-only routing compatible with providers that do not yet
+            // expose an offer catalog. Offer-aware providers are represented by
+            // concrete ProviderOffer instances above.
             results.Add(policy.Evaluate(
                 new RoutingCandidate(model, provider),
                 requirements,
@@ -50,6 +79,9 @@ public sealed class RoutingEligibilityService(
 
         return results;
     }
+
+    private static string ModelKey(string providerId, string modelId) =>
+        $"{providerId}\u001f{modelId}";
 
     private static bool IsQuotaExhausted(
         IReadOnlyCollection<QuotaObservation> observations)
