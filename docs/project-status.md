@@ -87,6 +87,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 | Antseed | Peer-promotional-free | Special adapter implemented | No | **Offer discovery implemented; live buyer-proxy validation pending** |
 | AutoClaw | Promotional-credit | Research seed | No | API/model/quota contract pending |
 | Nous Portal | Free-capable / hosted gateway | Seed + generic discovery configured | No | **OAuth credential, runtime discovery/request and offer validation pending** |
+| Top Tools AI | Paid/promotional-free | Research seed | No | **Runtime endpoint, catalog, offer economics and request validation pending** |
 
 ### Provider incorporation rules
 
@@ -280,6 +281,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 ### Other researched/pending providers
 - [x] Gonka API seed/research
 - [x] AutoClaw seed/research
+- [x] Top Tools AI seed/research
 - [x] MiniMax seed/research
 - [x] Wally retained as disabled
 - [ ] Runtime validation for pending providers
@@ -406,6 +408,9 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - #2 — Rescan FreeLLM for new free coding APIs
 - #3 — Research Antseed distributed provider adapter
 - #4 — Implement semantic FreeLLM candidate diff
+- #5 — Validate Nous Portal runtime integration
+- #6 — Make routing offer-aware
+- #7 — Validate Top Tools AI runtime integration
 
 ## Immediate next steps
 
@@ -417,6 +422,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 6. Add production EF migrations, persistent Gateway API keys and observability.
 7. Implement offer-aware routing under GitHub issue #6.
 8. Revisit Nous Portal runtime integration under GitHub issue #5.
+9. Validate Top Tools AI runtime integration under GitHub issue #7.
 
 ## Documentation follow-up
 
