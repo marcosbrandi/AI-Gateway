@@ -60,6 +60,7 @@ public sealed class AutoRouter(
         var selectedEvaluation = selectedPool
             .OrderBy(candidate => AllowanceRank(GetAllowance(candidate.Candidate)))
             .ThenBy(candidate => PricingRank(GetPricing(candidate.Candidate)))
+            .ThenBy(candidate => GetPrice(candidate.Candidate))
             .ThenBy(candidate => candidate.Candidate.Provider.Id, StringComparer.OrdinalIgnoreCase)
             .ThenBy(candidate => candidate.Candidate.Model.ModelId, StringComparer.OrdinalIgnoreCase)
             .ThenBy(candidate => candidate.Candidate.Offer?.Id ?? Guid.Empty)
@@ -128,6 +129,9 @@ public sealed class AutoRouter(
 
     private static ModelAllowanceType GetAllowance(RoutingCandidate candidate) =>
         candidate.Offer?.AllowanceType ?? candidate.Model.AllowanceType;
+
+    private static decimal GetPrice(RoutingCandidate candidate) =>
+        candidate.Offer?.Price ?? decimal.MaxValue;
 
     private static int PricingRank(ModelPricingClass pricingClass) =>
         pricingClass switch
