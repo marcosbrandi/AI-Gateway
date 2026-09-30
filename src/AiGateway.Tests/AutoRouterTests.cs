@@ -51,6 +51,75 @@ public sealed class AutoRouterTests
     }
 
     [Fact]
+    public async Task Auto_PrefersFreeOfferOverPaidOfferForTheSameModel()
+    {
+        var provider = CreateProvider("provider", autoCandidate: true, allowPaidFallback: true);
+        var model = CreateModel(provider.Id, "shared-model", ModelPricingClass.Paid, ModelAllowanceType.None);
+
+        var paidOffer = new ProviderOffer(
+            provider.Id,
+            model.ModelId,
+            peerId: "paid-peer",
+            pricingClass: ModelPricingClass.Paid,
+            allowanceType: ModelAllowanceType.None,
+            price: 1m,
+            priceCurrency: "USD",
+            priceUnit: "per-million-tokens");
+
+        var freeOffer = new ProviderOffer(
+            provider.Id,
+            model.ModelId,
+            peerId: "free-peer",
+            pricingClass: ModelPricingClass.Free,
+            allowanceType: ModelAllowanceType.Promotional);
+
+        var router = new AutoRouter(new StubEligibilityService(
+            Evaluation(model, provider, paidOffer),
+            Evaluation(model, provider, freeOffer)));
+
+        var result = await router.RouteAsync(
+            new AutoRoutingRequest("auto"),
+            CancellationToken.None);
+
+        Assert.Equal(provider.Id, result.Provider);
+        Assert.Equal(model.ModelId, result.ActualModel);
+        Assert.Equal(freeOffer.Id, result.OfferId);
+    }
+
+    [Fact]
+    public async Task ExplicitModel_SelectsTheCheapestEligibleOffer()
+    {
+        var provider = CreateProvider("provider", autoCandidate: false, allowPaidFallback: false);
+        var model = CreateModel(provider.Id, "shared-model", ModelPricingClass.Paid, ModelAllowanceType.None);
+
+        var expensiveOffer = new ProviderOffer(
+            provider.Id,
+            model.ModelId,
+            peerId: "expensive-peer",
+            pricingClass: ModelPricingClass.Paid,
+            allowanceType: ModelAllowanceType.None,
+            price: 2m);
+
+        var cheapOffer = new ProviderOffer(
+            provider.Id,
+            model.ModelId,
+            peerId: "cheap-peer",
+            pricingClass: ModelPricingClass.Paid,
+            allowanceType: ModelAllowanceType.None,
+            price: 0.25m);
+
+        var router = new AutoRouter(new StubEligibilityService(
+            Evaluation(model, provider, expensiveOffer),
+            Evaluation(model, provider, cheapOffer)));
+
+        var result = await router.RouteAsync(
+            new AutoRoutingRequest(model.ModelId),
+            CancellationToken.None);
+
+        Assert.Equal(cheapOffer.Id, result.OfferId);
+    }
+
+    [Fact]
     public async Task Auto_IgnoresProviderThatIsNotAnAutoCandidate()
     {
         var wally = CreateProvider("runanywhere-wally", autoCandidate: false, allowPaidFallback: false);
@@ -92,8 +161,9 @@ public sealed class AutoRouterTests
 
     private static RoutingCandidateEvaluation Evaluation(
         DiscoveredModel model,
-        Provider provider) =>
-        new(new RoutingCandidate(model, provider), RoutingEligibilityStatus.Eligible);
+        Provider provider,
+        ProviderOffer? offer = null) =>
+        new(new RoutingCandidate(model, provider, offer), RoutingEligibilityStatus.Eligible);
 
     private static Provider CreateProvider(
         string id,
