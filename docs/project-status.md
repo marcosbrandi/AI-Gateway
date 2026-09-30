@@ -1,6 +1,6 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-09-29  
+**Last updated:** 2026-09-30  
 **Branch:** `foundation/architecture`
 
 ## Purpose
@@ -71,7 +71,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 | CodeCraft API | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
 | Token Harbor | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
 | Kira AI | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
-| OrcaRouter | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
+| OrcaRouter | Free-or-paid | Endpoint integrated | Paid fallback | **Runtime discovery/offer validation pending** |
 | APInex | Free-or-paid | Research seed | Paid fallback | Endpoint/contract pending |
 | Cheaper Inference | Paid-or-cheap | Research seed | Paid fallback | Endpoint/contract pending |
 | TokenForge | Paid-or-credit | Research seed | Paid fallback | Endpoint/contract pending |
@@ -86,6 +86,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 | Command Code | Paid/plan-credit | Model-level endpoint metadata integrated | No | **Runtime discovery/execution validation pending** |
 | Antseed | Peer-promotional-free | Special adapter implemented | No | **Offer discovery implemented; live buyer-proxy validation pending** |
 | AutoClaw | Promotional-credit | Research seed | No | API/model/quota contract pending |
+| Nous Portal | Free-capable / hosted gateway | Seed + generic discovery configured | No | **OAuth credential, runtime discovery/request and offer validation pending** |
 
 ### Provider incorporation rules
 
@@ -192,11 +193,14 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] PostgreSQL discovered-model catalog
 - [x] Discovery reconciliation
 - [x] Missing upstream models marked Unavailable rather than deleted
-- [x] Background discovery synchronization
-- [x] Explicit internal synchronization endpoint
+- [x] Background discovery synchronization (opt-in)
+- [x] Explicit internal model/offer synchronization endpoints
+- [x] Unified catalog synchronization contract and manual Admin trigger
 - [x] Model-level capability metadata parsing
 - [x] Model-level execution endpoint metadata
-- [ ] Rich model economics/offer persistence
+- [x] ProviderOffer identity and PostgreSQL persistence
+- [x] Offer discovery/reconciliation contract
+- [ ] Rich model economics/offer capabilities beyond current ProviderOffer fields
 - [ ] Public model availability API
 
 ### OpenCode Zen
@@ -226,6 +230,19 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [ ] Real Responses execution validation
 - [ ] Health/retry/quota validation
 - [ ] Enable in AUTO only after validation
+
+### Nous Portal
+- [x] Official Portal research
+- [x] Official Hermes Agent integration research
+- [x] Provider seed
+- [x] OpenAI-compatible inference base URL configured
+- [x] Dynamic `/models` discovery configured
+- [x] Free-plan semantics documented as model/catalog level rather than provider-wide permanent free quota
+- [ ] OAuth access-token acquisition/storage integration
+- [ ] Runtime model discovery validation
+- [ ] Runtime Chat Completions/Responses validation
+- [ ] Offer discovery/reconciliation validation
+- [ ] Enable in AUTO only after runtime validation
 
 ### Antseed
 - [x] Official research
@@ -360,10 +377,11 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - Provider-level `responsesPath` is insufficient to prove a specific model supports Responses.
 - Command Code remains disabled until model-level endpoint metadata is preserved and enforced and live runtime validation succeeds.
 
-### Wally / Gonka / AutoClaw / MiniMax
+### Wally / Gonka / AutoClaw / MiniMax / Nous Portal
 - These remain pending/disabled where runtime or economic validation is incomplete.
-- Promotional balances are not automatically converted into permanent free routing capacity.
+- Promotional balances and free-plan access are not automatically converted into permanent provider-wide free routing capacity.
 - Gonka runtime testing is intentionally paused until explicitly requested.
+- Nous Portal's Free plan is treated as a dynamic model catalog/offer surface; individual free models are not hard-coded into the seed.
 
 ## Explicitly rejected or avoided approaches
 
@@ -389,12 +407,13 @@ This table is the authoritative provider-level incorporation view. It intentiona
 
 ## Immediate next steps
 
-1. Confirm CI for the latest model-level protocol/Command Code changes.
-2. Validate the public `/v1` contract and request limits.
+1. Confirm CI for the current Nous Portal seed change.
+2. Runtime-validate Nous Portal discovery and OpenAI-compatible execution using an OAuth access token.
 3. Runtime-validate Command Code discovery/Responses and OpenCode Zen Chat Completions.
-7. Continue Antseed runtime validation separately.
-8. Build the public OpenAI-compatible `/v1` surface.
-9. Add production EF migrations, Gateway API keys, usage accounting and observability.
+4. Continue Antseed buyer-proxy/offer validation separately.
+5. Complete pre-output retry/fallback orchestration and end-to-end runtime validation.
+6. Complete richer ProviderOffer economics, quota and usage accounting.
+7. Add production EF migrations, persistent Gateway API keys and observability.
 
 ## Documentation follow-up
 
