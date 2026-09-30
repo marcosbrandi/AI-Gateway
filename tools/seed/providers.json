@@ -1176,6 +1176,40 @@
       ],
       "source": "https://autoclaw.z.ai/",
       "notes": "Pending integration research. Official AutoClaw promotional token drops are product-specific and must not be treated as generic API quota. Do not enable or add to AUTO until an official programmatic API endpoint, authentication method, model catalog, and quota accounting are verified. GLM-5.3-Flash and DeepSeek are advertised by AutoClaw; the promotional 200M/300M token campaign is not by itself evidence of reusable API credits."
+    },
+    {
+      "id": "top-tools-ai",
+      "name": "Top Tools AI",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": null,
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": "responses",
+      "auth": {
+        "type": "bearer",
+        "credentialRequired": true,
+        "credentialName": "TOP_TOOLS_AI_API_KEY"
+      },
+      "discovery": {
+        "enabled": false,
+        "dynamicModels": true
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "paid-or-promotional-free",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "vision",
+        "reasoning",
+        "tools"
+      ],
+      "source": "https://top-tools-ai.com/",
+      "notes": "Research candidate. Official documentation describes an OpenAI-compatible multi-model gateway with model-specific access and a recurring 10M-token/day free allowance for Top-Tools-Ai, plus promotional welcome balance for other eligible models such as DeepSeek-V4.1-Flash. Provider endpoint, credential contract, live catalog, offer economics and runtime behavior remain unvalidated. Keep disabled and excluded from AUTO until a future runtime validation phase."
     }
   ]
 }
