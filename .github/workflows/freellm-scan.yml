@@ -1,72 +1,68 @@
 name: FreeLLM Discovery Scan
-
 on:
   schedule:
     - cron: "17 9 * * 1"
   workflow_dispatch:
-
 permissions:
   contents: write
   issues: write
-
 jobs:
   scan:
     runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Run FreeLLM scan
         shell: pwsh
-        run: |
-          ./tools/research/scan-freellm.ps1 -OutputPath artifacts/freellm-scan.json
-
+        run: ./tools/research/scan-freellm.ps1 -OutputPath artifacts/freellm-scan.json
+      - name: Validate semantic diff
+        shell: pwsh
+        run: ./tools/research/test-freellm-diff.ps1
       - name: Compare with previous scan
         id: compare
         shell: pwsh
         run: |
-          $current = Get-Content artifacts/freellm-scan.json -Raw | ConvertFrom-Json
           $previousPath = "tools/research/freellm-latest.json"
-          $changed = $true
-          $semanticChanged = $true
-
-          if (Test-Path $previousPath) {
-            $previous = Get-Content $previousPath -Raw | ConvertFrom-Json
-            $changed = $current.contentSha256 -ne $previous.contentSha256
-            $semanticChanged = $current.catalogSignalSha256 -ne $previous.catalogSignalSha256
-          }
-
-          "semantic_changed=$semanticChanged" >> $env:GITHUB_OUTPUT
-
-          "changed=$changed" >> $env:GITHUB_OUTPUT
+          $diffPath = "artifacts/freellm-diff.json"
+          $markdownPath = "artifacts/freellm-diff.md"
+          $comparison = & ./tools/research/compare-freellm.ps1 -CurrentPath "artifacts/freellm-scan.json" -PreviousPath $previousPath -OutputPath $diffPath -MarkdownPath $markdownPath
+          "semantic_changed=$($comparison.SemanticChanged.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          "baseline_initialized=$($comparison.BaselineInitialized.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           Copy-Item artifacts/freellm-scan.json $previousPath -Force
-
-      - name: Upload scan artifact
+      - name: Upload scan and semantic diff
         uses: actions/upload-artifact@v4
         with:
           name: freellm-scan
-          path: artifacts/freellm-scan.json
+          path: |
+            artifacts/freellm-scan.json
+            artifacts/freellm-diff.json
+            artifacts/freellm-diff.md
           retention-days: 30
-
       - name: Commit updated scan baseline
-        if: steps.compare.outputs.changed == 'true'
+        if: steps.compare.outputs.semantic_changed == 'true'
         shell: pwsh
         run: |
           git config user.name "AI Gateway Research Bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tools/research/freellm-latest.json
-          git commit -m "research: refresh FreeLLM scan baseline"
+          git commit -m "research: refresh FreeLLM semantic baseline"
           git push
-
-      - name: Open research issue for changes
-        if: steps.compare.outputs.changed == 'true'
+      - name: Open research issue for semantic changes
+        if: steps.compare.outputs.semantic_changed == 'true' && steps.compare.outputs.baseline_initialized != 'true'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: $env:GITHUB_TOKEN
         shell: pwsh
         run: |
-          $scan = Get-Content artifacts/freellm-scan.json -Raw | ConvertFrom-Json
-          gh issue create `
-            --title "Review FreeLLM catalog changes" `
-            --label research `
-            --body ("Scheduled FreeLLM scan detected a catalog-page change on {0}. Models: {1}. Providers: {2}. SHA256: {3}. Review the catalog and verify promising candidates against official provider sources before changing AUTO policy." -f `
-              $scan.scannedAt, $scan.modelCount, $scan.providerCount, $scan.contentSha256)
+          $diff = Get-Content artifacts/freellm-diff.json -Raw | ConvertFrom-Json
+          $body = @"
+Scheduled FreeLLM scan detected semantic candidate changes.
+Added: $($diff.counts.added)
+Removed: $($diff.counts.removed)
+Changed: $($diff.counts.changed)
+Newly API-accessible: $($diff.counts.newlyApiAccessible)
+Newly coding-capable: $($diff.counts.newlyCodingCapable)
+Expiring/time-limited: $($diff.counts.expiringOrTimeLimited)
+
+Review the scan/diff artifact and verify promising candidates against official provider sources before changing provider seed or AUTO policy.
+"@
+          gh issue create --title "Review FreeLLM semantic catalog changes" --label research --body $body
