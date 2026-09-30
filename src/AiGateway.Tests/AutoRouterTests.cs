@@ -120,6 +120,35 @@ public sealed class AutoRouterTests
     }
 
     [Fact]
+    public async Task Auto_ExplainsSelectedOfferAndEvaluatedCandidates()
+    {
+        var provider = CreateProvider("provider", autoCandidate: true, allowPaidFallback: true);
+        var model = CreateModel(provider.Id, "model", ModelPricingClass.Paid, ModelAllowanceType.None);
+        var freeOffer = new ProviderOffer(
+            provider.Id,
+            model.ModelId,
+            peerId: "free-peer",
+            pricingClass: ModelPricingClass.Free,
+            allowanceType: ModelAllowanceType.Recurring);
+
+        var router = new AutoRouter(new StubEligibilityService(
+            Evaluation(model, provider, freeOffer)));
+
+        var result = await router.RouteAsync(
+            new AutoRoutingRequest("auto"),
+            CancellationToken.None);
+
+        Assert.Equal(freeOffer.Id, result.OfferId);
+        Assert.NotNull(result.SelectionReason);
+        Assert.Contains("offer economics", result.SelectionReason);
+        var explanation = Assert.Single(result.CandidatesEvaluated!);
+        Assert.Equal(provider.Id, explanation.Provider);
+        Assert.Equal(freeOffer.Id, explanation.OfferId);
+        Assert.True(explanation.Selected);
+        Assert.Equal(RoutingEligibilityStatus.Eligible, explanation.Status);
+    }
+
+    [Fact]
     public async Task Auto_IgnoresProviderThatIsNotAnAutoCandidate()
     {
         var wally = CreateProvider("runanywhere-wally", autoCandidate: false, allowPaidFallback: false);
