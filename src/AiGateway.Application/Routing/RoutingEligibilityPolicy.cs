@@ -47,12 +47,15 @@ public sealed class RoutingEligibilityPolicy
             return new(candidate, RoutingEligibilityStatus.ProtocolMismatch, "Model does not support OpenAI Chat Completions.");
         }
 
-        if (requirements.FreeOnly && candidate.Model.PricingClass != ModelPricingClass.Free)
-            return new(candidate, RoutingEligibilityStatus.PolicyBlocked, "Model is not classified as free.");
+        if (requirements.FreeOnly && GetPricing(candidate) != ModelPricingClass.Free)
+            return new(candidate, RoutingEligibilityStatus.PolicyBlocked, "Candidate offer/model is not classified as free.");
 
         if (quotaExhausted)
             return new(candidate, RoutingEligibilityStatus.QuotaExhausted, "Applicable quota is exhausted.");
 
         return new(candidate, RoutingEligibilityStatus.Eligible);
     }
+
+    private static ModelPricingClass GetPricing(RoutingCandidate candidate) =>
+        candidate.Offer?.PricingClass ?? candidate.Model.PricingClass;
 }
