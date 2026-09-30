@@ -50,7 +50,7 @@ jobs:
       - name: Open research issue for semantic changes
         if: steps.compare.outputs.semantic_changed == 'true' && steps.compare.outputs.baseline_initialized != 'true'
         env:
-          GH_TOKEN: $env:GITHUB_TOKEN
+          GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           $diff = Get-Content artifacts/freellm-diff.json -Raw | ConvertFrom-Json
