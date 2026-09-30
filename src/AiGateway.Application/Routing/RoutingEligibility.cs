@@ -6,7 +6,8 @@ namespace AiGateway.Application.Routing;
 
 public sealed record RoutingCandidate(
     DiscoveredModel Model,
-    Provider Provider);
+    Provider Provider,
+    ProviderOffer? Offer = null);
 
 public enum RoutingEligibilityStatus
 {
