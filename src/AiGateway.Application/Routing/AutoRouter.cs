@@ -1,4 +1,5 @@
 using AiGateway.Domain.Models;
+using AiGateway.Domain.Providers;
 
 namespace AiGateway.Application.Routing;
 
@@ -44,7 +45,7 @@ public sealed class AutoRouter(
             .ToArray();
 
         if (candidates.Length == 0)
-            throw new NoRouteAvailableException("No eligible AUTO routing candidate is available.");
+            throw new NoRouteAvailableException("No eligible routing candidate is available.");
 
         var selectedPool = isAutoRequest
             ? SelectAutoPool(candidates)
@@ -57,10 +58,11 @@ public sealed class AutoRouter(
                     : $"No eligible route is available for model '{request.RequestedModel}'.");
 
         var selected = selectedPool
-            .OrderBy(candidate => AllowanceRank(candidate.Candidate.Model.AllowanceType))
-            .ThenBy(candidate => PricingRank(candidate.Candidate.Model.PricingClass))
+            .OrderBy(candidate => AllowanceRank(GetAllowance(candidate.Candidate)))
+            .ThenBy(candidate => PricingRank(GetPricing(candidate.Candidate)))
             .ThenBy(candidate => candidate.Candidate.Provider.Id, StringComparer.OrdinalIgnoreCase)
             .ThenBy(candidate => candidate.Candidate.Model.ModelId, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(candidate => candidate.Candidate.Offer?.Id ?? Guid.Empty)
             .First()
             .Candidate;
 
@@ -69,14 +71,16 @@ public sealed class AutoRouter(
             selected.Provider.Id,
             selected.Model.ModelId,
             request.RoutingProfile,
-            FallbackUsed: request.ExcludedProviders is { Count: > 0 });
+            FallbackUsed: request.ExcludedProviders is { Count: > 0 },
+            OfferId: selected.Offer?.Id);
     }
 
     private static RoutingCandidateEvaluation[] SelectAutoPool(
         RoutingCandidateEvaluation[] candidates)
     {
         var freeCandidates = candidates
-            .Where(candidate => candidate.Candidate.Model.PricingClass == ModelPricingClass.Free)
+            .Where(candidate =>
+                GetPricing(candidate.Candidate) == ModelPricingClass.Free)
             .ToArray();
 
         return freeCandidates.Length > 0
@@ -85,6 +89,12 @@ public sealed class AutoRouter(
                 .Where(candidate => candidate.Candidate.Provider.AllowPaidFallback)
                 .ToArray();
     }
+
+    private static ModelPricingClass GetPricing(RoutingCandidate candidate) =>
+        candidate.Offer?.PricingClass ?? candidate.Model.PricingClass;
+
+    private static ModelAllowanceType GetAllowance(RoutingCandidate candidate) =>
+        candidate.Offer?.AllowanceType ?? candidate.Model.AllowanceType;
 
     private static int PricingRank(ModelPricingClass pricingClass) =>
         pricingClass switch
