@@ -28,6 +28,65 @@ public sealed class AutoRouterTests
         Assert.Equal("free-model", result.ActualModel);
     }
 
+    [Fact]
+    public async Task AutoFree_RequiresFreeOnly()
+    {
+        var paidProvider = CreateProvider("paid", autoCandidate: true, allowPaidFallback: true);
+        var paidModel = CreateModel(paidProvider.Id, "paid-model", ModelPricingClass.Paid, ModelAllowanceType.None);
+        var service = new StubEligibilityService(Evaluation(paidModel, paidProvider));
+        var router = new AutoRouter(service);
+
+        await Assert.ThrowsAsync<NoRouteAvailableException>(() =>
+            router.RouteAsync(
+                new AutoRoutingRequest("auto/free"),
+                CancellationToken.None));
+
+        Assert.True(service.LastRequirements!.FreeOnly);
+    }
+
+    [Fact]
+    public async Task AutoFreeCoding_RequiresFreeOnlyAndCoding()
+    {
+        var provider = CreateProvider("free-coding", autoCandidate: true, allowPaidFallback: false);
+        var model = CreateModel(
+            provider.Id,
+            "coding-model",
+            ModelPricingClass.Free,
+            ModelAllowanceType.Recurring,
+            ModelCapabilities.Chat | ModelCapabilities.Coding);
+        var service = new StubEligibilityService(Evaluation(model, provider));
+        var router = new AutoRouter(service);
+
+        var result = await router.RouteAsync(
+            new AutoRoutingRequest("auto/free-coding"),
+            CancellationToken.None);
+
+        Assert.Equal("free-coding", result.Provider);
+        Assert.True(service.LastRequirements!.FreeOnly);
+        Assert.True(service.LastRequirements.RequiredCapabilities.HasFlag(ModelCapabilities.Coding));
+    }
+
+    [Fact]
+    public async Task AutoFreeReasoning_RequiresFreeOnlyAndReasoning()
+    {
+        var provider = CreateProvider("free-reasoning", autoCandidate: true, allowPaidFallback: false);
+        var model = CreateModel(
+            provider.Id,
+            "reasoning-model",
+            ModelPricingClass.Free,
+            ModelAllowanceType.Recurring,
+            ModelCapabilities.Chat | ModelCapabilities.Reasoning);
+        var service = new StubEligibilityService(Evaluation(model, provider));
+        var router = new AutoRouter(service);
+
+        var result = await router.RouteAsync(
+            new AutoRoutingRequest("auto/free-reasoning"),
+            CancellationToken.None);
+
+        Assert.Equal("free-reasoning", result.Provider);
+        Assert.True(service.LastRequirements!.FreeOnly);
+        Assert.True(service.LastRequirements.RequiredCapabilities.HasFlag(ModelCapabilities.Reasoning));
+    }
 
     [Fact]
     public async Task ExplicitModel_SelectsTheRequestedModel()
@@ -219,10 +278,11 @@ public sealed class AutoRouterTests
         string providerId,
         string modelId,
         ModelPricingClass pricingClass,
-        ModelAllowanceType allowanceType)
+        ModelAllowanceType allowanceType,
+        ModelCapabilities capabilities = ModelCapabilities.Chat)
     {
         var model = new DiscoveredModel(providerId, modelId);
-        model.SetClassification(ModelCapabilities.Chat, pricingClass, allowanceType);
+        model.SetClassification(capabilities, pricingClass, allowanceType);
         model.MarkAvailable();
         return model;
     }
@@ -231,9 +291,14 @@ public sealed class AutoRouterTests
         params RoutingCandidateEvaluation[] evaluations)
         : IRoutingEligibilityService
     {
+        public RoutingRequirements? LastRequirements { get; private set; }
+
         public Task<IReadOnlyCollection<RoutingCandidateEvaluation>> EvaluateAsync(
             RoutingRequirements requirements,
-            CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyCollection<RoutingCandidateEvaluation>>(evaluations);
+            CancellationToken cancellationToken)
+        {
+            LastRequirements = requirements;
+            return Task.FromResult<IReadOnlyCollection<RoutingCandidateEvaluation>>(evaluations);
+        }
     }
 }
