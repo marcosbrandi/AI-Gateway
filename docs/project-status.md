@@ -1,6 +1,8 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-09-30  
+**Last updated:** 2026-09-30
+
+FreeLLM semantic-diff workflow validation is in progress.  
 **Branch:** \`foundation/architecture\`
 
 ## FreeLLM research
