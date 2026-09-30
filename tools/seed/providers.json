@@ -1,7 +1,7 @@
 {
   "$schema": "./providers.schema.json",
   "schemaVersion": 1,
-  "catalogVersion": "2026-09-29",
+  "catalogVersion": "2026-09-30",
   "description": "Bootstrap provider catalog for AI Gateway. Providers are seed data only; runtime discovery is authoritative for models and operational availability.",
   "rules": [
     "No provider secrets are stored in this file.",
@@ -1034,6 +1034,42 @@
       ],
       "source": "https://opencode.ai/docs/en/zen/",
       "notes": "OpenCode Zen is a curated OpenCode AI gateway. The current catalog includes limited-time free models such as Big Pickle, Space Bunny Free, LongCat 2.5 Preview Free, MiMo-V2.6-Flash Free, MiMo-V2.5 Free, Ling 3.0 Flash Fin Free, and Nemotron free models. Only models verified by the provider-specific classifier as free Chat Completions coding candidates enter AUTO."
+    },
+    {
+      "id": "nous-portal",
+      "name": "Nous Portal",
+      "category": "hosted-gateway",
+      "protocol": "openai-compatible",
+      "baseUrl": "https://inference-api.nousresearch.com/v1",
+      "modelsPath": "models",
+      "chatCompletionsPath": "chat/completions",
+      "responsesPath": "responses",
+      "auth": {
+        "type": "oauth-bearer",
+        "credentialRequired": true,
+        "credentialName": "NOUS_PORTAL_ACCESS_TOKEN"
+      },
+      "discovery": {
+        "enabled": true,
+        "dynamicModels": true,
+        "mode": "openai-models-endpoint"
+      },
+      "initialPolicy": {
+        "enabled": false,
+        "autoCandidate": false,
+        "economicClass": "free-capable",
+        "allowPaidFallback": false
+      },
+      "capabilities": [
+        "chat",
+        "streaming",
+        "reasoning",
+        "coding",
+        "tools",
+        "vision"
+      ],
+      "source": "https://portal.nousresearch.com/",
+      "notes": "Official Nous Portal catalog and Hermes Agent integration. The Free plan is models-only and exposes a dynamic catalog of free models; paid plans add credits and higher limits. Hermes Agent uses OAuth and the OpenAI-compatible inference base URL. Do not hard-code individual free models because the catalog and backend routing can change; runtime discovery and offer state are authoritative. Keep disabled from AUTO until OAuth credential handling, discovery and a real request are validated."
     },
     {
       "id": "command-code",
