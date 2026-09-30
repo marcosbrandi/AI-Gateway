@@ -183,7 +183,8 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Public API authentication contract tests
 - [x] Explicit-model public routing
 - [ ] Production request limits/body limits
-- [ ] Complete retry/fallback orchestration around pre-output failures
+- [x] Retry/fallback orchestration around pre-output failures
+- [ ] Runtime validation of retry/fallback across real providers
 
 ### Model catalog and discovery
 - [x] Dynamic `/models` discovery for standard OpenAI-compatible providers
@@ -200,7 +201,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Model-level execution endpoint metadata
 - [x] ProviderOffer identity and PostgreSQL persistence
 - [x] Offer discovery/reconciliation contract
-- [ ] Rich model economics/offer capabilities beyond current ProviderOffer fields
+- [ ] Offer-aware routing and richer offer economics/capabilities
 - [ ] Public model availability API
 
 ### OpenCode Zen
@@ -414,7 +415,8 @@ This table is the authoritative provider-level incorporation view. It intentiona
 4. Complete pre-output retry/fallback orchestration and end-to-end runtime validation.
 5. Complete richer ProviderOffer economics, quota and usage accounting.
 6. Add production EF migrations, persistent Gateway API keys and observability.
-7. Revisit Nous Portal runtime integration under GitHub issue #5.
+7. Implement offer-aware routing under GitHub issue #6.
+8. Revisit Nous Portal runtime integration under GitHub issue #5.
 
 ## Documentation follow-up
 
