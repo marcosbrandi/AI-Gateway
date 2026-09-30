@@ -1,8 +1,5 @@
 name: FreeLLM Discovery Scan
 on:
-  push:
-    paths:
-      - '.github/workflows/freellm-scan.yml'
   schedule:
     - cron: "17 9 * * 1"
   workflow_dispatch:
