@@ -8,7 +8,8 @@ public sealed record RouteDecision(
     string Provider,
     string ActualModel,
     string? RoutingProfile,
-    bool FallbackUsed);
+    bool FallbackUsed,
+    Guid? OfferId = null);
 
 public sealed record AutoRoutingRequest(
     string RequestedModel,
