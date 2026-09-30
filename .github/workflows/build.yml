@@ -31,3 +31,27 @@ jobs:
 
       - name: Test
         run: dotnet test AiGateway.sln --configuration Release --no-build
+
+      - name: Validate research scripts
+        shell: pwsh
+        run: |
+          $scripts = @(
+            "tools/research/scan-freellm.ps1",
+            "tools/research/compare-freellm.ps1",
+            "tools/research/test-freellm-diff.ps1"
+          )
+
+          foreach ($script in $scripts) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $script),
+              [ref]$null,
+              [ref]$errors) | Out-Null
+
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error "$script: $($_.Message)" }
+              exit 1
+            }
+          }
+
+          ./tools/research/test-freellm-diff.ps1
