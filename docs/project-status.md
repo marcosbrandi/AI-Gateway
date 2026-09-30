@@ -243,6 +243,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [ ] Runtime Chat Completions/Responses validation
 - [ ] Offer discovery/reconciliation validation
 - [ ] Enable in AUTO only after runtime validation
+- **Deferred:** tracked in GitHub issue #5 — Validate Nous Portal runtime integration
 
 ### Antseed
 - [x] Official research
@@ -407,13 +408,13 @@ This table is the authoritative provider-level incorporation view. It intentiona
 
 ## Immediate next steps
 
-1. Confirm CI for the current Nous Portal seed change.
-2. Runtime-validate Nous Portal discovery and OpenAI-compatible execution using an OAuth access token.
-3. Runtime-validate Command Code discovery/Responses and OpenCode Zen Chat Completions.
-4. Continue Antseed buyer-proxy/offer validation separately.
-5. Complete pre-output retry/fallback orchestration and end-to-end runtime validation.
-6. Complete richer ProviderOffer economics, quota and usage accounting.
-7. Add production EF migrations, persistent Gateway API keys and observability.
+1. Confirm CI for the current catalog/provider changes.
+2. Runtime-validate Command Code discovery/Responses and OpenCode Zen Chat Completions.
+3. Continue Antseed buyer-proxy/offer validation separately.
+4. Complete pre-output retry/fallback orchestration and end-to-end runtime validation.
+5. Complete richer ProviderOffer economics, quota and usage accounting.
+6. Add production EF migrations, persistent Gateway API keys and observability.
+7. Revisit Nous Portal runtime integration under GitHub issue #5.
 
 ## Documentation follow-up
 
