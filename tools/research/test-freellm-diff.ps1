@@ -15,5 +15,5 @@ $previous=Join-Path $root "previous.json";$current=Join-Path $root "current.json
 "@|Set-Content $current -Encoding utf8
 & (Join-Path $PSScriptRoot "compare-freellm.ps1") -CurrentPath $current -PreviousPath $previous -OutputPath $output -MarkdownPath $markdown|Out-Null
 $d=Get-Content $output -Raw|ConvertFrom-Json
-if($d.counts.added -ne 1){throw "Expected one added candidate."};if($d.counts.removed -ne 1){throw "Expected one removed candidate."};if($d.counts.changed -ne 2){throw "Expected two changed candidates."};if($d.counts.newlyApiAccessible -ne 1){throw "Expected one newly API-accessible candidate."};if($d.counts.newlyCodingCapable -ne 1){throw "Expected two newly coding-capable candidates."};if($d.counts.expiringOrTimeLimited -ne 2){throw "Expected two expiring/time-limited candidates."}
+if($d.counts.added -ne 1){throw "Expected one added candidate."};if($d.counts.removed -ne 1){throw "Expected one removed candidate."};if($d.counts.changed -ne 2){throw "Expected two changed candidates."};if($d.counts.newlyApiAccessible -ne 1){throw "Expected one newly API-accessible candidate."};if($d.counts.newlyCodingCapable -ne 2){throw "Expected two newly coding-capable candidates."};if($d.counts.expiringOrTimeLimited -ne 2){throw "Expected two expiring/time-limited candidates."}
 Write-Host "FreeLLM semantic diff tests passed.";Remove-Item $root -Recurse -Force
