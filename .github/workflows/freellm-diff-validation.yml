@@ -1,0 +1,28 @@
+name: FreeLLM Semantic Diff Validation
+
+on:
+  push:
+    paths:
+      - "tools/research/compare-freellm.ps1"
+      - "tools/research/test-freellm-diff.ps1"
+      - ".github/workflows/freellm-diff-validation.yml"
+  pull_request:
+    paths:
+      - "tools/research/compare-freellm.ps1"
+      - "tools/research/test-freellm-diff.ps1"
+      - ".github/workflows/freellm-diff-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run semantic diff tests
+        shell: pwsh
+        run: ./tools/research/test-freellm-diff.ps1
