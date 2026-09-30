@@ -14,10 +14,12 @@ public sealed class AutoRouter(
         if (string.IsNullOrWhiteSpace(request.RequestedModel))
             throw new ArgumentException("Requested model is required.", nameof(request));
 
+        var routing = ResolveRouting(request);
+
         var evaluations = await eligibilityService.EvaluateAsync(
             new RoutingRequirements(
-                request.RequiredCapabilities,
-                request.FreeOnly,
+                routing.RequiredCapabilities,
+                routing.FreeOnly,
                 request.ExecutionProtocol),
             cancellationToken);
 
@@ -31,10 +33,8 @@ public sealed class AutoRouter(
                 string.Equals(evaluation.Candidate.Model.CanonicalModelId, request.RequestedModel, StringComparison.OrdinalIgnoreCase))
             .ToArray();
 
-        var isAutoRequest = request.RequestedModel.StartsWith("auto", StringComparison.OrdinalIgnoreCase);
-
-        var candidates = (isAutoRequest ? eligible : explicitCandidates)
-            .Where(evaluation => isAutoRequest
+        var candidates = (routing.IsAutoRequest ? eligible : explicitCandidates)
+            .Where(evaluation => routing.IsAutoRequest
                 ? evaluation.Candidate.Provider.AutoCandidate
                 : evaluation.Candidate.Provider.Enabled)
             .Where(evaluation =>
@@ -47,13 +47,13 @@ public sealed class AutoRouter(
         if (candidates.Length == 0)
             throw new NoRouteAvailableException("No eligible routing candidate is available.");
 
-        var selectedPool = isAutoRequest
-            ? SelectAutoPool(candidates)
+        var selectedPool = routing.IsAutoRequest
+            ? SelectAutoPool(candidates, routing.FreeOnly)
             : candidates;
 
         if (selectedPool.Length == 0)
             throw new NoRouteAvailableException(
-                isAutoRequest
+                routing.IsAutoRequest
                     ? "No eligible AUTO fallback candidate is available."
                     : $"No eligible route is available for model '{request.RequestedModel}'.");
 
@@ -76,9 +76,49 @@ public sealed class AutoRouter(
             request.RoutingProfile,
             FallbackUsed: request.ExcludedProviders is { Count: > 0 },
             OfferId: selected.Offer?.Id,
-            SelectionReason: BuildSelectionReason(selected, isAutoRequest),
+            SelectionReason: BuildSelectionReason(selected, routing.IsAutoRequest),
             CandidatesEvaluated: explanations);
     }
+
+    private static RoutingResolution ResolveRouting(AutoRoutingRequest request)
+    {
+        var model = request.RequestedModel.Trim();
+
+        if (!model.StartsWith("auto", StringComparison.OrdinalIgnoreCase))
+        {
+            return new RoutingResolution(
+                IsAutoRequest: false,
+                request.RequiredCapabilities,
+                request.FreeOnly);
+        }
+
+        var suffix = model.Length == 4
+            ? string.Empty
+            : model[4..].TrimStart('/').ToLowerInvariant();
+
+        return suffix switch
+        {
+            "" => new RoutingResolution(true, request.RequiredCapabilities, request.FreeOnly),
+            "free" => new RoutingResolution(true, request.RequiredCapabilities, true),
+            "free-coding" => new RoutingResolution(
+                true,
+                request.RequiredCapabilities | ModelCapabilities.Coding,
+                true),
+            "free-reasoning" => new RoutingResolution(
+                true,
+                request.RequiredCapabilities | ModelCapabilities.Reasoning,
+                true),
+            "free-fast" => new RoutingResolution(true, request.RequiredCapabilities, true),
+            _ => throw new ArgumentException(
+                $"Unknown AUTO routing profile '{request.RequestedModel}'.",
+                nameof(request))
+        };
+    }
+
+    private sealed record RoutingResolution(
+        bool IsAutoRequest,
+        ModelCapabilities RequiredCapabilities,
+        bool FreeOnly);
 
     private static IReadOnlyCollection<RoutingCandidateExplanation> BuildExplanations(
         IReadOnlyCollection<RoutingCandidateEvaluation> evaluations,
@@ -110,15 +150,19 @@ public sealed class AutoRouter(
     }
 
     private static RoutingCandidateEvaluation[] SelectAutoPool(
-        RoutingCandidateEvaluation[] candidates)
+        RoutingCandidateEvaluation[] candidates,
+        bool freeOnly)
     {
         var freeCandidates = candidates
             .Where(candidate =>
                 GetPricing(candidate.Candidate) == ModelPricingClass.Free)
             .ToArray();
 
-        return freeCandidates.Length > 0
-            ? freeCandidates
+        if (freeCandidates.Length > 0)
+            return freeCandidates;
+
+        return freeOnly
+            ? Array.Empty<RoutingCandidateEvaluation>()
             : candidates
                 .Where(candidate => candidate.Candidate.Provider.AllowPaidFallback)
                 .ToArray();
