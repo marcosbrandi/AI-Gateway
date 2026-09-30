@@ -47,22 +47,3 @@ jobs:
           git add tools/research/freellm-latest.json
           git commit -m "research: refresh FreeLLM semantic baseline"
           git push
-      - name: Open research issue for semantic changes
-        if: steps.compare.outputs.semantic_changed == 'true' && steps.compare.outputs.baseline_initialized != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: pwsh
-        run: |
-          $diff = Get-Content artifacts/freellm-diff.json -Raw | ConvertFrom-Json
-          $body = @"
-Scheduled FreeLLM scan detected semantic candidate changes.
-Added: $($diff.counts.added)
-Removed: $($diff.counts.removed)
-Changed: $($diff.counts.changed)
-Newly API-accessible: $($diff.counts.newlyApiAccessible)
-Newly coding-capable: $($diff.counts.newlyCodingCapable)
-Expiring/time-limited: $($diff.counts.expiringOrTimeLimited)
-
-Review the scan/diff artifact and verify promising candidates against official provider sources before changing provider seed or AUTO policy.
-"@
-          gh issue create --title "Review FreeLLM semantic catalog changes" --label research --body $body
