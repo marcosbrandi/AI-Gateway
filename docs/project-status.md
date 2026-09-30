@@ -202,7 +202,8 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Model-level execution endpoint metadata
 - [x] ProviderOffer identity and PostgreSQL persistence
 - [x] Offer discovery/reconciliation contract
-- [ ] Offer-aware routing and richer offer economics/capabilities
+- [x] Offer-aware routing and deterministic offer economics selection
+- [ ] Richer offer economics/capabilities beyond current pricing, allowance and trust metadata
 - [ ] Public model availability API
 
 ### OpenCode Zen
@@ -212,9 +213,9 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Big Pickle classification
 - [x] AUTO policy configured
 - [x] Parser tests
-- [ ] Runtime discovery validation
-- [ ] Real request validation
-- [ ] Health/fallback validation
+- [ ] Runtime discovery validation — deferred to #8
+- [ ] Real request validation — deferred to #8
+- [ ] Health/fallback validation — deferred to #8
 - [ ] Broader Zen protocols (Responses/Anthropic/Gemini/SystemOne) — intentionally not part of current validation scope
 
 ### Command Code
@@ -228,9 +229,9 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Preserve model-level `supported_endpoints`
 - [x] Enforce model-level endpoint compatibility
 - [x] Provider-specific discovery parser/adapter
-- [ ] Runtime discovery validation
-- [ ] Real Responses execution validation
-- [ ] Health/retry/quota validation
+- [ ] Runtime discovery validation — deferred to #8
+- [ ] Real Responses execution validation — deferred to #8
+- [ ] Health/retry/quota validation — deferred to #8
 - [ ] Enable in AUTO only after validation
 
 ### Nous Portal
@@ -245,7 +246,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [ ] Runtime Chat Completions/Responses validation
 - [ ] Offer discovery/reconciliation validation
 - [ ] Enable in AUTO only after runtime validation
-- **Deferred:** tracked in GitHub issue #5 — Validate Nous Portal runtime integration
+- **Deferred:** consolidated in GitHub issue #8 — Runtime validation for credentialed providers
 
 ### Antseed
 - [x] Official research
@@ -404,25 +405,19 @@ This table is the authoritative provider-level incorporation view. It intentiona
 
 ## Active issues
 
-- #1 — Validate OpenCode Zen runtime integration
 - #2 — Rescan FreeLLM for new free coding APIs
 - #3 — Research Antseed distributed provider adapter
 - #4 — Implement semantic FreeLLM candidate diff
-- #5 — Validate Nous Portal runtime integration
-- #6 — Make routing offer-aware
-- #7 — Validate Top Tools AI runtime integration
+- #8 — Runtime validation for credentialed providers
 
 ## Immediate next steps
 
-1. Confirm CI for the current catalog/provider changes.
-2. Runtime-validate Command Code discovery/Responses and OpenCode Zen Chat Completions.
-3. Continue Antseed buyer-proxy/offer validation separately.
-4. Complete pre-output retry/fallback orchestration and end-to-end runtime validation.
-5. Complete richer ProviderOffer economics, quota and usage accounting.
-6. Add production EF migrations, persistent Gateway API keys and observability.
-7. Implement offer-aware routing under GitHub issue #6.
-8. Revisit Nous Portal runtime integration under GitHub issue #5.
-9. Validate Top Tools AI runtime integration under GitHub issue #7.
+1. Confirm CI for the current routing changes.
+2. Continue Antseed buyer-proxy/offer validation separately.
+3. Implement the semantic FreeLLM candidate diff under GitHub issue #4.
+4. Continue richer ProviderOffer economics, quota and usage accounting.
+5. Add production EF migrations, persistent Gateway API keys and observability.
+6. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
 
 ## Documentation follow-up
 
