@@ -285,7 +285,7 @@ This table is the authoritative provider-level incorporation view. It intentiona
 - [x] Top Tools AI seed/research
 - [x] MiniMax seed/research
 - [x] Wally retained as disabled
-- [ ] Runtime validation for pending providers
+- [ ] Runtime validation for pending providers (credentialed work consolidated under #8; Antseed runtime remains separately pending)
 - [ ] No pending provider enters AUTO without validation
 
 ### Persistence
@@ -406,18 +406,17 @@ This table is the authoritative provider-level incorporation view. It intentiona
 ## Active issues
 
 - #2 — Rescan FreeLLM for new free coding APIs
-- #3 — Research Antseed distributed provider adapter
 - #4 — Implement semantic FreeLLM candidate diff
 - #8 — Runtime validation for credentialed providers
 
 ## Immediate next steps
 
 1. Confirm CI for the current routing changes.
-2. Continue Antseed buyer-proxy/offer validation separately.
-3. Implement the semantic FreeLLM candidate diff under GitHub issue #4.
-4. Continue richer ProviderOffer economics, quota and usage accounting.
-5. Add production EF migrations, persistent Gateway API keys and observability.
-6. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
+2. Implement the semantic FreeLLM candidate diff under GitHub issue #4.
+3. Continue richer ProviderOffer economics, quota and usage accounting.
+4. Add production EF migrations, persistent Gateway API keys and observability.
+5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
+6. Perform Antseed buyer-proxy runtime validation when the local environment is available.
 
 ## Documentation follow-up
 
