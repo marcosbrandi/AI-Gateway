@@ -1,10 +1,12 @@
 using System.Text.Json;
+using AiGateway.Application.Catalog;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Health;
 using AiGateway.Application.Models;
 using AiGateway.Application.Providers;
 using AiGateway.Application.Quota;
 using AiGateway.Application.Routing;
+using AiGateway.Domain.Models;
 using AiGateway.Infrastructure.Providers;
 
 namespace AiGateway.Api;
