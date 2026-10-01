@@ -27,7 +27,6 @@ public static class InfrastructureRegistration
             options.UseNpgsql(connectionString));
 
         services.AddSingleton<IGatewayApiKeyValidator, GatewayApiKeyValidator>();
-        services.AddHostedService<GatewayApiKeyBootstrapper>();
 
         return services;
     }
