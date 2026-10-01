@@ -105,9 +105,34 @@ public sealed class ProviderOffer
         decimal? outputPrice,
         decimal? cachedInputPrice)
     {
-        if (inputPrice is < 0 || outputPrice is < 0 || cachedInputPrice is < 0)
-            throw new ArgumentOutOfRangeException(nameof(inputPrice), "Price cannot be negative.");
+        ValidateTokenPricing(inputPrice, outputPrice, cachedInputPrice);
 
+        InputPrice = inputPrice;
+        OutputPrice = outputPrice;
+        CachedInputPrice = cachedInputPrice;
+        Touch();
+    }
+
+    public void UpdatePricing(
+        ModelPricingClass pricingClass,
+        ModelAllowanceType allowanceType,
+        decimal? price,
+        string? priceCurrency,
+        string? priceUnit,
+        decimal? inputPrice,
+        decimal? outputPrice,
+        decimal? cachedInputPrice)
+    {
+        if (price is < 0)
+            throw new ArgumentOutOfRangeException(nameof(price), "Price cannot be negative.");
+
+        ValidateTokenPricing(inputPrice, outputPrice, cachedInputPrice);
+
+        PricingClass = pricingClass;
+        AllowanceType = allowanceType;
+        Price = price;
+        PriceCurrency = Normalize(priceCurrency);
+        PriceUnit = Normalize(priceUnit);
         InputPrice = inputPrice;
         OutputPrice = outputPrice;
         CachedInputPrice = cachedInputPrice;
@@ -137,6 +162,15 @@ public sealed class ProviderOffer
 
     private static string? Normalize(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static void ValidateTokenPricing(
+        decimal? inputPrice,
+        decimal? outputPrice,
+        decimal? cachedInputPrice)
+    {
+        if (inputPrice is < 0 || outputPrice is < 0 || cachedInputPrice is < 0)
+            throw new ArgumentOutOfRangeException(nameof(inputPrice), "Price cannot be negative.");
+    }
 
     private static void ValidateTrustScore(int? trustScore)
     {
