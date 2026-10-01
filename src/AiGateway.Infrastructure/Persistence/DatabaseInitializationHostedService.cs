@@ -13,10 +13,10 @@ public sealed class DatabaseInitializationHostedService(
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        await db.Database.EnsureCreatedAsync(cancellationToken);
+        await db.Database.MigrateAsync(cancellationToken);
 
         logger.LogInformation(
-            "AI Gateway PostgreSQL database is ready.");
+            "AI Gateway PostgreSQL database migrations are applied and the PostgreSQL database is ready.");
     }
 
     public Task StopAsync(CancellationToken cancellationToken) =>
