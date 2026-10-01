@@ -1,9 +1,12 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using AiGateway.Api;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Models;
 using AiGateway.Domain.Models;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 
 namespace AiGateway.Tests;
