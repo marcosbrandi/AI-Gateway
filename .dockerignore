@@ -1,0 +1,13 @@
+.git
+.github
+.gitignore
+.vscode
+bin
+obj
+TestResults
+site
+docs/research
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
