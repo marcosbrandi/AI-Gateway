@@ -51,6 +51,31 @@ public sealed class ProviderOfferTests
     }
 
     [Fact]
+    public void UpdatePricing_updates_all_economic_fields_together()
+    {
+        var offer = new ProviderOffer("provider", "model");
+
+        offer.UpdatePricing(
+            ModelPricingClass.Paid,
+            ModelAllowanceType.None,
+            0.42m,
+            "USD",
+            "1M tokens",
+            0.10m,
+            0.20m,
+            0.05m);
+
+        Assert.Equal(ModelPricingClass.Paid, offer.PricingClass);
+        Assert.Equal(ModelAllowanceType.None, offer.AllowanceType);
+        Assert.Equal(0.42m, offer.Price);
+        Assert.Equal("USD", offer.PriceCurrency);
+        Assert.Equal("1M tokens", offer.PriceUnit);
+        Assert.Equal(0.10m, offer.InputPrice);
+        Assert.Equal(0.20m, offer.OutputPrice);
+        Assert.Equal(0.05m, offer.CachedInputPrice);
+    }
+
+    [Fact]
     public void Trust_score_must_be_between_zero_and_one_hundred()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
