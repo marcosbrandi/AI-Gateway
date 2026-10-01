@@ -5,7 +5,9 @@ using System.Text.Json.Nodes;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Health;
 using AiGateway.Application.Providers;
+using AiGateway.Application.Quota;
 using AiGateway.Application.Routing;
+using Microsoft.Extensions.Logging;
 
 namespace AiGateway.Infrastructure.Execution;
 
@@ -13,7 +15,9 @@ public sealed class OpenAiCompatibleProviderExecutor(
     IProviderRegistry registry,
     IProviderCredentialStore credentials,
     IHttpClientFactory httpClientFactory,
-    IProviderHealthTracker healthTracker)
+    IProviderHealthTracker healthTracker,
+    IQuotaResponseObserver quotaObserver,
+    ILogger<OpenAiCompatibleProviderExecutor> logger)
     : IProviderExecutor
 {
     public async Task<ProviderExecutionResult> ExecuteAsync(
@@ -67,6 +71,12 @@ public sealed class OpenAiCompatibleProviderExecutor(
                 HttpCompletionOption.ResponseHeadersRead,
                 cancellationToken);
 
+            await ObserveQuotaAsync(
+                provider.Id,
+                decision.ActualModel,
+                response,
+                cancellationToken);
+
             if ((int)response.StatusCode is >= 200 and < 400)
             {
                 await healthTracker.RecordSuccessAsync(provider.Id, cancellationToken);
@@ -110,6 +120,30 @@ public sealed class OpenAiCompatibleProviderExecutor(
                 exception.Message,
                 CancellationToken.None);
             throw;
+        }
+    }
+
+    private async Task ObserveQuotaAsync(
+        string providerId,
+        string modelId,
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await quotaObserver.ObserveAsync(
+                providerId,
+                modelId,
+                response,
+                cancellationToken);
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(
+                exception,
+                "Quota observation failed for provider '{ProviderId}' and model '{ModelId}'.",
+                providerId,
+                modelId);
         }
     }
 
