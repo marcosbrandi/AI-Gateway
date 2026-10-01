@@ -2,6 +2,7 @@ using AiGateway.Domain.Health;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
 using AiGateway.Domain.Quota;
+using AiGateway.Domain.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace AiGateway.Infrastructure.Persistence;
@@ -14,6 +15,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     public DbSet<QuotaObservation> QuotaObservations => Set<QuotaObservation>();
     public DbSet<ProviderHealth> ProviderHealth => Set<ProviderHealth>();
     public DbSet<ProviderOffer> ProviderOffers => Set<ProviderOffer>();
+    public DbSet<GatewayApiKey> GatewayApiKeys => Set<GatewayApiKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -84,6 +86,19 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.CachedInputPrice).HasPrecision(18, 8);
             entity.Property(x => x.State).HasConversion<string>().HasMaxLength(50);
             entity.HasIndex(x => new { x.ProviderId, x.ModelId });
+        });
+
+        modelBuilder.Entity<GatewayApiKey>(entity =>
+        {
+            entity.ToTable("gateway_api_keys");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Name).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.KeyPrefix).HasMaxLength(32).IsRequired();
+            entity.Property(x => x.KeyHash).HasMaxLength(64).IsRequired();
+            entity.Property(x => x.IsActive).IsRequired();
+            entity.Property(x => x.CreatedAt).IsRequired();
+            entity.HasIndex(x => x.KeyHash).IsUnique();
+            entity.HasIndex(x => x.KeyPrefix);
         });
 
         modelBuilder.Entity<DiscoveredModel>(entity =>
