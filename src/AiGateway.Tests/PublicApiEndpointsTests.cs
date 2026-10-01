@@ -4,6 +4,7 @@ using System.Text.Json;
 using AiGateway.Api;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Models;
+using AiGateway.Application.Security;
 using AiGateway.Domain.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -119,13 +120,13 @@ public sealed class PublicApiEndpointsTests
     }
 
     [Fact]
-    public async Task PublicApi_WhenGatewayKeyIsNotConfigured_ReturnsServiceUnavailable()
+    public async Task PublicApi_WhenKeyIsNotValid_ReturnsUnauthorized()
     {
-        await using var app = CreateApp(gatewayKey: null);
+        await using var app = CreateApp();
 
         var response = await app.GetTestClient().GetAsync("/v1/models");
 
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     private static WebApplication CreateApp(string? gatewayKey = "test-gateway-key")
@@ -143,12 +144,24 @@ public sealed class PublicApiEndpointsTests
 
         builder.Services.AddSingleton<IModelCatalog, TestModelCatalog>();
         builder.Services.AddSingleton<IAutoExecutionService, TestExecutionService>();
+        builder.Services.AddSingleton<IGatewayApiKeyValidator>(
+            new TestGatewayApiKeyValidator(gatewayKey));
 
         var app = builder.Build();
         app.MapPublicApi();
         app.Start();
 
         return app;
+    }
+
+    private sealed class TestGatewayApiKeyValidator(string? validKey) : IGatewayApiKeyValidator
+    {
+        public Task<bool> ValidateAsync(
+            string presentedKey,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(
+                validKey is not null &&
+                string.Equals(presentedKey, validKey, StringComparison.Ordinal));
     }
 
     private sealed class TestModelCatalog : IModelCatalog
