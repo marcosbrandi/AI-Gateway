@@ -3,6 +3,7 @@ using AiGateway.Infrastructure.Execution;
 using AiGateway.Infrastructure.Health;
 using AiGateway.Infrastructure.Models;
 using AiGateway.Infrastructure.Persistence;
+using AiGateway.Infrastructure.Security;
 using AiGateway.Infrastructure.Providers;
 using AiGateway.Infrastructure.Quota;
 using AiGateway.Infrastructure.Routing;
@@ -11,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
+builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
 
 // AddProviderBootstrap owns the shared provider registry singleton.
 builder.Services.AddProviderBootstrap();
