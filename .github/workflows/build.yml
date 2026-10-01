@@ -5,9 +5,11 @@ on:
     branches:
       - main
       - "foundation/**"
+      - "deployment/**"
   pull_request:
     branches:
       - main
+      - "foundation/**"
   workflow_dispatch:
 
 jobs:
@@ -56,3 +58,6 @@ jobs:
           }
 
           ./tools/research/test-freellm-diff.ps1
+
+      - name: Build deployment container
+        run: docker build --tag ai-gateway:ci .
