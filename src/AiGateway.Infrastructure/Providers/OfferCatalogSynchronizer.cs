@@ -99,14 +99,12 @@ public sealed class OfferCatalogSynchronizer(
 
     private static void Apply(ProviderOffer target, ProviderOffer source)
     {
-        target.UpdateEconomics(
+        target.UpdatePricing(
             source.PricingClass,
             source.AllowanceType,
             source.Price,
             source.PriceCurrency,
-            source.PriceUnit);
-
-        target.UpdateTokenPricing(
+            source.PriceUnit,
             source.InputPrice,
             source.OutputPrice,
             source.CachedInputPrice);
