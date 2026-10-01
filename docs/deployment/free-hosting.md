@@ -6,31 +6,55 @@ The initial free-hosting deployment is split into three services:
 
 | Component | Platform | Role |
 |---|---|---|
-| AI Gateway API | Koyeb Free | ASP.NET Core API and runtime |
+| AI Gateway API | Azure Container Apps Consumption | Aspire-native ASP.NET Core container runtime |
 | Blazor UI | Render Static Site | Browser UI when the UI is published as static WebAssembly |
 | PostgreSQL | Supabase Free | Persistent application data |
 
 GitHub remains the source of truth and GitHub Actions remains the CI gate.
 
-Koyeb's current Free Instance provides one free web service per organization with 512 MB RAM, 0.1 vCPU and 2 GB SSD. It can scale to zero after one hour without traffic. This is suitable for the gateway's initial hobby/development deployment, not for a production SLA.
+Azure Container Apps is the primary deployment target because .NET Aspire has first-class publish/deploy support for it. The Consumption plan currently includes a monthly free grant of 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million HTTP requests per subscription. Usage beyond those grants is billed, so Azure budget controls should be configured before production use.
+
+Koyeb remains a valid zero-cost alternative for hobby deployments. Its Free Instance provides 512 MB RAM, 0.1 vCPU and 2 GB SSD, with scale-to-zero after one hour, but Aspire does not have a native Koyeb deployment target.
+
+## Aspire deployment
+
+The repository should use a .NET Aspire AppHost as the deployment model.
+
+Development:
+
+```text
+Aspire AppHost
+   |
+   +-- AI Gateway API
+   +-- PostgreSQL container (local development)
+   +-- Aspire Dashboard
+```
+
+Cloud:
+
+```text
+Aspire AppHost
+   |
+   +-- Azure Container Apps
+   |      |
+   |      +-- AI Gateway API
+   |
+   +-- external Supabase PostgreSQL
+```
+
+Aspire can publish target-specific artifacts and deploy directly to supported targets. For Docker/Podman environments it can also generate Docker Compose artifacts.
 
 ## API deployment
 
-The repository contains a root `Dockerfile` designed for Koyeb's Dockerfile deployment.
+The intended Azure Container Apps configuration is:
 
-Recommended Koyeb configuration:
-
-- Service type: Web
-- Builder: Dockerfile
-- Dockerfile: `/Dockerfile`
-- Exposed port: `8080`
-- Protocol: HTTP
+- Workload: Consumption
+- Container port: `8080`
 - Health check path: `/health`
-- Minimum scale: the platform's Free Instance defaults
-- Maximum scale: `1`
-- Region: Frankfurt or Washington, D.C.
+- Minimum replicas: `0` when cost minimization is the priority
+- Maximum replicas: `1` for the initial deployment
 
-Required environment variables:
+Required secret/configuration values:
 
 ```text
 ConnectionStrings__ai-gateway=<Supabase PostgreSQL connection string>
@@ -39,9 +63,9 @@ AI_GATEWAY_API_KEY=<initial gateway API key>
 
 Do not commit either value.
 
-The Supabase connection string should be taken from the project's **Connect** dialog. For an IPv4-only runtime, use Supabase's shared session pooler rather than assuming the direct database endpoint is reachable.
+The gateway stores only a hash of `AI_GATEWAY_API_KEY`. The plaintext key must remain in Azure configuration/secrets.
 
-The gateway stores only a hash of `AI_GATEWAY_API_KEY`. The plaintext key must remain in the deployment secret/environment configuration.
+The Supabase connection string should be taken from the project's **Connect** dialog. For an IPv4-only runtime, use Supabase's appropriate pooler/connection option rather than assuming the direct database endpoint is reachable.
 
 ## UI deployment
 
@@ -61,27 +85,51 @@ The browser should call the public gateway API using an authentication mechanism
 
 Supabase PostgreSQL is the persistence layer. The API applies EF Core migrations during startup through `DatabaseInitializationHostedService`.
 
-No application state should be written to the container filesystem. The Koyeb filesystem is treated as ephemeral.
+No application state should be written to the container filesystem.
 
 ## CI/CD
 
-The deployment branch adds a Docker build to CI. A future production workflow can publish the image to GHCR, but that is intentionally not required for the initial Koyeb deployment because Koyeb can build directly from the repository's Dockerfile.
+The Aspire AppHost will become the source of deployment topology. GitHub Actions should validate:
 
-Render can automatically redeploy the static site from the linked branch. The Blueprint is configured to deploy only after GitHub checks pass.
+1. restore/build/test;
+2. the Aspire AppHost;
+3. the generated deployment artifacts;
+4. the container image when a Docker target is used.
+
+A future workflow can run `aspire deploy` against Azure using GitHub-provided Azure credentials. Secrets must remain in GitHub/Azure secret stores.
 
 ## Deployment order
 
 1. Create the Supabase PostgreSQL project and obtain the connection string.
-2. Create the Koyeb Web Service from the GitHub repository using the Dockerfile.
-3. Configure the database connection and initial gateway API key as Koyeb environment variables/secrets.
-4. Verify `/health`.
-5. Verify `/v1/models` and `/v1/chat/completions` using the gateway API key.
-6. Create the Render Static Site from `render.yaml`.
-7. When the Blazor UI is implemented, replace the temporary `site/` content with the generated static UI output and configure its API base URL.
+2. Add the .NET Aspire AppHost and model the API.
+3. Validate the AppHost locally with the Aspire Dashboard.
+4. Publish the Azure Container Apps artifacts.
+5. Configure Azure secrets/environment variables.
+6. Deploy and verify `/health`.
+7. Verify `/v1/models` and `/v1/chat/completions` using the gateway API key.
+8. Create the Render Static Site from `render.yaml`.
+9. When the Blazor UI is implemented, publish its WebAssembly output to Render and configure its API base URL.
+
+## Alternatives
+
+### Koyeb Free
+
+Useful when the absolute requirement is a permanently free, very simple container host. The trade-off is that deployment is external to Aspire's native target model.
+
+### Docker Compose on a free/Always Free VM
+
+Useful when maximum control and predictable infrastructure matter more than managed hosting. Oracle Cloud Always Free currently includes Ampere A1 compute equivalent to 2 OCPUs and 12 GB memory, subject to regional capacity. Aspire can generate Docker Compose artifacts that can run on a VM with Docker or Podman.
+
+This is the most infrastructure-heavy option and should remain an alternative rather than the default.
+
+### Render
+
+Render is a straightforward alternative for the API and remains our static-site target for the UI. Its Free web services spin down after 15 minutes of inactivity and can take about a minute to start again, so it is less attractive for an API intended to feel continuously available.
 
 ## Important free-tier constraints
 
-- Koyeb Free is a single small instance and can scale to zero.
-- Render Static Sites are CDN-backed and do not require a running server.
-- Supabase connection mode must match the network characteristics of the hosting environment.
+- Azure Container Apps free usage is a monthly grant, not an unlimited Always Free VM.
+- Configure Azure budgets/alerts before deploying.
+- Render Static Sites are free and CDN-backed.
+- Supabase remains the persistent database.
 - Provider credentials remain a separate concern and continue to follow the project's consolidated credential-validation plan.
