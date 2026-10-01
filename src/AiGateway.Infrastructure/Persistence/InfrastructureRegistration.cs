@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using AiGateway.Application.Security;
+using AiGateway.Infrastructure.Security;
 
 namespace AiGateway.Infrastructure.Persistence;
 
@@ -23,6 +25,9 @@ public static class InfrastructureRegistration
         // registration alone is sufficient.
         services.AddPooledDbContextFactory<AiGatewayDbContext>(options =>
             options.UseNpgsql(connectionString));
+
+        services.AddSingleton<IGatewayApiKeyValidator, GatewayApiKeyValidator>();
+        services.AddHostedService<GatewayApiKeyBootstrapper>();
 
         return services;
     }
