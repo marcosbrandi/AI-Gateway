@@ -30,6 +30,9 @@ builder.Services.AddProviderExecution();
 
 var app = builder.Build();
 
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
+    .AllowAnonymous();
+
 app.MapPublicApi();
 app.MapManagementApi();
 
