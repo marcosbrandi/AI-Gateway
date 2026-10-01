@@ -61,3 +61,12 @@ jobs:
 
       - name: Build deployment container
         run: docker build --tag ai-gateway:ci .
+
+      - name: Install Aspire CLI
+        shell: pwsh
+        run: dotnet tool install --global Aspire.Cli --version 13.5.3
+
+      - name: Validate Aspire publish
+        shell: pwsh
+        run: |
+          aspire publish --apphost src/AiGateway.AppHost/AiGateway.AppHost.csproj --output-path ./artifacts/aspire --non-interactive
