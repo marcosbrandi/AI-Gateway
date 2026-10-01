@@ -2,6 +2,7 @@ using System.Text.Json;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Models;
 using AiGateway.Application.Routing;
+using AiGateway.Application.Security;
 
 namespace AiGateway.Api;
 
@@ -14,22 +15,23 @@ public static class PublicApiEndpoints
 
         group.AddEndpointFilter(async (context, next) =>
         {
+            var authorization = context.HttpContext.Request.Headers.Authorization.ToString();
+            const string prefix = "Bearer ";
+
+            if (!authorization.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                return Results.Unauthorized();
+
+            var presentedKey = authorization[prefix.Length..].Trim();
+            var validator = context.HttpContext.RequestServices
+                .GetRequiredService<IGatewayApiKeyValidator>();
+
+            if (!await validator.ValidateAsync(
+                    presentedKey,
+                    context.HttpContext.RequestAborted))
+                return Results.Unauthorized();
+
             var configuration = context.HttpContext.RequestServices
                 .GetRequiredService<IConfiguration>();
-
-            var expectedKey = configuration["AI_GATEWAY_API_KEY"];
-
-            if (string.IsNullOrWhiteSpace(expectedKey))
-            {
-                return Results.Problem(
-                    "Gateway API key is not configured.",
-                    statusCode: StatusCodes.Status503ServiceUnavailable);
-            }
-
-            var authorization = context.HttpContext.Request.Headers.Authorization.ToString();
-
-            if (!GatewayApiAuthentication.IsBearerTokenValid(authorization, expectedKey))
-                return Results.Unauthorized();
 
             var maxRequestBytes = configuration.GetValue<long?>("AI_GATEWAY_MAX_REQUEST_BYTES") ?? 4 * 1024 * 1024;
 
