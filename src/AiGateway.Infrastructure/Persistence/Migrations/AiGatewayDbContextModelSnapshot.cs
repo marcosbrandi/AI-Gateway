@@ -22,6 +22,22 @@ partial class AiGatewayDbContextModelSnapshot : ModelSnapshot
         modelBuilder.HasAnnotation("ProductVersion", "10.0.4")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+        modelBuilder.Entity<AdminUser>(b =>
+        {
+            b.Property<Guid>("Id");
+            b.Property<string>("Email").HasMaxLength(320);
+            b.Property<string>("DisplayName").HasMaxLength(200);
+            b.Property<string>("ExternalProvider").HasMaxLength(50);
+            b.Property<string>("ExternalSubject").HasMaxLength(300);
+            b.Property<bool>("IsActive");
+            b.Property<DateTimeOffset>("CreatedAt");
+            b.Property<DateTimeOffset>("LastLoginAt");
+            b.HasKey("Id");
+            b.HasIndex("Email");
+            b.HasIndex("ExternalProvider", "ExternalSubject").IsUnique();
+            b.ToTable("admin_users");
+        });
+
         modelBuilder.Entity<GatewayApiKey>(b =>
         {
             b.Property<Guid>("Id");
