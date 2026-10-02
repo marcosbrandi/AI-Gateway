@@ -1,3 +1,5 @@
+using System.Net.Http.Headers;
+using System.Security.Claims;
 using AiGateway.Api;
 using AiGateway.Infrastructure.Execution;
 using AiGateway.Infrastructure.Health;
@@ -7,6 +9,13 @@ using AiGateway.Infrastructure.Security;
 using AiGateway.Infrastructure.Providers;
 using AiGateway.Infrastructure.Quota;
 using AiGateway.Infrastructure.Routing;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OAuth;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using System.Net.Http.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,14 +29,89 @@ builder.Services.AddCors(options =>
         {
             policy.WithOrigins(adminOrigin)
                 .AllowAnyHeader()
-                .AllowAnyMethod();
+                .AllowAnyMethod()
+                .AllowCredentials();
         }
     });
 });
 
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = AdminAuthenticationEndpoints.CookieScheme;
+        options.DefaultSignInScheme = AdminAuthenticationEndpoints.CookieScheme;
+        options.DefaultChallengeScheme = AdminAuthenticationEndpoints.CookieScheme;
+    })
+    .AddCookie(AdminAuthenticationEndpoints.CookieScheme, options =>
+    {
+        options.Cookie.Name = "ai-gateway-admin";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    })
+    .AddGoogle("Google", options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? string.Empty;
+        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? string.Empty;
+        options.CallbackPath = "/admin/auth/callback/google";
+    })
+    .AddOAuth("GitHub", options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:GitHub:ClientId"] ?? string.Empty;
+        options.ClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"] ?? string.Empty;
+        options.AuthorizationEndpoint = "https://github.com/login/oauth/authorize";
+        options.TokenEndpoint = "https://github.com/login/oauth/access_token";
+        options.UserInformationEndpoint = "https://api.github.com/user";
+        options.CallbackPath = "/admin/auth/callback/github";
+        options.Scope.Add("read:user");
+        options.Scope.Add("user:email");
+        options.ClaimActions.MapJsonKey(ClaimTypes.NameIdentifier, "id");
+        options.ClaimActions.MapJsonKey(ClaimTypes.Name, "name");
+        options.ClaimActions.MapJsonKey(ClaimTypes.Email, "email");
+        options.Events.OnCreatingTicket = async context =>
+        {
+            if (context.Identity is null ||
+                !string.IsNullOrWhiteSpace(context.Identity.FindFirstValue(ClaimTypes.Email)))
+                return;
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get,
+                "https://api.github.com/user/emails");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", context.AccessToken);
+            request.Headers.UserAgent.ParseAdd("AI-Gateway");
+
+            using var response = await context.Backchannel.SendAsync(
+                request,
+                context.HttpContext.RequestAborted);
+
+            response.EnsureSuccessStatusCode();
+
+            var emails = await response.Content.ReadFromJsonAsync<GitHubEmail[]>(
+                context.HttpContext.RequestAborted);
+
+            var email = emails?
+                .Where(item => item.Verified)
+                .OrderByDescending(item => item.Primary)
+                .Select(item => item.Email)
+                .FirstOrDefault();
+
+            if (!string.IsNullOrWhiteSpace(email))
+                context.Identity.AddClaim(new Claim(ClaimTypes.Email, email));
+        };
+    });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("Admin", policy =>
+        policy.RequireAuthenticatedUser().RequireRole("Admin"));
+
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
+builder.Services.AddSingleton<AdminAuthenticationService>();
 
 // AddProviderBootstrap owns the shared provider registry singleton.
 builder.Services.AddProviderBootstrap();
@@ -48,10 +132,19 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
     app.UseCors("Admin");
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
     .AllowAnonymous();
 
+app.MapAdminAuthentication();
 app.MapPublicApi();
 app.MapManagementApi();
 
 app.Run();
+
+public sealed record GitHubEmail(
+    string Email,
+    bool Primary,
+    bool Verified);
