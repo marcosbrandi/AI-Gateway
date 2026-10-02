@@ -41,10 +41,16 @@ Retry: if server-side hosting or a secret is discovered, remove the dependency a
 - [ ] Validate logout.
 - [ ] Validate Admin authorization on management endpoints.
 
+Build validation:
+- Build #491 passed restore, build, test, research-script validation, and deployment-container build.
+- Build #492 passed after separating external OAuth callback paths.
+- Build #493 passed the resulting pull-request validation.
+
 Static review:
 - External OAuth is configured for Google and GitHub.
 - External OAuth uses a separate External cookie scheme.
 - Admin authentication uses a separate AiGateway.Admin cookie scheme.
+- OAuth provider callbacks use `/admin/auth/external-callback/{provider}` and redirect into `/admin/auth/callback/{provider}` for Admin-session establishment.
 - Bootstrap requires AI_GATEWAY_ADMIN_EMAIL and an empty AdminUsers table for first-user creation.
 - Existing inactive users are rejected.
 - Management endpoints use the Admin authorization policy.
