@@ -9,7 +9,7 @@ public sealed class AdminSession(HttpClient httpClient)
         CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.GetAsync(
-            "/admin/auth/me",
+            "admin/auth/me",
             cancellationToken);
 
         if (response.StatusCode == HttpStatusCode.Unauthorized)
@@ -25,7 +25,7 @@ public sealed class AdminSession(HttpClient httpClient)
         CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.PostAsync(
-            "/admin/auth/logout",
+            "admin/auth/logout",
             content: null,
             cancellationToken);
 
