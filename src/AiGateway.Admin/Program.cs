@@ -12,12 +12,17 @@ var apiBaseUrl = builder.Configuration["AiGateway:ApiBaseUrl"];
 if (string.IsNullOrWhiteSpace(apiBaseUrl))
     throw new InvalidOperationException("AiGateway:ApiBaseUrl is not configured.");
 
-builder.Services.AddScoped(_ => new HttpClient
-{
-    BaseAddress = new Uri(apiBaseUrl, UriKind.Absolute)
-});
+builder.Services.AddTransient<CookieHandler>();
+
+builder.Services.AddHttpClient("AiGateway", client =>
+    client.BaseAddress = new Uri(apiBaseUrl, UriKind.Absolute))
+    .AddHttpMessageHandler<CookieHandler>();
+
+builder.Services.AddScoped(sp =>
+    sp.GetRequiredService<IHttpClientFactory>().CreateClient("AiGateway"));
 
 builder.Services.AddScoped<IAiGatewayAdminClient, AiGatewayAdminClient>();
+builder.Services.AddScoped<AdminSession>();
 
 builder.Services.AddMudServices();
 
