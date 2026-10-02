@@ -217,3 +217,109 @@ The current consolidation gate is deterministic only. It does not include:
 Consolidation success: foundation and deployment coexist without contradictory registrations; Admin is WASM; Aspire is local-only; production is Nginx + Web/WASM + API + PostgreSQL; Admin auth and Gateway auth remain separate; no secrets reach browser code; deterministic CI passes.
 
 Consolidation retry: never modify the two source branches; fix only the consolidation branch, record the failure, rerun the affected deterministic gate, then rerun the complete consolidation CI gate.
+
+
+## Final Real Validation Plan
+
+All real/runtime validation is intentionally concentrated in the final stage and must not be mixed into the consolidation work. The three validation groups are:
+
+### Group 1 — Local environment / UI
+
+Scope:
+- Start the solution through Aspire.
+- Verify PostgreSQL starts and persistent storage is available.
+- Verify database migrations initialize correctly.
+- Verify API startup and `/health`.
+- Verify Admin WASM startup.
+- Verify browser-to-API connectivity and CORS.
+- Verify Admin authentication with the configured OAuth provider(s).
+- Verify Admin cookie/session behavior, logout, inactive-user rejection and authorization.
+- Verify Admin management calls.
+- Verify catalog synchronization from the UI.
+- Verify browser navigation/deep links and refresh.
+- Verify API and Admin behavior after restart.
+
+Exit criteria:
+- Aspire starts the complete local topology.
+- UI loads in the browser.
+- Admin can authenticate and access protected management operations.
+- Catalog synchronization can be initiated from the UI and returns the expected result.
+- PostgreSQL data survives restart.
+
+Retry:
+- Classify the failure as Aspire/resource, database/migration, API, browser/CORS, authentication, Admin client, or persistence.
+- Fix only the failing layer.
+- Repeat the complete Group 1 gate.
+
+### Group 2 — Providers / models
+
+Scope:
+- Validate provider registry initialization.
+- Validate real provider credentials where applicable.
+- Validate provider-specific discovery.
+- Validate OpenAI-compatible `/models` discovery.
+- Validate providers with provider-specific discovery adapters.
+- Validate model metadata parsing against real upstream responses.
+- Validate model identity and Provider × Model offer persistence.
+- Validate reconciliation: add, update, reactivate and mark unavailable.
+- Validate offer discovery and synchronization.
+- Validate classification of capabilities, pricing and allowance.
+- Validate routing/AUTO eligibility using the discovered catalog.
+- Validate real provider execution only where credentials and provider access are available.
+- Validate streaming and execution protocol compatibility where applicable.
+
+Exit criteria:
+- Real providers/models can be discovered through the implemented discovery paths.
+- The persisted catalog matches the observed upstream responses.
+- Provider offers remain distinguishable from canonical model identity.
+- Discovery failures do not silently create false availability.
+- AUTO consumes the resulting catalog state correctly.
+- At least one representative real execution path succeeds for each provider protocol that is intended to be operational.
+
+Retry:
+- Classify the failure as credential, provider contract, discovery endpoint, parser, identity, persistence/reconciliation, classification, routing, or execution.
+- Fix only the failing layer.
+- Re-run the affected provider/model scenario and then the complete Group 2 gate.
+
+### Group 3 — CI/CD production
+
+Scope:
+- Validate GitHub Actions on the intended production path.
+- Publish production API and Admin images to GHCR.
+- Verify immutable SHA image tags.
+- Validate production Compose using published images.
+- Validate GHCR authentication and deployment identity.
+- Deploy to Contabo.
+- Validate DNS/HTTPS/Nginx and `/api` routing.
+- Validate production startup, health and persistence.
+- Validate production authentication and browser behavior.
+- Validate deployment version recording.
+- Validate restart behavior and persistence.
+- Validate health-gated deployment.
+- Validate rollback to the previous known-good image/version.
+- Validate backups and restore as part of production hardening.
+
+Exit criteria:
+- CI builds and publishes the intended production artifacts.
+- Production deployment is reproducible from GitHub Actions.
+- Contabo runs the expected version and health checks pass.
+- HTTPS, browser routing and `/api` proxying work.
+- A failed deployment can be rolled back to a known-good version.
+- Persistent data and recovery procedures are demonstrated.
+
+Retry:
+- Preserve the last known-good production version.
+- Classify the failure as CI, image publication, registry authentication, deployment identity, infrastructure, DNS/HTTPS, Compose, runtime, data persistence, health gate, or rollback.
+- Correct only the failing layer and repeat the complete Group 3 gate.
+
+### Final validation order
+
+The groups are intentionally sequential:
+
+`Group 1 — Local environment / UI`
+→ `Group 2 — Providers / models`
+→ `Group 3 — CI/CD production`
+
+A failure in Group 1 blocks Group 2. A failure in Group 2 blocks production rollout in Group 3.
+
+No real validation is considered complete merely from static inspection or CI build/test success.
