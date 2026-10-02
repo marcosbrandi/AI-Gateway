@@ -17,14 +17,12 @@ services:
       - ai-gateway
 
   api:
-    image: ghcr.io/marcosbrandi/ai-gateway-api:${IMAGE_TAG:-local}
-    build:
-      context: .
-      dockerfile: deploy/api/Dockerfile
+    image: ghcr.io/marcosbrandi/ai-gateway-api:${IMAGE_TAG:?IMAGE_TAG must be set}
+    pull_policy: always
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__ai-gateway: Host=postgres;Port=5432;Database=${POSTGRES_DB:-ai_gateway};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
-      AiGateway__AdminOrigin: ${ADMIN_ORIGIN:-http://localhost}
+      AiGateway__AdminOrigin: ${ADMIN_ORIGIN:?ADMIN_ORIGIN must be set}
       AI_GATEWAY_ADMIN_EMAIL: ${AI_GATEWAY_ADMIN_EMAIL:?AI_GATEWAY_ADMIN_EMAIL must be set}
       Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
@@ -45,10 +43,8 @@ services:
         condition: service_healthy
 
   web:
-    image: ghcr.io/marcosbrandi/ai-gateway-web:${IMAGE_TAG:-local}
-    build:
-      context: .
-      dockerfile: deploy/web/Dockerfile
+    image: ghcr.io/marcosbrandi/ai-gateway-web:${IMAGE_TAG:?IMAGE_TAG must be set}
+    pull_policy: always
     ports:
       - "${HTTP_PORT:-80}:80"
     healthcheck:
@@ -60,7 +56,8 @@ services:
     networks:
       - ai-gateway
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
 networks:
   ai-gateway:
