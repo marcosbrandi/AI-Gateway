@@ -549,35 +549,6 @@ The VPS can securely receive and run the production Compose deployment.
 
 ## Phase 6 — GitHub Actions CI
 
-**Objective:** establish a known-good production deployment before automation.
-
-### Checklist
-
-- [ ] Authenticate VPS with GHCR.
-- [ ] Push first production images to GHCR.
-- [ ] Pull images on Contabo.
-- [ ] Copy/prepare production Compose configuration.
-- [ ] Start PostgreSQL.
-- [ ] Start API.
-- [ ] Start Nginx.
-- [ ] Configure HTTPS.
-- [ ] Verify domain.
-- [ ] Verify API.
-- [ ] Verify Blazor WebAssembly UI.
-- [ ] Verify PostgreSQL persistence.
-- [ ] Verify API authentication.
-- [ ] Verify `/health`.
-- [ ] Verify logs.
-- [ ] Record deployed Git SHA.
-
-### Exit criteria
-
-AI-Gateway is running correctly on Contabo using Docker Compose.
-
----
-
-## Phase 6 — GitHub Actions CI
-
 **Objective:** ensure every deployable version is automatically validated.
 
 ### Checklist
@@ -592,6 +563,8 @@ AI-Gateway is running correctly on Contabo using Docker Compose.
 - [ ] Validate Docker Compose configuration.
 - [ ] Run production-container smoke tests where practical.
 - [ ] Publish CI results.
+
+Aspire may be validated as a development artifact where useful, but CI must not treat Aspire publish output as the production deployment mechanism.
 
 ### Exit criteria
 
@@ -868,7 +841,7 @@ AiGateway.AppHost
      |
 Aspire
      |
-API + Admin + PostgreSQL
+API + Admin WebAssembly + PostgreSQL
 
 
 PRODUCTION
@@ -883,7 +856,7 @@ Contabo
      |
 Docker Compose
      |
-Nginx + API + Admin + PostgreSQL
+Nginx + Blazor WebAssembly + API + PostgreSQL
 ```
 
 This revision supersedes the previous execution plan and is the baseline for the next implementation phase.
