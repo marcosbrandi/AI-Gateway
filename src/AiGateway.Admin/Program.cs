@@ -1,4 +1,5 @@
 using AiGateway.Admin;
+using AiGateway.Admin.Services;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using MudBlazor.Services;
 
@@ -15,6 +16,8 @@ builder.Services.AddScoped(_ => new HttpClient
 {
     BaseAddress = new Uri(apiBaseUrl, UriKind.Absolute)
 });
+
+builder.Services.AddScoped<IAiGatewayAdminClient, AiGatewayAdminClient>();
 
 builder.Services.AddMudServices();
 
