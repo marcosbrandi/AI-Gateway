@@ -8,7 +8,7 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
         CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.PostAsync(
-            "/internal/catalog/synchronize",
+            "internal/catalog/synchronize",
             content: null,
             cancellationToken);
 
@@ -24,7 +24,7 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
         CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.PostAsync(
-            "/internal/offers/synchronize",
+            "internal/offers/synchronize",
             content: null,
             cancellationToken);
 
