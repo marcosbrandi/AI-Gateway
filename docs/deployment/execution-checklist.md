@@ -102,7 +102,7 @@ Retry for static/deterministic failures: isolate the affected resource and corre
 - [x] SPA fallback.
 - [x] Production environment template.
 - [x] No production secrets committed.
-- [x] CI builds both production images and validates Compose configuration.
+- [x] CI is configured to build both production images and validate Compose configuration.
 
 ### D2 - Runtime validation — deferred
 - [ ] **Deferred — runtime:** Build all production images locally.
@@ -141,14 +141,18 @@ Success: VPS can securely run the production Compose stack.
 Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 
 ## Phase G - CI
-- [ ] Restore.
-- [ ] Build.
-- [ ] Test.
-- [ ] Research validation.
-- [ ] Production image build.
-- [ ] Compose validation.
-- [ ] Smoke validation where practical.
-Success: current code state has a successful CI run.
+### G1 - CI implementation
+- [x] Restore.
+- [x] Build.
+- [x] Test.
+- [x] Research validation.
+- [x] Production image build.
+- [x] Compose configuration validation.
+- [ ] Runtime smoke validation — deferred.
+
+### G2 - CI run evidence
+- [ ] Successful CI run for the current deployment HEAD.
+Success for G1: CI contains all deterministic deployment checks. G2 requires a successful run for the current HEAD; runtime smoke remains deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
 
 ## Phase H - CD
