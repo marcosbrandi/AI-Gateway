@@ -172,6 +172,8 @@ The difference versus ServerCheap is only **R$1,04/month**, so ServerCheap remai
 
 **Site:** https://contabo.com/en/vps/
 
+Contabo's current public documentation confirms the Cloud VPS 4 specification as 4 vCPU, 8 GB RAM, 100 GB SSD, 200 Mbit/s and one snapshot. The provider also documents Core VPS as a cost-oriented tier for lighter workloads.
+
 Current Cloud VPS 4 checkout reviewed on 2026-10-01:
 
 - 4 vCPU
@@ -340,7 +342,8 @@ ICP Core:
 
 **Site:** https://www.hetzner.com/cloud/cost-optimized/
 
-This is a **true cloud/VPS offering** and is therefore directly relevant to the AI-Gateway infrastructure comparison. It should be evaluated separately from 
+This is a **true cloud/VPS offering** and is therefore directly relevant to the AI-Gateway infrastructure comparison.
+
 The Cost-Optimized family uses shared resources and is intended for low-to-medium CPU usage and medium traffic. Hetzner positions it for test/development environments, smaller projects, and workloads that can tolerate variable CPU performance.
 
 ### CX33 reference configuration
@@ -481,11 +484,13 @@ This document was reviewed against the current provider information available on
 
 Primary provider sources used for this review:
 
-- Contabo VPS documentation: https://docs.contabo.com/docs/servers-hosting/vps/
 - Contabo current pricing: https://contabo.com/en-us/pricing/
+- Contabo VPS portfolio documentation: https://docs.contabo.com/docs/servers-hosting/vps/
+- Contabo Cloud VPS overview: https://contabo.com/en-us/vps/
 - Hetzner Cost-Optimized Cloud: https://www.hetzner.com/cloud/cost-optimized/
 - Hetzner Cloud server overview: https://docs.hetzner.com/cloud/servers/overview/
 - Hetzner Cloud pricing adjustment (June 2026): https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/
+- Hetzner Cloud SLA: https://docs.hetzner.com/general/company-and-policy/slas-cloud/
 
 Third-party provider specifications and prices previously recorded in this document should be revalidated against their current checkout before purchase.
 
