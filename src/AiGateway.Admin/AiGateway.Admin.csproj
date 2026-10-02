@@ -4,7 +4,6 @@
     <RootNamespace>AiGateway.Admin</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <WasmApplicationEnvironmentName>Development</WasmApplicationEnvironmentName>
   </PropertyGroup>
 
   <ItemGroup>
