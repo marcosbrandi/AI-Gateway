@@ -5,6 +5,9 @@
         <RouteView RouteData="@routeData" />
     </Found>
     <NotFound>
-        <p>Page not found.</p>
+        <PageTitle>Not found</PageTitle>
+        <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+            <MudText Typo="Typo.h4">Page not found</MudText>
+        </MudContainer>
     </NotFound>
 </Router>
