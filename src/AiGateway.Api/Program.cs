@@ -51,14 +51,23 @@ builder.Services
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
     })
+    .AddCookie("External", options =>
+    {
+        options.Cookie.Name = "ai-gateway-external";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+    })
     .AddGoogle("Google", options =>
     {
+        options.SignInScheme = "External";
         options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? string.Empty;
         options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? string.Empty;
         options.CallbackPath = "/admin/auth/callback/google";
     })
     .AddOAuth("GitHub", options =>
     {
+        options.SignInScheme = "External";
         options.ClientId = builder.Configuration["Authentication:GitHub:ClientId"] ?? string.Empty;
         options.ClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"] ?? string.Empty;
         options.AuthorizationEndpoint = "https://github.com/login/oauth/authorize";
