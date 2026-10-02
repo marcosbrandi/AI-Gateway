@@ -33,13 +33,13 @@ Success: Admin remains a pure browser client and contains no Gateway/provider cr
 Retry: if server-side hosting or a secret is discovered, remove the dependency and repeat the B1 inspection.
 
 ### B2 - Authentication
-- [ ] Validate Google/GitHub external login.
-- [ ] Validate external-session isolation from Admin cookie.
-- [ ] Validate bootstrap-admin policy.
-- [ ] Validate inactive-user behavior.
-- [ ] Validate /admin/auth/me.
-- [ ] Validate logout.
-- [ ] Validate Admin authorization on management endpoints.
+- [ ] **Deferred — runtime:** Validate Google/GitHub external login.
+- [ ] **Deferred — runtime:** Validate external-session isolation from Admin cookie.
+- [ ] **Deferred — runtime:** Validate bootstrap-admin policy.
+- [ ] **Deferred — runtime:** Validate inactive-user behavior.
+- [ ] **Deferred — runtime:** Validate /admin/auth/me.
+- [ ] **Deferred — runtime:** Validate logout.
+- [ ] **Deferred — runtime:** Validate Admin authorization on management endpoints.
 
 Build validation:
 - Build #491 passed restore, build, test, research-script validation, and deployment-container build.
@@ -54,20 +54,20 @@ Static review:
 - Bootstrap requires AI_GATEWAY_ADMIN_EMAIL and an empty AdminUsers table for first-user creation.
 - Existing inactive users are rejected.
 - Management endpoints use the Admin authorization policy.
-- Runtime/browser validation is still required before B2 can pass.
+- Runtime/browser validation is intentionally deferred to the later real-validation phase. B2 static/deterministic work continues now.
 
 Success: configured Admin authenticates through Google/GitHub, external and Admin sessions remain separated, inactive users are denied, and protected management endpoints require Admin authorization.
 Retry: classify failures as OAuth configuration, external session, Admin cookie, bootstrap policy, authorization, or browser integration; fix only the failing layer and rerun the complete B2 gate.
 
 ### B3 - Admin/API
-- [ ] Validate CORS.
-- [ ] Validate browser credentials/cookies.
-- [ ] Validate authenticated Admin API calls.
-- [ ] Validate unauthenticated rejection.
-- [ ] Validate deep-link navigation and refresh.
+- [ ] **Deferred — runtime:** Validate CORS with browser.
+- [ ] **Deferred — runtime:** Validate browser credentials/cookies.
+- [ ] **Deferred — runtime:** Validate authenticated Admin API calls.
+- [ ] **Deferred — runtime:** Validate unauthenticated rejection.
+- [ ] **Deferred — runtime:** Validate deep-link navigation and refresh.
 
-Success: configured Admin authenticates, protected management calls work, and no Gateway/provider secret reaches the browser.
-Retry: classify failure as browser/CORS, cookie, OAuth, authorization, or API-client integration; fix only that layer and repeat B2/B3.
+Success for this phase: static/deterministic integration is correct and no Gateway/provider secret reaches the browser. Real browser validation is deferred.
+Retry: for static/deterministic failures, fix only the affected layer and repeat B2/B3. Runtime failures belong to the later real-validation phase.
 
 ## Phase C - Local Aspire
 - [ ] API resource.
