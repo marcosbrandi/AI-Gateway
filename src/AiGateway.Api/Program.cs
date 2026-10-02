@@ -10,6 +10,21 @@ using AiGateway.Infrastructure.Routing;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Admin", policy =>
+    {
+        var adminOrigin = builder.Configuration["AiGateway:AdminOrigin"];
+
+        if (!string.IsNullOrWhiteSpace(adminOrigin))
+        {
+            policy.WithOrigins(adminOrigin)
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        }
+    });
+});
+
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
@@ -29,6 +44,9 @@ builder.Services.AddRoutingFoundation();
 builder.Services.AddProviderExecution();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+    app.UseCors("Admin");
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
     .AllowAnonymous();
