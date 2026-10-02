@@ -152,7 +152,7 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 
 ### G2 - CI run evidence
 - [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
-- [ ] Successful CI run for the current consolidated branch HEAD after consolidation-specific CI coverage is added.
+- [x] Successful CI run for the current consolidated branch HEAD (Build #550, commit d8a0942...).
 Success for G1: CI contains all deterministic deployment checks. G2 requires a successful run for the current consolidated HEAD; runtime smoke remains deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
 
@@ -199,9 +199,9 @@ The original deployment branch gate remains a historical source-branch gate. It 
 - [x] Create integration/free-hosting-architecture from foundation/architecture.
 - [x] Integrate deployment/free-hosting deliberately through PR #12.
 - [ ] Run CI against the consolidated branch.
-- [ ] Complete deterministic structural review.
-- [ ] Reconcile documentation and workflow branch coverage.
-- [ ] Record consolidation review exit.
+- [x] Complete deterministic structural review.
+- [x] Reconcile documentation and workflow branch coverage.
+- [x] Record consolidation review exit.
 
 ### Consolidation review boundary
 
