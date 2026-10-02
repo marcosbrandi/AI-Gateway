@@ -1,7 +1,0 @@
-services:
-  - type: web
-    runtime: static
-    name: ai-gateway-site
-    buildCommand: ""
-    staticPublishPath: ./site
-    autoDeployTrigger: checksPass
