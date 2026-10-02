@@ -70,24 +70,25 @@ Success for this phase: static/deterministic integration is correct and no Gatew
 Retry: for static/deterministic failures, fix only the affected layer and repeat B2/B3. Runtime failures belong to the later real-validation phase.
 
 ## Phase C - Local Aspire
-- [ ] API resource.
-- [ ] Admin WASM resource.
-- [ ] PostgreSQL resource.
-- [ ] Persistent PostgreSQL volume.
-- [ ] API to PostgreSQL reference.
-- [ ] Admin to API configuration.
-- [ ] API health check.
-- [ ] Visual Studio AppHost startup.
-- [ ] API starts.
-- [ ] Admin starts.
-- [ ] PostgreSQL starts.
-- [ ] Migrations initialize.
-- [ ] /health succeeds.
-- [ ] Gateway API authentication succeeds.
-- [ ] Admin authentication/authorization succeeds.
-- [ ] Admin management calls succeed.
-Success: starting AiGateway.AppHost from Visual Studio starts the complete local environment without manual service assembly.
-Retry: isolate the failed resource, fix it, restart the complete AppHost, and repeat the full smoke test. Do not proceed until the gate passes.
+### C1 - Static composition
+- [x] API resource.
+- [x] Admin WASM resource.
+- [x] PostgreSQL resource.
+- [x] Persistent PostgreSQL volume.
+- [x] API to PostgreSQL reference.
+- [x] Admin remains a browser-native resource; API URL is supplied by browser configuration rather than server environment injection.
+- [ ] **Deferred — runtime:** API health check.
+- [ ] **Deferred — runtime:** Visual Studio AppHost startup.
+- [ ] **Deferred — runtime:** API starts.
+- [ ] **Deferred — runtime:** Admin starts.
+- [ ] **Deferred — runtime:** PostgreSQL starts.
+- [ ] **Deferred — runtime:** Migrations initialize.
+- [ ] **Deferred — runtime:** /health succeeds.
+- [ ] **Deferred — runtime:** Gateway API authentication succeeds.
+- [ ] **Deferred — runtime:** Admin authentication/authorization succeeds.
+- [ ] **Deferred — runtime:** Admin management calls succeed.
+Success for this phase: Aspire composition is structurally correct and the Admin resource remains a pure WASM/browser application. Runtime startup validation is deferred.
+Retry for static/deterministic failures: isolate the affected resource and correct it. Runtime startup failures belong to the later real-validation phase.
 
 ## Phase D - Production containerization
 - [ ] API production image.
