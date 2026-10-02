@@ -17,6 +17,7 @@ services:
       - ai-gateway
 
   api:
+    image: ghcr.io/marcosbrandi/ai-gateway-api:${IMAGE_TAG:-local}
     build:
       context: .
       dockerfile: deploy/api/Dockerfile
@@ -44,6 +45,7 @@ services:
         condition: service_healthy
 
   web:
+    image: ghcr.io/marcosbrandi/ai-gateway-web:${IMAGE_TAG:-local}
     build:
       context: .
       dockerfile: deploy/web/Dockerfile
