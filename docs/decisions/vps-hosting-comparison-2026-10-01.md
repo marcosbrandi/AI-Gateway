@@ -21,7 +21,7 @@
 - 8 GB RAM
 - 100 GB SSD
 - 200 Mbps
-- Unlimited traffic*
+- Unlimited inbound traffic*
 - KVM
 - Monthly billing available
 - No setup fee
@@ -97,7 +97,7 @@ Its main advantage is operational tooling rather than raw price/resource ratio.
 
 | Rank | Provider | Plan | CPU | RAM | Storage | Network / transfer | **Monthly** | Billing | Main strength | Main limitation |
 |---:|---|---|---:|---:|---:|---|---:|---|---|---|
-| **1** | **Contabo** | **Cloud VPS 4** | **4 vCPU** | **8 GB** | **100 GB SSD** | 200 Mbps / unlimited* | **R$34,37** | **Monthly** | **Best current fit for our target** | SSD rather than NVMe |
+| **1** | **Contabo** | **Cloud VPS 4** | **4 vCPU** | **8 GB** | **100 GB SSD** | 200 Mbps / unlimited inbound* | **R$34,37** | **Monthly** | **Best current fit for our target** | SSD rather than NVMe |
 | **2** | **ServerCheap** | NVMe-KVM-10GB | 4 vCPU | **10 GB** | 80 GB NVMe | 4 TB | **R$35,41** | **Monthly** | NVMe + 10 GB RAM | 20 GB less storage |
 | 3 | **Integrator** | ICP Core | 4 vCPU | 6 GB | 100 GB NVMe | 1 Gbps | **R$44,90** | **Monthly** | Management/CI-CD ecosystem | 6 GB RAM |
 | 4 | **Locacloud** | Expert | 8 vCPU | 8 GB | 40 GB SSD | 4 TB | **R$49,90** | **Monthly** | 8 vCPU + Brazil | Only 40 GB storage |
@@ -105,6 +105,11 @@ Its main advantage is operational tooling rather than raw price/resource ratio.
 
 > **Ranking meaning:** the ordering above applies only to the VPS shortlist. 
 ---
+
+### Traffic qualification
+
+For Contabo Core VPS, the provider currently advertises **unlimited traffic***, but the detailed product documentation qualifies this by location and fair-use terms. For EU locations, Contabo documents unlimited inbound traffic and an outbound allowance of up to 32 TB/month before additional conditions may apply. The exact traffic terms should therefore be confirmed for the selected datacenter before purchase.
+
 
 ## Decision matrix
 
@@ -173,7 +178,7 @@ Current Cloud VPS 4 checkout reviewed on 2026-10-01:
 - 8 GB RAM
 - 100 GB SSD
 - 200 Mbps
-- Unlimited traffic*
+- Unlimited inbound traffic*
 - KVM
 - No setup fee
 - **R$34,37/month — 1 month**
@@ -336,11 +341,11 @@ ICP Core:
 **Site:** https://www.hetzner.com/cloud/cost-optimized/
 
 This is a **true cloud/VPS offering** and is therefore directly relevant to the AI-Gateway infrastructure comparison. It should be evaluated separately from 
-The current Cost-Optimized family is based on shared resources and is intended for workloads with low CPU utilization and medium traffic. Hetzner describes this tier as suitable for variable workloads such as websites, small databases, and web servers. citeturn0search0turn0search4
+The Cost-Optimized family uses shared resources and is intended for low-to-medium CPU usage and medium traffic. Hetzner positions it for test/development environments, smaller projects, and workloads that can tolerate variable CPU performance.
 
 ### CX33 reference configuration
 
-The CX33 is the most relevant historical/current configuration for our target:
+The CX33 is the most relevant reference configuration for our target, but it is currently unavailable:
 
 - 4 vCPU
 - 8 GB RAM
@@ -352,11 +357,11 @@ The CX33 is the most relevant historical/current configuration for our target:
 - Cloud firewall/private networking capabilities
 - European cloud locations
 
-Hetzner confirms that Cloud servers use KVM and local NVMe SSD storage. citeturn0search4turn0search5
+Hetzner confirms that Cloud servers use KVM and local NVMe SSD storage.
 
-**Availability:** the Cost-Optimized category is currently marked as **not available** on the public Hetzner Cloud page. Hetzner explains that limited offerings depend on the availability of the underlying hardware and may take weeks to return. citeturn0search0turn0search1
+**Availability:** the Cost-Optimized category is currently marked as **not available** on the public Hetzner Cloud page. Hetzner explains that limited offerings depend on the availability of the underlying hardware and may take weeks to return.
 
-**Pricing:** do not use an old CX33 price as the current baseline. Hetzner changed Cloud pricing in June 2026, and Cost-Optimized prices were also affected. The exact current price should be read from the checkout/API when the product is available. citeturn0search2
+**Pricing:** do not use an old CX33 price as the current baseline. Hetzner changed Cloud pricing in June 2026, and Cost-Optimized prices were also affected. The exact current price should be read from the checkout/API when the product is available.
 
 ### Comparison with our selected Contabo VPS
 
@@ -372,7 +377,7 @@ Hetzner confirms that Cloud servers use KVM and local NVMe SSD storage. cite�
 | Current availability | ✅ | **❌ Cost-Optimized currently unavailable** |
 | Current reference price | **R$34,37/month** | **Not safely comparable while unavailable** |
 
-The CX33 is technically a very close match to our preferred infrastructure target. Its principal differences are the smaller 80 GB NVMe disk and the shared-resource Cost-Optimized CPU model. Hetzner states that dedicated-resource Cloud servers are intended for sustained high CPU workloads, while shared tiers target variable/lower CPU utilization. citeturn0search0
+The CX33 is technically a very close match to our preferred infrastructure target. Its principal differences are the smaller 80 GB NVMe disk and the shared-resource Cost-Optimized CPU model. Hetzner states that dedicated-resource Cloud servers are intended for sustained high CPU workloads, while shared tiers target variable/lower CPU utilization.
 
 ### Operational advantages
 
@@ -384,7 +389,7 @@ Hetzner Cloud has several characteristics that are particularly useful for our p
 - private networks;
 - server rescaling;
 - infrastructure automation integrations;
-- 99.9% monthly availability SLA for Cloud Servers. citeturn0search3turn0search5
+- 99.9% monthly availability SLA for Cloud Servers.
 
 ### Decision impact
 
@@ -393,7 +398,7 @@ Hetzner Cloud has several characteristics that are particularly useful for our p
 However, it **does not replace the current Contabo decision yet**, because:
 
 1. the Cost-Optimized tier is currently unavailable;
-2. the exact currently purchasable CX33 price cannot be used as a reliable baseline while unavailable;
+2. there is currently no purchasable CX33 instance against which to compare a live checkout price;
 3. our Contabo monthly price of R$34,37 is confirmed from the reviewed checkout;
 4. the CX33 has 20 GB less storage.
 
@@ -460,13 +465,37 @@ The production architecture should eventually have:
 
 ---
 
+## Review status
+
+**Reviewed:** 2026-10-02
+
+This document was reviewed against the current provider information available on 2026-10-02. The following rules apply:
+
+- Provider specifications and availability should be revalidated at purchase time.
+- Historical checkout prices are retained as historical decision evidence and are not presented as permanently current prices.
+- Hetzner CX33 is currently unavailable; its specifications remain useful only as a reference configuration.
+- The Contabo R$34,37/month figure remains the project's **confirmed 1-month checkout price from 2026-10-01**, not a claim about every current Contabo checkout or every location.
+- The document compares infrastructure models relevant to AI-Gateway; it does not attempt to rank providers universally.
+
+## Sources
+
+Primary provider sources used for this review:
+
+- Contabo VPS documentation: https://docs.contabo.com/docs/servers-hosting/vps/
+- Contabo current pricing: https://contabo.com/en-us/pricing/
+- Hetzner Cost-Optimized Cloud: https://www.hetzner.com/cloud/cost-optimized/
+- Hetzner Cloud server overview: https://docs.hetzner.com/cloud/servers/overview/
+- Hetzner Cloud pricing adjustment (June 2026): https://docs.hetzner.com/general/infrastructure-and-availability/price-adjustment/
+
+Third-party provider specifications and prices previously recorded in this document should be revalidated against their current checkout before purchase.
+
 ## Final decision
 
 ### Current choice
 
 **Contabo Cloud VPS 4 — R$34,37/month**
 
-This is the VPS selected for the current AI-Gateway deployment plan.
+This remains the VPS selected for the current AI-Gateway deployment plan, based on the confirmed 2026-10-01 one-month checkout price and the project's current resource requirements.
 
 ### Primary alternative
 
