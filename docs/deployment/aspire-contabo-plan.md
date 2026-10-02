@@ -367,14 +367,14 @@ These remain separate from the hosting migration.
 
 ### Checklist
 
-- [ ] Remove Azure AppContainers dependency from the AppHost.
-- [ ] Remove Azure Container Apps environment configuration.
-- [ ] Remove Supabase-specific AppHost parameters.
-- [ ] Remove obsolete cloud deployment logic.
-- [ ] Remove obsolete Azure deployment documentation.
-- [ ] Make AppHost responsible only for local development.
-- [ ] Confirm no production configuration is required by AppHost.
-- [ ] Document Aspire/Contabo architecture.
+- [x] Remove Azure AppContainers dependency from the AppHost.
+- [x] Remove Azure Container Apps environment configuration.
+- [x] Remove Supabase-specific AppHost parameters.
+- [x] Remove obsolete cloud deployment logic.
+- [x] Remove obsolete Azure deployment documentation.
+- [x] Make AppHost responsible only for local development.
+- [x] Confirm no production configuration is required by AppHost.
+- [x] Document Aspire/Contabo architecture.
 - [ ] Build solution.
 - [ ] Run tests.
 - [ ] Verify CI is green.
