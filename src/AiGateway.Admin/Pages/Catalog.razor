@@ -1,6 +1,6 @@
 @page "/"
 @page "/catalog"
-@inject HttpClient HttpClient
+@inject IAiGatewayAdminClient GatewayClient
 
 <PageTitle>Catalog</PageTitle>
 
@@ -65,12 +65,7 @@
     {
         await ExecuteAsync(async () =>
         {
-            var response = await HttpClient.PostAsync("/internal/catalog/synchronize", null);
-            response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<CatalogSyncResult>();
-
-            if (result is null)
-                throw new InvalidOperationException("The catalog synchronization returned no result.");
+            var result = await GatewayClient.SynchronizeCatalogAsync();
 
             _result = result.Models;
             _offerResult = result.Offers;
@@ -82,9 +77,7 @@
     {
         await ExecuteAsync(async () =>
         {
-            var response = await HttpClient.PostAsync("/internal/offers/synchronize", null);
-            response.EnsureSuccessStatusCode();
-            _offerResult = await response.Content.ReadFromJsonAsync<OfferSyncResult>();
+            _offerResult = await GatewayClient.SynchronizeOffersAsync();
             _message = "Offer synchronization completed.";
         });
     }
@@ -110,21 +103,4 @@
         }
     }
 
-    private sealed record ModelSyncResult(
-        int ProvidersProcessed,
-        int ModelsDiscovered,
-        int ModelsAdded,
-        int ModelsReactivated,
-        int ModelsMarkedUnavailable);
-
-    private sealed record CatalogSyncResult(
-        ModelSyncResult Models,
-        OfferSyncResult Offers);
-
-    private sealed record OfferSyncResult(
-        int ProvidersProcessed,
-        int OffersDiscovered,
-        int OffersAdded,
-        int OffersUpdated,
-        int OffersMarkedUnavailable);
 }
