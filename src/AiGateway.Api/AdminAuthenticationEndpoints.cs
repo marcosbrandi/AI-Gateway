@@ -24,17 +24,10 @@ public static class AdminAuthenticationEndpoints
             if (scheme is null || !IsProviderConfigured(provider, configuration))
                 return Results.NotFound();
 
-            var returnUrl = httpContext.Request.Query["returnUrl"].ToString();
-
-            if (string.IsNullOrWhiteSpace(returnUrl) || !returnUrl.StartsWith('/'))
-                returnUrl = "/";
-
             var properties = new AuthenticationProperties
             {
                 RedirectUri = $"/admin/auth/callback/{provider}"
             };
-
-            properties.Items["returnUrl"] = returnUrl;
 
             return Results.Challenge(properties, new[] { scheme });
         }).AllowAnonymous();
@@ -42,6 +35,7 @@ public static class AdminAuthenticationEndpoints
         endpoints.MapGet("/admin/auth/callback/{provider}", async (
             string provider,
             HttpContext httpContext,
+            IConfiguration configuration,
             AdminAuthenticationService authenticationService,
             CancellationToken cancellationToken) =>
         {
@@ -90,14 +84,12 @@ public static class AdminAuthenticationEndpoints
 
             await httpContext.SignOutAsync(scheme);
 
-            var returnUrl = result.Properties?.Items.TryGetValue("returnUrl", out var value) == true
-                ? value
-                : "/";
+            var adminOrigin = configuration["AiGateway:AdminOrigin"];
 
-            if (string.IsNullOrWhiteSpace(returnUrl) || !returnUrl.StartsWith('/'))
-                returnUrl = "/";
+            if (string.IsNullOrWhiteSpace(adminOrigin))
+                return Results.Redirect("/");
 
-            return Results.Redirect(returnUrl);
+            return Results.Redirect(adminOrigin);
         }).AllowAnonymous();
 
         endpoints.MapGet("/admin/auth/me", (ClaimsPrincipal user) =>
