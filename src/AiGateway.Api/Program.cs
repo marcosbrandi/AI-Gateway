@@ -63,7 +63,7 @@ builder.Services
         options.SignInScheme = "External";
         options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? string.Empty;
         options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? string.Empty;
-        options.CallbackPath = "/admin/auth/callback/google";
+        options.CallbackPath = "/admin/auth/external-callback/google";
     })
     .AddOAuth("GitHub", options =>
     {
@@ -73,7 +73,7 @@ builder.Services
         options.AuthorizationEndpoint = "https://github.com/login/oauth/authorize";
         options.TokenEndpoint = "https://github.com/login/oauth/access_token";
         options.UserInformationEndpoint = "https://api.github.com/user";
-        options.CallbackPath = "/admin/auth/callback/github";
+        options.CallbackPath = "/admin/auth/external-callback/github";
         options.Scope.Add("read:user");
         options.Scope.Add("user:email");
         options.ClaimActions.MapJsonKey(ClaimTypes.NameIdentifier, "id");
