@@ -37,7 +37,7 @@ Keep **Integrator** as the option for its management ecosystem rather than for l
 
 | Rank | Provider | Plan / configuration used | CPU | RAM | Storage | Network / transfer | Monthly price | Billing caveat | Main pros | Main cons |
 |---:|---|---|---:|---:|---:|---|---:|---|---|---|
-| 1 | **Database Mart** | Basic Linux VPS | 4 cores | 8 GB | 140 GB SSD | 200 Mbps, unmetered | **US$5.85 (~R$30.5)** | 1-month option shown; promotional price | Excellent RAM/storage/price; dedicated IPv4; backup every 4 weeks | US location; shared virtualized CPU; promotional price may change |
+| 1 | **Database Mart** | Basic Linux VPS | 4 cores | 8 GB | 140 GB SSD | 200 Mbps, unmetered | **US$9.74 (~R$50.7)** | Current monthly price shown in ordering portal; longer cycles discounted | 8 GB/140 GB; dedicated IPv4; KVM; 99.9% network/platform SLA; 24-hour free trial | US location; backup every 4 weeks; materially more expensive than the earlier $5.85 promotion |
 | 2 | **ServerCheap** | NVMe-KVM-10GB-New | 4 vCPU | 10 GB | 80 GB NVMe | 4 TB; 10 Gbps port | **US$6.80 (~R$35.4)** | **Monthly** | NVMe; 10 GB RAM; monthly billing; KVM; DDoS | Dallas only for this plan; shared VPS resources |
 | 3 | **Locacloud** | Cloud Medium | 4 vCPU | 4 GB | 40 GB SSD | 1 TB | **R$19.99** | Confirm billing period before purchase; checkout may require a longer initial period | Brazil; very low cost; Windows/Linux; 4 vCPU | Only 4 GB/40 GB; limited headroom for several projects |
 | 4 | **Contabo** | Cloud VPS 4 | 4 vCPU | 8 GB | 100 GB SSD | 200 Mbps; unlimited traffic* | **US$5.28 (~R$27.5)** | **24-month promotional price** in the current offer | 8 GB/100 GB at very low advertised price; KVM; large network | Current price is not a month-to-month equivalent; performance can vary by shared host |
@@ -76,16 +76,17 @@ Keep **Integrator** as the option for its management ecosystem rather than for l
 
 **Site:** https://www.databasemart.com/
 
-Current Basic Linux VPS offer found during the review:
+Current ordering portal now shows Basic Linux VPS at:
 - 4 CPU cores
 - 8 GB RAM
 - 140 GB SSD
 - 200 Mbps unmetered bandwidth
-- dedicated IPv4
+- 1 dedicated IPv4
 - USA
 - backup once every 4 weeks
-- US$5.85/month
-- the offer page exposes 1/3/12/24-month selections.
+- **US$9.74/month** on the current ordering portal.
+
+A July promotion page previously showed US$5.85/month (55% off, was US$12.99). That promotional price should no longer be used as the current monthly baseline.
 
 **Pros**
 - Exceptional resource/price ratio.
@@ -296,10 +297,10 @@ The selected VPS should comfortably run:
 
 Use this if minimizing initial cost and keeping the server in Brazil are more important than having 8 GB RAM and large storage.
 
-### Best current pure cost/resource candidate
-**Database Mart Basic Linux — US$5.85/month**
+### Database Mart — current reference
+**Database Mart Basic Linux — US$9.74/month**
 
-This is the strongest current combination of 4 CPU cores, 8 GB RAM and 140 GB SSD at a monthly price that is explicitly offered on the promotion page.
+The current ordering portal shows 4 CPU cores, 8 GB RAM and 140 GB SSD at US$9.74/month. A previous July promotion showed US$5.85/month, but that should be treated as historical/promotional rather than the current baseline.
 
 ### Best monthly NVMe candidate
 **ServerCheap NVMe-KVM-10GB — US$6.80/month**
