@@ -111,21 +111,21 @@ Retry for static/deterministic failures: isolate the affected resource and corre
 Success for this phase: production topology is structurally defined as Nginx + Admin WASM + API + PostgreSQL, with secrets supplied externally. Runtime validation is deferred.
 Retry for static/deterministic failures: isolate the affected image or configuration and rebuild it. Runtime failures belong to the later real-validation phase.
 
-## Phase E - Production-like validation
-- [ ] Browser routing.
-- [ ] Deep-link refresh.
-- [ ] Nginx /api routing.
-- [ ] API health.
-- [ ] PostgreSQL persistence.
-- [ ] Migrations.
-- [ ] Admin authentication.
-- [ ] Gateway API authentication.
-- [ ] Provider registry initialization.
-- [ ] Logs.
-- [ ] Container restart.
-- [ ] Data survives restart.
-Success: production topology is deployable before Contabo.
-Retry: fix the smallest failing layer and repeat the complete E gate.
+## Phase E - Production-like validation — deferred
+- [ ] **Deferred — runtime:** Browser routing.
+- [ ] **Deferred — runtime:** Deep-link refresh.
+- [ ] **Deferred — runtime:** Nginx `/api` routing.
+- [ ] **Deferred — runtime:** API health.
+- [ ] **Deferred — runtime:** PostgreSQL persistence.
+- [ ] **Deferred — runtime:** Migrations.
+- [ ] **Deferred — runtime:** Admin authentication.
+- [ ] **Deferred — runtime:** Gateway API authentication.
+- [ ] **Deferred — runtime:** Provider registry initialization.
+- [ ] **Deferred — runtime:** Logs.
+- [ ] **Deferred — runtime:** Container restart.
+- [ ] **Deferred — runtime:** Data survives restart.
+Success for the current phase: the production topology is statically defined and CI can build/configure it. Runtime validation is deferred.
+Retry: static/deterministic failures are fixed in D/G; runtime failures belong to the later real-validation phase.
 
 ## Phase F - Contabo
 - [ ] Provision selected VPS.
