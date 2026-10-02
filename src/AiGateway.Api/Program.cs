@@ -82,7 +82,7 @@ builder.Services
         options.Events.OnCreatingTicket = async context =>
         {
             if (context.Identity is null ||
-                !string.IsNullOrWhiteSpace(context.Identity.FindFirstValue(ClaimTypes.Email)))
+                !string.IsNullOrWhiteSpace(context.Identity.FindFirst(ClaimTypes.Email)?.Value))
                 return;
 
             using var request = new HttpRequestMessage(
