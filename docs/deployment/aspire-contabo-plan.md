@@ -1,11 +1,15 @@
 # AI-Gateway — Aspire / Contabo Development and Deployment Plan
 
-**Status:** Approved plan  
+**Revision:** 2
+**Status:** Approved execution plan  
 **Target architecture:** Aspire for local development, Contabo VPS for production  
 **CI/CD:** GitHub Actions  
 **Container registry:** GitHub Container Registry (GHCR)  
 **Production orchestration:** Docker Compose  
+**Frontend:** Blazor WebAssembly
+**Backend:** ASP.NET Core API
 **Production database:** PostgreSQL on the Contabo VPS
+**Reverse proxy:** Nginx
 
 ---
 
@@ -16,6 +20,7 @@ This document is the execution plan for the AI-Gateway development and productio
 The architecture deliberately separates local development from production:
 
 - **Local development** is orchestrated by a dedicated .NET Aspire AppHost project in the solution.
+- **The Admin UI is a Blazor WebAssembly client.**
 - **Production** is deployed to a Contabo VPS using Docker Compose.
 - **GitHub Actions** performs CI and CD.
 - **GHCR** stores immutable production container images.
@@ -69,8 +74,12 @@ Production runs entirely on the Contabo VPS.
 Contabo VPS
 |
 +-- Nginx
+|    |
+|    +-- Blazor WebAssembly static files
+|    +-- /api -> AiGateway.Api
+|
 +-- AiGateway.Api
-+-- AiGateway.Admin
+|
 +-- PostgreSQL
 ```
 
@@ -254,7 +263,7 @@ Example:
 
 ```
 ghcr.io/marcosbrandi/ai-gateway-api:<git-sha>
-ghcr.io/marcosbrandi/ai-gateway-admin:<git-sha>
+ghcr.io/marcosbrandi/ai-gateway-web:<git-sha>
 ```
 
 Avoid relying exclusively on `latest`.
@@ -379,7 +388,38 @@ Contabo = production only
 
 ---
 
-## Phase 1 — Local Aspire Environment
+## Phase 1 — Convert Admin to Blazor WebAssembly
+
+**Objective:** make `AiGateway.Admin` a pure browser client.
+
+### Checklist
+
+- [ ] Convert `AiGateway.Admin` from server-side Blazor to Blazor WebAssembly.
+- [ ] Preserve MudBlazor.
+- [ ] Remove `AddInteractiveServerComponents()`.
+- [ ] Remove server-side Razor component hosting.
+- [ ] Configure the application as a WebAssembly client.
+- [ ] Create the API client abstraction.
+- [ ] Configure the API base URL for local development.
+- [ ] Configure the production API base path.
+- [ ] Ensure browser code contains no secrets.
+- [ ] Implement API authentication flow.
+- [ ] Verify authorization behavior.
+- [ ] Verify navigation and routing.
+- [ ] Verify browser refresh on deep routes.
+- [ ] Verify Admin-to-API communication.
+
+### Exit criteria
+
+```
+AiGateway.Admin = Blazor WebAssembly client
+```
+
+The Admin application no longer requires an ASP.NET Core server process.
+
+---
+
+## Phase 2 — Local Aspire Environment
 
 **Objective:** make the entire application runnable locally through the AppHost project.
 
@@ -412,7 +452,7 @@ A developer can clone the repository, open the solution, start `AiGateway.AppHos
 
 ---
 
-## Phase 2 — Production Containerization
+## Phase 3 — Production Containerization
 
 **Objective:** create a production topology that can run independently of Aspire.
 
@@ -421,13 +461,16 @@ A developer can clone the repository, open the solution, start `AiGateway.AppHos
 - [ ] Create `deploy/production/`.
 - [ ] Create production `docker-compose.yml`.
 - [ ] Create API production image.
-- [ ] Create Admin production image.
+- [ ] Create Web/WASM production image.
+- [ ] Build Blazor WebAssembly assets into the Web image.
 - [ ] Add PostgreSQL service.
 - [ ] Add persistent PostgreSQL volume.
 - [ ] Add Nginx service.
 - [ ] Configure internal Docker networking.
 - [ ] Configure API environment variables.
-- [ ] Configure Admin environment variables.
+- [ ] Configure Web/Nginx routing.
+- [ ] Configure `/api` reverse proxy.
+- [ ] Configure SPA fallback.
 - [ ] Create `.env.example`.
 - [ ] Ensure real `.env` is gitignored.
 - [ ] Add production health checks.
@@ -442,14 +485,18 @@ The production topology runs locally using Docker Compose without starting the A
 
 ---
 
-## Phase 3 — Production-Like Validation
+## Phase 4 — Production-Like Validation
 
 **Objective:** verify that the production containers behave correctly before provisioning the VPS.
 
 ### Checklist
 
 - [ ] API starts from its production image.
-- [ ] Admin starts from its production image.
+- [ ] Web/Nginx starts from its production image.
+- [ ] Blazor WebAssembly loads correctly.
+- [ ] Browser routes work.
+- [ ] Browser refresh on deep routes works.
+- [ ] `/api` requests reach AiGateway.Api.
 - [ ] PostgreSQL persists data across container recreation.
 - [ ] API connects to PostgreSQL.
 - [ ] EF migrations work.
@@ -469,9 +516,11 @@ The production topology is technically deployable before Contabo is involved.
 
 ---
 
-## Phase 4 — Contabo Provisioning
+## Phase 5 — Contabo Infrastructure Provisioning
 
 **Objective:** prepare the selected Contabo VPS as the production host.
+
+This phase provisions infrastructure only. Normal application deployment remains the responsibility of GitHub Actions.
 
 ### Checklist
 
@@ -484,19 +533,21 @@ The production topology is technically deployable before Contabo is involved.
 - [ ] Install Docker.
 - [ ] Install Docker Compose.
 - [ ] Create production application directory.
-- [ ] Create production environment file.
+- [ ] Configure production environment storage.
 - [ ] Configure DNS.
 - [ ] Configure required ports.
 - [ ] Prepare persistent Docker volumes.
 - [ ] Establish production backup location/strategy.
+- [ ] Prepare GHCR authentication strategy.
+- [ ] Prepare deployment identity for GitHub Actions.
 
 ### Exit criteria
 
-The VPS can run the production Compose stack securely.
+The VPS can securely receive and run the production Compose deployment.
 
 ---
 
-## Phase 5 — First Manual Production Deployment
+## Phase 6 — GitHub Actions CI
 
 **Objective:** establish a known-good production deployment before automation.
 
@@ -508,12 +559,11 @@ The VPS can run the production Compose stack securely.
 - [ ] Copy/prepare production Compose configuration.
 - [ ] Start PostgreSQL.
 - [ ] Start API.
-- [ ] Start Admin.
 - [ ] Start Nginx.
 - [ ] Configure HTTPS.
 - [ ] Verify domain.
 - [ ] Verify API.
-- [ ] Verify Admin.
+- [ ] Verify Blazor WebAssembly UI.
 - [ ] Verify PostgreSQL persistence.
 - [ ] Verify API authentication.
 - [ ] Verify `/health`.
@@ -538,7 +588,7 @@ AI-Gateway is running correctly on Contabo using Docker Compose.
 - [ ] Validate PowerShell research scripts.
 - [ ] Run FreeLLM diff validation.
 - [ ] Build API production image.
-- [ ] Build Admin production image.
+- [ ] Build Web/WASM production image.
 - [ ] Validate Docker Compose configuration.
 - [ ] Run production-container smoke tests where practical.
 - [ ] Publish CI results.
@@ -670,7 +720,7 @@ Example:
 Production
     |
     +-- API: abc1234
-    +-- Admin: abc1234
+    +-- Web: abc1234
 ```
 
 A new deployment:
@@ -679,7 +729,7 @@ A new deployment:
 Production
     |
     +-- API: def5678
-    +-- Admin: def5678
+    +-- Web: def5678
 ```
 
 If the new version fails validation:
@@ -741,8 +791,8 @@ Current:
 One Contabo VPS
     |
     +-- Nginx
+    +-- Web / Blazor WASM
     +-- API
-    +-- Admin
     +-- PostgreSQL
 ```
 
@@ -754,7 +804,7 @@ Load Balancer
      +-- API instance
      +-- API instance
      |
-     +-- Admin
+     +-- Web / static assets
      |
      +-- Managed / dedicated PostgreSQL
 ```
@@ -768,9 +818,16 @@ The application architecture should not need to change merely because the infras
 The Aspire/Contabo deployment architecture is considered complete when all of the following are true:
 
 - [ ] Local development starts from `AiGateway.AppHost` in Visual Studio.
-- [ ] Aspire starts API, Admin, and PostgreSQL.
+- [ ] Aspire starts API, Admin WebAssembly, and PostgreSQL.
+- [ ] Admin is a pure Blazor WebAssembly client.
+- [ ] Admin communicates with the API.
+- [ ] No server secrets are exposed to the browser.
 - [ ] Local database migrations work.
 - [ ] Production stack runs entirely through Docker Compose.
+- [ ] Production stack contains Nginx, API, and PostgreSQL.
+- [ ] Blazor WebAssembly static files are served by Nginx.
+- [ ] Nginx routes `/api` to the API.
+- [ ] SPA fallback works for client-side routes.
 - [ ] Production stack runs successfully on Contabo.
 - [ ] PostgreSQL data survives container recreation.
 - [ ] HTTPS works.
@@ -829,4 +886,4 @@ Docker Compose
 Nginx + API + Admin + PostgreSQL
 ```
 
-This is the baseline architecture for the next implementation phase.
+This revision supersedes the previous execution plan and is the baseline for the next implementation phase.
