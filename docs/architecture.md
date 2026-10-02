@@ -122,6 +122,6 @@ Model discovery cycle
 Persistent model catalog
 ```
 
-The development foundation currently uses EF Core `EnsureCreatedAsync` to make the PostgreSQL schema available automatically. This is intentionally a bootstrap mechanism; production deployment should move to versioned EF Core migrations before production rollout.
+The development and production foundation uses versioned EF Core migrations. The API applies pending migrations during startup through the database initialization hosted service; production rollout therefore requires the migration set to be compatible with the deployed application version.
 
 Model discovery runs as a background cycle with a configurable interval and can also be triggered explicitly through the internal synchronization endpoint.
