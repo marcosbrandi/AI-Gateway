@@ -19,9 +19,6 @@ var api = builder.AddProject<Projects.AiGateway_Api>("api")
 
 builder.AddProject<Projects.AiGateway_Admin>("admin")
     .WithHttpEndpoint(port: 5200, name: "admin-http")
-    .WithReference(api)
-    .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
-    .WithEnvironment("AiGateway__ApiBaseUrl", api.GetEndpoint("gateway-http"))
     .WaitFor(api);
 
 builder.Build().Run();
