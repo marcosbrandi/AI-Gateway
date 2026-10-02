@@ -3,6 +3,7 @@ using AiGateway.Domain.Health;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
 using AiGateway.Domain.Quota;
+using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
