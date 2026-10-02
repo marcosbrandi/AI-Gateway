@@ -401,6 +401,77 @@ ICP Core:
 - More expensive monthly than Contabo/ServerCheap.
 - Infrastructure outside Brazil.
 
+### Hetzner Cloud — Cost-Optimized VPS
+
+**Site:** https://www.hetzner.com/cloud/cost-optimized/
+
+This is a **true cloud/VPS offering** and is therefore directly relevant to the AI-Gateway infrastructure comparison. It should be evaluated separately from Hetzner Web Hosting.
+
+The current Cost-Optimized family is based on shared resources and is intended for workloads with low CPU utilization and medium traffic. Hetzner describes this tier as suitable for variable workloads such as websites, small databases, and web servers. citeturn0search0turn0search4
+
+### CX33 reference configuration
+
+The CX33 is the most relevant historical/current configuration for our target:
+
+- 4 vCPU
+- 8 GB RAM
+- 80 GB NVMe
+- KVM virtualization
+- Root/server-level control
+- Docker/Compose compatible
+- Hetzner Cloud API
+- Cloud firewall/private networking capabilities
+- European cloud locations
+
+Hetzner confirms that Cloud servers use KVM and local NVMe SSD storage. citeturn0search4turn0search5
+
+**Availability:** the Cost-Optimized category is currently marked as **not available** on the public Hetzner Cloud page. Hetzner explains that limited offerings depend on the availability of the underlying hardware and may take weeks to return. citeturn0search0turn0search1
+
+**Pricing:** do not use an old CX33 price as the current baseline. Hetzner changed Cloud pricing in June 2026, and Cost-Optimized prices were also affected. The exact current price should be read from the checkout/API when the product is available. citeturn0search2
+
+### Comparison with our selected Contabo VPS
+
+| | Contabo Cloud VPS 4 | Hetzner CX33 |
+|---|---:|---:|
+| CPU | 4 vCPU | 4 vCPU |
+| RAM | 8 GB | 8 GB |
+| Storage | 100 GB SSD | **80 GB NVMe** |
+| Root | ✅ | ✅ |
+| Docker/Compose | ✅ | ✅ |
+| KVM/cloud VM | ✅ | ✅ |
+| API automation | Available | **Hetzner Cloud API** |
+| Current availability | ✅ | **❌ Cost-Optimized currently unavailable** |
+| Current reference price | **R$34,37/month** | **Not safely comparable while unavailable** |
+
+The CX33 is technically a very close match to our preferred infrastructure target. Its principal differences are the smaller 80 GB NVMe disk and the shared-resource Cost-Optimized CPU model. Hetzner states that dedicated-resource Cloud servers are intended for sustained high CPU workloads, while shared tiers target variable/lower CPU utilization. citeturn0search0
+
+### Operational advantages
+
+Hetzner Cloud has several characteristics that are particularly useful for our planned GitHub Actions deployment model:
+
+- REST API for infrastructure automation;
+- project-scoped API tokens;
+- Cloud firewall;
+- private networks;
+- server rescaling;
+- infrastructure automation integrations;
+- 99.9% monthly availability SLA for Cloud Servers. citeturn0search3turn0search5
+
+### Decision impact
+
+**Hetzner Cloud should now be considered a first-class VPS alternative in this document.**
+
+However, it **does not replace the current Contabo decision yet**, because:
+
+1. the Cost-Optimized tier is currently unavailable;
+2. the exact currently purchasable CX33 price cannot be used as a reliable baseline while unavailable;
+3. our Contabo monthly price of R$34,37 is confirmed from the reviewed checkout;
+4. the CX33 has 20 GB less storage.
+
+If a CX33 becomes available again at a competitive price, it should be re-evaluated before the production VPS is purchased.
+
+---
+
 ### Hetzner Web Hosting
 
 **Site:** https://www.hetzner.com/webhosting/
