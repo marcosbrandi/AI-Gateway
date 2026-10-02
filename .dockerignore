@@ -10,4 +10,6 @@ docs/research
 *.user
 *.suo
 *.userosscache
+.env
+.env.*
 *.sln.docstates.env
