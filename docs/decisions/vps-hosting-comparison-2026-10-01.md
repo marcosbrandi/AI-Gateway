@@ -8,7 +8,9 @@
 >
 > **Currency:** all comparison prices are presented in **BRL/month**. USD/EUR provider prices are converted for comparison using the PTAX rates recorded for 2026-10-01. The provider's native currency remains the contractual price and may differ from the card/processor exchange rate.
 >
-> **Decision status:** **Contabo Cloud VPS 4 is the current selected VPS for AI-Gateway.** ServerCheap NVMe-KVM-10GB is the primary alternative.
+> **Important:** Hetzner's URL supplied for this review is its **managed Web Hosting** product, not a VPS. It is therefore evaluated as a separate hosting model and does not replace the VPS shortlist.
+>
+> **Decision status:** **Contabo Cloud VPS 4 is the current selected VPS for AI-Gateway.** ServerCheap NVMe-KVM-10GB is the primary alternative. Hetzner Web Hosting is a **non-VPS alternative** for conventional websites and managed hosting, but it does not match the current AI-Gateway production architecture.
 
 ## Executive decision
 
@@ -96,33 +98,38 @@ Its main advantage is operational tooling rather than raw price/resource ratio.
 
 | Rank | Provider | Plan | CPU | RAM | Storage | Network / transfer | **Monthly** | Billing | Main strength | Main limitation |
 |---:|---|---|---:|---:|---:|---|---:|---|---|---|
-| **1** | **Contabo** | **Cloud VPS 4** | **4 vCPU** | **8 GB** | **100 GB SSD** | 200 Mbps / unlimited* | **R$34,37** | **Monthly** | **Best overall cost/resource balance** | SSD rather than NVMe |
+| **1** | **Contabo** | **Cloud VPS 4** | **4 vCPU** | **8 GB** | **100 GB SSD** | 200 Mbps / unlimited* | **R$34,37** | **Monthly** | **Best current fit for our target** | SSD rather than NVMe |
 | **2** | **ServerCheap** | NVMe-KVM-10GB | 4 vCPU | **10 GB** | 80 GB NVMe | 4 TB | **R$35,41** | **Monthly** | NVMe + 10 GB RAM | 20 GB less storage |
-| 3 | **Locacloud** | Medium | 4 vCPU | 4 GB | 40 GB SSD | 1 TB | **R$19,99** | Verify | Lowest advertised Brazilian price | Too little RAM/storage for preferred target |
-| 4 | **Integrator** | ICP Core | 4 vCPU | 6 GB | 100 GB NVMe | 1 Gbps | **R$44,90** | **Monthly** | Management/CI-CD ecosystem | 6 GB RAM |
-| 5 | **Locacloud** | Expert | 8 vCPU | 8 GB | 40 GB SSD | 4 TB | **R$49,90** | **Monthly** | 8 vCPU + Brazil | Only 40 GB storage |
-| 6 | **Database Mart** | Basic Linux | 4 cores | 8 GB | **140 GB SSD** | 200 Mbps unmetered | **R$50,72** | **Monthly** | Storage capacity | Higher price |
+| 3 | **Integrator** | ICP Core | 4 vCPU | 6 GB | 100 GB NVMe | 1 Gbps | **R$44,90** | **Monthly** | Management/CI-CD ecosystem | 6 GB RAM |
+| 4 | **Locacloud** | Expert | 8 vCPU | 8 GB | 40 GB SSD | 4 TB | **R$49,90** | **Monthly** | 8 vCPU + Brazil | Only 40 GB storage |
+| 5 | **Database Mart** | Basic Linux | 4 cores | 8 GB | **140 GB SSD** | 200 Mbps unmetered | **R$50,72** | **Monthly** | Storage capacity | Higher price |
+| — | **Hetzner** | **Webhosting L** | Managed/shared hosting | Managed | **100 GB** | Managed web hosting | **Verify current checkout** | No minimum term | Managed websites, PostgreSQL, Redis, SSH, Node.js | **Not a VPS; no Docker/root/Compose model** |
 
-> **Ranking meaning:** this is a project-specific shortlist, not a universal provider ranking. Contabo is selected because it best matches our current combination of price, CPU, RAM, storage, monthly flexibility, and suitability for the planned multi-container environment.
+> **Ranking meaning:** the ordering above applies only to the VPS shortlist. Hetzner Web Hosting is intentionally not ranked against VPS products because it is a different service model.
 
 ---
 
 ## Decision matrix
 
-| Requirement | Contabo | ServerCheap | Database Mart | Locacloud Expert | Integrator |
-|---|---:|---:|---:|---:|---:|
-| 4+ CPU | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 8+ GB RAM | ✅ | ✅ | ✅ | ✅ | ❌ |
-| 80+ GB storage | ✅ | ✅ | ✅ | ❌ | ✅ |
-| Monthly billing | **✅** | **✅** | **✅** | **✅** | **✅** |
-| Low monthly cost | **Excellent** | **Excellent** | Good | Good | Good |
-| Brazil location | ❌ | ❌ | ❌ | **✅** | ❌ |
-| Docker/root | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Multiple projects | **Excellent** | **Excellent** | **Excellent** | Good | **Excellent** |
-| PostgreSQL | ✅ | ✅ | ✅ | ✅ | **Excellent tooling** |
-| CI/CD | ✅ | ✅ | ✅ | ✅ | **Excellent tooling** |
-| Storage headroom | **Excellent** | Good | **Excellent** | Poor | **Excellent** |
-| **Current decision** | **🏆 Selected** | Primary alternative | Alternative | Alternative | Alternative |
+| Requirement | Contabo | ServerCheap | Database Mart | Locacloud Expert | Integrator | Hetzner Webhosting L |
+|---|---:|---:|---:|---:|---:|---:|
+| 4+ CPU | ✅ | ✅ | ✅ | ✅ | ✅ | N/A |
+| 8+ GB RAM as a user-controlled VPS resource | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| 80+ GB storage | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ (100 GB managed) |
+| Monthly billing | **✅** | **✅** | **✅** | **✅** | **✅** | ✅ |
+| Low monthly cost | **Excellent** | **Excellent** | Good | Good | Good | **Needs checkout verification** |
+| Brazil location | ❌ | ❌ | ❌ | **✅** | ❌ | ❌ (Germany) |
+| Root access | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Docker / Compose | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| PostgreSQL | ✅ | ✅ | ✅ | ✅ | **Excellent tooling** | ✅ |
+| Redis | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| SSH | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ on L/XL |
+| Node.js | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ on L/XL |
+| Nginx control | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Multiple containers | **✅** | **✅** | **✅** | ✅ | **✅** | ❌ |
+| GitHub Actions → Docker deployment | **✅** | **✅** | **✅** | ✅ | **✅** | ❌ |
+| Managed nightly backup | ❌ | ❌ | Provider-dependent | Provider-dependent | Provider-dependent | **✅** |
+| **Current role** | **Selected VPS** | Primary alternative | Alternative | Alternative | Alternative | **Non-VPS managed hosting alternative** |
 
 ---
 
@@ -151,9 +158,76 @@ The preferred target is:
 - Backup strategy
 - Upgrade path
 
-Contabo Cloud VPS 4 meets the preferred CPU, RAM and storage targets at the lowest confirmed monthly price among the leading candidates reviewed.
+Contabo Cloud VPS 4 meets the preferred CPU, RAM and storage targets at the lowest confirmed monthly price among the leading VPS candidates reviewed.
 
 The difference versus ServerCheap is only **R$1,04/month**, so ServerCheap remains a credible alternative if NVMe and an additional 2 GB RAM become more important than the additional 20 GB of Contabo storage.
+
+---
+
+## Hetzner Web Hosting — evaluated separately
+
+**Site:** https://www.hetzner.com/webhosting/
+
+### What it is
+
+Hetzner's supplied product is **managed Web Hosting**, not a VPS. Current plans are **S, M, L and XL**. Hetzner describes them as managed hosting packages administered through konsoleH, with no minimum contract period. citeturn827817search0turn103123view0
+
+The current **Webhosting L** includes:
+
+- **100 GB storage**
+- 20 databases
+- 10 cronjobs
+- 10 PHP processes
+- 384 MB memory limit
+- Varnish
+- Redis
+- SSH
+- Node.js
+- PostgreSQL support
+- nightly backups retained for 14 days
+- Germany-based hosting
+- managed Debian-based environment citeturn329044view0turn827817search0
+
+Hetzner also states that its Web Hosting packages do not include a domain; domains are separate. citeturn103123view0
+
+### Why it is not a replacement for the selected VPS
+
+For AI-Gateway, the key requirement is control of the server environment:
+
+- Docker / Docker Compose
+- Nginx as our reverse proxy
+- API container
+- Blazor WASM static hosting
+- PostgreSQL container
+- GitHub Actions deployment
+- future containers/services
+- server-level configuration and observability
+
+The managed Web Hosting product does not provide the same root-level infrastructure model. In particular, Webhosting L is presented as a managed hosting environment with Apache and provider-managed services, not as a user-controlled VM. citeturn827817search0
+
+Therefore it is **not directly comparable to Contabo Cloud VPS 4 or ServerCheap NVMe-KVM-10GB** for the AI-Gateway production architecture.
+
+### Where Hetzner Web Hosting could fit
+
+Hetzner Web Hosting is relevant for:
+
+- conventional websites;
+- WordPress/CMS;
+- PHP applications;
+- email hosting;
+- small business websites;
+- managed PostgreSQL/Redis-backed web applications;
+- personal static/web projects where server-level container control is not required. citeturn103123view0turn827817search0
+
+It could therefore become a **separate hosting option for a future personal website or lightweight web application**, rather than the production host for AI-Gateway.
+
+### Pricing status
+
+The current Hetzner web-hosting page exposes the plan prices dynamically, but the retrieved page does not provide the numeric current monthly values in the rendered text. Because of that, this document does **not** invent a BRL price for Webhosting L. The exact checkout price should be recorded if we later consider it for a separate web-hosting workload.
+
+The current plans have no minimum contract period, and Hetzner allows switching between S, M, L and XL. citeturn827817search0
+
+> **Research note:** older Hetzner Level 1/4/9/19 pricing found in documentation is obsolete for new purchases. The current plans are S/M/L/XL. citeturn827817search2turn827817search1
 
 ---
 
@@ -327,6 +401,50 @@ ICP Core:
 - More expensive monthly than Contabo/ServerCheap.
 - Infrastructure outside Brazil.
 
+### Hetzner Web Hosting
+
+**Site:** https://www.hetzner.com/webhosting/
+
+Current plan family: **S / M / L / XL**.
+
+For the largest realistically relevant managed plan in this comparison:
+
+**Webhosting L**
+
+- 100 GB storage
+- 20 databases
+- 10 cronjobs
+- 10 PHP processes
+- 384 MB memory limit
+- Varnish
+- Redis
+- SSH
+- Node.js
+- PostgreSQL support
+- Nightly backups, retained for 14 days
+- No minimum contract term
+- Managed environment
+- Germany
+- Exact current price: **not recorded here because the public page renders the amount dynamically and the retrieved text did not expose it**. citeturn329044view0turn827817search0
+
+**Pros**
+- Managed hosting.
+- Nightly backups.
+- PostgreSQL and Redis.
+- SSH and Node.js on L/XL.
+- No minimum contract period.
+- Good fit for websites and managed web applications.
+- German hosting/GDPR positioning. citeturn827817search0turn103123view0
+
+**Cons**
+- Not a VPS.
+- No root-controlled Docker/Compose environment.
+- No equivalent of our planned Nginx + containers + PostgreSQL stack.
+- Server/runtime administration is provider-managed.
+- Current pricing needs checkout verification before any cost comparison.
+
+**Conclusion for AI-Gateway:** **do not substitute Hetzner Web Hosting for the selected VPS.** Keep it as a separate option for conventional web projects where managed hosting is preferable.
+
 ---
 
 ## Other providers evaluated
@@ -433,9 +551,15 @@ This is the VPS selected for the current AI-Gateway deployment plan.
 
 Use as the alternative if NVMe storage and 10 GB RAM become more important.
 
+### Additional non-VPS option
+
+**Hetzner Web Hosting L**
+
+Keep this as a separate managed-hosting candidate for future conventional websites or lightweight managed web applications. It is **not** a substitute for the AI-Gateway VPS because the product does not provide the server-level Docker/root/Compose model required by our architecture. citeturn827817search0turn103123view0
+
 ### Reconsideration triggers
 
-Re-evaluate the decision if:
+Re-evaluate the VPS decision if:
 
 - Contabo's monthly price changes materially;
 - ServerCheap becomes significantly cheaper;
@@ -446,6 +570,13 @@ Re-evaluate the decision if:
 - we need stronger backup/SLA guarantees;
 - the VPS must host substantially more personal applications.
 
-**Decision date:** 2026-10-01  
+Evaluate Hetzner Web Hosting separately if:
+
+- the future workload is a conventional managed website;
+- Docker/root access is not required;
+- provider-managed PostgreSQL/Redis and nightly backups are desirable;
+- email/web hosting is part of the workload.
+
+**Decision date:** 2026-10-02  
 **Repository:** marcosbrandi/AI-Gateway  
 **Document:** `docs/decisions/vps-hosting-comparison-2026-10-01.md`
