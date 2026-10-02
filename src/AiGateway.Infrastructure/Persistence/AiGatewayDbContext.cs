@@ -16,6 +16,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     public DbSet<ProviderHealth> ProviderHealth => Set<ProviderHealth>();
     public DbSet<ProviderOffer> ProviderOffers => Set<ProviderOffer>();
     public DbSet<GatewayApiKey> GatewayApiKeys => Set<GatewayApiKey>();
+    public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
