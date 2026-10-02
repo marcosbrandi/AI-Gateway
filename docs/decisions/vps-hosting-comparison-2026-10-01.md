@@ -14,22 +14,24 @@
 
 ### Current shortlist
 
-1. **Database Mart** — strongest current price/resource combination for a conventional US VPS.
-2. **ServerCheap** — excellent monthly option with 4 vCPU, 10 GB RAM and NVMe.
-3. **Locacloud Medium** — lowest-cost Brazilian option that is viable for starting the project.
-4. **Contabo Cloud VPS 4** — technically excellent value, but the current US$5.28 offer is tied to a 24-month promotion and therefore must not be treated as a month-to-month price.
-5. **Integrator ICP Core** — excellent tooling/ICP ecosystem, but the monthly checkout price is R$44.90; its R$29.90 figure is the 24-month price.
+1. **Contabo Cloud VPS 4** — strongest current monthly price/resource combination among the conventional VPS options reviewed, at US$6.60/month when billed monthly.
+2. **ServerCheap** — excellent monthly option with 4 vCPU, 10 GB RAM and NVMe at US$6.80/month.
+3. **Database Mart** — strong storage/resource option with 4 cores, 8 GB RAM and 140 GB SSD at US$9.74/month.
+4. **Locacloud Medium** — lowest-cost Brazilian option advertised for the project, subject to checkout billing-period confirmation.
+5. **Integrator ICP Core** — excellent tooling/ICP ecosystem, with a confirmed R$44.90 monthly price; its R$29.90 figure is the 24-month price.
 6. **Locacloud Expert** — attractive at R$49.90 if 8 GB/8 vCPU are needed, but the 40 GB disk becomes the limiting factor.
 
 ### Preferred decision path
 
-Start with **Locacloud Medium** if the priority is minimum Brazilian monthly cost and the 4 GB/40 GB limits are acceptable.
+For a conventional VPS with monthly billing, **Contabo Cloud VPS 4** is currently the strongest cost/resource candidate: 4 vCPU, 8 GB RAM and 100 GB SSD for US$6.60/month.
 
-Choose **Database Mart** or **ServerCheap** if the priority is a larger production margin for PostgreSQL + API + Blazor + multiple containers.
+Choose **ServerCheap** if 10 GB RAM and NVMe storage are more valuable than the extra 20 GB of Contabo storage.
 
-Keep **Contabo** on the shortlist and re-check the checkout price for a genuinely monthly contract before purchasing.
+Choose **Database Mart** if 140 GB of storage and a dedicated IPv4 are more important than minimizing monthly cost.
 
-Keep **Integrator** as the option for its management ecosystem rather than for lowest cost.
+Choose **Locacloud Medium** if Brazilian hosting and the lowest advertised local price are priorities and 4 GB/40 GB are sufficient.
+
+Keep **Integrator** as the option for its management ecosystem rather than for lowest raw VPS cost.
 
 ---
 
@@ -37,10 +39,10 @@ Keep **Integrator** as the option for its management ecosystem rather than for l
 
 | Rank | Provider | Plan / configuration used | CPU | RAM | Storage | Network / transfer | Monthly price | Billing caveat | Main pros | Main cons |
 |---:|---|---|---:|---:|---:|---|---:|---|---|---|
-| 1 | **Database Mart** | Basic Linux VPS | 4 cores | 8 GB | 140 GB SSD | 200 Mbps, unmetered | **US$9.74 (~R$50.7)** | Current monthly price shown in ordering portal; longer cycles discounted | 8 GB/140 GB; dedicated IPv4; KVM; 99.9% network/platform SLA; 24-hour free trial | US location; backup every 4 weeks; materially more expensive than the earlier $5.85 promotion |
-| 2 | **ServerCheap** | NVMe-KVM-10GB-New | 4 vCPU | 10 GB | 80 GB NVMe | 4 TB; 10 Gbps port | **US$6.80 (~R$35.4)** | **Monthly** | NVMe; 10 GB RAM; monthly billing; KVM; DDoS | Dallas only for this plan; shared VPS resources |
-| 3 | **Locacloud** | Cloud Medium | 4 vCPU | 4 GB | 40 GB SSD | 1 TB | **R$19.99** | Confirm billing period before purchase; checkout may require a longer initial period | Brazil; very low cost; Windows/Linux; 4 vCPU | Only 4 GB/40 GB; limited headroom for several projects |
-| 4 | **Contabo** | Cloud VPS 4 | 4 vCPU | 8 GB | 100 GB SSD | 200 Mbps; unlimited traffic* | **US$5.28 (~R$27.5)** | **24-month promotional price** in the current offer | 8 GB/100 GB at very low advertised price; KVM; large network | Current price is not a month-to-month equivalent; performance can vary by shared host |
+| 1 | **Contabo** | Cloud VPS 4 | 4 vCPU | 8 GB | 100 GB SSD | 200 Mbps; unlimited traffic* | **US$6.60 (~R$34.4)** | **Monthly billing confirmed**; US$5.28/month is the 24-month option | 8 GB/100 GB; KVM; strong monthly price/resource ratio | SSD rather than NVMe; performance depends on shared host |
+| 2 | **ServerCheap** | NVMe-KVM-10GB-New | 4 vCPU | **10 GB** | 80 GB NVMe | 4 TB; 10 Gbps port | **US$6.80 (~R$35.4)** | **Monthly** | NVMe; 10 GB RAM; monthly billing; KVM; DDoS | Dallas only for this plan; shared VPS resources |
+| 3 | **Database Mart** | Basic Linux VPS | 4 cores | 8 GB | **140 GB SSD** | 200 Mbps, unmetered | **US$9.74 (~R$50.7)** | Current monthly price shown in ordering portal; longer cycles discounted | 8 GB/140 GB; dedicated IPv4; KVM; 99.9% network/platform SLA; 24-hour free trial | US location; backup every 4 weeks; materially more expensive than the earlier $5.85 promotion |
+| 4 | **Locacloud** | Cloud Medium | 4 vCPU | 4 GB | 40 GB SSD | 1 TB | **R$19.99** | Confirm billing period before purchase; checkout may require a longer initial period | Brazil; very low cost; Windows/Linux; 4 vCPU | Only 4 GB/40 GB; limited headroom for several projects |
 | 5 | **Integrator** | VPS ICP Core | 4 vCPU AMD EPYC | 6 GB | **100 GB NVMe** | 1 Gbps | **R$44.90** | **Monthly checkout price**; R$29.90 is 24-month price | ICP panel; Docker; GitHub/CI/CD; database/app tooling; root; 1 Gbps | More expensive monthly; US/Canada locations rather than Brazil |
 | 6 | **Locacloud** | Cloud Expert | 8 vCPU | 8 GB | 40 GB SSD | 4 TB | **R$49.90** | Check exact billing period | 8 vCPU/8 GB; Brazil; Windows/Linux | Only 40 GB storage; higher cost than several international alternatives |
 | 7 | **VPSDime** | Linux6GB | 4 CPU | 6 GB | 30 GB SSD | Provider plan bandwidth | **US$7 (~R$36.5)** | **Monthly** | Very low monthly price; multiple locations; root; many Linux images | Only 30 GB storage; backups extra; older/simple storage tier |
@@ -153,26 +155,32 @@ Current published plans:
 
 **Site:** https://contabo.com/en/vps/
 
-Current Core VPS 4 page:
+Current Cloud VPS 4 checkout, with the user's screenshot dated 2026-10-01:
 - 4 vCPU
 - 8 GB RAM
 - 100 GB SSD
 - 200 Mbit/s
 - unlimited traffic*
-- advertised at US$5.28/month in the current promotional offer.
+- **US$6.60/month for 1 month**
+- US$5.61/month for 12 months
+- US$5.28/month for 24 months
+- no setup fee.
 
-**Critical pricing note:** the configuration link reviewed has `contract=24`. Therefore US$5.28 is not to be recorded as an equivalent monthly standalone contract. Before purchase, select the monthly contract and record that checkout price.
+**Critical pricing correction:** the previous version of this document incorrectly treated US$5.28 as the relevant monthly price. The checkout explicitly offers **1 Month at US$6.60/month**, so US$6.60 is the correct month-to-month baseline for comparisons. The US$5.28 figure is the 24-month prepaid option and must remain marked as a long-term discount.
+
+The checkout summary for 24 months shows US$126.72 prepaid, confirming the US$5.28/month equivalent.
 
 **Pros**
-- Excellent technical specification.
+- Excellent technical specification for the monthly price.
 - 8 GB RAM + 100 GB storage.
 - KVM.
-- Very strong price when the promotion applies.
+- Monthly billing is explicitly available.
+- 12- and 24-month terms provide additional discounts if desired.
 
 **Cons**
-- Long-term promotion complicates fair comparison.
-- Need to verify month-to-month price.
+- SSD rather than NVMe.
 - Performance depends on the underlying shared host.
+- 24-month pricing requires substantial upfront commitment.
 
 ### 5. Integrator
 
@@ -279,8 +287,8 @@ The selected VPS should comfortably run:
 | 4+ CPU | Yes | Yes | Yes | Yes | Yes |
 | 8+ GB RAM | Yes | **Yes** | No | Yes | No |
 | 80+ GB disk | **140 GB** | **80 GB NVMe** | No | **100 GB** | **100 GB NVMe** |
-| Monthly billing | Yes | **Yes** | Verify | Verify | **Yes** |
-| Low monthly cost | **Excellent** | **Excellent** | **Excellent** | **Excellent promotional** | Good |
+| Monthly billing | Yes | **Yes** | Verify | **Yes** | **Yes** |
+| Low monthly cost | Good | **Excellent** | **Excellent** | **Excellent** | Good |
 | Brazil location | No | No | **Yes** | No | No |
 | Docker/root | Yes | **Yes** | Yes | **Yes** | **Yes** |
 | Multiple projects | **Excellent** | **Excellent** | Limited | **Excellent** | **Excellent** |
@@ -302,15 +310,25 @@ Use this if minimizing initial cost and keeping the server in Brazil are more im
 
 The current ordering portal shows 4 CPU cores, 8 GB RAM and 140 GB SSD at US$9.74/month. A previous July promotion showed US$5.85/month, but that should be treated as historical/promotional rather than the current baseline.
 
-### Best monthly NVMe candidate
+### Best monthly cost/resource candidate
+**Contabo Cloud VPS 4 — US$6.60/month**
+
+The checkout explicitly offers a **1 Month** term at US$6.60/month, with no setup fee, delivering 4 vCPU, 8 GB RAM and 100 GB SSD.
+
+### Best monthly NVMe/RAM candidate
 **ServerCheap NVMe-KVM-10GB — US$6.80/month**
 
 This is especially attractive because the provider explicitly states **paid monthly**, while delivering 4 vCPU, 10 GB RAM and 80 GB NVMe.
 
-### Best long-term promotional value
+### Best storage capacity among the low-cost candidates
+**Database Mart Basic Linux — US$9.74/month**
+
+The current ordering portal provides 4 CPU cores, 8 GB RAM and 140 GB SSD, making it attractive for multiple Dockerized applications where storage headroom matters.
+
+### Contabo long-term discount
 **Contabo Cloud VPS 4 — US$5.28/month**
 
-Only classify this as the best promotional value. The current offer reviewed is associated with a 24-month contract, so it must not be used as the monthly standalone price.
+This remains the 24-month prepaid equivalent. It should be recorded separately from the month-to-month US$6.60 price.
 
 ### Best managed ecosystem / convenience
 **Integrator ICP Core — R$44.90/month**
@@ -343,5 +361,6 @@ The value is primarily in the ICP management ecosystem, GitHub/CI/CD, Docker/app
 - FreeVPS: https://freevps.edu.pl/
 
 **Last reviewed:** 2026-10-01
+**Pricing correction:** Contabo Cloud VPS 4 month-to-month price confirmed at **US$6.60/month** from checkout screenshot; US$5.28/month is the 24-month prepaid equivalent.
 **Repository:** marcosbrandi/AI-Gateway
 **Purpose:** future VPS/provider selection decisions
