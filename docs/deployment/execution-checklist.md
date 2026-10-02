@@ -91,21 +91,25 @@ Success for this phase: Aspire composition is structurally correct and the Admin
 Retry for static/deterministic failures: isolate the affected resource and correct it. Runtime startup failures belong to the later real-validation phase.
 
 ## Phase D - Production containerization
-- [ ] API production image.
-- [ ] Admin/WASM static web image.
-- [ ] Nginx configuration.
-- [ ] Docker Compose.
-- [ ] PostgreSQL persistent volume.
-- [ ] Internal Docker network.
-- [ ] /api reverse proxy.
-- [ ] SPA fallback.
-- [ ] Production environment template.
-- [ ] No production secrets committed.
-- [ ] Build all production images locally.
-- [ ] Start Compose stack.
-- [ ] Validate Admin, API, PostgreSQL persistence, authentication, health and restart behavior.
-Success: complete production topology runs locally without Aspire.
-Retry: isolate the failing container/configuration, rebuild the affected part, recreate the Compose stack and repeat the smoke test.
+### D1 - Static topology
+- [x] API production image.
+- [x] Admin/WASM static web image.
+- [x] Nginx configuration.
+- [x] Docker Compose.
+- [x] PostgreSQL persistent volume.
+- [x] Internal Docker network.
+- [x] `/api` reverse proxy.
+- [x] SPA fallback.
+- [x] Production environment template.
+- [x] No production secrets committed.
+- [x] CI builds both production images and validates Compose configuration.
+
+### D2 - Runtime validation — deferred
+- [ ] **Deferred — runtime:** Build all production images locally.
+- [ ] **Deferred — runtime:** Start Compose stack.
+- [ ] **Deferred — runtime:** Validate Admin, API, PostgreSQL persistence, authentication, health and restart behavior.
+Success for this phase: production topology is structurally defined as Nginx + Admin WASM + API + PostgreSQL, with secrets supplied externally. Runtime validation is deferred.
+Retry for static/deterministic failures: isolate the affected image or configuration and rebuild it. Runtime failures belong to the later real-validation phase.
 
 ## Phase E - Production-like validation
 - [ ] Browser routing.
