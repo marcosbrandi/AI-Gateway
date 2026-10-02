@@ -1,9 +1,9 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-09-30
+**Last updated:** 2026-10-02
 
-FreeLLM semantic-diff workflow validation is in progress.  
-**Branch:** \`foundation/architecture\`
+Admin Control Plane authentication is being implemented alongside the Blazor WebAssembly Admin.  
+**Active work branch:** `deployment/free-hosting`
 
 ## FreeLLM research
 
@@ -28,10 +28,10 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 
 ## Immediate next steps
 
-1. Continue richer ProviderOffer economics, quota and usage accounting.
-2. Add production EF migrations, persistent Gateway API keys and observability.
-3. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-4. Perform Antseed buyer-proxy runtime validation when the local environment is available.
+1. Complete Admin Control Plane authentication and authorization validation.
+2. Finish the Blazor WebAssembly Admin integration with the authenticated Control Plane.
+3. Advance the approved local Aspire architecture and production Contabo/Docker Compose deployment plan.
+4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
 5. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
 
 ## Project rules

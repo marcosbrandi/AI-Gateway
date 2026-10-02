@@ -57,7 +57,7 @@ Later:
 - additional OpenAI-compatible endpoints as required
 
 ### AiGateway.Admin
-Blazor administration experience.
+Blazor WebAssembly administration client.
 
 Initial areas:
 - Dashboard
@@ -94,9 +94,10 @@ Unit, integration and routing-policy tests.
 4. Model discovery does not imply operational usability.
 5. The Model Availability Catalog and router consume the same authoritative candidate state.
 6. Provider credentials are server-side secrets.
-7. The Admin UI does not call upstream providers directly.
-8. Streaming fallback should prefer pre-output failures to avoid duplicate side effects.
-9. Program startup remains small; feature and infrastructure registration uses extension classes.
+7. The Admin UI is a browser client and does not call upstream providers directly.
+8. The Admin UI contains no server-side secrets.
+9. Streaming fallback should prefer pre-output failures to avoid duplicate side effects.
+10. Program startup remains small; feature and infrastructure registration uses extension classes.
 
 ## Runtime startup sequence
 

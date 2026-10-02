@@ -1,59 +1,99 @@
 @page "/"
 @page "/catalog"
-@rendermode InteractiveServer
-@inject IHttpClientFactory HttpClientFactory
+@inject IAiGatewayAdminClient GatewayClient
+@inject AdminSession Session
+@inject IConfiguration Configuration
 
 <PageTitle>Catalog</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
-    <MudText Typo="Typo.h4" GutterBottom="true">Catalog synchronization</MudText>
-    <MudText Typo="Typo.body1" Class="mb-4">
-        Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
-    </MudText>
+@if (_user is null)
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6">
+        <MudPaper Class="pa-6">
+            <MudText Typo="Typo.h4" GutterBottom="true">AI-Gateway Admin</MudText>
+            <MudText Class="mb-6">
+                Sign in with an authorized administrator account.
+            </MudText>
 
-    <MudStack Row="true" Spacing="2" Class="mb-4">
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Primary"
-                   Disabled="@_running"
-                   OnClick="SynchronizeAllAsync">
-            @( _running ? "Synchronizing..." : "Synchronize all" )
-        </MudButton>
+            <MudStack Spacing="2">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Href="@GetLoginUrl("google")">
+                    Continue with Google
+                </MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Secondary"
+                           Href="@GetLoginUrl("github")">
+                    Continue with GitHub
+                </MudButton>
+            </MudStack>
 
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Secondary"
-                   Disabled="@_running"
-                   OnClick="SynchronizeOffersAsync">
-            @( _running ? "Synchronizing..." : "Synchronize offers" )
-        </MudButton>
-    </MudStack>
-
-    @if (!string.IsNullOrWhiteSpace(_message))
-    {
-        <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
-    }
-
-    @if (_result is not null)
-    {
-        <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" GutterBottom="true">Last synchronization</MudText>
-            <MudText>Models discovered: @_result.ModelsDiscovered</MudText>
-            <MudText>Models added: @_result.ModelsAdded</MudText>
-            <MudText>Models reactivated: @_result.ModelsReactivated</MudText>
-            <MudText>Models unavailable: @_result.ModelsMarkedUnavailable</MudText>
+            @if (!string.IsNullOrWhiteSpace(_message))
+            {
+                <MudAlert Severity="Severity.Error" Class="mt-4">@_message</MudAlert>
+            }
         </MudPaper>
-    }
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+            <MudText Typo="Typo.h4">Catalog synchronization</MudText>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudText Typo="Typo.body2">@_user.Email</MudText>
+                <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
+            </MudStack>
+        </MudStack>
 
-    @if (_offerResult is not null)
-    {
-        <MudPaper Class="pa-4 mt-4">
-            <MudText Typo="Typo.h6" GutterBottom="true">Last offer synchronization</MudText>
-            <MudText>Offers discovered: @_offerResult.OffersDiscovered</MudText>
-            <MudText>Offers added: @_offerResult.OffersAdded</MudText>
-            <MudText>Offers updated: @_offerResult.OffersUpdated</MudText>
-            <MudText>Offers unavailable: @_offerResult.OffersMarkedUnavailable</MudText>
-        </MudPaper>
-    }
-</MudContainer>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
+        </MudText>
+
+        <MudStack Row="true" Spacing="2" Class="mb-4">
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Disabled="@_running"
+                       OnClick="SynchronizeAllAsync">
+                @(_running ? "Synchronizing..." : "Synchronize all")
+            </MudButton>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Secondary"
+                       Disabled="@_running"
+                       OnClick="SynchronizeOffersAsync">
+                @(_running ? "Synchronizing..." : "Synchronize offers")
+            </MudButton>
+        </MudStack>
+
+        @if (!string.IsNullOrWhiteSpace(_message))
+        {
+            <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
+        }
+
+        @if (_result is not null)
+        {
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.h6" GutterBottom="true">Last synchronization</MudText>
+                <MudText>Models discovered: @_result.ModelsDiscovered</MudText>
+                <MudText>Models added: @_result.ModelsAdded</MudText>
+                <MudText>Models reactivated: @_result.ModelsReactivated</MudText>
+                <MudText>Models unavailable: @_result.ModelsMarkedUnavailable</MudText>
+            </MudPaper>
+        }
+
+        @if (_offerResult is not null)
+        {
+            <MudPaper Class="pa-4 mt-4">
+                <MudText Typo="Typo.h6" GutterBottom="true">Last offer synchronization</MudText>
+                <MudText>Offers discovered: @_offerResult.OffersDiscovered</MudText>
+                <MudText>Offers added: @_offerResult.OffersAdded</MudText>
+                <MudText>Offers updated: @_offerResult.OffersUpdated</MudText>
+                <MudText>Offers unavailable: @_offerResult.OffersMarkedUnavailable</MudText>
+            </MudPaper>
+        }
+    </MudContainer>
+}
 
 @code {
     private bool _running;
@@ -61,18 +101,41 @@
     private Severity _severity = Severity.Info;
     private ModelSyncResult? _result;
     private OfferSyncResult? _offerResult;
+    private AdminUserInfo? _user;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _user = await Session.GetCurrentUserAsync();
+        }
+        catch (Exception exception)
+        {
+            _message = exception.Message;
+        }
+    }
+
+    private string GetLoginUrl(string provider)
+    {
+        var apiBaseUrl = Configuration["AiGateway:ApiBaseUrl"]
+            ?? throw new InvalidOperationException("AiGateway:ApiBaseUrl is not configured.");
+
+        return $"{apiBaseUrl.TrimEnd('/')}/admin/auth/login/{provider}";
+    }
+
+    private async Task LogoutAsync()
+    {
+        await Session.LogoutAsync();
+        _user = null;
+        _result = null;
+        _offerResult = null;
+    }
 
     private async Task SynchronizeAllAsync()
     {
-        await ExecuteAsync(async client =>
+        await ExecuteAsync(async () =>
         {
-            var response = await client.PostAsync("/internal/catalog/synchronize", null);
-            response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<CatalogSyncResult>();
-
-            if (result is null)
-                throw new InvalidOperationException("The catalog synchronization returned no result.");
-
+            var result = await GatewayClient.SynchronizeCatalogAsync();
             _result = result.Models;
             _offerResult = result.Offers;
             _message = "Catalog synchronization completed.";
@@ -81,28 +144,21 @@
 
     private async Task SynchronizeOffersAsync()
     {
-        await ExecuteAsync(async client =>
+        await ExecuteAsync(async () =>
         {
-            var response = await client.PostAsync("/internal/offers/synchronize", null);
-            response.EnsureSuccessStatusCode();
-            _offerResult = await response.Content.ReadFromJsonAsync<OfferSyncResult>();
+            _offerResult = await GatewayClient.SynchronizeOffersAsync();
             _message = "Offer synchronization completed.";
         });
     }
 
-    private async Task ExecuteAsync(Func<HttpClient, Task> action)
+    private async Task ExecuteAsync(Func<Task> action)
     {
         _running = true;
         _message = null;
 
         try
         {
-            var client = HttpClientFactory.CreateClient("AiGateway");
-
-            if (client.BaseAddress is null)
-                throw new InvalidOperationException("AiGateway:ApiBaseUrl is not configured.");
-
-            await action(client);
+            await action();
             _severity = Severity.Success;
         }
         catch (Exception exception)
@@ -115,22 +171,4 @@
             _running = false;
         }
     }
-
-    private sealed record ModelSyncResult(
-        int ProvidersProcessed,
-        int ModelsDiscovered,
-        int ModelsAdded,
-        int ModelsReactivated,
-        int ModelsMarkedUnavailable);
-
-    private sealed record CatalogSyncResult(
-        ModelSyncResult Models,
-        OfferSyncResult Offers);
-
-    private sealed record OfferSyncResult(
-        int ProvidersProcessed,
-        int OffersDiscovered,
-        int OffersAdded,
-        int OffersUpdated,
-        int OffersMarkedUnavailable);
 }

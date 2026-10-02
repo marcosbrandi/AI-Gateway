@@ -38,7 +38,9 @@ public static class ManagementApiEndpoints
             service = "ai-gateway"
         }));
 
-        endpoints.MapGet("/internal/providers", (IProviderRegistry registry) =>
+        var admin = endpoints.MapGroup("/internal").RequireAuthorization("Admin");
+
+        admin.MapGet("/providers", (IProviderRegistry registry) =>
             Results.Ok(registry.GetAll().Select(provider => new
             {
                 provider.Id,
@@ -50,7 +52,7 @@ public static class ManagementApiEndpoints
                 provider.DiscoveryEnabled
             })));
 
-        endpoints.MapPost("/internal/models/synchronize", async (
+        admin.MapPost("/models/synchronize", async (
             IModelCatalogSynchronizer synchronizer,
             CancellationToken cancellationToken) =>
         {
@@ -58,7 +60,7 @@ public static class ManagementApiEndpoints
             return Results.Ok(result);
         });
 
-        endpoints.MapPost("/internal/catalog/synchronize", async (
+        admin.MapPost("/catalog/synchronize", async (
             ICatalogSynchronizer synchronizer,
             CancellationToken cancellationToken) =>
         {
@@ -66,7 +68,7 @@ public static class ManagementApiEndpoints
             return Results.Ok(result);
         });
 
-        endpoints.MapPost("/internal/offers/synchronize", async (
+        admin.MapPost("/offers/synchronize", async (
             IOfferCatalogSynchronizer synchronizer,
             CancellationToken cancellationToken) =>
         {
@@ -74,7 +76,7 @@ public static class ManagementApiEndpoints
             return Results.Ok(result);
         });
 
-        endpoints.MapGet("/internal/offers", async (
+        admin.MapGet("/offers", async (
             IOfferCatalog catalog,
             CancellationToken cancellationToken) =>
         {
@@ -102,7 +104,7 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapGet("/internal/models", async (
+        admin.MapGet("/models", async (
             IModelCatalog catalog,
             CancellationToken cancellationToken) =>
         {
@@ -117,7 +119,7 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapGet("/internal/providers/readiness", async (
+        admin.MapGet("/providers/readiness", async (
             ProviderReadinessService readiness,
             CancellationToken cancellationToken) =>
         {
@@ -125,7 +127,7 @@ public static class ManagementApiEndpoints
             return Results.Ok(results);
         });
 
-        endpoints.MapGet("/internal/health/providers", async (
+        admin.MapGet("/health/providers", async (
             IProviderHealthTracker tracker,
             CancellationToken cancellationToken) =>
         {
@@ -143,7 +145,7 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapGet("/internal/routing/eligibility", async (
+        admin.MapGet("/routing/eligibility", async (
             IRoutingEligibilityService service,
             ModelCapabilities? requiredCapabilities,
             bool freeOnly,
@@ -168,7 +170,7 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapGet("/internal/quota", async (
+        admin.MapGet("/quota", async (
             string providerId,
             string? modelId,
             IQuotaTracker tracker,
@@ -199,7 +201,7 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapPost("/internal/routing/execute", (
+        admin.MapPost("/routing/execute", (
             HttpRequest request,
             IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
@@ -209,7 +211,7 @@ public static class ManagementApiEndpoints
                 ExecutionProtocol.OpenAiChatCompletions,
                 cancellationToken));
 
-        endpoints.MapPost("/internal/routing/responses", (
+        admin.MapPost("/routing/responses", (
             HttpRequest request,
             IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
