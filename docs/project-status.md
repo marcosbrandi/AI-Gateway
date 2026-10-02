@@ -3,7 +3,7 @@
 **Last updated:** 2026-10-02
 
 Admin Control Plane authentication is being implemented alongside the Blazor WebAssembly Admin.  
-**Active work branch:** `deployment/free-hosting`
+**Active work branch:** `integration/free-hosting-architecture`
 
 ## FreeLLM research
 
