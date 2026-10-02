@@ -102,6 +102,21 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.HasIndex(x => x.KeyPrefix);
         });
 
+        modelBuilder.Entity<AdminUser>(entity =>
+        {
+            entity.ToTable("admin_users");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Email).HasMaxLength(320).IsRequired();
+            entity.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.ExternalProvider).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.ExternalSubject).HasMaxLength(300).IsRequired();
+            entity.Property(x => x.IsActive).IsRequired();
+            entity.Property(x => x.CreatedAt).IsRequired();
+            entity.Property(x => x.LastLoginAt).IsRequired();
+            entity.HasIndex(x => new { x.ExternalProvider, x.ExternalSubject }).IsUnique();
+            entity.HasIndex(x => x.Email);
+        });
+
         modelBuilder.Entity<DiscoveredModel>(entity =>
         {
             entity.ToTable("discovered_models");
