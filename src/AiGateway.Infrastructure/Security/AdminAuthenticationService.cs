@@ -15,19 +15,19 @@ public sealed class AdminAuthenticationService(
         ClaimsPrincipal externalPrincipal,
         CancellationToken cancellationToken)
     {
-        var subject = externalPrincipal.FindFirstValue(ClaimTypes.NameIdentifier);
+        var subject = externalPrincipal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
         if (string.IsNullOrWhiteSpace(subject))
             return null;
 
-        var email = externalPrincipal.FindFirstValue(ClaimTypes.Email);
+        var email = externalPrincipal.FindFirst(ClaimTypes.Email)?.Value;
 
         if (string.IsNullOrWhiteSpace(email))
             return null;
 
         var displayName =
             externalPrincipal.Identity?.Name ??
-            externalPrincipal.FindFirstValue(ClaimTypes.GivenName) ??
+            externalPrincipal.FindFirst(ClaimTypes.GivenName)?.Value ??
             email;
 
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
