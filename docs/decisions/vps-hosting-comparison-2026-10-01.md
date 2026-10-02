@@ -8,7 +8,6 @@
 >
 > **Currency:** all comparison prices are presented in **BRL/month**. USD/EUR provider prices are converted for comparison using the PTAX rates recorded for 2026-10-01. The provider's native currency remains the contractual price and may differ from the card/processor exchange rate.
 >
-> **Important:** Hetzner's URL supplied for this review is its **managed Web Hosting** product, not a VPS. It is therefore evaluated as a separate hosting model and does not replace the VPS shortlist.
 >
 > **Decision status:** **Contabo Cloud VPS 4 is the current selected VPS for AI-Gateway.** ServerCheap NVMe-KVM-10GB is the primary alternative. Hetzner Web Hosting is a **non-VPS alternative** for conventional websites and managed hosting, but it does not match the current AI-Gateway production architecture.
 
@@ -103,7 +102,6 @@ Its main advantage is operational tooling rather than raw price/resource ratio.
 | 3 | **Integrator** | ICP Core | 4 vCPU | 6 GB | 100 GB NVMe | 1 Gbps | **R$44,90** | **Monthly** | Management/CI-CD ecosystem | 6 GB RAM |
 | 4 | **Locacloud** | Expert | 8 vCPU | 8 GB | 40 GB SSD | 4 TB | **R$49,90** | **Monthly** | 8 vCPU + Brazil | Only 40 GB storage |
 | 5 | **Database Mart** | Basic Linux | 4 cores | 8 GB | **140 GB SSD** | 200 Mbps unmetered | **R$50,72** | **Monthly** | Storage capacity | Higher price |
-| — | **Hetzner** | **Webhosting L** | Managed/shared hosting | Managed | **100 GB** | Managed web hosting | **Verify current checkout** | No minimum term | Managed websites, PostgreSQL, Redis, SSH, Node.js | **Not a VPS; no Docker/root/Compose model** |
 
 > **Ranking meaning:** the ordering above applies only to the VPS shortlist. Hetzner Web Hosting is intentionally not ranked against VPS products because it is a different service model.
 
@@ -111,25 +109,24 @@ Its main advantage is operational tooling rather than raw price/resource ratio.
 
 ## Decision matrix
 
-| Requirement | Contabo | ServerCheap | Database Mart | Locacloud Expert | Integrator | Hetzner Webhosting L |
-|---|---:|---:|---:|---:|---:|---:|
-| 4+ CPU | ✅ | ✅ | ✅ | ✅ | ✅ | N/A |
-| 8+ GB RAM as a user-controlled VPS resource | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
-| 80+ GB storage | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ (100 GB managed) |
+| Requirement | Contabo | ServerCheap | Database Mart | Locacloud Expert | Integrator |---|---:|---:|---:|---:|---:|---:|
+| 4+ CPU | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 8+ GB RAM as a user-controlled VPS resource | ✅ | ✅ | ✅ | ✅ | ❌ |
+| 80+ GB storage | ✅ | ✅ | ✅ | ❌ | ✅ |
 | Monthly billing | **✅** | **✅** | **✅** | **✅** | **✅** | ✅ |
-| Low monthly cost | **Excellent** | **Excellent** | Good | Good | Good | **Needs checkout verification** |
-| Brazil location | ❌ | ❌ | ❌ | **✅** | ❌ | ❌ (Germany) |
-| Root access | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Docker / Compose | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| PostgreSQL | ✅ | ✅ | ✅ | ✅ | **Excellent tooling** | ✅ |
-| Redis | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| SSH | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ on L/XL |
-| Node.js | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ on L/XL |
-| Nginx control | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
-| Multiple containers | **✅** | **✅** | **✅** | ✅ | **✅** | ❌ |
-| GitHub Actions → Docker deployment | **✅** | **✅** | **✅** | ✅ | **✅** | ❌ |
-| Managed nightly backup | ❌ | ❌ | Provider-dependent | Provider-dependent | Provider-dependent | **✅** |
-| **Current role** | **Selected VPS** | Primary alternative | Alternative | Alternative | Alternative | **Non-VPS managed hosting alternative** |
+| Low monthly cost | **Excellent** | **Excellent** | Good | Good | Good |
+| Brazil location | ❌ | ❌ | ❌ | **✅** | ❌ |
+| Root access | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Docker / Compose | ✅ | ✅ | ✅ | ✅ | ✅ |
+| PostgreSQL | ✅ | ✅ | ✅ | ✅ | **Excellent tooling** |
+| Redis | ✅ | ✅ | ✅ | ✅ | ✅ |
+| SSH | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Node.js | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Nginx control | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Multiple containers | **✅** | **✅** | **✅** | ✅ | **✅** |
+| GitHub Actions → Docker deployment | **✅** | **✅** | **✅** | ✅ | **✅** |
+| Managed nightly backup | ❌ | ❌ | Provider-dependent | Provider-dependent | Provider-dependent |
+| **Current role** | **Selected VPS** | Primary alternative | Alternative | Alternative | Alternative |
 
 ---
 
@@ -472,83 +469,6 @@ If a CX33 becomes available again at a competitive price, it should be re-evalua
 
 ---
 
-### Hetzner Web Hosting
-
-**Site:** https://www.hetzner.com/webhosting/
-
-Current plan family: **S / M / L / XL**.
-
-For the largest realistically relevant managed plan in this comparison:
-
-**Webhosting L**
-
-- 100 GB storage
-- 20 databases
-- 10 cronjobs
-- 10 PHP processes
-- 384 MB memory limit
-- Varnish
-- Redis
-- SSH
-- Node.js
-- PostgreSQL support
-- Nightly backups, retained for 14 days
-- No minimum contract term
-- Managed environment
-- Germany
-- Exact current price: **not recorded here because the public page renders the amount dynamically and the retrieved text did not expose it**. citeturn329044view0turn827817search0
-
-**Pros**
-- Managed hosting.
-- Nightly backups.
-- PostgreSQL and Redis.
-- SSH and Node.js on L/XL.
-- No minimum contract period.
-- Good fit for websites and managed web applications.
-- German hosting/GDPR positioning. citeturn827817search0turn103123view0
-
-**Cons**
-- Not a VPS.
-- No root-controlled Docker/Compose environment.
-- No equivalent of our planned Nginx + containers + PostgreSQL stack.
-- Server/runtime administration is provider-managed.
-- Current pricing needs checkout verification before any cost comparison.
-
-**Conclusion for AI-Gateway:** **do not substitute Hetzner Web Hosting for the selected VPS.** Keep it as a separate option for conventional web projects where managed hosting is preferable.
-
----
-
-## Other providers evaluated
-
-These providers were researched but are not part of the primary decision shortlist.
-
-| Provider | Comparable configuration | Monthly price | Reason not selected |
-|---|---|---:|---|
-| VPSDime | 4 CPU / 6 GB / 30 GB SSD | **R$36,46** | Only 30 GB storage |
-| InterServer | 2 cores / 8 GB / 160 GB SSD | **R$62,49** | Too little CPU for price |
-| netcup | 4 vCore / 8 GB / up to 256 GB NVMe | **~R$58,48–64,33** | Higher price / Europe |
-| OVHcloud | 4 vCPU-class / 8 GB / 75 GB NVMe | **~R$41,66–52,08** | Product/pricing varies |
-| VSYS | 4 vCPU / 6 GB / 120 GB NVMe | **~R$83,33–93,74** | Higher cost |
-| HostMF | 4 vCPU / 6 GB / 50 GB NVMe | **R$89,90** | Higher cost |
-| BlazeHosting | 3 vCPU / 8 GB / 60 GB SSD | **R$89,99** | Higher cost / fewer CPU |
-| Upuai | 4 vCPU / 4 GB / 50 GB | **~R$99** | Lower RAM |
-| QNAX | 4 dedicated vCPU / 8 GB / 60 GB NVMe | **R$109,90** | Higher cost |
-| StayCloud | 4 vCPU / 8 GB / NVMe | **~R$113,92** | Higher cost |
-| Namecheap | 4 cores / 6 GB / 120 GB SSD | **~R$82,70** | Higher cost |
-| cheapvps.co | 2 cores / 6 GB / 50 GB | **~R$116,96** | Poor cost/resource fit |
-| Locaweb | 4 vCPU / 8 GB / 200 GB SSD | **R$105,90 equivalent** | Long-term price; higher renewal |
-| Rubfy | 4 vCPU / 6 GB / 50 GB NVMe | **R$179,98** | Very high cost |
-| Napoleon | 4 vCPU / 16 GB / 100 GB NVMe | **~R$195** | Very high cost |
-| Paralela | 4 vCPU / 8 GB / 100 GB SSD | **~R$199** | Very high cost |
-| ValueHost | 4 cores / 8 GB / 50 GB NVMe | **~R$229,90 renewal** | High renewal |
-| LWS | Entry VPS | **from ~R$17,48** | Entry configuration too small |
-| IKOULA | Configurable VPS | Variable | No better comparable value identified |
-| FreeVPS.edu.pl | Educational VPS | **R$0** | Not suitable for production |
-
----
-
-## Infrastructure requirements
-
 ### Minimum target
 
 - 4 vCPU
@@ -622,12 +542,6 @@ This is the VPS selected for the current AI-Gateway deployment plan.
 
 Use as the alternative if NVMe storage and 10 GB RAM become more important.
 
-### Additional non-VPS option
-
-**Hetzner Web Hosting L**
-
-Keep this as a separate managed-hosting candidate for future conventional websites or lightweight managed web applications. It is **not** a substitute for the AI-Gateway VPS because the product does not provide the server-level Docker/root/Compose model required by our architecture. citeturn827817search0turn103123view0
-
 ### Reconsideration triggers
 
 Re-evaluate the VPS decision if:
@@ -640,13 +554,6 @@ Re-evaluate the VPS decision if:
 - we need managed database services;
 - we need stronger backup/SLA guarantees;
 - the VPS must host substantially more personal applications.
-
-Evaluate Hetzner Web Hosting separately if:
-
-- the future workload is a conventional managed website;
-- Docker/root access is not required;
-- provider-managed PostgreSQL/Redis and nightly backups are desirable;
-- email/web hosting is part of the workload.
 
 **Decision date:** 2026-10-02  
 **Repository:** marcosbrandi/AI-Gateway  
