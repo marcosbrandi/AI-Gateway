@@ -1,10 +1,10 @@
 # AI-Gateway - Deployment Execution Checklist
 
-Branch: deployment/free-hosting
-Scope: finish deployment branch first; do not modify main or foundation/architecture. Create a new consolidated branch only after Deployment Exit.
+Branch: integration/free-hosting-architecture
+Scope: review and stabilize the consolidated architecture branch. The source branches deployment/free-hosting and foundation/architecture remain frozen and are not modified by consolidation work.
 
 ## Operating rules
-- Work only on deployment/free-hosting until this checklist reaches Deployment Exit.
+- Work only on integration/free-hosting-architecture for consolidation work.
 - Never merge, rebase, cherry-pick, reset, force-push, or modify another branch as part of this plan.
 - Every step has a checkpoint and retry procedure.
 - Do not claim execution success from static inspection when runtime evidence is required.
@@ -151,8 +151,9 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 - [ ] Runtime smoke validation — deferred.
 
 ### G2 - CI run evidence
-- [ ] Successful CI run for the current deployment HEAD.
-Success for G1: CI contains all deterministic deployment checks. G2 requires a successful run for the current HEAD; runtime smoke remains deferred.
+- [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
+- [ ] Successful CI run for the current consolidated branch HEAD after consolidation-specific CI coverage is added.
+Success for G1: CI contains all deterministic deployment checks. G2 requires a successful run for the current consolidated HEAD; runtime smoke remains deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
 
 ## Phase H - CD
@@ -187,25 +188,32 @@ Success: production is maintainable without constant manual intervention.
 Retry: correct the affected hardening item and rerun its validation.
 
 ## Deployment Exit Gate
-All phases B through J must pass before consolidation.
+The original deployment branch gate remains a historical source-branch gate. It is not reopened by consolidation. Runtime validation remains deferred by project decision.
 
-## Consolidation - future new branch
-1. Freeze deployment/free-hosting.
-2. Freeze foundation/architecture.
-3. Record both exact HEAD SHAs.
-4. Compare both branches.
-5. Identify overlaps and conflicts.
-6. Define target consolidated architecture.
-7. Create a new branch from the agreed consolidation base.
-8. Integrate deliberately; never blindly prefer one branch.
-9. Run foundation tests.
-10. Run deployment validation.
-11. Validate local Aspire.
-12. Validate production-like Compose.
-13. Validate API and Admin authentication.
-14. Validate provider/routing behavior.
-15. Update global documentation only after validation.
+## Consolidation — current branch
+- [x] Freeze deployment/free-hosting.
+- [x] Freeze foundation/architecture.
+- [x] Record exact source HEADs.
+- [x] Compare source branches.
+- [x] Define target consolidated architecture.
+- [x] Create integration/free-hosting-architecture from foundation/architecture.
+- [x] Integrate deployment/free-hosting deliberately through PR #12.
+- [ ] Run CI against the consolidated branch.
+- [ ] Complete deterministic structural review.
+- [ ] Reconcile documentation and workflow branch coverage.
+- [ ] Record consolidation review exit.
 
-Consolidation success: foundation and deployment coexist without contradictory registrations; Admin is WASM; Aspire is local-only; production is Nginx + Web/WASM + API + PostgreSQL; Admin auth and Gateway auth remain separate; no secrets reach browser code; tests and CI pass.
+### Consolidation review boundary
 
-Consolidation retry: never modify the two source branches; fix only the new consolidation branch, record the failure, rerun the affected gate, then rerun complete validation.
+The current consolidation gate is deterministic only. It does not include:
+- runtime deployment;
+- provider API-key validation;
+- OAuth/browser validation;
+- production Compose startup;
+- Contabo access;
+- GHCR publication;
+- rollback execution.
+
+Consolidation success: foundation and deployment coexist without contradictory registrations; Admin is WASM; Aspire is local-only; production is Nginx + Web/WASM + API + PostgreSQL; Admin auth and Gateway auth remain separate; no secrets reach browser code; deterministic CI passes.
+
+Consolidation retry: never modify the two source branches; fix only the consolidation branch, record the failure, rerun the affected deterministic gate, then rerun the complete consolidation CI gate.
