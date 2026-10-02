@@ -44,7 +44,7 @@ Keep **Integrator** as the option for its management ecosystem rather than for l
 | 3 | **Database Mart** | Basic Linux VPS | 4 cores | 8 GB | **140 GB SSD** | 200 Mbps, unmetered | **R$50,72** | Current monthly price shown in ordering portal; longer cycles discounted | 8 GB/140 GB; dedicated IPv4; KVM; 99.9% network/platform SLA; 24-hour free trial | US location; backup every 4 weeks; materially more expensive than the earlier $5.85 promotion |
 | 4 | **Locacloud** | Cloud Medium | 4 vCPU | 4 GB | 40 GB SSD | 1 TB | **R$19.99** | Confirm billing period before purchase; checkout may require a longer initial period | Brazil; very low cost; Windows/Linux; 4 vCPU | Only 4 GB/40 GB; limited headroom for several projects |
 | 5 | **Integrator** | VPS ICP Core | 4 vCPU AMD EPYC | 6 GB | **100 GB NVMe** | 1 Gbps | **R$44.90** | **Monthly checkout price**; R$29.90 is 24-month price | ICP panel; Docker; GitHub/CI/CD; database/app tooling; root; 1 Gbps | More expensive monthly; US/Canada locations rather than Brazil |
-| 6 | **Locacloud** | Cloud Expert | 8 vCPU | 8 GB | 40 GB SSD | 4 TB | **R$49.90** | Check exact billing period | 8 vCPU/8 GB; Brazil; Windows/Linux | Only 40 GB storage; higher cost than several international alternatives |
+| 6 | **Locacloud** | Cloud Expert | 8 vCPU | 8 GB | 40 GB SSD | 4 TB | **R$49,90** | **Monthly billing confirmed**; quarterly R$149,70; semiannual R$299,40; annual R$598,80 | 8 vCPU/8 GB; Brazil; Windows/Linux; dedicated IPv4 | Only 40 GB storage; higher cost than several international alternatives |
 | 7 | **VPSDime** | Linux6GB | 4 CPU | 6 GB | 30 GB SSD | Provider plan bandwidth | **R$36,46** | **Monthly** | Very low monthly price; multiple locations; root; many Linux images | Only 30 GB storage; backups extra; older/simple storage tier |
 | 8 | **InterServer** | 4 slices Cloud Compute | 2 cores | 8 GB | 160 GB SSD | 8 TB; 10 Gbps shared | **R$62,49** | **Monthly** | Very flexible slice model; month-to-month; 160 GB; 8 TB | Only 2 CPU cores; higher price for the CPU available |
 | 9 | **netcup** | VPS 1000-class configuration | 4 vCore | 8 GB | up to 256 GB NVMe | Included transfer | **~R$58,48–64,33** | Check current term/renewal | Excellent storage; strong European value; scalable | Europe latency; pricing/promotions change |
@@ -149,7 +149,7 @@ Current published plans:
 **Cons**
 - Medium has only 4 GB RAM and 40 GB disk.
 - Expert doubles RAM/CPU but retains only 40 GB disk.
-- Billing period must be checked in checkout; do not assume the advertised monthly figure means month-to-month payment.
+- Medium's checkout billing period should still be confirmed separately; the Expert plan's monthly billing is confirmed by checkout.
 
 ### 4. Contabo
 
@@ -361,6 +361,7 @@ The value is primarily in the ICP management ecosystem, GitHub/CI/CD, Docker/app
 - FreeVPS: https://freevps.edu.pl/
 
 **Last reviewed:** 2026-10-01
+**Locacloud Expert billing correction:** checkout screenshot confirms R$49,90/month is a genuine monthly billing option; quarterly, semiannual and annual cycles are also available.
 **Pricing correction:** Contabo Cloud VPS 4 month-to-month price confirmed at **R$34,37/mês** from checkout screenshot; R$27,50/mês is the 24-month prepaid equivalent.
 **Repository:** marcosbrandi/AI-Gateway
 **Purpose:** future VPS/provider selection decisions
