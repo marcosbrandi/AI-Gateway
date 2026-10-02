@@ -179,11 +179,14 @@ AI-Gateway/
 +-- tests/
 |
 +-- deploy/
-|   +-- production/
-|       +-- docker-compose.yml
+|   +-- api/
+|       +-- Dockerfile
+|   +-- web/
+|       +-- Dockerfile
 |       +-- nginx.conf
-|       +-- .env.example
-|       +-- README.md
+|
++-- docker-compose.yml
++-- .env.example
 |
 +-- tools/
 |   +-- research/
@@ -458,14 +461,14 @@ A developer can clone the repository, open the solution, start `AiGateway.AppHos
 
 ### Checklist
 
-- [ ] Create `deploy/production/`.
-- [ ] Create production `docker-compose.yml`.
-- [ ] Create API production image.
-- [ ] Create Web/WASM production image.
-- [ ] Build Blazor WebAssembly assets into the Web image.
-- [ ] Add PostgreSQL service.
-- [ ] Add persistent PostgreSQL volume.
-- [ ] Add Nginx service.
+- [x] Create `deploy/api/` and `deploy/web/` deployment directories.
+- [x] Create production `docker-compose.yml` at repository root.
+- [x] Create API production image.
+- [x] Create Web/WASM production image.
+- [x] Build Blazor WebAssembly assets into the Web image.
+- [x] Add PostgreSQL service.
+- [x] Add persistent PostgreSQL volume.
+- [x] Add Nginx service.
 - [ ] Configure internal Docker networking.
 - [ ] Configure API environment variables.
 - [ ] Configure Web/Nginx routing.
