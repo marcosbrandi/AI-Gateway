@@ -1,0 +1,832 @@
+# AI-Gateway — Aspire / Contabo Development and Deployment Plan
+
+**Status:** Approved plan  
+**Target architecture:** Aspire for local development, Contabo VPS for production  
+**CI/CD:** GitHub Actions  
+**Container registry:** GitHub Container Registry (GHCR)  
+**Production orchestration:** Docker Compose  
+**Production database:** PostgreSQL on the Contabo VPS
+
+---
+
+## 1. Purpose
+
+This document is the execution plan for the AI-Gateway development and production deployment architecture.
+
+The architecture deliberately separates local development from production:
+
+- **Local development** is orchestrated by a dedicated .NET Aspire AppHost project in the solution.
+- **Production** is deployed to a Contabo VPS using Docker Compose.
+- **GitHub Actions** performs CI and CD.
+- **GHCR** stores immutable production container images.
+- **PostgreSQL** runs on the same Contabo VPS as the application.
+- **Nginx** provides the production reverse proxy and HTTPS entry point.
+
+The Aspire AppHost is a development tool. It is **not deployed to production**.
+
+---
+
+# 2. Architectural Decisions
+
+## 2.1 Local development
+
+The solution contains a dedicated Aspire project:
+
+`src/AiGateway.AppHost/`
+
+The developer starts the AppHost project from the normal .NET development environment (Visual Studio).
+
+The AppHost orchestrates:
+
+- AiGateway.Api
+- AiGateway.Admin
+- PostgreSQL
+
+The normal developer workflow does **not** depend on manually invoking the `aspire` CLI command.
+
+### Local topology
+
+```
+Visual Studio
+     |
+     v
+AiGateway.AppHost
+     |
+     +-- AiGateway.Api
+     |
+     +-- AiGateway.Admin
+     |
+     +-- PostgreSQL container
+```
+
+---
+
+## 2.2 Production
+
+Production runs entirely on the Contabo VPS.
+
+```
+Contabo VPS
+|
++-- Nginx
++-- AiGateway.Api
++-- AiGateway.Admin
++-- PostgreSQL
+```
+
+Docker Compose is the production orchestrator.
+
+The production environment does not require:
+
+- Aspire
+- Azure
+- Supabase
+- Koyeb
+- Render
+- a managed external PostgreSQL service
+
+---
+
+## 2.3 CI/CD
+
+GitHub Actions is responsible for both CI and CD.
+
+### CI
+
+```
+Push / Pull Request
+        |
+        +-- Restore
+        +-- Build
+        +-- Test
+        +-- Research/script validation
+        +-- Docker build validation
+```
+
+### CD
+
+```
+Verified commit
+      |
+      +-- Build production images
+      |
+      +-- Tag with Git SHA
+      |
+      +-- Push to GHCR
+      |
+      +-- Deploy to Contabo
+      |
+      +-- Pull images
+      |
+      +-- Docker Compose update
+      |
+      +-- Health check
+```
+
+Production deployment should not depend on a developer manually copying files or restarting containers.
+
+---
+
+# 3. Production Topology
+
+```
+                         Internet
+                            |
+                            v
+                       +---------+
+                       |  Nginx  |
+                       | HTTPS   |
+                       +----+----+
+                            |
+                 +----------+----------+
+                 |                     |
+                 v                     v
+          Blazor Admin              API
+                                       |
+                                       v
+                                  PostgreSQL
+```
+
+All production components run on the same VPS initially.
+
+This is intentionally simple and inexpensive. The architecture remains portable because the application is containerized.
+
+---
+
+# 4. Repository Structure
+
+The target structure is:
+
+```
+AI-Gateway/
+|
++-- src/
+|   +-- AiGateway.Api/
+|   +-- AiGateway.Admin/
+|   +-- AiGateway.Domain/
+|   +-- AiGateway.Infrastructure/
+|   +-- AiGateway.AppHost/
+|
++-- tests/
+|
++-- deploy/
+|   +-- production/
+|       +-- docker-compose.yml
+|       +-- nginx.conf
+|       +-- .env.example
+|       +-- README.md
+|
++-- tools/
+|   +-- research/
+|   +-- seed/
+|
++-- docs/
+|   +-- architecture/
+|   +-- decisions/
+|   +-- deployment/
+|   +-- research/
+|
++-- Dockerfile(s)
++-- Directory.Build.props
++-- Directory.Packages.props
++-- AiGateway.sln
+```
+
+---
+
+# 5. Environment Separation
+
+## Development
+
+Configuration is supplied through the normal .NET development configuration and Aspire resource references.
+
+PostgreSQL is local.
+
+Development secrets must remain development-only.
+
+## Production
+
+Production configuration is supplied through Docker Compose environment variables and/or Docker secrets.
+
+Production secrets remain on the VPS.
+
+Examples:
+
+- `POSTGRES_PASSWORD`
+- `AI_GATEWAY_API_KEY`
+- provider credentials when credentialed providers are enabled
+
+Application secrets must not be committed to Git.
+
+---
+
+# 6. Database Strategy
+
+PostgreSQL is part of both environments.
+
+### Development
+
+Aspire provisions the PostgreSQL container and connection information.
+
+### Production
+
+Docker Compose runs PostgreSQL on the Contabo VPS.
+
+The production database uses a persistent Docker volume.
+
+```
+postgres
+   |
+   +-- postgres-data
+```
+
+The database must never depend on the lifecycle of the PostgreSQL container.
+
+Backups are a required production-hardening phase.
+
+---
+
+# 7. Container Strategy
+
+Production images are immutable and identified by Git commit SHA.
+
+Example:
+
+```
+ghcr.io/marcosbrandi/ai-gateway-api:<git-sha>
+ghcr.io/marcosbrandi/ai-gateway-admin:<git-sha>
+```
+
+Avoid relying exclusively on `latest`.
+
+This allows:
+
+- reproducible deployments
+- deployment history
+- rollback
+- identification of the exact source commit running in production
+
+---
+
+# 8. Gateway Architecture
+
+The hosting architecture does not change the AI-Gateway application architecture.
+
+The gateway remains responsible for:
+
+- provider registry
+- provider discovery
+- model catalog
+- provider offers
+- pricing/economics
+- provider health
+- quota observations
+- routing
+- fallback
+- OpenAI-compatible API
+
+External AI gateways remain upstream providers rather than routing authorities.
+
+---
+
+# 9. Provider and Credential Rules
+
+The project continues to follow the established provider rules.
+
+### Provider registration
+
+A provider may be registered without credentials.
+
+### Credential-dependent validation
+
+All runtime validation that requires API keys, OAuth, or other credentials is consolidated into the future credential-validation task.
+
+Current consolidated task:
+
+- **#8 — Runtime validation for credentialed providers**
+
+Do not introduce individual credential-management tasks for every provider.
+
+Do not store provider secrets in:
+
+- Git
+- seed data
+- research artifacts
+- browser/client code
+- source-controlled configuration
+
+---
+
+# 10. Existing Product Foundation
+
+The deployment plan builds on the existing AI-Gateway foundation.
+
+Completed areas include:
+
+- provider registry
+- provider discovery foundation
+- model catalog
+- provider offer catalog
+- offer economics
+- Antseed adapter
+- FreeLLM semantic candidate diff
+- offer-aware routing
+- OpenAI-compatible public API foundation
+- quota observation integration
+- EF Core migrations
+- PostgreSQL persistence
+- persistent gateway API keys
+- gateway API authentication foundation
+- API health endpoint
+- API container foundation
+- Aspire AppHost foundation
+
+Important open work includes:
+
+- **#2 — recurring FreeLLM discovery**
+- **#8 — credentialed provider runtime validation**
+
+These remain separate from the hosting migration.
+
+---
+
+# 11. Execution Phases
+
+## Phase 0 — Architecture Reset
+
+**Objective:** remove obsolete cloud deployment assumptions and establish Aspire/Contabo as the authoritative architecture.
+
+### Checklist
+
+- [ ] Remove Azure AppContainers dependency from the AppHost.
+- [ ] Remove Azure Container Apps environment configuration.
+- [ ] Remove Supabase-specific AppHost parameters.
+- [ ] Remove obsolete cloud deployment logic.
+- [ ] Remove obsolete Azure deployment documentation.
+- [ ] Make AppHost responsible only for local development.
+- [ ] Confirm no production configuration is required by AppHost.
+- [ ] Document Aspire/Contabo architecture.
+- [ ] Build solution.
+- [ ] Run tests.
+- [ ] Verify CI is green.
+
+### Exit criteria
+
+```
+Aspire = local development only
+Contabo = production only
+```
+
+---
+
+## Phase 1 — Local Aspire Environment
+
+**Objective:** make the entire application runnable locally through the AppHost project.
+
+### Checklist
+
+- [ ] Create/clean `AiGateway.AppHost`.
+- [ ] Add AppHost to `AiGateway.sln`.
+- [ ] Reference AiGateway.Api.
+- [ ] Reference AiGateway.Admin.
+- [ ] Add PostgreSQL resource.
+- [ ] Add persistent development PostgreSQL volume.
+- [ ] Wire API to PostgreSQL.
+- [ ] Wire Admin to API.
+- [ ] Configure development environment.
+- [ ] Configure health checks.
+- [ ] Make AppHost the normal startup project in Visual Studio.
+- [ ] Start the AppHost from Visual Studio.
+- [ ] Verify API starts.
+- [ ] Verify Admin starts.
+- [ ] Verify PostgreSQL starts.
+- [ ] Verify API can connect to PostgreSQL.
+- [ ] Verify database migrations.
+- [ ] Verify `/health`.
+- [ ] Verify public API authentication.
+- [ ] Verify Admin-to-API communication.
+
+### Exit criteria
+
+A developer can clone the repository, open the solution, start `AiGateway.AppHost`, and obtain the complete local environment without manually assembling services.
+
+---
+
+## Phase 2 — Production Containerization
+
+**Objective:** create a production topology that can run independently of Aspire.
+
+### Checklist
+
+- [ ] Create `deploy/production/`.
+- [ ] Create production `docker-compose.yml`.
+- [ ] Create API production image.
+- [ ] Create Admin production image.
+- [ ] Add PostgreSQL service.
+- [ ] Add persistent PostgreSQL volume.
+- [ ] Add Nginx service.
+- [ ] Configure internal Docker networking.
+- [ ] Configure API environment variables.
+- [ ] Configure Admin environment variables.
+- [ ] Create `.env.example`.
+- [ ] Ensure real `.env` is gitignored.
+- [ ] Add production health checks.
+- [ ] Configure restart policies.
+- [ ] Document production Compose commands.
+- [ ] Build all production images locally.
+- [ ] Start the complete production stack locally.
+
+### Exit criteria
+
+The production topology runs locally using Docker Compose without starting the Aspire AppHost.
+
+---
+
+## Phase 3 — Production-Like Validation
+
+**Objective:** verify that the production containers behave correctly before provisioning the VPS.
+
+### Checklist
+
+- [ ] API starts from its production image.
+- [ ] Admin starts from its production image.
+- [ ] PostgreSQL persists data across container recreation.
+- [ ] API connects to PostgreSQL.
+- [ ] EF migrations work.
+- [ ] Gateway API key validation works.
+- [ ] Provider registry initializes.
+- [ ] Provider/model/offer persistence works.
+- [ ] Nginx routes traffic correctly.
+- [ ] Admin reaches the API.
+- [ ] API health endpoint is reachable through Nginx.
+- [ ] Logs are usable.
+- [ ] Containers restart correctly.
+- [ ] Compose stack can be stopped and started without data loss.
+
+### Exit criteria
+
+The production topology is technically deployable before Contabo is involved.
+
+---
+
+## Phase 4 — Contabo Provisioning
+
+**Objective:** prepare the selected Contabo VPS as the production host.
+
+### Checklist
+
+- [ ] Create/activate Contabo account.
+- [ ] Provision the selected Cloud VPS.
+- [ ] Install supported Linux distribution.
+- [ ] Configure SSH keys.
+- [ ] Disable unnecessary password-based SSH access.
+- [ ] Configure firewall.
+- [ ] Install Docker.
+- [ ] Install Docker Compose.
+- [ ] Create production application directory.
+- [ ] Create production environment file.
+- [ ] Configure DNS.
+- [ ] Configure required ports.
+- [ ] Prepare persistent Docker volumes.
+- [ ] Establish production backup location/strategy.
+
+### Exit criteria
+
+The VPS can run the production Compose stack securely.
+
+---
+
+## Phase 5 — First Manual Production Deployment
+
+**Objective:** establish a known-good production deployment before automation.
+
+### Checklist
+
+- [ ] Authenticate VPS with GHCR.
+- [ ] Push first production images to GHCR.
+- [ ] Pull images on Contabo.
+- [ ] Copy/prepare production Compose configuration.
+- [ ] Start PostgreSQL.
+- [ ] Start API.
+- [ ] Start Admin.
+- [ ] Start Nginx.
+- [ ] Configure HTTPS.
+- [ ] Verify domain.
+- [ ] Verify API.
+- [ ] Verify Admin.
+- [ ] Verify PostgreSQL persistence.
+- [ ] Verify API authentication.
+- [ ] Verify `/health`.
+- [ ] Verify logs.
+- [ ] Record deployed Git SHA.
+
+### Exit criteria
+
+AI-Gateway is running correctly on Contabo using Docker Compose.
+
+---
+
+## Phase 6 — GitHub Actions CI
+
+**Objective:** ensure every deployable version is automatically validated.
+
+### Checklist
+
+- [ ] Restore solution.
+- [ ] Build solution.
+- [ ] Run tests.
+- [ ] Validate PowerShell research scripts.
+- [ ] Run FreeLLM diff validation.
+- [ ] Build API production image.
+- [ ] Build Admin production image.
+- [ ] Validate Docker Compose configuration.
+- [ ] Run production-container smoke tests where practical.
+- [ ] Publish CI results.
+
+### Exit criteria
+
+A failing build/test prevents the version from becoming deployable.
+
+---
+
+## Phase 7 — GitHub Actions CD
+
+**Objective:** automate production deployment.
+
+### Checklist
+
+- [ ] Configure GitHub deployment environment.
+- [ ] Configure deployment SSH credentials.
+- [ ] Configure GHCR authentication.
+- [ ] Build immutable images.
+- [ ] Tag images with Git SHA.
+- [ ] Push images to GHCR.
+- [ ] Connect to Contabo.
+- [ ] Pull the selected images.
+- [ ] Run Docker Compose deployment.
+- [ ] Wait for services.
+- [ ] Run production health check.
+- [ ] Fail deployment if health check fails.
+- [ ] Record deployed version.
+- [ ] Keep previous known-good version available.
+
+### Exit criteria
+
+A successful GitHub deployment automatically updates production without manual server intervention.
+
+---
+
+## Phase 8 — Rollback
+
+**Objective:** make failed deployments recoverable.
+
+### Checklist
+
+- [ ] Store current deployed Git SHA.
+- [ ] Store previous known-good Git SHA.
+- [ ] Keep previous images available.
+- [ ] Implement health verification after deployment.
+- [ ] Implement automated rollback on failed deployment where appropriate.
+- [ ] Implement manual rollback command.
+- [ ] Document rollback procedure.
+- [ ] Test rollback intentionally.
+
+### Exit criteria
+
+A bad deployment can be reverted to a known-good version without rebuilding the application.
+
+---
+
+## Phase 9 — Production Hardening
+
+**Objective:** make the VPS reliable for continuous use.
+
+### Checklist
+
+- [ ] HTTPS with automatic certificate renewal.
+- [ ] Firewall rules reviewed.
+- [ ] SSH hardened.
+- [ ] Container restart policies verified.
+- [ ] PostgreSQL backups automated.
+- [ ] Backup restoration tested.
+- [ ] Docker log rotation configured.
+- [ ] Resource limits reviewed.
+- [ ] Disk usage monitoring.
+- [ ] Basic uptime/health monitoring.
+- [ ] Deployment logs retained.
+- [ ] Production documentation completed.
+
+### Exit criteria
+
+The production environment is maintainable without constant manual intervention.
+
+---
+
+# 12. CI/CD Deployment Flow
+
+The target automated flow is:
+
+```
+Developer
+    |
+    v
+Git push / Pull Request
+    |
+    v
+GitHub Actions - CI
+    |
+    +-- restore
+    +-- build
+    +-- test
+    +-- validation
+    +-- production image build
+    |
+    v
+GHCR
+    |
+    v
+GitHub Actions - CD
+    |
+    +-- connect to Contabo
+    +-- pull immutable images
+    +-- docker compose up -d
+    +-- health check
+    |
+    v
+Production
+```
+
+The developer should not need to SSH into the production server for normal deployments.
+
+---
+
+# 13. Rollback Model
+
+Deployments use immutable Git SHA versions.
+
+Example:
+
+```
+Production
+    |
+    +-- API: abc1234
+    +-- Admin: abc1234
+```
+
+A new deployment:
+
+```
+Production
+    |
+    +-- API: def5678
+    +-- Admin: def5678
+```
+
+If the new version fails validation:
+
+```
+def5678
+   |
+   X health check failed
+   |
+   v
+abc1234
+```
+
+This keeps production reproducible and makes rollback deterministic.
+
+---
+
+# 14. Security Rules
+
+The following rules are mandatory:
+
+- [ ] Never commit production secrets.
+- [ ] Never put provider API keys in source control.
+- [ ] Never expose provider credentials to Blazor/browser code.
+- [ ] Keep production secrets on the server unless a deployment secret is genuinely required by CI/CD.
+- [ ] Use least-privilege GitHub Actions permissions.
+- [ ] Use a dedicated deployment identity where practical.
+- [ ] Use SSH keys rather than passwords for automated deployment.
+- [ ] Do not use `latest` as the sole production version identifier.
+- [ ] Keep the PostgreSQL data volume separate from application containers.
+
+---
+
+# 15. Non-Goals
+
+The current plan intentionally does **not** include:
+
+- Azure production deployment
+- Supabase production database
+- Koyeb production deployment
+- Render production deployment
+- Aspire production orchestration
+- Kubernetes
+- managed PostgreSQL
+- multi-server production
+- cloud-provider-specific application architecture
+
+These may be reconsidered later if the application's requirements justify them.
+
+---
+
+# 16. Future Scaling Path
+
+The architecture remains portable.
+
+Current:
+
+```
+One Contabo VPS
+    |
+    +-- Nginx
+    +-- API
+    +-- Admin
+    +-- PostgreSQL
+```
+
+Possible future evolution:
+
+```
+Load Balancer
+     |
+     +-- API instance
+     +-- API instance
+     |
+     +-- Admin
+     |
+     +-- Managed / dedicated PostgreSQL
+```
+
+The application architecture should not need to change merely because the infrastructure grows.
+
+---
+
+# 17. Definition of Done
+
+The Aspire/Contabo deployment architecture is considered complete when all of the following are true:
+
+- [ ] Local development starts from `AiGateway.AppHost` in Visual Studio.
+- [ ] Aspire starts API, Admin, and PostgreSQL.
+- [ ] Local database migrations work.
+- [ ] Production stack runs entirely through Docker Compose.
+- [ ] Production stack runs successfully on Contabo.
+- [ ] PostgreSQL data survives container recreation.
+- [ ] HTTPS works.
+- [ ] API authentication works.
+- [ ] GitHub Actions CI builds and tests the solution.
+- [ ] GitHub Actions builds production images.
+- [ ] Images are stored in GHCR.
+- [ ] GitHub Actions deploys automatically to Contabo.
+- [ ] Deployment performs a health check.
+- [ ] Production versions are identified by Git SHA.
+- [ ] Rollback is documented and tested.
+- [ ] PostgreSQL backups are automated.
+- [ ] Backup restoration has been tested.
+- [ ] No production dependency on Azure, Supabase, or Aspire exists.
+
+---
+
+# 18. Final Architecture Decision
+
+**AI-Gateway uses .NET Aspire as the local development orchestrator and Docker Compose as the production orchestrator.**
+
+**Contabo is the production infrastructure.**
+
+**GitHub Actions is responsible for CI/CD.**
+
+**GHCR is the production image registry.**
+
+**PostgreSQL runs on the Contabo VPS with persistent storage and backups.**
+
+The core separation is:
+
+```
+LOCAL
+
+Visual Studio
+     |
+AiGateway.AppHost
+     |
+Aspire
+     |
+API + Admin + PostgreSQL
+
+
+PRODUCTION
+
+GitHub
+     |
+GitHub Actions
+     |
+GHCR
+     |
+Contabo
+     |
+Docker Compose
+     |
+Nginx + API + Admin + PostgreSQL
+```
+
+This is the baseline architecture for the next implementation phase.
