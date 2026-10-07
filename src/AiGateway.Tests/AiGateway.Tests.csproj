@@ -26,9 +26,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..AiGateway.ApplicationAiGateway.Application.csproj" />
-    <ProjectReference Include="..AiGateway.DomainAiGateway.Domain.csproj" />
-    <ProjectReference Include="..AiGateway.InfrastructureAiGateway.Infrastructure.csproj" />
-    <ProjectReference Include="..AiGateway.ApiAiGateway.Api.csproj" />
+    <ProjectReference Include="../AiGateway.Application/AiGateway.Application.csproj" />
+    <ProjectReference Include="../AiGateway.Domain/AiGateway.Domain.csproj" />
+    <ProjectReference Include="../AiGateway.Infrastructure/AiGateway.Infrastructure.csproj" />
+    <ProjectReference Include="../AiGateway.Api/AiGateway.Api.csproj" />
   </ItemGroup>
 </Project>
