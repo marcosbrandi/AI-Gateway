@@ -1,0 +1,114 @@
+using AiGateway.Infrastructure.Persistence;
+using AiGateway.Infrastructure.Providers;
+using AiGateway.Infrastructure.Security;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+
+namespace AiGateway.Tests;
+
+public sealed class ProviderCredentialStoreTests
+{
+    [Fact]
+    public async Task GetAsync_returns_decrypted_active_credential()
+    {
+        var options = CreateOptions();
+        var configuration = BuildConfiguration("store-master-key");
+        var encryption = new AesGcmCredentialEncryption(configuration);
+        var factory = new PooledDbContextFactory<AiGatewayDbContext>(options);
+
+        await using (var db = await factory.CreateDbContextAsync())
+        {
+            db.ProviderCredentials.Add(
+                new AiGateway.Domain.Providers.ProviderCredential(
+                    "provider-a",
+                    encryption.Encrypt("secret-a"),
+                    DateTimeOffset.UtcNow,
+                    DateTimeOffset.UtcNow));
+
+            await db.SaveChangesAsync();
+        }
+
+        var store = new PostgresProviderCredentialStore(factory, encryption);
+
+        Assert.Equal(
+            "secret-a",
+            await store.GetAsync("provider-a", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task GetAsync_returns_null_for_missing_credential()
+    {
+        var options = CreateOptions();
+        var encryption = new AesGcmCredentialEncryption(BuildConfiguration("store-master-key"));
+        var factory = new PooledDbContextFactory<AiGatewayDbContext>(options);
+        var store = new PostgresProviderCredentialStore(factory, encryption);
+
+        Assert.Null(await store.GetAsync("missing-provider", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task GetAsync_returns_null_for_inactive_credential()
+    {
+        var options = CreateOptions();
+        var encryption = new AesGcmCredentialEncryption(BuildConfiguration("store-master-key"));
+        var factory = new PooledDbContextFactory<AiGatewayDbContext>(options);
+        var now = DateTimeOffset.UtcNow;
+
+        await using (var db = await factory.CreateDbContextAsync())
+        {
+            var credential = new AiGateway.Domain.Providers.ProviderCredential(
+                "provider-a",
+                encryption.Encrypt("secret-a"),
+                now,
+                now);
+
+            credential.Deactivate(now.AddMinutes(1));
+            db.ProviderCredentials.Add(credential);
+
+            await db.SaveChangesAsync();
+        }
+
+        var store = new PostgresProviderCredentialStore(factory, encryption);
+
+        Assert.Null(await store.GetAsync("provider-a", CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task GetAsync_uses_current_encryption_key()
+    {
+        var options = CreateOptions();
+        var writeEncryption = new AesGcmCredentialEncryption(BuildConfiguration("key-a"));
+        var readEncryption = new AesGcmCredentialEncryption(BuildConfiguration("key-b"));
+        var factory = new PooledDbContextFactory<AiGatewayDbContext>(options);
+
+        await using (var db = await factory.CreateDbContextAsync())
+        {
+            db.ProviderCredentials.Add(
+                new AiGateway.Domain.Providers.ProviderCredential(
+                    "provider-a",
+                    writeEncryption.Encrypt("secret-a"),
+                    DateTimeOffset.UtcNow,
+                    DateTimeOffset.UtcNow));
+
+            await db.SaveChangesAsync();
+        }
+
+        var store = new PostgresProviderCredentialStore(factory, readEncryption);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => store.GetAsync("provider-a", CancellationToken.None));
+    }
+
+    private static DbContextOptions<AiGatewayDbContext> CreateOptions() =>
+        new DbContextOptionsBuilder<AiGatewayDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+    private static IConfiguration BuildConfiguration(string masterKey) =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["CredentialEncryption:MasterKey"] = masterKey
+            })
+            .Build();
+}
