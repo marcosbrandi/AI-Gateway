@@ -62,6 +62,11 @@ partial class AiGatewayDbContextModelSnapshot : ModelSnapshot
             b.Property<DateTimeOffset>("CreatedAt");
             b.Property<DateTimeOffset>("UpdatedAt");
             b.HasKey("ProviderId");
+            b.HasOne("AiGateway.Domain.Providers.Provider", null)
+                .WithMany()
+                .HasForeignKey("ProviderId")
+                .OnDelete(DeleteBehavior.Cascade)
+                .IsRequired();
             b.ToTable("provider_credentials");
         });
 
