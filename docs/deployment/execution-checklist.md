@@ -34,12 +34,13 @@ Retry: if server-side hosting or a secret is discovered, remove the dependency a
 
 ### B2 - Authentication
 - [x] **Local validation path:** Development authentication bypass is available for the configured administrator email; external OAuth validation is deferred.
-- [ ] **Deferred — runtime:** Validate external-session isolation from Admin cookie.
-- [ ] **Deferred — runtime:** Validate bootstrap-admin policy.
-- [ ] **Deferred — runtime:** Validate inactive-user behavior.
-- [ ] **Deferred — runtime:** Validate /admin/auth/me.
-- [ ] **Deferred — runtime:** Validate logout.
-- [ ] **Deferred — runtime:** Validate Admin authorization on management endpoints.
+- [x] Local development authentication bypass validated.
+- [x] Admin session established with the development bypass.
+- [x] Admin authorization validated on protected management operations.
+- [x] Logout/session lifecycle validated.
+- [x] Inactive-user behavior validated.
+- [ ] **Deferred:** Validate external-session isolation from Admin cookie with Google/GitHub.
+- [ ] **Deferred:** Validate external OAuth bootstrap policy with Google/GitHub.
 
 Build validation:
 - Build #491 passed restore, build, test, research-script validation, and deployment-container build.
@@ -60,11 +61,11 @@ Success: configured Admin authenticates through Google/GitHub, external and Admi
 Retry: classify failures as OAuth configuration, external session, Admin cookie, bootstrap policy, authorization, or browser integration; fix only the failing layer and rerun the complete B2 gate.
 
 ### B3 - Admin/API
-- [ ] **Deferred — runtime:** Validate CORS with browser.
-- [ ] **Deferred — runtime:** Validate browser credentials/cookies.
-- [ ] **Deferred — runtime:** Validate authenticated Admin API calls.
-- [ ] **Deferred — runtime:** Validate unauthenticated rejection.
-- [ ] **Deferred — runtime:** Validate deep-link navigation and refresh.
+- [x] Browser-to-API CORS validated.
+- [x] Browser credentials/cookies validated.
+- [x] Authenticated Admin API calls validated.
+- [x] Unauthenticated rejection validated.
+- [x] Deep-link navigation and refresh validated.
 
 Success for this phase: static/deterministic integration is correct and no Gateway/provider secret reaches the browser. Real browser validation is deferred.
 Retry: for static/deterministic failures, fix only the affected layer and repeat B2/B3. Runtime failures belong to the later real-validation phase.
@@ -77,16 +78,17 @@ Retry: for static/deterministic failures, fix only the affected layer and repeat
 - [x] Persistent PostgreSQL volume.
 - [x] API to PostgreSQL reference.
 - [x] Admin remains a browser-native resource; API URL is supplied by browser configuration rather than server environment injection.
-- [ ] **Deferred — runtime:** API health check.
-- [ ] **Deferred — runtime:** Visual Studio AppHost startup.
-- [ ] **Deferred — runtime:** API starts.
-- [ ] **Deferred — runtime:** Admin starts.
-- [ ] **Deferred — runtime:** PostgreSQL starts.
-- [ ] **Deferred — runtime:** Migrations initialize.
-- [ ] **Deferred — runtime:** /health succeeds.
-- [ ] **Deferred — runtime:** Gateway API authentication succeeds.
-- [ ] **Deferred — runtime:** Admin authentication/authorization succeeds.
-- [ ] **Deferred — runtime:** Admin management calls succeed.
+- [x] API health check validated.
+- [x] Aspire AppHost startup validated.
+- [x] API starts successfully.
+- [x] Admin starts successfully.
+- [x] PostgreSQL starts successfully.
+- [x] Migrations initialize successfully.
+- [x] `/health` succeeds.
+- [x] Gateway API authentication validated.
+- [x] Admin authentication/authorization validated through development bypass.
+- [x] Admin management calls succeed.
+- [x] PostgreSQL persistence survives restart.
 Success for this phase: Aspire composition is structurally correct and the Admin resource remains a pure WASM/browser application. Runtime startup validation is deferred.
 Retry for static/deterministic failures: isolate the affected resource and correct it. Runtime startup failures belong to the later real-validation phase.
 
@@ -253,6 +255,8 @@ Retry:
 
 ### Group 2 — Providers / models
 
+Status: **started**. Credentialed upstream validation remains deferred by project rule; providers requiring API keys are not used as a prerequisite for this stage.
+
 Scope:
 - Validate provider registry initialization.
 - Validate real provider credentials where applicable.
@@ -311,6 +315,13 @@ Retry:
 - Preserve the last known-good production version.
 - Classify the failure as CI, image publication, registry authentication, deployment identity, infrastructure, DNS/HTTPS, Compose, runtime, data persistence, health gate, or rollback.
 - Correct only the failing layer and repeat the complete Group 3 gate.
+
+### Group 1 completion record
+
+- Completed after real local validation reported on 2026-10-07.
+- Development authentication bypass was used instead of external OAuth.
+- Google/GitHub OAuth remains intentionally deferred.
+- PostgreSQL persistence and the local UI/API flow were confirmed operational.
 
 ### Final validation order
 
