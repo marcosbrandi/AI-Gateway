@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Security.Claims;
 using AiGateway.Application.Providers;
+using AiGateway.Application.Security;
 using AiGateway.Api;
 using Microsoft.AspNetCore.Builder;
 using AiGateway.Infrastructure.Persistence;
