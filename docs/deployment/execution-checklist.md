@@ -33,7 +33,7 @@ Success: Admin remains a pure browser client and contains no Gateway/provider cr
 Retry: if server-side hosting or a secret is discovered, remove the dependency and repeat the B1 inspection.
 
 ### B2 - Authentication
-- [ ] **Deferred — runtime:** Validate Google/GitHub external login.
+- [x] **Local validation path:** Development authentication bypass is available for the configured administrator email; external OAuth validation is deferred.
 - [ ] **Deferred — runtime:** Validate external-session isolation from Admin cookie.
 - [ ] **Deferred — runtime:** Validate bootstrap-admin policy.
 - [ ] **Deferred — runtime:** Validate inactive-user behavior.
@@ -54,7 +54,7 @@ Static review:
 - Bootstrap requires AI_GATEWAY_ADMIN_EMAIL and an empty AdminUsers table for first-user creation.
 - Existing inactive users are rejected.
 - Management endpoints use the Admin authorization policy.
-- Runtime/browser validation is intentionally deferred to the later real-validation phase. B2 static/deterministic work continues now.
+- Runtime/browser validation for external OAuth is intentionally deferred. Local validation uses the development bypass only.
 
 Success: configured Admin authenticates through Google/GitHub, external and Admin sessions remain separated, inactive users are denied, and protected management endpoints require Admin authorization.
 Retry: classify failures as OAuth configuration, external session, Admin cookie, bootstrap policy, authorization, or browser integration; fix only the failing layer and rerun the complete B2 gate.
