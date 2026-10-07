@@ -1,0 +1,290 @@
+using AiGateway.Application.Models;
+using AiGateway.Application.Providers;
+using AiGateway.Domain.Models;
+using AiGateway.Domain.Providers;
+using AiGateway.Infrastructure.Models;
+using AiGateway.Infrastructure.Persistence;
+using AiGateway.Infrastructure.Providers;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace AiGateway.Tests;
+
+public sealed class CatalogSynchronizerTests
+{
+    [Fact]
+    public async Task ModelCatalog_Adds_newly_discovered_model()
+    {
+        var provider = CreateProvider();
+        var discovered = CreateModel(provider.Id, "model-a");
+        var discovery = new StubModelDiscovery(discovered);
+        await using var factory = CreateDbFactory();
+
+        var synchronizer = new ModelCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            discovery,
+            new StubModelClassifier(),
+            factory);
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+
+        Assert.Equal(1, result.ProvidersProcessed);
+        Assert.Equal(1, result.ModelsDiscovered);
+        Assert.Equal(1, result.ModelsAdded);
+        Assert.Equal(0, result.ModelsReactivated);
+        Assert.Equal(0, result.ModelsMarkedUnavailable);
+        Assert.Equal("model-a", Assert.Single(db.DiscoveredModels).ModelId);
+        Assert.Equal(ModelDiscoveryState.Available, db.DiscoveredModels.Single().State);
+    }
+
+    [Fact]
+    public async Task ModelCatalog_Marks_missing_model_unavailable()
+    {
+        var provider = CreateProvider();
+        await using var factory = CreateDbFactory();
+
+        await using (var seedDb = await factory.CreateDbContextAsync())
+        {
+            seedDb.DiscoveredModels.Add(CreateModel(provider.Id, "model-a"));
+            await seedDb.SaveChangesAsync();
+        }
+
+        var synchronizer = new ModelCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            new StubModelDiscovery(),
+            new StubModelClassifier(),
+            factory);
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+        var model = Assert.Single(db.DiscoveredModels);
+
+        Assert.Equal(0, result.ModelsAdded);
+        Assert.Equal(1, result.ModelsMarkedUnavailable);
+        Assert.Equal(ModelDiscoveryState.Unavailable, model.State);
+    }
+
+    [Fact]
+    public async Task ModelCatalog_Reactivates_existing_model_and_refreshes_classification()
+    {
+        var provider = CreateProvider();
+        var existing = CreateModel(provider.Id, "model-a");
+        existing.MarkUnavailable();
+
+        await using var factory = CreateDbFactory();
+        await using (var seedDb = await factory.CreateDbContextAsync())
+        {
+            seedDb.DiscoveredModels.Add(existing);
+            await seedDb.SaveChangesAsync();
+        }
+
+        var discovered = CreateModel(provider.Id, "model-a");
+        discovered.SetClassification(
+            ModelCapabilities.Chat | ModelCapabilities.Coding,
+            ModelPricingClass.Free,
+            ModelAllowanceType.Recurring,
+            hasDiscoveryMetadata: true);
+
+        var synchronizer = new ModelCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            new StubModelDiscovery(discovered),
+            new StubModelClassifier(),
+            factory);
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+        var model = Assert.Single(db.DiscoveredModels);
+
+        Assert.Equal(1, result.ModelsReactivated);
+        Assert.Equal(ModelDiscoveryState.Available, model.State);
+        Assert.Equal(ModelCapabilities.Chat | ModelCapabilities.Coding, model.Capabilities);
+        Assert.Equal(ModelPricingClass.Free, model.PricingClass);
+        Assert.Equal(ModelAllowanceType.Recurring, model.AllowanceType);
+    }
+
+    [Fact]
+    public async Task OfferCatalog_Adds_new_offer()
+    {
+        var provider = CreateProvider();
+        var offer = CreateOffer(provider.Id, "model-a", "peer-a");
+        await using var factory = CreateDbFactory();
+
+        var synchronizer = new OfferCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            new[] { new StubOfferDiscovery(provider.Id, offer) },
+            factory);
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+
+        Assert.Equal(1, result.ProvidersProcessed);
+        Assert.Equal(1, result.OffersDiscovered);
+        Assert.Equal(1, result.OffersAdded);
+        Assert.Equal(0, result.OffersUpdated);
+        Assert.Equal(0, result.OffersMarkedUnavailable);
+        Assert.Equal("peer-a", Assert.Single(db.ProviderOffers).PeerId);
+    }
+
+    [Fact]
+    public async Task OfferCatalog_Updates_existing_offer_without_replacing_identity()
+    {
+        var provider = CreateProvider();
+        var existing = CreateOffer(provider.Id, "model-a", "peer-a");
+
+        await using var factory = CreateDbFactory();
+        await using (var seedDb = await factory.CreateDbContextAsync())
+        {
+            seedDb.ProviderOffers.Add(existing);
+            await seedDb.SaveChangesAsync();
+        }
+
+        var discovered = CreateOffer(
+            provider.Id,
+            "model-a",
+            "peer-a",
+            ModelPricingClass.Paid,
+            ModelAllowanceType.None,
+            0.42m,
+            91);
+
+        var synchronizer = new OfferCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            new[] { new StubOfferDiscovery(provider.Id, discovered) },
+            factory);
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+        var offer = Assert.Single(db.ProviderOffers);
+
+        Assert.Equal(1, result.OffersUpdated);
+        Assert.Equal(existing.Id, offer.Id);
+        Assert.Equal(ModelPricingClass.Paid, offer.PricingClass);
+        Assert.Equal(0.42m, offer.Price);
+        Assert.Equal(91, offer.TrustScore);
+        Assert.Equal(ProviderOfferState.Available, offer.State);
+    }
+
+    [Fact]
+    public async Task OfferCatalog_Marks_missing_offer_unavailable()
+    {
+        var provider = CreateProvider();
+        var existing = CreateOffer(provider.Id, "model-a", "peer-a");
+
+        await using var factory = CreateDbFactory();
+        await using (var seedDb = await factory.CreateDbContextAsync())
+        {
+            seedDb.ProviderOffers.Add(existing);
+            await seedDb.SaveChangesAsync();
+        }
+
+        var synchronizer = new OfferCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            new[] { new StubOfferDiscovery(provider.Id) },
+            factory);
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+        var offer = Assert.Single(db.ProviderOffers);
+
+        Assert.Equal(1, result.OffersMarkedUnavailable);
+        Assert.Equal(ProviderOfferState.Unavailable, offer.State);
+    }
+
+    private static Provider CreateProvider() =>
+        new(
+            "provider-test",
+            "Provider Test",
+            ProviderCategory.Direct,
+            ProviderProtocol.OpenAiCompatible,
+            new Uri("https://example.test"))
+        .Also(provider => provider.ConfigureInitialPolicy(true, true, false));
+
+    private static DiscoveredModel CreateModel(string providerId, string modelId) =>
+        new(providerId, modelId);
+
+    private static ProviderOffer CreateOffer(
+        string providerId,
+        string modelId,
+        string peerId,
+        ModelPricingClass pricingClass = ModelPricingClass.Free,
+        ModelAllowanceType allowanceType = ModelAllowanceType.Promotional,
+        decimal? price = null,
+        int trustScore = 80) =>
+        new(
+            providerId,
+            modelId,
+            peerId: peerId,
+            pricingClass: pricingClass,
+            allowanceType: allowanceType,
+            price: price,
+            trustScore: trustScore);
+
+    private static IDbContextFactory<AiGatewayDbContext> CreateDbFactory()
+    {
+        var services = new ServiceCollection();
+        services.AddDbContextFactory<AiGatewayDbContext>(options =>
+            options.UseInMemoryDatabase(Guid.NewGuid().ToString("N")));
+
+        return services.BuildServiceProvider()
+            .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>();
+    }
+
+    private sealed class StubProviderRegistry(Provider provider) : IProviderRegistry
+    {
+        public IReadOnlyCollection<Provider> GetAll() => new[] { provider };
+
+        public Provider? Get(string providerId) =>
+            string.Equals(provider.Id, providerId, StringComparison.OrdinalIgnoreCase)
+                ? provider
+                : null;
+    }
+
+    private sealed class StubModelDiscovery(params DiscoveredModel[] models) : IProviderDiscovery
+    {
+        public Task<IReadOnlyCollection<DiscoveredModel>> DiscoverAsync(
+            string providerId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyCollection<DiscoveredModel>>(
+                models.Where(model =>
+                    string.Equals(model.ProviderId, providerId, StringComparison.OrdinalIgnoreCase))
+                .ToArray());
+    }
+
+    private sealed class StubModelClassifier : IModelClassifier
+    {
+        public ModelClassification Classify(Provider provider, string modelId) =>
+            new(ModelCapabilities.Chat, ModelPricingClass.Unknown, ModelAllowanceType.Unknown);
+    }
+
+    private sealed class StubOfferDiscovery(
+        string providerId,
+        params ProviderOffer[] offers) : IOfferDiscovery
+    {
+        public bool CanDiscover(string providerId) =>
+            string.Equals(this.providerId, providerId, StringComparison.OrdinalIgnoreCase);
+
+        public Task<IReadOnlyCollection<ProviderOffer>> DiscoverAsync(
+            string providerId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyCollection<ProviderOffer>>(
+                offers.Where(offer =>
+                    string.Equals(offer.ProviderId, providerId, StringComparison.OrdinalIgnoreCase))
+                .ToArray());
+    }
+}
+
+internal static class TestObjectExtensions
+{
+    public static T Also<T>(this T value, Action<T> action)
+    {
+        action(value);
+        return value;
+    }
+}
