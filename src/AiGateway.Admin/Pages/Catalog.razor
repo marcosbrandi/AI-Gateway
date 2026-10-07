@@ -16,6 +16,15 @@
             </MudText>
 
             <MudStack Spacing="2">
+                @if (IsDevelopmentBypassEnabled)
+                {
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Href="@GetDevelopmentLoginUrl()">
+                        Continue with development bypass
+                    </MudButton>
+                }
+
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Primary"
                            Href="@GetLoginUrl("google")">
@@ -113,6 +122,17 @@ else
         {
             _message = exception.Message;
         }
+    }
+
+    private bool IsDevelopmentBypassEnabled =>
+        string.Equals(Configuration["AiGateway:DevelopmentAuthEnabled"], "true", StringComparison.OrdinalIgnoreCase);
+
+    private string GetDevelopmentLoginUrl()
+    {
+        var apiBaseUrl = Configuration["AiGateway:ApiBaseUrl"]
+            ?? throw new InvalidOperationException("AiGateway:ApiBaseUrl is not configured.");
+
+        return $"{apiBaseUrl.TrimEnd('/')}/admin/auth/dev-login";
     }
 
     private string GetLoginUrl(string provider)
