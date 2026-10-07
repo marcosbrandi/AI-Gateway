@@ -14,6 +14,25 @@ public static class AdminAuthenticationEndpoints
     public static IEndpointRouteBuilder MapAdminAuthentication(
         this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet("/admin/auth/dev-login", async (
+            HttpContext httpContext,
+            IWebHostEnvironment environment,
+            AdminAuthenticationService authenticationService,
+            CancellationToken cancellationToken) =>
+        {
+            if (!environment.IsDevelopment())
+                return Results.NotFound();
+
+            var user = await authenticationService.AuthenticateDevelopmentAsync(cancellationToken);
+
+            if (user is null)
+                return Results.Unauthorized();
+
+            await SignInAdminAsync(httpContext, user);
+
+            return Results.Redirect("/");
+        }).AllowAnonymous();
+
         endpoints.MapGet("/admin/auth/login/{provider}", (
             string provider,
             HttpContext httpContext,
@@ -57,13 +76,7 @@ public static class AdminAuthenticationEndpoints
             if (user is null)
                 return Results.Forbid();
 
-            var claims = new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.DisplayName),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, "Admin")
-            };
+            await SignInAdminAsync(httpContext, user);
 
             var identity = new ClaimsIdentity(
                 claims,
@@ -114,6 +127,32 @@ public static class AdminAuthenticationEndpoints
         }).RequireAuthorization("Admin");
 
         return endpoints;
+    }
+
+    private static async Task SignInAdminAsync(HttpContext httpContext, AdminUser user)
+    {
+        var claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.DisplayName),
+            new Claim(ClaimTypes.Email, user.Email),
+            new Claim(ClaimTypes.Role, "Admin")
+        };
+
+        var identity = new ClaimsIdentity(
+            claims,
+            CookieScheme,
+            ClaimTypes.Name,
+            ClaimTypes.Role);
+
+        await httpContext.SignInAsync(
+            CookieScheme,
+            new ClaimsPrincipal(identity),
+            new AuthenticationProperties
+            {
+                IsPersistent = true,
+                AllowRefresh = true
+            });
     }
 
     private static string? ResolveScheme(string provider) =>
