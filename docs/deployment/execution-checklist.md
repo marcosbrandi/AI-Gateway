@@ -221,6 +221,55 @@ Consolidation success: foundation and deployment coexist without contradictory r
 Consolidation retry: never modify the two source branches; fix only the consolidation branch, record the failure, rerun the affected deterministic gate, then rerun the complete consolidation CI gate.
 
 
+## Group 0 — Architecture & Codebase Hardening
+
+Status: **in progress**. This gate was introduced after a complete cross-review of the implementation against the architecture and staged validation plan. It is deterministic and repository-contained; it does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
+
+### Group 0 checklist
+
+- [x] Review architecture, implementation, tests, CI/CD, migrations, and deployment documentation against the staged plan.
+- [x] Identify and record cross-boundary gaps before proceeding with further feature work.
+- [x] Fix the provider credential endpoint test compilation gap.
+- [x] Keep /health as one canonical endpoint.
+- [ ] Fix production Admin WASM API base URI handling.
+- [ ] Fix Docker API healthcheck dependency assumptions.
+- [ ] Validate EF Core migration discovery and startup migration behavior.
+- [ ] Fix OAuth callback handling behind the /api forwarded prefix.
+- [ ] Define and test Admin session revocation for inactive users.
+- [ ] Add deterministic Admin authentication endpoint/authorization contract tests.
+- [ ] Normalize external identity claims across OAuth providers.
+- [ ] Define provider discovery failure versus valid empty-result semantics.
+- [ ] Serialize catalog synchronization within the current single-instance architecture.
+- [ ] Add production credential-master-key configuration requirements.
+- [ ] Align pull-request CI coverage with the active integration branch.
+- [ ] Add execution fallback tests proving fallback is allowed only before first streamed output.
+- [ ] Add provider error classification coverage for credential, transport, rate-limit and upstream failures.
+- [ ] Add secret/log redaction contract coverage.
+- [ ] Reconcile README and checklist status with the current CI evidence.
+- [ ] Run the complete Group 0 CI gate successfully.
+
+### Group 0 success criteria
+
+Group 0 is complete only when:
+- the active integration branch builds and tests successfully in CI;
+- the production WASM/API URL model is internally consistent;
+- health checks and migrations are structurally valid;
+- Admin authentication and authorization contracts are covered deterministically;
+- provider discovery/reconciliation cannot confuse upstream failure with valid empty discovery;
+- catalog synchronization has deterministic concurrency behavior;
+- production secret requirements are documented without committing secrets;
+- the documentation reflects the actual current state;
+- no Group 0 blocker remains open.
+
+### Group 0 retry
+
+For a failure:
+1. Classify it as build/test, routing/proxy, authentication, migration, discovery/reconciliation, security, CI, or documentation.
+2. Fix only the smallest affected layer.
+3. Run the relevant deterministic tests.
+4. Run the complete CI workflow again.
+5. Do not proceed to the next validation group until the Group 0 gate is green.
+
 ## Final Real Validation Plan
 
 All real/runtime validation is intentionally concentrated in the final stage and must not be mixed into the consolidation work. The three validation groups are:
