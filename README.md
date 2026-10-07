@@ -211,6 +211,8 @@ Real validation is deliberately divided into three groups and executed in this o
 
 **Goal:** prove that the complete local Aspire topology works at runtime.
 
+For this phase, external Google/GitHub authentication is intentionally **not a prerequisite**. Local validation uses a development-only Admin authentication bypass for the configured administrator email. External OAuth remains a future validation phase.
+
 Checklist:
 
 - [ ] Start the application through Aspire
@@ -219,7 +221,8 @@ Checklist:
 - [ ] Verify API startup and `/health`
 - [ ] Load the Admin WebAssembly UI
 - [ ] Verify browser → API communication and CORS
-- [ ] Verify Google/GitHub OAuth
+- [x] Use development Admin authentication bypass for the configured administrator email
+- [ ] Verify Google/GitHub OAuth — deferred to a future phase
 - [ ] Verify Admin cookie/session lifecycle
 - [ ] Verify inactive-user and authorization behavior
 - [ ] Verify Admin management operations
