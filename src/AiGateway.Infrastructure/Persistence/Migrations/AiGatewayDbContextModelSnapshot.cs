@@ -54,6 +54,17 @@ partial class AiGatewayDbContextModelSnapshot : ModelSnapshot
             b.ToTable("gateway_api_keys");
         });
 
+        modelBuilder.Entity<ProviderCredential>(b =>
+        {
+            b.Property<string>("ProviderId").HasMaxLength(100);
+            b.Property<string>("EncryptedSecret").HasMaxLength(4096);
+            b.Property<bool>("IsActive");
+            b.Property<DateTimeOffset>("CreatedAt");
+            b.Property<DateTimeOffset>("UpdatedAt");
+            b.HasKey("ProviderId");
+            b.ToTable("provider_credentials");
+        });
+
         modelBuilder.Entity<ProviderHealth>(b =>
         {
             b.Property<string>("ProviderId").HasMaxLength(100);
