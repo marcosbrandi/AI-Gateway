@@ -9,7 +9,7 @@ public sealed class DatabaseMigrationTests
     public void DbContext_uses_the_infrastructure_migrations_assembly()
     {
         var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
-            .UseNpgsql("Host=unused;Database=unused;Username=unused;Password=unused")
+            .UseNpgsql(\n                "Host=unused;Database=unused;Username=unused;Password=unused",\n                options => options.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
             .Options;
 
         using var db = new AiGatewayDbContext(options);
