@@ -35,12 +35,6 @@ public static class ManagementApiEndpoints
             }
         }));
 
-        endpoints.MapGet("/health", () => Results.Ok(new
-        {
-            status = "ok",
-            service = "ai-gateway"
-        }));
-
         var admin = endpoints.MapGroup("/internal").RequireAuthorization("Admin");
 
         admin.MapGet("/providers", (IProviderRegistry registry) =>
