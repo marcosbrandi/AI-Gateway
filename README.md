@@ -311,6 +311,151 @@ Do **not** create one User Secret per provider API key for normal gateway operat
 
 User Secrets are appropriate for the **credential-encryption master key** and other local-development-only application secrets. Provider keys belong in the gateway credential store.
 
+##### Google OAuth local development
+
+When real Google OAuth is enabled for local validation, the application needs an OAuth 2.0 Web application client created in Google Cloud. The Google OAuth client credentials identify the **AI Gateway application**; they are not the credentials of the administrator who signs in.
+
+The flow is:
+
+~~~text
+Google Cloud OAuth client
+        |
+        | Client ID + Client Secret
+        v
+.NET User Secrets
+        |
+        v
+AiGateway.Api
+        |
+        | OAuth redirect
+        v
+Google
+        |
+        | callback
+        v
+AiGateway.Api
+        |
+        | Admin cookie
+        v
+Admin WebAssembly UI
+~~~
+
+#### 1. Create the Google OAuth client
+
+During the future OAuth validation phase:
+
+1. Open Google Cloud Console.
+2. Select or create the Google Cloud project for the AI Gateway.
+3. Configure the OAuth consent screen.
+4. Create an **OAuth 2.0 Client ID**.
+5. Choose **Web application** as the application type.
+6. Add the local development redirect URI used by the API.
+
+For the current local API topology, the expected callback is:
+
+~~~text
+http://localhost:5100/admin/auth/google/callback
+~~~
+
+Use the exact callback path configured by the application. OAuth redirect URIs must match the URI registered with Google.
+
+Google will provide values similar to:
+
+~~~text
+Client ID:
+123456789012-xxxxxxxxxxxxxxxx.apps.googleusercontent.com
+
+Client Secret:
+GOCSPX-xxxxxxxxxxxxxxxx
+~~~
+
+**Never commit either value to the repository.**
+
+#### 2. Store the Google credentials in User Secrets
+
+From the VS Code PowerShell terminal:
+
+~~~powershell
+cd .\src\AiGateway.Api
+
+dotnet user-secrets set "Authentication:Google:ClientId" "<google-client-id>"
+dotnet user-secrets set "Authentication:Google:ClientSecret" "<google-client-secret>"
+~~~
+
+Verify that the settings exist:
+
+~~~powershell
+dotnet user-secrets list
+~~~
+
+You should see the setting names, but do not copy the secret values into Git, documentation, screenshots, or chat.
+
+To remove them later:
+
+~~~powershell
+dotnet user-secrets remove "Authentication:Google:ClientId"
+dotnet user-secrets remove "Authentication:Google:ClientSecret"
+~~~
+
+#### 3. Configure the authorized redirect URI in Google
+
+The redirect URI configured in Google must exactly match the URI used by the API.
+
+For local development:
+
+~~~text
+http://localhost:5100/admin/auth/google/callback
+~~~
+
+For production, do not reuse the localhost URI. Production OAuth configuration belongs to the production validation phase and must use the final HTTPS public origin.
+
+#### 4. What happens during login
+
+The administrator starts the Google login from the Admin application:
+
+~~~text
+Admin UI
+   |
+   v
+GET /admin/auth/google
+   |
+   v
+Google login/consent
+   |
+   v
+GET /admin/auth/google/callback
+   |
+   +--> validate Google response
+   +--> identify the user
+   +--> authorize/create/update AdminUser
+   +--> issue AiGateway.Admin cookie
+   |
+   v
+Admin UI
+~~~
+
+The Google Client Secret remains server-side. It is **never sent to the browser** and the Admin WebAssembly application must not call Google directly with the client secret.
+
+#### 5. Google account authorization
+
+Having a valid Google OAuth client does not automatically make every Google account an AI Gateway administrator.
+
+The application must still apply its own authorization rules after Google authentication. The authenticated Google identity is mapped to the gateway's `AdminUser` and authorization model.
+
+During development, the existing development authentication bypass can be used instead of Google OAuth. Google OAuth is only required when explicitly validating the real external authentication flow.
+
+#### 6. Common local OAuth failures
+
+| Symptom | Likely cause |
+|---|---|
+| `redirect_uri_mismatch` | Google Console redirect URI does not exactly match the API callback URI |
+| Client ID/secret configuration error | User Secret name/value is missing or incorrect |
+| Google login succeeds but Admin access is denied | The Google identity is not authorized by the gateway |
+| Callback cannot be reached | API is not running on the expected local port |
+| OAuth works but browser is not authenticated | Cookie/authentication configuration needs investigation |
+
+**Important:** creating the Google OAuth client and storing its credentials in User Secrets is configuration work. It does not prove that real Google OAuth works. Real Google login/callback/browser validation remains a separate external validation step.
+
 ##### Optional OAuth secrets
 
 If you later enable real Google/GitHub OAuth locally, the OAuth client credentials can also be stored as User Secrets instead of `appsettings.Development.json`. For example:
