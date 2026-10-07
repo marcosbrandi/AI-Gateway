@@ -62,15 +62,17 @@ public static class ManagementApiEndpoints
                 .Select(item => item.ProviderId)
                 .ToListAsync(cancellationToken);
 
-            return Results.Ok(
-                db.Providers
-                    .AsNoTracking()
-                    .Select(provider => new
-                    {
-                        provider.Id,
-                        provider.Name,
-                        CredentialConfigured = configured.Contains(provider.Id)
-                    }));
+            var providers = await db.Providers
+                .AsNoTracking()
+                .Select(provider => new
+                {
+                    provider.Id,
+                    provider.Name,
+                    CredentialConfigured = configured.Contains(provider.Id)
+                })
+                .ToListAsync(cancellationToken);
+
+            return Results.Ok(providers);
         });
 
         admin.MapPut("/providers/{providerId}/credential", async (
