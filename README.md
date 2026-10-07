@@ -243,6 +243,89 @@ Run it from the repository workspace in VS Code, using the PowerShell terminal.
 
 #### Before starting
 
+#### Create and use .NET User Secrets
+
+For local development, keep secrets outside the repository by using **ASP.NET Core User Secrets**. User Secrets are stored in the local user profile, not in the Git working tree.
+
+From the VS Code integrated PowerShell terminal:
+
+```powershell
+# Go to the API project directory
+cd .\src\AiGateway.Api
+
+# Initialize User Secrets for this project
+dotnet user-secrets init
+```
+
+The command adds a `UserSecretsId` to `src/AiGateway.Api/AiGateway.Api.csproj`. This value is an identifier only; it is not a secret.
+
+Verify that the project has a User Secrets ID:
+
+```powershell
+dotnet user-secrets list
+```
+
+For the local credential-encryption master key, generate a random value and store it as a User Secret:
+
+```powershell
+$key = [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Minimum 0 -Maximum 256 }))
+dotnet user-secrets set "CredentialEncryption:MasterKey" $key
+```
+
+Verify that the setting exists:
+
+```powershell
+dotnet user-secrets list
+```
+
+**Do not copy the displayed secret into Git, documentation, screenshots, or chat.**
+
+The API reads the master key from:
+
+1. `AI_GATEWAY_CREDENTIAL_MASTER_KEY` environment variable, when supplied;
+2. otherwise `CredentialEncryption:MasterKey` from configuration, which can come from User Secrets during local Development.
+
+To remove the local master key:
+
+```powershell
+dotnet user-secrets remove "CredentialEncryption:MasterKey"
+```
+
+To clear all User Secrets for this API project:
+
+```powershell
+dotnet user-secrets clear
+```
+
+To see where User Secrets are stored:
+
+```powershell
+dotnet user-secrets --help
+```
+
+User Secrets are **development-only secret storage**. They are not an encryption vault and should not be used as the production secret-management mechanism.
+
+##### Important: provider API keys
+
+Do **not** create one User Secret per provider API key for normal gateway operation. Provider API keys are intended to be entered through the Admin UI and stored encrypted in PostgreSQL by the gateway.
+
+User Secrets are appropriate for the **credential-encryption master key** and other local-development-only application secrets. Provider keys belong in the gateway credential store.
+
+##### Optional OAuth secrets
+
+If you later enable real Google/GitHub OAuth locally, the OAuth client credentials can also be stored as User Secrets instead of `appsettings.Development.json`. For example:
+
+```powershell
+dotnet user-secrets set "Authentication:Google:ClientId" "<google-client-id>"
+dotnet user-secrets set "Authentication:Google:ClientSecret" "<google-client-secret>"
+
+dotnet user-secrets set "Authentication:GitHub:ClientId" "<github-client-id>"
+dotnet user-secrets set "Authentication:GitHub:ClientSecret" "<github-client-secret>"
+```
+
+Use real OAuth credentials only during the OAuth validation phase; the current development authentication bypass does not require them.
+
+
 1. Start the local application through Aspire.
 2. Open the Admin WebAssembly UI.
 3. Sign in using the development Admin authentication bypass.
