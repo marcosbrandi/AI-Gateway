@@ -1,5 +1,6 @@
 using AiGateway.Application.Providers;
 using AiGateway.Application.Security;
+using AiGateway.Infrastructure.Security;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AiGateway.Infrastructure.Providers;
