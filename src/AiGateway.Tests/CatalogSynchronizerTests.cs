@@ -18,7 +18,7 @@ public sealed class CatalogSynchronizerTests
         var provider = CreateProvider();
         var discovered = CreateModel(provider.Id, "model-a");
         var discovery = new StubModelDiscovery(discovered);
-        using var factory = CreateDbFactory();
+        var factory = CreateDbFactory();
 
         var synchronizer = new ModelCatalogSynchronizer(
             new StubProviderRegistry(provider),
@@ -43,7 +43,7 @@ public sealed class CatalogSynchronizerTests
     public async Task ModelCatalog_Marks_missing_model_unavailable()
     {
         var provider = CreateProvider();
-        using var factory = CreateDbFactory();
+        var factory = CreateDbFactory();
 
         await using (var seedDb = await factory.CreateDbContextAsync())
         {
@@ -74,7 +74,7 @@ public sealed class CatalogSynchronizerTests
         var existing = CreateModel(provider.Id, "model-a");
         existing.MarkUnavailable();
 
-        using var factory = CreateDbFactory();
+        var factory = CreateDbFactory();
         await using (var seedDb = await factory.CreateDbContextAsync())
         {
             seedDb.DiscoveredModels.Add(existing);
@@ -111,7 +111,7 @@ public sealed class CatalogSynchronizerTests
     {
         var provider = CreateProvider();
         var offer = CreateOffer(provider.Id, "model-a", "peer-a");
-        using var factory = CreateDbFactory();
+        var factory = CreateDbFactory();
 
         var synchronizer = new OfferCatalogSynchronizer(
             new StubProviderRegistry(provider),
@@ -136,7 +136,7 @@ public sealed class CatalogSynchronizerTests
         var provider = CreateProvider();
         var existing = CreateOffer(provider.Id, "model-a", "peer-a");
 
-        using var factory = CreateDbFactory();
+        var factory = CreateDbFactory();
         await using (var seedDb = await factory.CreateDbContextAsync())
         {
             seedDb.ProviderOffers.Add(existing);
@@ -176,7 +176,7 @@ public sealed class CatalogSynchronizerTests
         var provider = CreateProvider();
         var existing = CreateOffer(provider.Id, "model-a", "peer-a");
 
-        using var factory = CreateDbFactory();
+        var factory = CreateDbFactory();
         await using (var seedDb = await factory.CreateDbContextAsync())
         {
             seedDb.ProviderOffers.Add(existing);
@@ -197,14 +197,18 @@ public sealed class CatalogSynchronizerTests
         Assert.Equal(ProviderOfferState.Unavailable, offer.State);
     }
 
-    private static Provider CreateProvider() =>
-        new(
+    private static Provider CreateProvider()
+    {
+        var provider = new Provider(
             "provider-test",
             "Provider Test",
             ProviderCategory.Direct,
             ProviderProtocol.OpenAiCompatible,
-            new Uri("https://example.test"))
-        .Also(provider => provider.ConfigureInitialPolicy(true, true, false));
+            new Uri("https://example.test"));
+
+        provider.ConfigureInitialPolicy(true, true, false);
+        return provider;
+    }
 
     private static DiscoveredModel CreateModel(string providerId, string modelId) =>
         new(providerId, modelId);
@@ -263,28 +267,26 @@ public sealed class CatalogSynchronizerTests
             new(ModelCapabilities.Chat, ModelPricingClass.Unknown, ModelAllowanceType.Unknown);
     }
 
-    private sealed class StubOfferDiscovery(
-        string providerId,
-        params ProviderOffer[] offers) : IOfferDiscovery
+    private sealed class StubOfferDiscovery : IOfferDiscovery
     {
+        private readonly string _providerId;
+        private readonly ProviderOffer[] _offers;
+
+        public StubOfferDiscovery(string providerId, params ProviderOffer[] offers)
+        {
+            _providerId = providerId;
+            _offers = offers;
+        }
+
         public bool CanDiscover(string providerId) =>
-            string.Equals(this.providerId, providerId, StringComparison.OrdinalIgnoreCase);
+            string.Equals(_providerId, providerId, StringComparison.OrdinalIgnoreCase);
 
         public Task<IReadOnlyCollection<ProviderOffer>> DiscoverAsync(
             string providerId,
             CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyCollection<ProviderOffer>>(
-                offers.Where(offer =>
+                _offers.Where(offer =>
                     string.Equals(offer.ProviderId, providerId, StringComparison.OrdinalIgnoreCase))
                 .ToArray());
-    }
-}
-
-internal static class TestObjectExtensions
-{
-    public static T Also<T>(this T value, Action<T> action)
-    {
-        action(value);
-        return value;
     }
 }
