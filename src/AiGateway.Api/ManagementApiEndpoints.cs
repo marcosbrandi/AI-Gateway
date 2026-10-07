@@ -8,6 +8,9 @@ using AiGateway.Application.Quota;
 using AiGateway.Application.Routing;
 using AiGateway.Domain.Models;
 using AiGateway.Infrastructure.Providers;
+using AiGateway.Infrastructure.Persistence;
+using AiGateway.Application.Security;
+using Microsoft.EntityFrameworkCore;
 
 namespace AiGateway.Api;
 
@@ -51,6 +54,101 @@ public static class ManagementApiEndpoints
                 provider.Enabled,
                 provider.DiscoveryEnabled
             })));
+
+        admin.MapGet("/providers/credentials", async (
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            CancellationToken cancellationToken) =>
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            var configured = await db.ProviderCredentials
+                .AsNoTracking()
+                .Where(item => item.IsActive)
+                .Select(item => item.ProviderId)
+                .ToListAsync(cancellationToken);
+
+            return Results.Ok(
+                db.Providers
+                    .AsNoTracking()
+                    .Select(provider => new
+                    {
+                        provider.Id,
+                        provider.Name,
+                        CredentialConfigured = configured.Contains(provider.Id)
+                    }));
+        });
+
+        admin.MapPut("/providers/{providerId}/credential", async (
+            string providerId,
+            ProviderCredentialRequest request,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            ICredentialEncryption encryption,
+            CancellationToken cancellationToken) =>
+        {
+            if (string.IsNullOrWhiteSpace(providerId))
+                return Results.BadRequest(new { error = "providerId is required" });
+
+            if (string.IsNullOrWhiteSpace(request.ApiKey))
+                return Results.BadRequest(new { error = "apiKey is required" });
+
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            var provider = await db.Providers
+                .SingleOrDefaultAsync(item => item.Id == providerId, cancellationToken);
+
+            if (provider is null)
+                return Results.NotFound(new { error = $"Provider '{providerId}' was not found." });
+
+            var now = DateTimeOffset.UtcNow;
+            var encryptedSecret = encryption.Encrypt(request.ApiKey.Trim());
+            var credential = await db.ProviderCredentials
+                .SingleOrDefaultAsync(item => item.ProviderId == providerId, cancellationToken);
+
+            if (credential is null)
+            {
+                db.ProviderCredentials.Add(
+                    new AiGateway.Domain.Providers.ProviderCredential(
+                        providerId,
+                        encryptedSecret,
+                        now,
+                        now));
+            }
+            else
+            {
+                credential.ReplaceSecret(encryptedSecret, now);
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Results.Ok(new
+            {
+                providerId,
+                credentialConfigured = true
+            });
+        });
+
+        admin.MapDelete("/providers/{providerId}/credential", async (
+            string providerId,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            CancellationToken cancellationToken) =>
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            var credential = await db.ProviderCredentials
+                .SingleOrDefaultAsync(item => item.ProviderId == providerId, cancellationToken);
+
+            if (credential is null)
+                return Results.NotFound(new { error = "Provider credential was not found." });
+
+            credential.Deactivate(DateTimeOffset.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Results.Ok(new
+            {
+                providerId,
+                credentialConfigured = false
+            });
+        });
 
         admin.MapPost("/models/synchronize", async (
             IModelCatalogSynchronizer synchronizer,
@@ -223,6 +321,8 @@ public static class ManagementApiEndpoints
 
         return endpoints;
     }
+
+    private sealed record ProviderCredentialRequest(string ApiKey);
 
     private static async Task<IResult> ExecuteInternalAsync(
         HttpRequest request,
