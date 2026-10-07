@@ -235,6 +235,56 @@ Checklist:
 
 A failure in this group blocks the next group.
 
+### Manual provider validation from VS Code
+
+Real provider validation is **manual by design**. It must not be part of the normal CI build because it requires real credentials, network access, upstream availability, and may consume provider quota.
+
+Run it from the repository workspace in VS Code, using the PowerShell terminal.
+
+#### Before starting
+
+1. Start the local application through Aspire.
+2. Open the Admin WebAssembly UI.
+3. Sign in using the development Admin authentication bypass.
+4. Open the provider credentials management area.
+5. Enter the API key for **one provider at a time**.
+6. Never paste API keys into source files, `appsettings*.json`, `.env` files committed to Git, test fixtures, or chat messages.
+
+The application stores provider credentials encrypted in PostgreSQL. The Admin API never returns the plaintext key.
+
+#### Validation order
+
+Validate one provider at a time and record the result before moving to the next provider:
+
+1. **Credential** — save the key and verify the provider reports the credential as configured.
+2. **Discovery** — run catalog synchronization and verify the provider/model discovery result.
+3. **Models** — verify that discovered model IDs match the upstream provider.
+4. **Offer** — verify pricing, allowance, capabilities, and availability classification.
+5. **Health** — verify the provider can be reached and authenticated.
+6. **Execution** — execute a minimal representative request against a known model.
+7. **Quota** — verify that quota/rate-limit information is captured when the provider exposes it.
+8. **AUTO** — verify that an eligible provider/model can participate in `auto` routing.
+9. **Streaming/protocols** — test only the execution protocols the provider advertises.
+
+Do not treat a successful API-key save as provider validation. A provider is validated only after the relevant discovery and execution checks succeed.
+
+#### PowerShell workflow
+
+Use the VS Code integrated terminal with PowerShell. The exact provider/model request should be kept deliberately small to avoid unnecessary token consumption.
+
+Example local check:
+
+```powershell
+Invoke-RestMethod http://localhost:5100/health
+```
+
+After authenticating as Admin, use the Admin UI to synchronize the catalog and inspect provider/model state.
+
+For real execution, use the gateway API key rather than sending the upstream provider key directly to the provider. This keeps the gateway responsible for credential storage, routing, health, quota observation, and fallback behavior.
+
+If a provider fails validation, record the **first failing layer** (credential, discovery, parsing, classification, routing, or execution) and retry only that layer before changing unrelated components.
+
+
 ### 2. Providers / models
 
 **Goal:** prove the discovery and execution pipeline against real upstream providers.
