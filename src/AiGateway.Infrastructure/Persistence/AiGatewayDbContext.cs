@@ -17,6 +17,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     public DbSet<ProviderOffer> ProviderOffers => Set<ProviderOffer>();
     public DbSet<GatewayApiKey> GatewayApiKeys => Set<GatewayApiKey>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
+    public DbSet<ProviderCredential> ProviderCredentials => Set<ProviderCredential>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -100,6 +101,22 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.CreatedAt).IsRequired();
             entity.HasIndex(x => x.KeyHash).IsUnique();
             entity.HasIndex(x => x.KeyPrefix);
+        });
+
+        modelBuilder.Entity<ProviderCredential>(entity =>
+        {
+            entity.ToTable("provider_credentials");
+            entity.HasKey(x => x.ProviderId);
+            entity.Property(x => x.ProviderId).HasMaxLength(100);
+            entity.Property(x => x.EncryptedSecret).IsRequired();
+            entity.Property(x => x.EncryptedSecret).HasMaxLength(4096);
+            entity.Property(x => x.IsActive).IsRequired();
+            entity.Property(x => x.CreatedAt).IsRequired();
+            entity.Property(x => x.UpdatedAt).IsRequired();
+            entity.HasOne<Provider>()
+                .WithMany()
+                .HasForeignKey(x => x.ProviderId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<AdminUser>(entity =>
