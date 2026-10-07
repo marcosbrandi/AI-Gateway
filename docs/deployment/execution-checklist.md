@@ -255,10 +255,13 @@ Retry:
 
 ### Group 2 — Providers / models
 
-Status: **started**. Credentialed upstream validation remains deferred by project rule; providers requiring API keys are not used as a prerequisite for this stage.
+Status: **started**. Deterministic repository-contained validation is complete for the catalog synchronization boundary. Credentialed upstream validation remains deferred by project rule; providers requiring API keys are not used as a prerequisite for this stage.
 
 Scope:
-- Validate provider registry initialization.
+- [x] Deterministic provider registry initialization and registration tests.
+- [x] Deterministic model catalog reconciliation tests: add, update/classification refresh, reactivate and mark unavailable.
+- [x] Deterministic offer catalog reconciliation tests: add, update while preserving identity, and mark unavailable.
+- [x] CI Build and Test pass with the reconciliation coverage (Build #588, commit 3876da27ef874d801a9c1c86145583e1a8d92d26).
 - Validate real provider credentials where applicable.
 - Validate provider-specific discovery.
 - Validate OpenAI-compatible `/models` discovery.
@@ -282,6 +285,7 @@ Exit criteria:
 
 Retry:
 - Classify the failure as credential, provider contract, discovery endpoint, parser, identity, persistence/reconciliation, classification, routing, or execution.
+- Deterministic test failures are fixed and revalidated in CI before any credentialed provider test is introduced.
 - Fix only the failing layer.
 - Re-run the affected provider/model scenario and then the complete Group 2 gate.
 
