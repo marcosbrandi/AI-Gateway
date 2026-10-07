@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using AiGateway.Domain.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OAuth;
@@ -77,23 +78,6 @@ public static class AdminAuthenticationEndpoints
                 return Results.Forbid();
 
             await SignInAdminAsync(httpContext, user);
-
-            var identity = new ClaimsIdentity(
-                claims,
-                CookieScheme,
-                ClaimTypes.Name,
-                ClaimTypes.Role);
-
-            var principal = new ClaimsPrincipal(identity);
-
-            await httpContext.SignInAsync(
-                CookieScheme,
-                principal,
-                new AuthenticationProperties
-                {
-                    IsPersistent = true,
-                    AllowRefresh = true
-                });
 
             await httpContext.SignOutAsync(scheme);
 
