@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Security.Claims;
 using AiGateway.Api;
 using Microsoft.AspNetCore.Builder;
 using AiGateway.Infrastructure.Persistence;
