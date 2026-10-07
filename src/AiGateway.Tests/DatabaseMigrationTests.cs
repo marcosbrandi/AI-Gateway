@@ -29,7 +29,7 @@ public sealed class DatabaseMigrationTests
             .UseNpgsql("Host=unused;Database=unused;Username=unused;Password=unused")
             .Options;
 
-        await using var db = new AiGatewayDbContext(options);
+        using var db = new AiGatewayDbContext(options);
 
         var migrations = db.Database.GetMigrations().ToArray();
 
