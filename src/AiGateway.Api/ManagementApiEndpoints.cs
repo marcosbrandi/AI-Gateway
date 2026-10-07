@@ -10,6 +10,7 @@ using AiGateway.Domain.Models;
 using AiGateway.Infrastructure.Providers;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Application.Security;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace AiGateway.Api;
@@ -145,7 +146,7 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapPost("/models/synchronize", async (
-            IModelCatalogSynchronizer synchronizer,
+            [FromServices] IModelCatalogSynchronizer synchronizer,
             CancellationToken cancellationToken) =>
         {
             var result = await synchronizer.SynchronizeAsync(cancellationToken);
@@ -153,7 +154,7 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapPost("/catalog/synchronize", async (
-            ICatalogSynchronizer synchronizer,
+            [FromServices] ICatalogSynchronizer synchronizer,
             CancellationToken cancellationToken) =>
         {
             var result = await synchronizer.SynchronizeAsync(cancellationToken);
@@ -161,7 +162,7 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapPost("/offers/synchronize", async (
-            IOfferCatalogSynchronizer synchronizer,
+            [FromServices] IOfferCatalogSynchronizer synchronizer,
             CancellationToken cancellationToken) =>
         {
             var result = await synchronizer.SynchronizeAsync(cancellationToken);
@@ -169,7 +170,7 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapGet("/offers", async (
-            IOfferCatalog catalog,
+            [FromServices] IOfferCatalog catalog,
             CancellationToken cancellationToken) =>
         {
             var offers = await catalog.GetAvailableAsync(cancellationToken);
@@ -197,7 +198,7 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapGet("/models", async (
-            IModelCatalog catalog,
+            [FromServices] IModelCatalog catalog,
             CancellationToken cancellationToken) =>
         {
             var models = await catalog.GetAvailableAsync(cancellationToken);
@@ -212,7 +213,7 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapGet("/providers/readiness", async (
-            ProviderReadinessService readiness,
+            [FromServices] ProviderReadinessService readiness,
             CancellationToken cancellationToken) =>
         {
             var results = await readiness.GetAllAsync(cancellationToken);
@@ -220,7 +221,7 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapGet("/health/providers", async (
-            IProviderHealthTracker tracker,
+            [FromServices] IProviderHealthTracker tracker,
             CancellationToken cancellationToken) =>
         {
             var health = await tracker.GetAllAsync(cancellationToken);
@@ -238,7 +239,7 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapGet("/routing/eligibility", async (
-            IRoutingEligibilityService service,
+            [FromServices] IRoutingEligibilityService service,
             ModelCapabilities? requiredCapabilities,
             bool freeOnly,
             CancellationToken cancellationToken) =>
@@ -265,7 +266,7 @@ public static class ManagementApiEndpoints
         admin.MapGet("/quota", async (
             string providerId,
             string? modelId,
-            IQuotaTracker tracker,
+            [FromServices] IQuotaTracker tracker,
             CancellationToken cancellationToken) =>
         {
             if (string.IsNullOrWhiteSpace(providerId))
@@ -295,7 +296,7 @@ public static class ManagementApiEndpoints
 
         admin.MapPost("/routing/execute", (
             HttpRequest request,
-            IAutoExecutionService executionService,
+            [FromServices] IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
             ExecuteInternalAsync(
                 request,
@@ -305,7 +306,7 @@ public static class ManagementApiEndpoints
 
         admin.MapPost("/routing/responses", (
             HttpRequest request,
-            IAutoExecutionService executionService,
+            [FromServices] IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
             ExecuteInternalAsync(
                 request,
