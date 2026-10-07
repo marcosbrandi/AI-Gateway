@@ -59,6 +59,44 @@ else
             Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
         </MudText>
 
+        <MudPaper Class="pa-4 mb-4">
+            <MudText Typo="Typo.h6" GutterBottom="true">Provider credentials</MudText>
+            <MudText Typo="Typo.body2" Class="mb-4">
+                Credentials are encrypted before they are stored. The API key is never returned after it is saved.
+            </MudText>
+
+            @foreach (var provider in _providers)
+            {
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+                    <MudText Style="min-width: 180px">@provider.Name</MudText>
+                    <MudText Typo="Typo.body2">
+                        @(provider.CredentialConfigured ? "Configured" : "Not configured")
+                    </MudText>
+                    <MudTextField @bind-Value="_apiKeys[provider.Id]"
+                                  Label="API key"
+                                  Variant="Variant.Outlined"
+                                  InputType="InputType.Password"
+                                  Margin="Margin.Dense"
+                                  Disabled="@_running" />
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Disabled="@_running || string.IsNullOrWhiteSpace(_apiKeys[provider.Id])"
+                               OnClick="() => SaveCredentialAsync(provider.Id)">
+                        Save
+                    </MudButton>
+                    @if (provider.CredentialConfigured)
+                    {
+                        <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Error"
+                                   Disabled="@_running"
+                                   OnClick="() => RemoveCredentialAsync(provider.Id)">
+                            Remove
+                        </MudButton>
+                    }
+                </MudStack>
+            }
+        </MudPaper>
+
         <MudStack Row="true" Spacing="2" Class="mb-4">
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
@@ -111,12 +149,17 @@ else
     private ModelSyncResult? _result;
     private OfferSyncResult? _offerResult;
     private AdminUserInfo? _user;
+    private IReadOnlyList<ProviderCredentialStatus> _providers = [];
+    private readonly Dictionary<string, string?> _apiKeys = new(StringComparer.OrdinalIgnoreCase);
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
             _user = await Session.GetCurrentUserAsync();
+
+            if (_user is not null)
+                await LoadProvidersAsync();
         }
         catch (Exception exception)
         {
@@ -141,6 +184,41 @@ else
             ?? throw new InvalidOperationException("AiGateway:ApiBaseUrl is not configured.");
 
         return $"{apiBaseUrl.TrimEnd('/')}/admin/auth/login/{provider}";
+    }
+
+
+    private async Task LoadProvidersAsync()
+    {
+        _providers = await GatewayClient.GetProviderCredentialsAsync();
+
+        foreach (var provider in _providers)
+            _apiKeys.TryAdd(provider.Id, null);
+    }
+
+    private async Task SaveCredentialAsync(string providerId)
+    {
+        if (!_apiKeys.TryGetValue(providerId, out var apiKey) ||
+            string.IsNullOrWhiteSpace(apiKey))
+            return;
+
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.SetProviderCredentialAsync(providerId, apiKey);
+            _apiKeys[providerId] = null;
+            await LoadProvidersAsync();
+            _message = "Provider credential saved.";
+        });
+    }
+
+    private async Task RemoveCredentialAsync(string providerId)
+    {
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.RemoveProviderCredentialAsync(providerId);
+            _apiKeys[providerId] = null;
+            await LoadProvidersAsync();
+            _message = "Provider credential removed.";
+        });
     }
 
     private async Task LogoutAsync()
