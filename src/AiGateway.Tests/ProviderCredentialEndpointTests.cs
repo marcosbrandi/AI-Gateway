@@ -164,6 +164,7 @@ public sealed class ProviderCredentialEndpointTests
             options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
         builder.Services.AddSingleton<AesGcmCredentialEncryption>();
+        builder.Services.AddSingleton<ICredentialEncryption>(sp => sp.GetRequiredService<AesGcmCredentialEncryption>());
         builder.Services.AddSingleton<IProviderRegistry, TestProviderRegistry>();
         builder.Services.AddAuthentication("Test")
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
