@@ -2,8 +2,8 @@ using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Providers;
 using AiGateway.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
-
 namespace AiGateway.Tests;
 
 public sealed class ProviderCredentialStoreTests
