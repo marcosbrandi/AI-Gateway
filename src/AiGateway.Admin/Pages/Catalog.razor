@@ -80,7 +80,7 @@ else
                                   Disabled="@_running" />
                     <MudButton Variant="Variant.Filled"
                                Color="Color.Primary"
-                               Disabled="@_running || string.IsNullOrWhiteSpace(_apiKeys[provider.Id])"
+                               Disabled="@IsCredentialSaveDisabled(provider.Id)"
                                OnClick="() => SaveCredentialAsync(provider.Id)">
                         Save
                     </MudButton>
@@ -194,6 +194,11 @@ else
         foreach (var provider in _providers)
             _apiKeys.TryAdd(provider.Id, null);
     }
+
+    private bool IsCredentialSaveDisabled(string providerId) =>
+        _running ||
+        !_apiKeys.TryGetValue(providerId, out var apiKey) ||
+        string.IsNullOrWhiteSpace(apiKey);
 
     private async Task SaveCredentialAsync(string providerId)
     {
