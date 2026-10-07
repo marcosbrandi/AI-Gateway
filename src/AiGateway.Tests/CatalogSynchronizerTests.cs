@@ -18,7 +18,7 @@ public sealed class CatalogSynchronizerTests
         var provider = CreateProvider();
         var discovered = CreateModel(provider.Id, "model-a");
         var discovery = new StubModelDiscovery(discovered);
-        await using var factory = CreateDbFactory();
+        using var factory = CreateDbFactory();
 
         var synchronizer = new ModelCatalogSynchronizer(
             new StubProviderRegistry(provider),
@@ -43,7 +43,7 @@ public sealed class CatalogSynchronizerTests
     public async Task ModelCatalog_Marks_missing_model_unavailable()
     {
         var provider = CreateProvider();
-        await using var factory = CreateDbFactory();
+        using var factory = CreateDbFactory();
 
         await using (var seedDb = await factory.CreateDbContextAsync())
         {
@@ -74,7 +74,7 @@ public sealed class CatalogSynchronizerTests
         var existing = CreateModel(provider.Id, "model-a");
         existing.MarkUnavailable();
 
-        await using var factory = CreateDbFactory();
+        using var factory = CreateDbFactory();
         await using (var seedDb = await factory.CreateDbContextAsync())
         {
             seedDb.DiscoveredModels.Add(existing);
@@ -111,7 +111,7 @@ public sealed class CatalogSynchronizerTests
     {
         var provider = CreateProvider();
         var offer = CreateOffer(provider.Id, "model-a", "peer-a");
-        await using var factory = CreateDbFactory();
+        using var factory = CreateDbFactory();
 
         var synchronizer = new OfferCatalogSynchronizer(
             new StubProviderRegistry(provider),
@@ -136,7 +136,7 @@ public sealed class CatalogSynchronizerTests
         var provider = CreateProvider();
         var existing = CreateOffer(provider.Id, "model-a", "peer-a");
 
-        await using var factory = CreateDbFactory();
+        using var factory = CreateDbFactory();
         await using (var seedDb = await factory.CreateDbContextAsync())
         {
             seedDb.ProviderOffers.Add(existing);
@@ -176,7 +176,7 @@ public sealed class CatalogSynchronizerTests
         var provider = CreateProvider();
         var existing = CreateOffer(provider.Id, "model-a", "peer-a");
 
-        await using var factory = CreateDbFactory();
+        using var factory = CreateDbFactory();
         await using (var seedDb = await factory.CreateDbContextAsync())
         {
             seedDb.ProviderOffers.Add(existing);
