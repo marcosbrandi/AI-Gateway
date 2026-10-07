@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Security.Claims;
+using AiGateway.Application.Providers;
 using AiGateway.Api;
 using Microsoft.AspNetCore.Builder;
 using AiGateway.Infrastructure.Persistence;
@@ -163,6 +164,7 @@ public sealed class ProviderCredentialEndpointTests
             options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
 
         builder.Services.AddSingleton<AesGcmCredentialEncryption>();
+        builder.Services.AddSingleton<IProviderRegistry, TestProviderRegistry>();
         builder.Services.AddAuthentication("Test")
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
                 "Test",
@@ -198,6 +200,13 @@ public sealed class ProviderCredentialEndpointTests
             new Uri("https://example.test")));
 
         await db.SaveChangesAsync();
+    }
+
+    private sealed class TestProviderRegistry : IProviderRegistry
+    {
+        public IReadOnlyCollection<AiGateway.Domain.Providers.Provider> GetAll() => Array.Empty<AiGateway.Domain.Providers.Provider>();
+
+        public AiGateway.Domain.Providers.Provider? Get(string providerId) => null;
     }
 
     private sealed class TestAuthenticationHandler(
