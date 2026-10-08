@@ -24,6 +24,7 @@ services:
       ConnectionStrings__ai-gateway: Host=postgres;Port=5432;Database=${POSTGRES_DB:-ai_gateway};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
       AiGateway__AdminOrigin: ${ADMIN_ORIGIN:?ADMIN_ORIGIN must be set}
       AI_GATEWAY_ADMIN_EMAIL: ${AI_GATEWAY_ADMIN_EMAIL:?AI_GATEWAY_ADMIN_EMAIL must be set}
+      AI_GATEWAY_CREDENTIAL_MASTER_KEY: ${AI_GATEWAY_CREDENTIAL_MASTER_KEY:?AI_GATEWAY_CREDENTIAL_MASTER_KEY must be set}
       Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
       Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
       Authentication__GitHub__ClientId: ${GITHUB_CLIENT_ID:-}
