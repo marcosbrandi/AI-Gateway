@@ -235,7 +235,7 @@ Status: **in progress**. This gate was introduced after a complete cross-review 
 - [x] Fix Docker API healthcheck dependency assumptions.
 - [x] Validate EF Core migration discovery and startup migration behavior.
 - [x] Fix OAuth callback handling behind the /api forwarded prefix.
-- [ ] Define and test Admin session revocation for inactive users.
+- [x] Define and test Admin session revocation for inactive users.
 - [ ] Add deterministic Admin authentication endpoint/authorization contract tests.
 - [ ] Normalize external identity claims across OAuth providers.
 - [ ] Define provider discovery failure versus valid empty-result semantics.
