@@ -9,7 +9,9 @@ public sealed class DatabaseMigrationTests
     public void DbContext_uses_the_infrastructure_migrations_assembly()
     {
         var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
-            .UseNpgsql(\n                "Host=unused;Database=unused;Username=unused;Password=unused",\n                options => options.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
+            .UseNpgsql(
+                "Host=unused;Database=unused;Username=unused;Password=unused",
+                options => options.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
             .Options;
 
         using var db = new AiGatewayDbContext(options);
@@ -26,7 +28,9 @@ public sealed class DatabaseMigrationTests
     public void Latest_migration_matches_the_model_snapshot()
     {
         var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
-            .UseNpgsql("Host=unused;Database=unused;Username=unused;Password=unused")
+            .UseNpgsql(
+                "Host=unused;Database=unused;Username=unused;Password=unused",
+                options => options.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
             .Options;
 
         using var db = new AiGatewayDbContext(options);
