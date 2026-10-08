@@ -10,6 +10,39 @@ namespace AiGateway.Tests;
 public sealed class AutoExecutionServiceTests
 {
     [Fact]
+    public async Task StreamFailureAfterOutput_DoesNotFallbackToAnotherProvider()
+    {
+        var firstProvider = CreateProvider("first");
+        var secondProvider = CreateProvider("second");
+        var firstModel = CreateModel(firstProvider.Id, "first-model");
+        var secondModel = CreateModel(secondProvider.Id, "second-model");
+
+        var router = new AutoRouter(new StubEligibilityService(
+            Evaluation(firstModel, firstProvider),
+            Evaluation(secondModel, secondProvider)));
+
+        var executor = new StubExecutor(
+            new ExecutionStep(
+                "first",
+                200,
+                ContentFactory: () => new OutputThenFailureStream("partial-output")),
+            new ExecutionStep("second", 200));
+
+        var service = new AutoExecutionService(router, executor);
+
+        await using var result = await service.ExecuteAsync(
+            new AutoRoutingRequest("auto"),
+            new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
+            CancellationToken.None);
+
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal(new[] { "first" }, executor.Calls);
+
+        await Assert.ThrowsAsync<IOException>(() => result.Content.CopyToAsync(Stream.Null));
+        Assert.Equal(new[] { "first" }, executor.Calls);
+    }
+
+    [Fact]
     public async Task RetryableFailure_FallsBackToNextProvider()
     {
         var firstProvider = CreateProvider("first");
@@ -227,7 +260,8 @@ public sealed class AutoExecutionServiceTests
     private sealed record ExecutionStep(
         string Provider,
         int? StatusCode = null,
-        Exception? Exception = null);
+        Exception? Exception = null,
+        Func<Stream>? ContentFactory = null);
 
     private sealed class StubExecutor(params ExecutionStep[] steps)
         : IProviderExecutor
@@ -249,10 +283,48 @@ public sealed class AutoExecutionServiceTests
             return Task.FromResult(new ProviderExecutionResult(
                 step.StatusCode!.Value,
                 "application/json",
-                new MemoryStream(),
+                step.ContentFactory?.Invoke() ?? new MemoryStream(),
                 new Dictionary<string, IEnumerable<string>>()));
         }
     }
+    private sealed class OutputThenFailureStream(string output) : Stream
+    {
+        private readonly byte[] _output = System.Text.Encoding.UTF8.GetBytes(output);
+        private int _offset;
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => _output.Length;
+        public override long Position
+        {
+            get => _offset;
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_offset == 0)
+            {
+                var length = Math.Min(count, _output.Length);
+                Array.Copy(_output, 0, buffer, offset, length);
+                _offset += length;
+                return length;
+            }
+
+            throw new IOException("Provider stream failed after output was emitted.");
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            Task.FromResult(Read(buffer, offset, count));
+
+        public override void Flush() => throw new NotSupportedException();
+        public override Task FlushAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
 }
 
 internal static class StringExtensions
