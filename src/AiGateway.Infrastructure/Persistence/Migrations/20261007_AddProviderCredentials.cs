@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace AiGateway.Infrastructure.Persistence.Migrations;
 
+[DbContext(typeof(AiGatewayDbContext))]
 [Migration("20261007_AddProviderCredentials")]
 public partial class AddProviderCredentials : Migration
 {
