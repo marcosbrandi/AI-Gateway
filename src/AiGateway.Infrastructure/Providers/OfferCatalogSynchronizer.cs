@@ -1,3 +1,4 @@
+using AiGateway.Application.Catalog;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Persistence;
@@ -8,10 +9,17 @@ namespace AiGateway.Infrastructure.Providers;
 public sealed class OfferCatalogSynchronizer(
     IProviderRegistry providerRegistry,
     IEnumerable<IOfferDiscovery> discoveries,
-    IDbContextFactory<AiGatewayDbContext> dbContextFactory)
+    IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+    ICatalogSynchronizationGate synchronizationGate)
     : IOfferCatalogSynchronizer
 {
-    public async Task<OfferCatalogSyncResult> SynchronizeAsync(
+    public Task<OfferCatalogSyncResult> SynchronizeAsync(
+        CancellationToken cancellationToken) =>
+        synchronizationGate.ExecuteAsync(
+            SynchronizeCoreAsync,
+            cancellationToken);
+
+    private async Task<OfferCatalogSyncResult> SynchronizeCoreAsync(
         CancellationToken cancellationToken)
     {
         var providers = providerRegistry
