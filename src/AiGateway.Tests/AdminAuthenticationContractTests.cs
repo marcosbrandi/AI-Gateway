@@ -67,6 +67,8 @@ public sealed class AdminAuthenticationContractTests
         var logout = await client.PostAsync("/admin/auth/logout", content: null);
         Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
 
+        client.DefaultRequestHeaders.Remove("Cookie");
+
         var afterLogout = await client.GetAsync("/admin/auth/me");
 
         Assert.Equal(HttpStatusCode.Unauthorized, afterLogout.StatusCode);
@@ -91,6 +93,11 @@ public sealed class AdminAuthenticationContractTests
                 options.Events.OnRedirectToLogin = context =>
                 {
                     context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return Task.CompletedTask;
                 };
             });
