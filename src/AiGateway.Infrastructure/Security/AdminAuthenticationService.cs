@@ -51,27 +51,19 @@ public sealed class AdminAuthenticationService(
         ClaimsPrincipal externalPrincipal,
         CancellationToken cancellationToken)
     {
-        var subject = externalPrincipal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        var identity = ExternalIdentityNormalizer.Normalize(
+            provider,
+            externalPrincipal);
 
-        if (string.IsNullOrWhiteSpace(subject))
+        if (identity is null)
             return null;
-
-        var email = externalPrincipal.FindFirst(ClaimTypes.Email)?.Value;
-
-        if (string.IsNullOrWhiteSpace(email))
-            return null;
-
-        var displayName =
-            externalPrincipal.Identity?.Name ??
-            externalPrincipal.FindFirst(ClaimTypes.GivenName)?.Value ??
-            email;
 
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
         var user = await db.AdminUsers
             .SingleOrDefaultAsync(
-                item => item.ExternalProvider == provider &&
-                        item.ExternalSubject == subject,
+                item => item.ExternalProvider == identity.Provider &&
+                        item.ExternalSubject == identity.Subject,
                 cancellationToken);
 
         if (user is not null)
@@ -89,7 +81,7 @@ public sealed class AdminAuthenticationService(
         if (string.IsNullOrWhiteSpace(bootstrapEmail) ||
             !string.Equals(
                 bootstrapEmail.Trim(),
-                email.Trim(),
+                identity.Email,
                 StringComparison.OrdinalIgnoreCase))
             return null;
 
@@ -97,10 +89,10 @@ public sealed class AdminAuthenticationService(
             return null;
 
         user = new AdminUser(
-            email,
-            displayName,
-            provider,
-            subject);
+            identity.Email,
+            identity.DisplayName,
+            identity.Provider,
+            identity.Subject);
 
         db.AdminUsers.Add(user);
         await db.SaveChangesAsync(cancellationToken);
