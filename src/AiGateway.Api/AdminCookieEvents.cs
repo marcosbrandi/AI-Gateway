@@ -10,6 +10,12 @@ public sealed class AdminCookieEvents(
     IDbContextFactory<AiGatewayDbContext> dbContextFactory)
     : CookieAuthenticationEvents
 {
+    public override Task RedirectToAccessDenied(RedirectContext<CookieAuthenticationOptions> context)
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return Task.CompletedTask;
+    }
+
     public override Task RedirectToLogin(RedirectContext<CookieAuthenticationOptions> context)
     {
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
