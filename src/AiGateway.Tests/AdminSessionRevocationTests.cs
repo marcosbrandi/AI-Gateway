@@ -43,6 +43,18 @@ public sealed class AdminSessionRevocationTests
         var login = await client.GetAsync($"/test/login/{userId}");
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
 
+        Assert.True(
+            login.Headers.TryGetValues("Set-Cookie", out var setCookies));
+
+        var adminCookie = setCookies!
+            .Select(value => value.Split(';', 2)[0])
+            .Single(value => value.StartsWith(
+                "ai-gateway-admin=",
+                StringComparison.OrdinalIgnoreCase));
+
+        client.DefaultRequestHeaders.Remove("Cookie");
+        client.DefaultRequestHeaders.Add("Cookie", adminCookie);
+
         var authenticated = await client.GetAsync("/test/protected");
         Assert.Equal(HttpStatusCode.OK, authenticated.StatusCode);
 
