@@ -231,10 +231,10 @@ Status: **in progress**. This gate was introduced after a complete cross-review 
 - [x] Identify and record cross-boundary gaps before proceeding with further feature work.
 - [x] Fix the provider credential endpoint test compilation gap.
 - [x] Keep /health as one canonical endpoint.
-- [ ] Fix production Admin WASM API base URI handling.
-- [ ] Fix Docker API healthcheck dependency assumptions.
-- [ ] Validate EF Core migration discovery and startup migration behavior.
-- [ ] Fix OAuth callback handling behind the /api forwarded prefix.
+- [x] Fix production Admin WASM API base URI handling.
+- [x] Fix Docker API healthcheck dependency assumptions.
+- [x] Validate EF Core migration discovery and startup migration behavior.
+- [x] Fix OAuth callback handling behind the /api forwarded prefix.
 - [ ] Define and test Admin session revocation for inactive users.
 - [ ] Add deterministic Admin authentication endpoint/authorization contract tests.
 - [ ] Normalize external identity claims across OAuth providers.
