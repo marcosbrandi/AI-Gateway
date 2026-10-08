@@ -11,12 +11,12 @@ public sealed class AntseedOfferDiscovery(
     public bool CanDiscover(string providerId) =>
         string.Equals(providerId, "antseed", StringComparison.OrdinalIgnoreCase);
 
-    public async Task<IReadOnlyCollection<ProviderOffer>> DiscoverAsync(
+    public async Task<DiscoveryResult<ProviderOffer>> DiscoverAsync(
         string providerId,
         CancellationToken cancellationToken)
     {
         if (!string.Equals(providerId, "antseed", StringComparison.OrdinalIgnoreCase))
-            return Array.Empty<ProviderOffer>();
+            return DiscoveryResult<ProviderOffer>.Skipped("Provider discovery is not supported.");
 
         var provider = registry.Get(providerId)
             ?? throw new InvalidOperationException($"Provider '{providerId}' was not found.");
@@ -24,19 +24,35 @@ public sealed class AntseedOfferDiscovery(
         if (!provider.Enabled ||
             !provider.DiscoveryEnabled ||
             provider.BaseUrl is null)
-            return Array.Empty<ProviderOffer>();
+            return DiscoveryResult<ProviderOffer>.Skipped("Provider discovery is disabled or not configured.");
 
-        using var client = httpClientFactory.CreateClient("provider-discovery");
-        using var response = await client.GetAsync(
-            BuildEndpointUri(provider.BaseUrl, provider.ModelsPath ?? "models"),
-            cancellationToken);
+        try
+        {
+            using var client = httpClientFactory.CreateClient("provider-discovery");
+            using var response = await client.GetAsync(
+                BuildEndpointUri(provider.BaseUrl, provider.ModelsPath ?? "models"),
+                cancellationToken);
 
-        response.EnsureSuccessStatusCode();
+            if (!response.IsSuccessStatusCode)
+                return DiscoveryResult<ProviderOffer>.Failed(
+                    $"Offer discovery returned HTTP {(int)response.StatusCode}.");
 
-        using var document = JsonDocument.Parse(
-            await response.Content.ReadAsStreamAsync(cancellationToken));
+            using var document = JsonDocument.Parse(
+                await response.Content.ReadAsStreamAsync(cancellationToken));
 
-        return AntseedOfferParser.Parse(document.RootElement);
+            return DiscoveryResult<ProviderOffer>.Success(
+                AntseedOfferParser.Parse(document.RootElement).ToArray());
+        }
+        catch (JsonException exception)
+        {
+            return DiscoveryResult<ProviderOffer>.Failed(
+                $"Offer discovery returned invalid JSON: {exception.Message}");
+        }
+        catch (HttpRequestException exception)
+        {
+            return DiscoveryResult<ProviderOffer>.Failed(
+                $"Offer discovery request failed: {exception.Message}");
+        }
     }
 
     private static Uri BuildEndpointUri(Uri baseUrl, string path) =>
