@@ -99,7 +99,7 @@ public sealed class CatalogSynchronizerTests
         Assert.Equal(0, result.ProvidersSkipped);
         Assert.Equal(0, result.ModelsDiscovered);
         Assert.Equal(0, result.ModelsMarkedUnavailable);
-        Assert.Equal(ModelDiscoveryState.Available, model.State);
+        Assert.Equal(ModelDiscoveryState.Discovered, model.State);
     }
 
     [Fact]
