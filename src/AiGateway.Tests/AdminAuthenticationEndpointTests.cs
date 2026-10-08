@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using AiGateway.Infrastructure.Security;
 
 namespace AiGateway.Tests;
 
@@ -97,6 +98,8 @@ public sealed class AdminAuthenticationEndpointTests
                 options.UserInformationEndpoint = "https://api.github.com/user";
                 options.CallbackPath = "/admin/auth/external-callback/github";
             });
+
+        builder.Services.AddExternalAuthenticationProviders();
 
         var app = builder.Build();
 
