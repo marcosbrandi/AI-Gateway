@@ -95,6 +95,11 @@ public sealed class OpenAiCompatibleOfferDiscovery(
             return DiscoveryResult<ProviderOffer>.Failed(
                 $"Offer discovery returned invalid JSON: {exception.Message}");
         }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return DiscoveryResult<ProviderOffer>.Failed(
+                "Offer discovery request timed out.");
+        }
         catch (HttpRequestException exception)
         {
             return DiscoveryResult<ProviderOffer>.Failed(
