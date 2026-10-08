@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace AiGateway.Infrastructure.Persistence.Migrations;
 
+[Migration("20261001_AddGatewayApiKeys")]
 public partial class AddGatewayApiKeys : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
