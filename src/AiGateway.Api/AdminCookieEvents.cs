@@ -16,7 +16,7 @@ public sealed class AdminCookieEvents(
 
         if (!Guid.TryParse(userIdValue, out var userId))
         {
-            await RejectAsync(context);
+            Reject(context);
             return;
         }
 
@@ -30,14 +30,11 @@ public sealed class AdminCookieEvents(
             .SingleOrDefaultAsync(context.HttpContext.RequestAborted);
 
         if (!isActive)
-            await RejectAsync(context);
+            Reject(context);
     }
 
-    private static async Task RejectAsync(CookieValidatePrincipalContext context)
+    private static void Reject(CookieValidatePrincipalContext context)
     {
         context.RejectPrincipal();
-
-        await context.HttpContext.SignOutAsync(
-            context.Scheme.Name);
     }
 }
