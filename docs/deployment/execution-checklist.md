@@ -237,7 +237,10 @@ Status: **in progress**. This gate was introduced after a complete cross-review 
 - [x] Fix OAuth callback handling behind the /api forwarded prefix.
 - [x] Define and test Admin session revocation for inactive users.
 - [x] Add deterministic Admin authentication endpoint/authorization contract tests.
-- [ ] Normalize external identity claims across OAuth providers.
+- [x] Normalize external identity claims across OAuth providers.
+  - External identity normalization is provider-agnostic.
+  - Provider lookup/configuration uses a registry of descriptors rather than provider-specific switches in the authentication flow.
+  - Adding a provider requires registering its authentication scheme/configuration descriptor and adapter; the normalization and persistence flow remains unchanged.
 - [ ] Define provider discovery failure versus valid empty-result semantics.
 - [ ] Serialize catalog synchronization within the current single-instance architecture.
 - [ ] Add production credential-master-key configuration requirements.
