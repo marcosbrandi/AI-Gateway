@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using AiGateway.Application.Security;
 using AiGateway.Domain.Security;
+using AiGateway.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
