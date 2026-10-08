@@ -106,6 +106,28 @@ public sealed class AdminAuthenticationContractTests
 
         app.MapAdminAuthentication();
 
+        app.MapGet("/test/sign-in", async (
+            HttpContext httpContext,
+            string role,
+            string name) =>
+        {
+            var claims = new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()),
+                new Claim(ClaimTypes.Name, name),
+                new Claim(ClaimTypes.Role, role)
+            };
+
+            await httpContext.SignInAsync(
+                AdminAuthenticationEndpoints.CookieScheme,
+                new ClaimsPrincipal(
+                    new ClaimsIdentity(
+                        claims,
+                        AdminAuthenticationEndpoints.CookieScheme)));
+
+            return Results.Ok();
+        });
+
         app.Start();
         return app;
     }
@@ -117,9 +139,18 @@ public sealed class AdminAuthenticationContractTests
     {
         var response = await client.GetAsync($"/test/sign-in?role={role}&name={Uri.EscapeDataString(name)}");
 
-        if (response.StatusCode != HttpStatusCode.NotFound)
-            return;
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        throw new InvalidOperationException("Test sign-in endpoint is not available.");
+        Assert.True(
+            response.Headers.TryGetValues("Set-Cookie", out var setCookies));
+
+        var adminCookie = setCookies!
+            .Select(value => value.Split(';', 2)[0])
+            .Single(value => value.StartsWith(
+                "ai-gateway-admin=",
+                StringComparison.OrdinalIgnoreCase));
+
+        client.DefaultRequestHeaders.Remove("Cookie");
+        client.DefaultRequestHeaders.Add("Cookie", adminCookie);
     }
 }
