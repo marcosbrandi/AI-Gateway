@@ -240,7 +240,7 @@ Status: **in progress**. This gate was introduced after a complete cross-review 
 - [x] Normalize external identity claims across OAuth providers.
   - External identity normalization is provider-agnostic.
   - Provider lookup/configuration uses a registry of descriptors rather than provider-specific switches in the authentication flow.
-  - Adding a provider requires registering its authentication scheme/configuration descriptor and adapter; the normalization and persistence flow remains unchanged.
+  - Adding a provider requires registering its authentication scheme and configuration descriptor; the normalization and persistence flow remains unchanged.
 - [ ] Define provider discovery failure versus valid empty-result semantics.
 - [ ] Serialize catalog synchronization within the current single-instance architecture.
 - [ ] Add production credential-master-key configuration requirements.
