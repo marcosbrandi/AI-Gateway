@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace AiGateway.Infrastructure.Persistence.Migrations;
 
+[Migration("20261002_AddAdminUsers")]
 public partial class AddAdminUsers : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
