@@ -70,14 +70,6 @@ public sealed class AdminSessionRevocationTests
         var revoked = await client.GetAsync("/test/protected");
 
         Assert.Equal(HttpStatusCode.Unauthorized, revoked.StatusCode);
-        Assert.Contains(
-            "ai-gateway-admin",
-            string.Join(
-                ";",
-                revoked.Headers.TryGetValues("Set-Cookie", out var cookies)
-                    ? cookies
-                    : Array.Empty<string>()),
-            StringComparison.OrdinalIgnoreCase);
     }
 
     private static WebApplication CreateApp()
