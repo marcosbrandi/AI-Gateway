@@ -18,12 +18,12 @@ public static class ExternalIdentityNormalizer
         if (canonicalProvider is null)
             return null;
 
-        var subject = principal.FindFirstValue(ClaimTypes.NameIdentifier)?.Trim();
-        var email = principal.FindFirstValue(ClaimTypes.Email)?.Trim();
+        var subject = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value.Trim();
+        var email = principal.FindFirst(ClaimTypes.Email)?.Value.Trim();
         var displayName =
             principal.Identity?.Name?.Trim() ??
-            principal.FindFirstValue(ClaimTypes.Name)?.Trim() ??
-            principal.FindFirstValue(ClaimTypes.GivenName)?.Trim();
+            principal.FindFirst(ClaimTypes.Name)?.Value.Trim() ??
+            principal.FindFirst(ClaimTypes.GivenName)?.Value.Trim();
 
         if (string.IsNullOrWhiteSpace(subject) ||
             string.IsNullOrWhiteSpace(email))
