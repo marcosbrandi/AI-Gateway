@@ -1,3 +1,4 @@
+using AiGateway.Application.Catalog;
 using AiGateway.Application.Models;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Models;
@@ -24,7 +25,8 @@ public sealed class CatalogSynchronizerTests
             new StubProviderRegistry(provider),
             discovery,
             new StubModelClassifier(),
-            factory);
+            factory,
+            new CatalogSynchronizationGate());
 
         var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
 
@@ -57,7 +59,8 @@ public sealed class CatalogSynchronizerTests
             new StubProviderRegistry(provider),
             new StubModelDiscovery(),
             new StubModelClassifier(),
-            factory);
+            factory,
+            new CatalogSynchronizationGate());
 
         var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
 
@@ -88,7 +91,8 @@ public sealed class CatalogSynchronizerTests
             new StubModelDiscovery(
                 DiscoveryResult<DiscoveredModel>.Failed("upstream unavailable")),
             new StubModelClassifier(),
-            factory);
+            factory,
+            new CatalogSynchronizationGate());
 
         var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
 
@@ -127,7 +131,8 @@ public sealed class CatalogSynchronizerTests
             new StubProviderRegistry(provider),
             new StubModelDiscovery(discovered),
             new StubModelClassifier(),
-            factory);
+            factory,
+            new CatalogSynchronizationGate());
 
         var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
 
@@ -151,7 +156,8 @@ public sealed class CatalogSynchronizerTests
         var synchronizer = new OfferCatalogSynchronizer(
             new StubProviderRegistry(provider),
             new[] { new StubOfferDiscovery(provider.Id, offer) },
-            factory);
+            factory,
+            new CatalogSynchronizationGate());
 
         var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
 
@@ -192,7 +198,8 @@ public sealed class CatalogSynchronizerTests
         var synchronizer = new OfferCatalogSynchronizer(
             new StubProviderRegistry(provider),
             new[] { new StubOfferDiscovery(provider.Id, discovered) },
-            factory);
+            factory,
+            new CatalogSynchronizationGate());
 
         var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
 
@@ -223,7 +230,8 @@ public sealed class CatalogSynchronizerTests
         var synchronizer = new OfferCatalogSynchronizer(
             new StubProviderRegistry(provider),
             new[] { new StubOfferDiscovery(provider.Id) },
-            factory);
+            factory,
+            new CatalogSynchronizationGate());
 
         var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
 
@@ -257,7 +265,8 @@ public sealed class CatalogSynchronizerTests
                     provider.Id,
                     DiscoveryResult<ProviderOffer>.Failed("upstream unavailable"))
             },
-            factory);
+            factory,
+            new CatalogSynchronizationGate());
 
         var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
 
