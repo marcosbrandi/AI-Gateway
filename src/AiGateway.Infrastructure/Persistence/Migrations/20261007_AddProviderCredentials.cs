@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace AiGateway.Infrastructure.Persistence.Migrations;
 
+[Migration("20261007_AddProviderCredentials")]
 public partial class AddProviderCredentials : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
