@@ -20,6 +20,8 @@ public sealed class OfferCatalogSynchronizer(
             .ToArray();
 
         var providersProcessed = 0;
+        var providersFailed = 0;
+        var providersSkipped = 0;
         var offersDiscovered = 0;
         var offersAdded = 0;
         var offersUpdated = 0;
@@ -40,10 +42,26 @@ public sealed class OfferCatalogSynchronizer(
 
             providersProcessed++;
 
-            var discovered = (await Task.WhenAll(
-                    providerDiscoveries.Select(discovery =>
-                        discovery.DiscoverAsync(provider.Id, cancellationToken))))
-                .SelectMany(items => items)
+            var results = await Task.WhenAll(
+                providerDiscoveries.Select(discovery =>
+                    discovery.DiscoverAsync(provider.Id, cancellationToken)));
+
+            if (results.Any(result => result.Status == DiscoveryStatus.Failed))
+            {
+                providersFailed++;
+                continue;
+            }
+
+            if (results.All(result => result.Status == DiscoveryStatus.Skipped))
+            {
+                providersSkipped++;
+                continue;
+            }
+
+            var discovered = results
+                .Where(result =>
+                    result.Status is DiscoveryStatus.Success or DiscoveryStatus.Empty)
+                .SelectMany(result => result.Items)
                 .ToArray();
 
             offersDiscovered += discovered.Length;
@@ -85,6 +103,8 @@ public sealed class OfferCatalogSynchronizer(
 
         return new OfferCatalogSyncResult(
             providersProcessed,
+            providersFailed,
+            providersSkipped,
             offersDiscovered,
             offersAdded,
             offersUpdated,
