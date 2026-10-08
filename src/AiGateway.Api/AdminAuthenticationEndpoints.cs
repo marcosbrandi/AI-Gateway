@@ -54,6 +54,7 @@ public static class AdminAuthenticationEndpoints
         endpoints.MapGet("/admin/auth/callback/{provider}", async (
             string provider,
             HttpContext httpContext,
+            [FromServices] IConfiguration configuration,
             [FromServices] IExternalAuthenticationProviderRegistry providerRegistry,
             [FromServices] AdminAuthenticationService authenticationService,
             CancellationToken cancellationToken) =>
