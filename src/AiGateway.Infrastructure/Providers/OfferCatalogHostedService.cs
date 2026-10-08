@@ -30,8 +30,10 @@ public sealed class OfferCatalogHostedService(
                 var result = await synchronizer.SynchronizeAsync(stoppingToken);
 
                 logger.LogInformation(
-                    "Offer discovery completed. Providers={ProvidersProcessed}, Discovered={OffersDiscovered}, Added={OffersAdded}, Updated={OffersUpdated}, Unavailable={OffersMarkedUnavailable}.",
+                    "Offer discovery completed. Providers={ProvidersProcessed}, Failed={ProvidersFailed}, Skipped={ProvidersSkipped}, Discovered={OffersDiscovered}, Added={OffersAdded}, Updated={OffersUpdated}, Unavailable={OffersMarkedUnavailable}.",
                     result.ProvidersProcessed,
+                    result.ProvidersFailed,
+                    result.ProvidersSkipped,
                     result.OffersDiscovered,
                     result.OffersAdded,
                     result.OffersUpdated,
