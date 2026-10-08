@@ -241,7 +241,12 @@ Status: **in progress**. This gate was introduced after a complete cross-review 
   - External identity normalization is provider-agnostic.
   - Provider lookup/configuration uses a registry of descriptors rather than provider-specific switches in the authentication flow.
   - Adding a provider requires registering its authentication scheme and configuration descriptor; the normalization and persistence flow remains unchanged.
-- [ ] Define provider discovery failure versus valid empty-result semantics.
+- [x] Define provider discovery failure versus valid empty-result semantics.
+  - Discovery now returns explicit Success, Empty, Skipped, or Failed outcomes.
+  - Valid empty discovery reconciles missing catalog entries as unavailable.
+  - Failed or skipped discovery never marks existing models/offers unavailable.
+  - Provider discovery failures are isolated per provider and surfaced in synchronization results/logs.
+  - Missing provider credentials are treated as Skipped, not as a valid empty catalog.
 - [ ] Serialize catalog synchronization within the current single-instance architecture.
 - [ ] Add production credential-master-key configuration requirements.
 - [ ] Align pull-request CI coverage with the active integration branch.
