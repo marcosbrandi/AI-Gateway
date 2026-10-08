@@ -1,4 +1,5 @@
 using AiGateway.Application.Catalog;
+using AiGateway.Infrastructure.Models;
 
 namespace AiGateway.Tests;
 
