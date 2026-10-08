@@ -3,6 +3,7 @@ using AiGateway.Domain.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OAuth;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authentication.Google;
 using AiGateway.Infrastructure.Security;
 
@@ -17,8 +18,8 @@ public static class AdminAuthenticationEndpoints
     {
         endpoints.MapGet("/admin/auth/dev-login", async (
             HttpContext httpContext,
-            IWebHostEnvironment environment,
-            AdminAuthenticationService authenticationService,
+            [FromServices] IWebHostEnvironment environment,
+            [FromServices] AdminAuthenticationService authenticationService,
             CancellationToken cancellationToken) =>
         {
             if (!environment.IsDevelopment())
