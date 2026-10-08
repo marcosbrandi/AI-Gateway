@@ -77,7 +77,12 @@ public static class AdminAuthenticationEndpoints
 
             await httpContext.SignOutAsync(providerDefinition.Scheme);
 
-            return Results.Redirect("/");
+            var adminOrigin = configuration["AiGateway:AdminOrigin"];
+
+            if (string.IsNullOrWhiteSpace(adminOrigin))
+                return Results.Redirect("/");
+
+            return Results.Redirect(adminOrigin);
         }).AllowAnonymous();
 
         endpoints.MapGet("/admin/auth/me", (ClaimsPrincipal user) =>
