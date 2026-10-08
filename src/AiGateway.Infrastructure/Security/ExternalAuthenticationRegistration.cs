@@ -9,7 +9,7 @@ public static class ExternalAuthenticationRegistration
         this IServiceCollection services)
     {
         services.AddSingleton<ExternalAuthenticationProviderDescriptor>(
-            new(
+            new ExternalAuthenticationProviderDescriptor(
                 "google",
                 "Google",
                 [
@@ -18,7 +18,7 @@ public static class ExternalAuthenticationRegistration
                 ]));
 
         services.AddSingleton<ExternalAuthenticationProviderDescriptor>(
-            new(
+            new ExternalAuthenticationProviderDescriptor(
                 "github",
                 "GitHub",
                 [
