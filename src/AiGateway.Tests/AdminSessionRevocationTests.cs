@@ -1,10 +1,12 @@
 using System.Net;
 using System.Security.Claims;
+using AiGateway.Api;
 using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
