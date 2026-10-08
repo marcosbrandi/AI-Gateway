@@ -23,6 +23,8 @@ public sealed class ModelCatalogSynchronizer(
             .ToArray();
 
         var providersProcessed = 0;
+        var providersFailed = 0;
+        var providersSkipped = 0;
         var modelsDiscovered = 0;
         var modelsAdded = 0;
         var modelsReactivated = 0;
@@ -34,11 +36,25 @@ public sealed class ModelCatalogSynchronizer(
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var discovered = await providerDiscovery.DiscoverAsync(
+            var result = await providerDiscovery.DiscoverAsync(
                 provider.Id,
                 cancellationToken);
 
             providersProcessed++;
+
+            if (result.Status == DiscoveryStatus.Failed)
+            {
+                providersFailed++;
+                continue;
+            }
+
+            if (result.Status == DiscoveryStatus.Skipped)
+            {
+                providersSkipped++;
+                continue;
+            }
+
+            var discovered = result.Items;
             modelsDiscovered += discovered.Count;
 
             var discoveredIds = discovered
@@ -106,6 +122,8 @@ public sealed class ModelCatalogSynchronizer(
 
         return new ModelCatalogSyncResult(
             providersProcessed,
+            providersFailed,
+            providersSkipped,
             modelsDiscovered,
             modelsAdded,
             modelsReactivated,
