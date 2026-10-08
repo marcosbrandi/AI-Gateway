@@ -1,3 +1,4 @@
+using AiGateway.Application.Catalog;
 using AiGateway.Application.Models;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Models;
@@ -11,10 +12,17 @@ public sealed class ModelCatalogSynchronizer(
     IProviderRegistry providerRegistry,
     IProviderDiscovery providerDiscovery,
     IModelClassifier classifier,
-    IDbContextFactory<AiGatewayDbContext> dbContextFactory)
+    IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+    ICatalogSynchronizationGate synchronizationGate)
     : IModelCatalogSynchronizer
 {
-    public async Task<ModelCatalogSyncResult> SynchronizeAsync(
+    public Task<ModelCatalogSyncResult> SynchronizeAsync(
+        CancellationToken cancellationToken) =>
+        synchronizationGate.ExecuteAsync(
+            SynchronizeCoreAsync,
+            cancellationToken);
+
+    private async Task<ModelCatalogSyncResult> SynchronizeCoreAsync(
         CancellationToken cancellationToken)
     {
         var providers = providerRegistry
@@ -135,9 +143,7 @@ public sealed class ModelCatalogSynchronizer(
         Provider provider,
         DiscoveredModel discovered)
     {
-        var hasDiscoveryMetadata = discovered.HasDiscoveryMetadata;
-
-        if (hasDiscoveryMetadata)
+        if (discovered.HasDiscoveryMetadata)
         {
             target.SetClassification(
                 discovered.Capabilities,
