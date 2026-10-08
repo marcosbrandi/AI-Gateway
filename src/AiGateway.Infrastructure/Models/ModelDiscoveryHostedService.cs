@@ -24,8 +24,10 @@ public sealed class ModelDiscoveryHostedService(
                 var result = await synchronizer.SynchronizeAsync(stoppingToken);
 
                 logger.LogInformation(
-                    "Model discovery completed. Providers={ProvidersProcessed}, Discovered={ModelsDiscovered}, Added={ModelsAdded}, Reactivated={ModelsReactivated}, Unavailable={ModelsMarkedUnavailable}.",
+                    "Model discovery completed. Providers={ProvidersProcessed}, Failed={ProvidersFailed}, Skipped={ProvidersSkipped}, Discovered={ModelsDiscovered}, Added={ModelsAdded}, Reactivated={ModelsReactivated}, Unavailable={ModelsMarkedUnavailable}.",
                     result.ProvidersProcessed,
+                    result.ProvidersFailed,
+                    result.ProvidersSkipped,
                     result.ModelsDiscovered,
                     result.ModelsAdded,
                     result.ModelsReactivated,
