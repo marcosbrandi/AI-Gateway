@@ -38,6 +38,6 @@ public sealed class AdminCookieEvents(
         context.RejectPrincipal();
 
         await context.HttpContext.SignOutAsync(
-            AdminAuthenticationEndpoints.CookieScheme);
+            context.Scheme.Name);
     }
 }
