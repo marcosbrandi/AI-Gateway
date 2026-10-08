@@ -1,3 +1,5 @@
+using AiGateway.Application.Models;
+
 namespace AiGateway.Application.Models;
 
 public interface IModelCatalogSynchronizer
@@ -8,6 +10,8 @@ public interface IModelCatalogSynchronizer
 
 public sealed record ModelCatalogSyncResult(
     int ProvidersProcessed,
+    int ProvidersFailed,
+    int ProvidersSkipped,
     int ModelsDiscovered,
     int ModelsAdded,
     int ModelsReactivated,
