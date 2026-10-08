@@ -236,7 +236,7 @@ Status: **in progress**. This gate was introduced after a complete cross-review 
 - [x] Validate EF Core migration discovery and startup migration behavior.
 - [x] Fix OAuth callback handling behind the /api forwarded prefix.
 - [x] Define and test Admin session revocation for inactive users.
-- [ ] Add deterministic Admin authentication endpoint/authorization contract tests.
+- [x] Add deterministic Admin authentication endpoint/authorization contract tests.
 - [ ] Normalize external identity claims across OAuth providers.
 - [ ] Define provider discovery failure versus valid empty-result semantics.
 - [ ] Serialize catalog synchronization within the current single-instance architecture.
