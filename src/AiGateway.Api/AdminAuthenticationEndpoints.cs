@@ -1,11 +1,8 @@
 using System.Security.Claims;
+using AiGateway.Application.Security;
 using AiGateway.Domain.Security;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authentication.Google;
-using AiGateway.Infrastructure.Security;
 
 namespace AiGateway.Api;
 
@@ -38,40 +35,38 @@ public static class AdminAuthenticationEndpoints
         endpoints.MapGet("/admin/auth/login/{provider}", (
             string provider,
             HttpContext httpContext,
-            IConfiguration configuration) =>
+            IConfiguration configuration,
+            [FromServices] IExternalAuthenticationProviderRegistry providerRegistry) =>
         {
-            var scheme = ResolveScheme(provider);
-
-            if (scheme is null || !IsProviderConfigured(provider, configuration))
+            if (!providerRegistry.TryGet(provider, out var providerDefinition) ||
+                !IsProviderConfigured(providerDefinition, configuration))
                 return Results.NotFound();
 
             var properties = new AuthenticationProperties
             {
-                RedirectUri = $"/admin/auth/callback/{provider}"
+                RedirectUri = $"/admin/auth/callback/{providerDefinition.Id}"
             };
 
-            return Results.Challenge(properties, new[] { scheme });
+            return Results.Challenge(properties, new[] { providerDefinition.Scheme });
         }).AllowAnonymous();
 
         endpoints.MapGet("/admin/auth/callback/{provider}", async (
             string provider,
             HttpContext httpContext,
-            [FromServices] IConfiguration configuration,
+            [FromServices] IExternalAuthenticationProviderRegistry providerRegistry,
             [FromServices] AdminAuthenticationService authenticationService,
             CancellationToken cancellationToken) =>
         {
-            var scheme = ResolveScheme(provider);
-
-            if (scheme is null)
+            if (!providerRegistry.TryGet(provider, out var providerDefinition))
                 return Results.NotFound();
 
-            var result = await httpContext.AuthenticateAsync(scheme);
+            var result = await httpContext.AuthenticateAsync(providerDefinition.Scheme);
 
             if (!result.Succeeded || result.Principal is null)
                 return Results.Unauthorized();
 
             var user = await authenticationService.AuthenticateExternalAsync(
-                provider,
+                providerDefinition.Id,
                 result.Principal,
                 cancellationToken);
 
@@ -80,14 +75,9 @@ public static class AdminAuthenticationEndpoints
 
             await SignInAdminAsync(httpContext, user);
 
-            await httpContext.SignOutAsync(scheme);
+            await httpContext.SignOutAsync(providerDefinition.Scheme);
 
-            var adminOrigin = configuration["AiGateway:AdminOrigin"];
-
-            if (string.IsNullOrWhiteSpace(adminOrigin))
-                return Results.Redirect("/");
-
-            return Results.Redirect(adminOrigin);
+            return Results.Redirect("/");
         }).AllowAnonymous();
 
         endpoints.MapGet("/admin/auth/me", (ClaimsPrincipal user) =>
@@ -140,25 +130,9 @@ public static class AdminAuthenticationEndpoints
             });
     }
 
-    private static string? ResolveScheme(string provider) =>
-        provider.ToLowerInvariant() switch
-        {
-            "google" => "Google",
-            "github" => "GitHub",
-            _ => null
-        };
-
     private static bool IsProviderConfigured(
-        string provider,
+        ExternalAuthenticationProviderDescriptor provider,
         IConfiguration configuration) =>
-        provider.ToLowerInvariant() switch
-        {
-            "google" =>
-                !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientId"]) &&
-                !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientSecret"]),
-            "github" =>
-                !string.IsNullOrWhiteSpace(configuration["Authentication:GitHub:ClientId"]) &&
-                !string.IsNullOrWhiteSpace(configuration["Authentication:GitHub:ClientSecret"]),
-            _ => false
-        };
+        provider.RequiredConfigurationKeys.All(
+            key => !string.IsNullOrWhiteSpace(configuration[key]));
 }
