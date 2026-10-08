@@ -54,7 +54,10 @@ public sealed class OpenAiCompatibleOfferDiscoveryTests
 
         Assert.True(discovery.CanDiscover("test-provider"));
 
-        var offers = await discovery.DiscoverAsync("test-provider", CancellationToken.None);
+        var result = await discovery.DiscoverAsync("test-provider", CancellationToken.None);
+
+        Assert.Equal(DiscoveryStatus.Success, result.Status);
+        var offers = result.Items;
 
         Assert.Equal(3, offers.Count);
 
@@ -85,7 +88,7 @@ public sealed class OpenAiCompatibleOfferDiscoveryTests
     }
 
     [Fact]
-    public async Task Returns_no_offers_when_provider_has_no_credential()
+    public async Task Returns_skipped_when_provider_has_no_credential()
     {
         var provider = new Provider(
             "test-provider",
@@ -102,9 +105,59 @@ public sealed class OpenAiCompatibleOfferDiscoveryTests
             new TestHttpClientFactory("""{"data": []}"""),
             new TestCredentialStore(null));
 
-        var offers = await discovery.DiscoverAsync("test-provider", CancellationToken.None);
+        var result = await discovery.DiscoverAsync("test-provider", CancellationToken.None);
 
-        Assert.Empty(offers);
+        Assert.Equal(DiscoveryStatus.Skipped, result.Status);
+        Assert.Empty(result.Items);
+    }
+
+    [Fact]
+    public async Task Returns_empty_when_provider_validly_returns_no_models()
+    {
+        var provider = new Provider(
+            "test-provider",
+            "Test Provider",
+            ProviderCategory.Direct,
+            ProviderProtocol.OpenAiCompatible,
+            new Uri("https://provider.test/v1/"));
+
+        provider.ConfigureEndpoints("models", null, null);
+        provider.ConfigureInitialPolicy(enabled: true, autoCandidate: false, allowPaidFallback: false);
+
+        var discovery = new OpenAiCompatibleOfferDiscovery(
+            new TestProviderRegistry(provider),
+            new TestHttpClientFactory("""{"data": []}"""),
+            new TestCredentialStore("test-key"));
+
+        var result = await discovery.DiscoverAsync("test-provider", CancellationToken.None);
+
+        Assert.Equal(DiscoveryStatus.Empty, result.Status);
+        Assert.Empty(result.Items);
+    }
+
+    [Fact]
+    public async Task Returns_failed_when_provider_response_has_invalid_shape()
+    {
+        var provider = new Provider(
+            "test-provider",
+            "Test Provider",
+            ProviderCategory.Direct,
+            ProviderProtocol.OpenAiCompatible,
+            new Uri("https://provider.test/v1/"));
+
+        provider.ConfigureEndpoints("models", null, null);
+        provider.ConfigureInitialPolicy(enabled: true, autoCandidate: false, allowPaidFallback: false);
+
+        var discovery = new OpenAiCompatibleOfferDiscovery(
+            new TestProviderRegistry(provider),
+            new TestHttpClientFactory("""{"models": []}"""),
+            new TestCredentialStore("test-key"));
+
+        var result = await discovery.DiscoverAsync("test-provider", CancellationToken.None);
+
+        Assert.Equal(DiscoveryStatus.Failed, result.Status);
+        Assert.Empty(result.Items);
+        Assert.Contains("data array", result.Error);
     }
 
     private sealed class TestProviderRegistry(params Provider[] providers) : IProviderRegistry
