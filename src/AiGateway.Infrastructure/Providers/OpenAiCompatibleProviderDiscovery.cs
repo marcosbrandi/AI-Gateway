@@ -100,6 +100,11 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
             return DiscoveryResult<DiscoveredModel>.Failed(
                 $"Provider discovery returned invalid JSON: {exception.Message}");
         }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return DiscoveryResult<DiscoveredModel>.Failed(
+                "Provider discovery request timed out.");
+        }
         catch (HttpRequestException exception)
         {
             return DiscoveryResult<DiscoveredModel>.Failed(
