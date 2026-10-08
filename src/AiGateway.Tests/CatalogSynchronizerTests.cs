@@ -31,6 +31,8 @@ public sealed class CatalogSynchronizerTests
         await using var db = await factory.CreateDbContextAsync();
 
         Assert.Equal(1, result.ProvidersProcessed);
+        Assert.Equal(0, result.ProvidersFailed);
+        Assert.Equal(0, result.ProvidersSkipped);
         Assert.Equal(1, result.ModelsDiscovered);
         Assert.Equal(1, result.ModelsAdded);
         Assert.Equal(0, result.ModelsReactivated);
@@ -40,7 +42,7 @@ public sealed class CatalogSynchronizerTests
     }
 
     [Fact]
-    public async Task ModelCatalog_Marks_missing_model_unavailable()
+    public async Task ModelCatalog_Marks_missing_model_unavailable_after_valid_empty_discovery()
     {
         var provider = CreateProvider();
         var factory = CreateDbFactory();
@@ -62,9 +64,42 @@ public sealed class CatalogSynchronizerTests
         await using var db = await factory.CreateDbContextAsync();
         var model = Assert.Single(db.DiscoveredModels);
 
+        Assert.Equal(0, result.ProvidersFailed);
+        Assert.Equal(0, result.ProvidersSkipped);
         Assert.Equal(0, result.ModelsAdded);
         Assert.Equal(1, result.ModelsMarkedUnavailable);
         Assert.Equal(ModelDiscoveryState.Unavailable, model.State);
+    }
+
+    [Fact]
+    public async Task ModelCatalog_Does_not_mark_models_unavailable_after_discovery_failure()
+    {
+        var provider = CreateProvider();
+        var factory = CreateDbFactory();
+
+        await using (var seedDb = await factory.CreateDbContextAsync())
+        {
+            seedDb.DiscoveredModels.Add(CreateModel(provider.Id, "model-a"));
+            await seedDb.SaveChangesAsync();
+        }
+
+        var synchronizer = new ModelCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            new StubModelDiscovery(
+                DiscoveryResult<DiscoveredModel>.Failed("upstream unavailable")),
+            new StubModelClassifier(),
+            factory);
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+        var model = Assert.Single(db.DiscoveredModels);
+
+        Assert.Equal(1, result.ProvidersFailed);
+        Assert.Equal(0, result.ProvidersSkipped);
+        Assert.Equal(0, result.ModelsDiscovered);
+        Assert.Equal(0, result.ModelsMarkedUnavailable);
+        Assert.Equal(ModelDiscoveryState.Available, model.State);
     }
 
     [Fact]
@@ -123,6 +158,8 @@ public sealed class CatalogSynchronizerTests
         await using var db = await factory.CreateDbContextAsync();
 
         Assert.Equal(1, result.ProvidersProcessed);
+        Assert.Equal(0, result.ProvidersFailed);
+        Assert.Equal(0, result.ProvidersSkipped);
         Assert.Equal(1, result.OffersDiscovered);
         Assert.Equal(1, result.OffersAdded);
         Assert.Equal(0, result.OffersUpdated);
@@ -171,7 +208,7 @@ public sealed class CatalogSynchronizerTests
     }
 
     [Fact]
-    public async Task OfferCatalog_Marks_missing_offer_unavailable()
+    public async Task OfferCatalog_Marks_missing_offer_unavailable_after_valid_empty_discovery()
     {
         var provider = CreateProvider();
         var existing = CreateOffer(provider.Id, "model-a", "peer-a");
@@ -193,8 +230,45 @@ public sealed class CatalogSynchronizerTests
         await using var db = await factory.CreateDbContextAsync();
         var offer = Assert.Single(db.ProviderOffers);
 
+        Assert.Equal(0, result.ProvidersFailed);
+        Assert.Equal(0, result.ProvidersSkipped);
         Assert.Equal(1, result.OffersMarkedUnavailable);
         Assert.Equal(ProviderOfferState.Unavailable, offer.State);
+    }
+
+    [Fact]
+    public async Task OfferCatalog_Does_not_mark_offers_unavailable_after_discovery_failure()
+    {
+        var provider = CreateProvider();
+        var existing = CreateOffer(provider.Id, "model-a", "peer-a");
+
+        var factory = CreateDbFactory();
+        await using (var seedDb = await factory.CreateDbContextAsync())
+        {
+            seedDb.ProviderOffers.Add(existing);
+            await seedDb.SaveChangesAsync();
+        }
+
+        var synchronizer = new OfferCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            new[]
+            {
+                new StubOfferDiscovery(
+                    provider.Id,
+                    DiscoveryResult<ProviderOffer>.Failed("upstream unavailable"))
+            },
+            factory);
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+        var offer = Assert.Single(db.ProviderOffers);
+
+        Assert.Equal(1, result.ProvidersFailed);
+        Assert.Equal(0, result.ProvidersSkipped);
+        Assert.Equal(0, result.OffersDiscovered);
+        Assert.Equal(0, result.OffersMarkedUnavailable);
+        Assert.Equal(ProviderOfferState.Available, offer.State);
     }
 
     private static Provider CreateProvider()
@@ -250,15 +324,24 @@ public sealed class CatalogSynchronizerTests
                 : null;
     }
 
-    private sealed class StubModelDiscovery(params DiscoveredModel[] models) : IProviderDiscovery
+    private sealed class StubModelDiscovery : IProviderDiscovery
     {
-        public Task<IReadOnlyCollection<DiscoveredModel>> DiscoverAsync(
+        private readonly DiscoveryResult<DiscoveredModel> _result;
+
+        public StubModelDiscovery(params DiscoveredModel[] models)
+        {
+            _result = DiscoveryResult<DiscoveredModel>.Success(models);
+        }
+
+        public StubModelDiscovery(DiscoveryResult<DiscoveredModel> result)
+        {
+            _result = result;
+        }
+
+        public Task<DiscoveryResult<DiscoveredModel>> DiscoverAsync(
             string providerId,
             CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyCollection<DiscoveredModel>>(
-                models.Where(model =>
-                    string.Equals(model.ProviderId, providerId, StringComparison.OrdinalIgnoreCase))
-                .ToArray());
+            Task.FromResult(_result);
     }
 
     private sealed class StubModelClassifier : IModelClassifier
@@ -270,23 +353,28 @@ public sealed class CatalogSynchronizerTests
     private sealed class StubOfferDiscovery : IOfferDiscovery
     {
         private readonly string _providerId;
-        private readonly ProviderOffer[] _offers;
+        private readonly DiscoveryResult<ProviderOffer> _result;
 
         public StubOfferDiscovery(string providerId, params ProviderOffer[] offers)
         {
             _providerId = providerId;
-            _offers = offers;
+            _result = DiscoveryResult<ProviderOffer>.Success(offers);
+        }
+
+        public StubOfferDiscovery(
+            string providerId,
+            DiscoveryResult<ProviderOffer> result)
+        {
+            _providerId = providerId;
+            _result = result;
         }
 
         public bool CanDiscover(string providerId) =>
             string.Equals(_providerId, providerId, StringComparison.OrdinalIgnoreCase);
 
-        public Task<IReadOnlyCollection<ProviderOffer>> DiscoverAsync(
+        public Task<DiscoveryResult<ProviderOffer>> DiscoverAsync(
             string providerId,
             CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyCollection<ProviderOffer>>(
-                _offers.Where(offer =>
-                    string.Equals(offer.ProviderId, providerId, StringComparison.OrdinalIgnoreCase))
-                .ToArray());
+            Task.FromResult(_result);
     }
 }
