@@ -20,6 +20,9 @@ using System.Net.Http.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (builder.Environment.IsProduction())
+    CredentialEncryptionConfiguration.ValidateForProduction(builder.Configuration);
+
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders =
