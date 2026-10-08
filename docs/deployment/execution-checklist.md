@@ -247,7 +247,11 @@ Status: **in progress**. This gate was introduced after a complete cross-review 
   - Failed or skipped discovery never marks existing models/offers unavailable.
   - Provider discovery failures are isolated per provider and surfaced in synchronization results/logs.
   - Missing provider credentials are treated as Skipped, not as a valid empty catalog.
-- [ ] Serialize catalog synchronization within the current single-instance architecture.
+- [x] Serialize catalog synchronization in single-instance architecture.
+  - Model and offer synchronization share a singleton in-process gate.
+  - Automatic and manual synchronization paths therefore cannot overlap within a single API instance.
+  - Waiting callers honor cancellation.
+  - Multi-instance/distributed locking remains out of current scope because the current deployment architecture is single-instance.
 - [ ] Add production credential-master-key configuration requirements.
 - [ ] Align pull-request CI coverage with the active integration branch.
 - [ ] Add execution fallback tests proving fallback is allowed only before first streamed output.
