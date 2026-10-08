@@ -4,7 +4,7 @@ namespace AiGateway.Application.Providers;
 
 public interface IProviderDiscovery
 {
-    Task<IReadOnlyCollection<DiscoveredModel>> DiscoverAsync(
+    Task<DiscoveryResult<DiscoveredModel>> DiscoverAsync(
         string providerId,
         CancellationToken cancellationToken);
 }
