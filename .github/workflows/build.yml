@@ -7,11 +7,11 @@ on:
       - "foundation/**"
       - "integration/**"
       - "deployment/**"
-      - "integration/**"
   pull_request:
     branches:
       - main
       - "foundation/**"
+      - "integration/**"
   workflow_dispatch:
 
 jobs:
