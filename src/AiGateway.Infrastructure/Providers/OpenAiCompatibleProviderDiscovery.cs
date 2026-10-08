@@ -21,7 +21,7 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
         _credentials = credentials;
     }
 
-    public async Task<IReadOnlyCollection<DiscoveredModel>> DiscoverAsync(
+    public async Task<DiscoveryResult<DiscoveredModel>> DiscoverAsync(
         string providerId,
         CancellationToken cancellationToken)
     {
@@ -29,65 +29,82 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
             ?? throw new InvalidOperationException($"Provider '{providerId}' was not found.");
 
         if (!provider.Enabled || !provider.DiscoveryEnabled)
-            return Array.Empty<DiscoveredModel>();
+            return DiscoveryResult<DiscoveredModel>.Skipped("Provider discovery is disabled.");
 
         if (provider.Protocol != ProviderProtocol.OpenAiCompatible ||
             provider.BaseUrl is null ||
             provider.DiscoveryMode != ProviderDiscoveryMode.OpenAiModelsEndpoint)
-            return Array.Empty<DiscoveredModel>();
-        var modelsPath = provider.ModelsPath ?? "models";
-
-        using var client = _httpClientFactory.CreateClient("provider-discovery");
+            return DiscoveryResult<DiscoveredModel>.Skipped("Provider discovery mode is not supported.");
 
         var credential = await _credentials.GetAsync(provider.Id, cancellationToken);
         if (string.IsNullOrWhiteSpace(credential))
-            return Array.Empty<DiscoveredModel>();
+            return DiscoveryResult<DiscoveredModel>.Skipped("Provider credential is not configured.");
 
-        client.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credential);
-        using var response = await client.GetAsync(
-            BuildEndpointUri(provider.BaseUrl, modelsPath),
-            cancellationToken);
-        response.EnsureSuccessStatusCode();
-
-        using var document = await JsonDocument.ParseAsync(
-            await response.Content.ReadAsStreamAsync(cancellationToken),
-            cancellationToken: cancellationToken);
-
-        if (!document.RootElement.TryGetProperty("data", out var data) ||
-            data.ValueKind != JsonValueKind.Array)
-            return Array.Empty<DiscoveredModel>();
-
-        var models = new List<DiscoveredModel>();
-
-        foreach (var model in data.EnumerateArray())
+        try
         {
-            if (!model.TryGetProperty("id", out var idElement) ||
-                idElement.ValueKind != JsonValueKind.String ||
-                string.IsNullOrWhiteSpace(idElement.GetString()))
-                continue;
+            var modelsPath = provider.ModelsPath ?? "models";
+            using var client = _httpClientFactory.CreateClient("provider-discovery");
+            client.DefaultRequestHeaders.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credential);
 
-            var modelId = idElement.GetString()!;
-            var metadata = string.Equals(provider.Id, "opencode-zen", StringComparison.OrdinalIgnoreCase)
-                ? OpenCodeZenModelMetadataParser.Parse(modelId)
-                : string.Equals(provider.Id, "command-code", StringComparison.OrdinalIgnoreCase)
-                    ? CommandCodeModelMetadataParser.Parse(model)
-                    : OpenAiModelMetadataParser.Parse(model);
+            using var response = await client.GetAsync(
+                BuildEndpointUri(provider.BaseUrl, modelsPath),
+                cancellationToken);
 
-            models.Add(new DiscoveredModel(
-                provider.Id,
-                modelId,
-                provider.VendorHint ?? provider.Id,
-                modelId,
-                metadata.Capabilities,
-                metadata.PricingClass,
-                metadata.AllowanceType,
-                metadata.HasMetadata,
-                metadata.SupportedExecutionProtocols,
-                metadata.HasExecutionProtocolMetadata));
+            if (!response.IsSuccessStatusCode)
+                return DiscoveryResult<DiscoveredModel>.Failed(
+                    $"Provider discovery returned HTTP {(int)response.StatusCode}.");
+
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(cancellationToken),
+                cancellationToken: cancellationToken);
+
+            if (!document.RootElement.TryGetProperty("data", out var data) ||
+                data.ValueKind != JsonValueKind.Array)
+                return DiscoveryResult<DiscoveredModel>.Failed(
+                    "Provider discovery response does not contain a valid data array.");
+
+            var models = new List<DiscoveredModel>();
+
+            foreach (var model in data.EnumerateArray())
+            {
+                if (!model.TryGetProperty("id", out var idElement) ||
+                    idElement.ValueKind != JsonValueKind.String ||
+                    string.IsNullOrWhiteSpace(idElement.GetString()))
+                    continue;
+
+                var modelId = idElement.GetString()!;
+                var metadata = string.Equals(provider.Id, "opencode-zen", StringComparison.OrdinalIgnoreCase)
+                    ? OpenCodeZenModelMetadataParser.Parse(modelId)
+                    : string.Equals(provider.Id, "command-code", StringComparison.OrdinalIgnoreCase)
+                        ? CommandCodeModelMetadataParser.Parse(model)
+                        : OpenAiModelMetadataParser.Parse(model);
+
+                models.Add(new DiscoveredModel(
+                    provider.Id,
+                    modelId,
+                    provider.VendorHint ?? provider.Id,
+                    modelId,
+                    metadata.Capabilities,
+                    metadata.PricingClass,
+                    metadata.AllowanceType,
+                    metadata.HasMetadata,
+                    metadata.SupportedExecutionProtocols,
+                    metadata.HasExecutionProtocolMetadata));
+            }
+
+            return DiscoveryResult<DiscoveredModel>.Success(models);
         }
-
-        return models;
+        catch (JsonException exception)
+        {
+            return DiscoveryResult<DiscoveredModel>.Failed(
+                $"Provider discovery returned invalid JSON: {exception.Message}");
+        }
+        catch (HttpRequestException exception)
+        {
+            return DiscoveryResult<DiscoveredModel>.Failed(
+                $"Provider discovery request failed: {exception.Message}");
+        }
     }
 
     private static Uri BuildEndpointUri(Uri baseUrl, string path) =>
