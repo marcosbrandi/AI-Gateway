@@ -63,6 +63,7 @@ builder.Services
         options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        options.EventsType = typeof(AdminCookieEvents);
     })
     .AddCookie("External", options =>
     {
@@ -134,6 +135,7 @@ builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
 builder.Services.AddSingleton<AdminAuthenticationService>();
+builder.Services.AddScoped<AdminCookieEvents>();
 
 // AddProviderBootstrap owns the shared provider registry singleton.
 builder.Services.AddProviderBootstrap();
