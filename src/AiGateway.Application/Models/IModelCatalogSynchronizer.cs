@@ -1,5 +1,3 @@
-using AiGateway.Application.Models;
-
 namespace AiGateway.Application.Models;
 
 public interface IModelCatalogSynchronizer
