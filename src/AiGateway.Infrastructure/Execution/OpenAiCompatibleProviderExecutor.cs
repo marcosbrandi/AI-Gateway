@@ -117,9 +117,11 @@ public sealed class OpenAiCompatibleProviderExecutor(
         {
             await healthTracker.RecordFailureAsync(
                 provider.Id,
-                exception.Message,
+                "Provider request failed due to a transport error.",
                 CancellationToken.None);
-            throw;
+
+            // Do not propagate upstream exception details: they can contain request metadata.
+            throw new HttpRequestException("Provider request failed due to a transport error.");
         }
     }
 
@@ -140,10 +142,10 @@ public sealed class OpenAiCompatibleProviderExecutor(
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             logger.LogWarning(
-                exception,
-                "Quota observation failed for provider '{ProviderId}' and model '{ModelId}'.",
+                "Quota observation failed for provider '{ProviderId}' and model '{ModelId}' ({ExceptionType}).",
                 providerId,
-                modelId);
+                modelId,
+                exception.GetType().Name);
         }
     }
 
