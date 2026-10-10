@@ -95,20 +95,20 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
 
             return DiscoveryResult<DiscoveredModel>.Success(models);
         }
-        catch (JsonException exception)
+        catch (JsonException)
         {
             return DiscoveryResult<DiscoveredModel>.Failed(
-                $"Provider discovery returned invalid JSON: {exception.Message}");
+                "Provider discovery returned invalid JSON.");
         }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return DiscoveryResult<DiscoveredModel>.Failed(
                 "Provider discovery request timed out.");
         }
-        catch (HttpRequestException exception)
+        catch (HttpRequestException)
         {
             return DiscoveryResult<DiscoveredModel>.Failed(
-                $"Provider discovery request failed: {exception.Message}");
+                "Provider discovery request failed due to a transport error.");
         }
     }
 
