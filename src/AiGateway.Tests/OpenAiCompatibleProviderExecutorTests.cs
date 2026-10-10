@@ -100,6 +100,34 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     }
 
     [Fact]
+    public async Task TransportFailure_DoesNotExposeExceptionDetailsInHealthStateOrThrownMessage()
+    {
+        const string secret = "super-secret-provider-key";
+        var provider = CreateProvider();
+        var handler = new CapturingHandler(
+            exceptionToThrow: new HttpRequestException($"Authorization: Bearer {secret}"));
+        var healthTracker = new StubHealthTracker();
+        var executor = CreateExecutor(
+            provider,
+            handler,
+            new StubQuotaResponseObserver(),
+            healthTracker);
+
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            executor.ExecuteAsync(
+                new RouteDecision("auto", provider.Id, "test-model", "auto", false),
+                new ProviderExecutionRequest(
+                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                CancellationToken.None));
+
+        const string safeMessage = "Provider request failed due to a transport error.";
+        Assert.Equal(safeMessage, exception.Message);
+        Assert.Equal(safeMessage, healthTracker.LastError);
+        Assert.DoesNotContain(secret, exception.Message);
+        Assert.DoesNotContain(secret, healthTracker.LastError);
+    }
+
+    [Fact]
     public async Task ResponsesProtocol_WithoutEndpoint_IsRejected()
     {
         var provider = CreateProvider();
@@ -119,12 +147,13 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     private static OpenAiCompatibleProviderExecutor CreateExecutor(
         Provider provider,
         HttpMessageHandler handler,
-        StubQuotaResponseObserver quotaObserver) =>
+        StubQuotaResponseObserver quotaObserver,
+        StubHealthTracker? healthTracker = null) =>
         new(
             new InMemoryProviderRegistry([provider]),
             new StubCredentialStore(),
             new StubHttpClientFactory(handler),
-            new StubHealthTracker(),
+            healthTracker ?? new StubHealthTracker(),
             quotaObserver,
             NullLogger<OpenAiCompatibleProviderExecutor>.Instance);
 
@@ -151,6 +180,8 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
     private sealed class StubHealthTracker : IProviderHealthTracker
     {
+        public string? LastError { get; private set; }
+
         public Task<ProviderHealth> GetAsync(
             string providerId,
             CancellationToken cancellationToken) =>
@@ -169,8 +200,11 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         public Task RecordFailureAsync(
             string providerId,
             string error,
-            CancellationToken cancellationToken) =>
-            Task.CompletedTask;
+            CancellationToken cancellationToken)
+        {
+            LastError = error;
+            return Task.CompletedTask;
+        }
 
         public Task<bool> IsEligibleAsync(
             string providerId,
@@ -210,7 +244,8 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     }
 
     private sealed class CapturingHandler(
-        Action<HttpResponseMessage>? configureResponse = null) : HttpMessageHandler
+        Action<HttpResponseMessage>? configureResponse = null,
+        Exception? exceptionToThrow = null) : HttpMessageHandler
     {
         public Uri? RequestUri { get; private set; }
         public string Body { get; private set; } = string.Empty;
@@ -219,6 +254,9 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
+            if (exceptionToThrow is not null)
+                throw exceptionToThrow;
+
             RequestUri = request.RequestUri;
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
 
