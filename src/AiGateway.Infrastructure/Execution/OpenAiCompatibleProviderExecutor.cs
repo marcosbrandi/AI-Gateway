@@ -113,7 +113,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
                 CancellationToken.None);
             throw;
         }
-        catch (HttpRequestException exception)
+        catch (HttpRequestException)
         {
             await healthTracker.RecordFailureAsync(
                 provider.Id,
