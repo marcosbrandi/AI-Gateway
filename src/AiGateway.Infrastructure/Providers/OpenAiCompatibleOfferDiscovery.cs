@@ -90,20 +90,20 @@ public sealed class OpenAiCompatibleOfferDiscovery(
 
             return DiscoveryResult<ProviderOffer>.Success(offers);
         }
-        catch (JsonException exception)
+        catch (JsonException)
         {
             return DiscoveryResult<ProviderOffer>.Failed(
-                $"Offer discovery returned invalid JSON: {exception.Message}");
+                "Offer discovery returned invalid JSON.");
         }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return DiscoveryResult<ProviderOffer>.Failed(
                 "Offer discovery request timed out.");
         }
-        catch (HttpRequestException exception)
+        catch (HttpRequestException)
         {
             return DiscoveryResult<ProviderOffer>.Failed(
-                $"Offer discovery request failed: {exception.Message}");
+                "Offer discovery request failed due to a transport error.");
         }
     }
 
