@@ -11,6 +11,7 @@ using AiGateway.Domain.Providers;
 using AiGateway.Domain.Quota;
 using AiGateway.Infrastructure.Execution;
 using AiGateway.Infrastructure.Providers;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
