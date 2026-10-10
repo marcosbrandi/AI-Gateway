@@ -33,7 +33,7 @@ public sealed class ProviderHealthResponseObserver(
         {
             await tracker.RecordFailureAsync(
                 providerId,
-                $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}".Trim(),
+                $"HTTP {(int)response.StatusCode}",
                 cancellationToken);
             return;
         }
