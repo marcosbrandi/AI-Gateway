@@ -1,8 +1,8 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-10-02
+**Last updated:** 2026-10-10
 
-Admin Control Plane authentication is being implemented alongside the Blazor WebAssembly Admin.  
+Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Local runtime validation completed on 2026-10-07 using the development authentication bypass; external Google/GitHub OAuth remains deferred.  
 **Active work branch:** `integration/free-hosting-architecture`
 
 ## FreeLLM research
@@ -28,11 +28,14 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 
 ## Immediate next steps
 
-1. Complete Admin Control Plane authentication and authorization validation.
-2. Finish the Blazor WebAssembly Admin integration with the authenticated Control Plane.
-3. Advance the approved local Aspire architecture and production Contabo/Docker Compose deployment plan.
-4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-5. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+1. Keep the deterministic Group 0 hardening gate closed only while its evidence remains green; consolidated Build #873 passed for commit `909a16990cfabc736a4167b7882e59f605b52808`.
+2. Continue Group 2 provider/model validation with deterministic tests first; credential-dependent upstream checks remain a separate, explicitly deferred activity.
+3. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
+4. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
+5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
+6. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+
+The README and deployment checklist are the operational references for phase order and detailed validation criteria. Do not infer runtime or upstream-provider success from CI alone.
 
 ## Project rules
 
