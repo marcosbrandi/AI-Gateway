@@ -36,4 +36,36 @@ public sealed class ProviderHealthPolicyTests
         Assert.True(ProviderHealthPolicy.IsRetryableException(
             new TaskCanceledException("timeout")));
     }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, ProviderFailureCategory.Authentication)]
+    [InlineData(HttpStatusCode.Forbidden, ProviderFailureCategory.Authentication)]
+    [InlineData(HttpStatusCode.TooManyRequests, ProviderFailureCategory.RateLimit)]
+    [InlineData(HttpStatusCode.RequestTimeout, ProviderFailureCategory.Timeout)]
+    [InlineData(HttpStatusCode.BadGateway, ProviderFailureCategory.Upstream)]
+    [InlineData(HttpStatusCode.ServiceUnavailable, ProviderFailureCategory.Upstream)]
+    [InlineData(HttpStatusCode.BadRequest, ProviderFailureCategory.Client)]
+    [InlineData(HttpStatusCode.NotFound, ProviderFailureCategory.Client)]
+    public void Http_failures_are_classified_by_cause(
+        HttpStatusCode statusCode,
+        ProviderFailureCategory expected)
+    {
+        Assert.Equal(expected, ProviderHealthPolicy.ClassifyFailure(statusCode));
+    }
+
+    [Fact]
+    public void Transport_and_timeout_exceptions_are_classified_separately()
+    {
+        Assert.Equal(
+            ProviderFailureCategory.Transport,
+            ProviderHealthPolicy.ClassifyException(new HttpRequestException("connection failed")));
+
+        Assert.Equal(
+            ProviderFailureCategory.Timeout,
+            ProviderHealthPolicy.ClassifyException(new TaskCanceledException("timeout")));
+
+        Assert.Equal(
+            ProviderFailureCategory.Unknown,
+            ProviderHealthPolicy.ClassifyException(new InvalidOperationException("configuration error")));
+    }
 }
