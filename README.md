@@ -34,14 +34,15 @@ The current work is intentionally separated from real/runtime validation. Static
 | Automated tests | ✅ Passing in consolidated CI |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
-| Real local/UI execution | ⏸️ Pending |
-| Real provider/model validation | ⏸️ Pending |
+| Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
+| Deterministic provider/model catalog tests | ✅ Passing |
+| Credentialed real provider/model validation | ⏸️ Pending |
 | GHCR publish | ⏸️ Pending |
 | Contabo deployment | ⏸️ Pending |
 | Production HTTPS/DNS/browser validation | ⏸️ Pending |
 | Rollback/recovery validation | ⏸️ Pending |
 
-The latest consolidated CI validation reached **Build #556** with build, tests, research-script validation, production Compose validation, and API/Admin production image builds passing.
+The latest consolidated CI validation passed as **Build #873** for commit `909a16990cfabc736a4167b7882e59f605b52808`, including restore, build, tests, research-script validation, production Compose validation, and API/Admin production image builds. This confirms deterministic CI only; it does not prove production deployment or real upstream-provider behavior.
 
 ## Architecture
 
@@ -207,33 +208,13 @@ The deployment checklist is the operational source of truth for the current cons
 
 Real validation is deliberately divided into three groups and executed in this order.
 
-### 1. Local environment / UI
+### 1. Local environment / UI — complete
 
-**Goal:** prove that the complete local Aspire topology works at runtime.
+**Completed:** 2026-10-07, using the development-only Admin authentication bypass for the configured administrator email. Google/GitHub OAuth validation remains intentionally deferred.
 
-For this phase, external Google/GitHub authentication is intentionally **not a prerequisite**. Local validation uses a development-only Admin authentication bypass for the configured administrator email. External OAuth remains a future validation phase.
+The local Aspire topology, PostgreSQL persistence, migrations, API health, Admin WASM UI, browser/API flow, Admin session and authorization behavior, management operations, catalog synchronization, deep links, and restart persistence were reported validated. These checks do not validate external OAuth or production hosting.
 
-Checklist:
-
-- [ ] Start the application through Aspire
-- [ ] Verify PostgreSQL startup and persistent storage
-- [ ] Verify database migrations
-- [ ] Verify API startup and `/health`
-- [ ] Load the Admin WebAssembly UI
-- [ ] Verify browser → API communication and CORS
-- [x] Use development Admin authentication bypass for the configured administrator email
-- [ ] Verify Google/GitHub OAuth — deferred to a future phase
-- [ ] Verify Admin cookie/session lifecycle
-- [ ] Verify inactive-user and authorization behavior
-- [ ] Verify Admin management operations
-- [ ] Verify catalog synchronization from the UI
-- [ ] Verify deep links and browser refresh
-- [ ] Restart the local topology
-- [ ] Verify database persistence after restart
-
-**Exit criteria:** the complete local topology starts successfully, the UI works, an authorized administrator can perform protected management operations, catalog synchronization works, and PostgreSQL data survives restart.
-
-A failure in this group blocks the next group.
+A failure discovered during later work must be classified and retried at the smallest affected layer before proceeding.
 
 ### Manual provider validation from VS Code
 
