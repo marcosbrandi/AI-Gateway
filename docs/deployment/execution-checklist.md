@@ -154,7 +154,7 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 
 ### G2 - CI run evidence
 - [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
-- [x] Successful CI run for the current consolidated branch HEAD (Build #556, commit f76f874...).
+- [x] Successful CI run for the consolidated branch code HEAD (Build #873, commit 909a16990cfabc736a4167b7882e59f605b52808); documentation was subsequently refreshed on the same branch.
 Success for G1: CI contains all deterministic deployment checks. G2 requires a successful run for the current consolidated HEAD; runtime smoke remains deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
 
