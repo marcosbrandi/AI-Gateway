@@ -223,7 +223,7 @@ Consolidation retry: never modify the two source branches; fix only the consolid
 
 ## Group 0 — Architecture & Codebase Hardening
 
-Status: **in progress**. This gate was introduced after a complete cross-review of the implementation against the architecture and staged validation plan. It is deterministic and repository-contained; it does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
+Status: **complete**. The deterministic cross-review and Group 0 gate passed; Build #873 validated the current consolidated HEAD. It is deterministic and repository-contained; it does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
 
 ### Group 0 checklist
 
@@ -252,13 +252,13 @@ Status: **in progress**. This gate was introduced after a complete cross-review 
   - Automatic and manual synchronization paths therefore cannot overlap within a single API instance.
   - Waiting callers honor cancellation.
   - Multi-instance/distributed locking remains out of current scope because the current deployment architecture is single-instance.
-- [ ] Add production credential-master-key configuration requirements.
-- [ ] Align pull-request CI coverage with the active integration branch.
-- [ ] Add execution fallback tests proving fallback is allowed only before first streamed output.
-- [ ] Add provider error classification coverage for credential, transport, rate-limit and upstream failures.
-- [ ] Add secret/log redaction contract coverage.
-- [ ] Reconcile README and checklist status with the current CI evidence.
-- [ ] Run the complete Group 0 CI gate successfully.
+- [x] Add production credential-master-key configuration requirements.
+- [x] Align pull-request CI coverage with the active integration branch.
+- [x] Add execution fallback tests proving fallback is allowed only before first streamed output.
+- [x] Add provider error classification coverage for credential, transport, rate-limit and upstream failures.
+- [x] Add secret/log redaction contract coverage.
+- [x] Reconcile README and checklist status with the current CI evidence.
+- [x] Run the complete Group 0 CI gate successfully (Build #873, commit 909a16990cfabc736a4167b7882e59f605b52808).
 
 ### Group 0 success criteria
 
