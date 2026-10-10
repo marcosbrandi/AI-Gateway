@@ -78,16 +78,21 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     }
 
     [Fact]
-    public async Task ProviderResponse_QuotaObservationFailure_DoesNotBreakRequest()
+    public async Task ProviderResponse_QuotaObservationFailure_DoesNotBreakRequestOrLogExceptionDetails()
     {
+        const string secret = "quota-observer-secret";
         var provider = CreateProvider();
         var handler = new CapturingHandler();
         var quotaObserver = new StubQuotaResponseObserver
         {
-            Exception = new InvalidOperationException("quota store unavailable")
+            Exception = new InvalidOperationException($"Authorization: Bearer {secret}")
         };
-
-        var executor = CreateExecutor(provider, handler, quotaObserver);
+        var logger = new CapturingLogger<OpenAiCompatibleProviderExecutor>();
+        var executor = CreateExecutor(
+            provider,
+            handler,
+            quotaObserver,
+            logger: logger);
 
         await using var result = await executor.ExecuteAsync(
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
@@ -97,6 +102,9 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
         Assert.Equal(200, result.StatusCode);
         Assert.True(quotaObserver.Observed);
+        Assert.NotEmpty(logger.Messages);
+        Assert.All(logger.Messages, message => Assert.DoesNotContain(secret, message));
+        Assert.DoesNotContain(secret, string.Join(Environment.NewLine, logger.Messages));
     }
 
     [Fact]
@@ -148,14 +156,15 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         Provider provider,
         HttpMessageHandler handler,
         StubQuotaResponseObserver quotaObserver,
-        StubHealthTracker? healthTracker = null) =>
+        StubHealthTracker? healthTracker = null,
+        ILogger<OpenAiCompatibleProviderExecutor>? logger = null) =>
         new(
             new InMemoryProviderRegistry([provider]),
             new StubCredentialStore(),
             new StubHttpClientFactory(handler),
             healthTracker ?? new StubHealthTracker(),
             quotaObserver,
-            NullLogger<OpenAiCompatibleProviderExecutor>.Instance);
+            logger ?? NullLogger<OpenAiCompatibleProviderExecutor>.Instance);
 
     private static Provider CreateProvider()
     {
@@ -168,6 +177,28 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
         provider.ConfigureInitialPolicy(true, true, false);
         return provider;
+    }
+
+    private sealed class CapturingLogger<T> : ILogger<T>
+    {
+        public List<string> Messages { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+            where TState : notnull
+        {
+            Messages.Add(formatter(state, exception));
+            if (exception is not null)
+                Messages.Add(exception.ToString());
+        }
     }
 
     private sealed class StubCredentialStore : IProviderCredentialStore
