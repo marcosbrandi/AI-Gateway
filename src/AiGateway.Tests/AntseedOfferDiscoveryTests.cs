@@ -34,6 +34,33 @@ public sealed class AntseedOfferDiscoveryTests
         Assert.Equal("Offer discovery returned invalid JSON.", result.Error);
     }
 
+    [Fact]
+    public async Task Invalid_response_shape_is_failed_not_a_valid_empty_catalog()
+    {
+        var discovery = CreateDiscovery(
+            new StubHttpClientFactory(new StubHttpMessageHandler(responseBody: """{"models": []}""")));
+
+        var result = await discovery.DiscoverAsync("antseed", CancellationToken.None);
+
+        Assert.Equal(DiscoveryStatus.Failed, result.Status);
+        Assert.Empty(result.Items);
+        Assert.Equal(
+            "Offer discovery response does not contain a valid data array.",
+            result.Error);
+    }
+
+    [Fact]
+    public async Task Valid_empty_data_array_is_reported_as_empty_catalog()
+    {
+        var discovery = CreateDiscovery(
+            new StubHttpClientFactory(new StubHttpMessageHandler(responseBody: """{"data": []}""")));
+
+        var result = await discovery.DiscoverAsync("antseed", CancellationToken.None);
+
+        Assert.Equal(DiscoveryStatus.Empty, result.Status);
+        Assert.Empty(result.Items);
+    }
+
     private static AntseedOfferDiscovery CreateDiscovery(IHttpClientFactory httpClientFactory)
     {
         var provider = new Provider(
