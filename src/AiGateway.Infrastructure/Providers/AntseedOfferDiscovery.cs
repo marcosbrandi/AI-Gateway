@@ -40,6 +40,11 @@ public sealed class AntseedOfferDiscovery(
             using var document = JsonDocument.Parse(
                 await response.Content.ReadAsStreamAsync(cancellationToken));
 
+            if (!document.RootElement.TryGetProperty("data", out var data) ||
+                data.ValueKind != JsonValueKind.Array)
+                return DiscoveryResult<ProviderOffer>.Failed(
+                    "Offer discovery response does not contain a valid data array.");
+
             return DiscoveryResult<ProviderOffer>.Success(
                 AntseedOfferParser.Parse(document.RootElement).ToArray());
         }
