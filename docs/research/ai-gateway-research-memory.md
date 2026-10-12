@@ -1437,7 +1437,7 @@ RunAnywhere MiMo-V2.6-Pro announcement: https://www.linkedin.com/posts/runanywhe
 
 **Status: deferred plan only. No implementation code, database schema, provider configuration, or runtime behavior is changed by this entry.**
 
-The user decided that AI-Gateway should own a canonical internal catalog of models and map each model to the providers that offer it. `models.dev` is intended as a one-time/bootstrap source for the initial known provider/model inventory and relationships. It is not the runtime source of truth and must not be required for normal operation or recurring synchronization.
+The user decided that AI-Gateway should own a canonical internal catalog of models and map each model to the providers that offer it. `models.dev` is the initial configured catalog source. It is loaded automatically during deployment and can be refreshed on demand from Admin. It is not the runtime source of truth for actual provider availability and must not be queried on normal catalog reads or by an unrequested recurring background scheduler. Future catalog sources must be supported through the source-registry/adapter design.
 
 Dynamic discovery from configured providers remains authoritative for which provider-specific model IDs are currently exposed. Costs/economic classification are owned by AI-Gateway and must not be imported from `models.dev`.
 
@@ -1469,7 +1469,7 @@ The same canonical model can have several provider-scoped model IDs and offers. 
 
 ### Source-of-truth and safety rules
 
-1. `models.dev` is used for the **initial bootstrap inventory** of known providers and model/provider relationships; do not add it as a recurring runtime dependency.
+1. `models.dev` is the initial configured source for provider/model inventory and relationships. Load it during deployment and allow explicit Admin refresh; do not make ordinary runtime reads depend on it or introduce an unrequested recurring scheduler.
 2. The existing curated provider seed remains responsible for integration-specific settings such as endpoint, protocol, discovery mode, credential reference, enablement and AUTO policy. Never overwrite these settings from `models.dev`.
 3. A provider found in `models.dev` is inventory, not proof that AI-Gateway supports its protocol, has credentials, can discover its models, or is allowed to route to it. Newly imported providers must not be enabled or made AUTO candidates automatically.
 4. Provider discovery remains authoritative for the exact model IDs currently exposed by configured providers.
@@ -1631,7 +1631,7 @@ The plan is ready to move from documentation into implementation only when W0–
 - One canonical internal model can map to multiple providers without duplicating the canonical identity.
 - Each provider offer retains its exact upstream model ID and independent availability/economics.
 - Existing `DiscoveredModel`, `ProviderOffer` and provider seed responsibilities are clarified, not duplicated.
-- `models.dev` is only needed for initial bootstrap and does not become a recurring runtime dependency.
+- `models.dev` is the initial configured catalog source, refreshed during deployment and on demand; normal runtime reads remain independent of the external source.
 - Dynamic discovery remains authoritative for provider-specific model availability.
 - Costs are not imported from `models.dev` and cannot be overwritten by bootstrap/discovery.
 - Seeded inventory alone never makes an offer eligible for AUTO.
@@ -1827,4 +1827,129 @@ The plan is considered ready for workflow incorporation only when:
 - workflow edits are proposed separately from code/schema implementation and explicitly approved by the user.
 
 **Current state:** planning refinement only. The current branch and PR were rechecked on 2026-10-12: `integration/free-hosting-architecture`, PR #13 open against `foundation/architecture`, head `0dba6b8df7dd4b5e639c36ca3dab2b392f6c7bdc` at the time of this note. This is a snapshot, not a guarantee of current state. No implementation, schema, or deployment workflow changes are authorized by this plan entry.
+
+### Finalized `models.dev` plan and general-planning handoff — 2026-10-12
+
+This section is the consolidated plan for the `models.dev` work. It supersedes earlier wording in Section 45 that described the source as a one-time import only. It incorporates the later decisions about deploy-time loading, Admin refresh, future catalog sources, manual provider/model registration, and sequencing before consolidated real-world validation.
+
+**Current state:** plan finalized for inclusion in general project planning; implementation and workflow edits are not yet authorized. Work remains on `integration/free-hosting-architecture`.
+
+#### A. Confirmed source contract
+
+The current official `models.dev` README documents:
+- `/api.json`: provider records with provider-specific model implementations;
+- `/models.json`: provider-agnostic model metadata;
+- `/catalog.json`: combined provider and model metadata;
+- `?type=all` on these endpoints to include the complete model-type catalog;
+- `canonical_model_id` in generated `api.json` and `catalog.json` entries when provider models reference canonical lab/model metadata through `base_model`.
+
+Official source reference: https://github.com/anomalyco/models.dev (README/API and schema documentation).
+
+The implementation must check these claims against a checked-in representative fixture and schema/contract test. The current source documentation is evidence for the design, not a substitute for testing the actual payload during implementation.
+
+**Initial input choice:** evaluate `https://models.dev/catalog.json?type=all` as the preferred first input because it combines provider-specific implementations with provider-agnostic metadata. Before implementation is approved, capture a representative versioned fixture and verify payload shape, size, required/optional fields, type coverage, canonical identity fields and provider/model relationships. If the combined payload is unsuitable, document the reason and use `api.json?type=all` plus `models.json?type=all` with an explicit, tested join contract. Do not silently switch endpoint contracts.
+
+#### B. Required behavior
+
+1. **Deployment bootstrap:** after database schema/migrations are ready, execute an explicit application-level catalog bootstrap/reconciliation step using the configured baseline source. Do not make every API replica independently download and import the source during startup.
+2. **Admin refresh:** provide a source-specific refresh action using the same application service and reconciliation rules as deployment bootstrap. Display last attempt, last successful load, status, duration, change counts and actionable failure details.
+3. **Extensible source registry:** represent `models.dev` as the initial configured catalog source, not a hard-coded singleton. Future sources use a source-specific adapter and field/identity mapping, feeding the same validated/normalized ingestion and reconciliation pipeline.
+4. **Manual catalog maintenance:** administrators can register providers and models that do not appear in `models.dev` or any other catalog source. Such entries are first-class records and must survive unrelated source refreshes.
+5. **Provider-specific discovery:** after a provider is registered/configured, the administrator can trigger the existing provider model-discovery operation independently. Discovery reconciles the exact model IDs exposed by that provider. It is a separate action from catalog-source refresh.
+6. **Offers and free access:** provider/model catalog metadata, provider integration configuration, discovered provider/model records, economic offers and runtime eligibility remain separate concepts. The existing offer/economics path must be audited and reused rather than duplicated.
+7. **Normal operation:** persisted catalog data is used for reads. Runtime requests, catalog reads and routing do not require a live `models.dev` request.
+
+#### C. Field ownership and identity
+
+- Use an explicit source-field allowlist and normalized ingestion contract. Keep source-specific schemas inside adapters.
+- Import the provider/model inventory, stable source IDs, documented provider/model relationships, descriptive metadata and canonical identity evidence that the approved contract explicitly supports.
+- Preserve source provider IDs and exact provider-specific model IDs. Maintain explicit source-to-internal mappings; unmatched provider records remain inventory-only, not automatically configured provider integrations.
+- Use `canonical_model_id` as mapping evidence when present, but apply the AI-Gateway identity/conflict policy. Missing, contradictory or ambiguous identity must be reported, not guessed from names, families, slash/colon parsing or fuzzy similarity.
+- Define source precedence per field. A source refresh updates only fields owned by that source and must not overwrite manually curated values without an approved precedence rule.
+- Do **not** import `models.dev` prices/costs into AI-Gateway economic policy or infer free eligibility from source pricing. Any future use of source pricing as informational metadata requires a separate explicit decision and must not affect AUTO by itself.
+- Never import source endpoint URLs, auth environment-variable names, secrets, credentials, provider protocol, enabled/discovery state or AUTO policy into operational provider configuration.
+- Preserve provenance for source-derived facts: source ID, source record IDs, snapshot/load identifier, timestamp, and source version/hash when available.
+- Keep provider-specific overrides separate from provider-agnostic model metadata.
+
+#### D. Reconciliation and failure behavior
+
+- Import is deterministic, idempotent, reviewable and safe to retry.
+- Validate the full downloaded snapshot and its expected schema/relationships before persistence. Treat malformed, truncated, partial, unexpected or unavailable source responses as failed loads, not empty catalogs.
+- Apply a validated snapshot transactionally where the persistence design permits; do not expose a half-applied catalog.
+- Never delete a provider/model/manual record simply because it is absent from one source. Source-specific retirement requires a validated complete snapshot, explicit source ownership and a documented retirement policy. Provider discovery continues to govern the availability of a configured provider's concrete model IDs.
+- Prevent overlapping refresh operations for the same source, while making cancellation and retry behavior explicit.
+- First-ever bootstrap: retry transient source failures within a bounded policy; if no valid baseline can be loaded and no last-known-good catalog exists, fail the bootstrap step clearly rather than pretending initialization succeeded.
+- Subsequent deployment or Admin refresh: if the source is unavailable or invalid, preserve the last-known-good catalog and report a failed/degraded refresh. Do not block ordinary runtime reads or destroy the catalog because an external source failed.
+- Persist a run summary with outcome, started/completed timestamps, source/snapshot identity, records read, inserted, updated, unchanged, unmapped, ambiguous/conflicting, and whether changes were committed. Reuse existing status/audit conventions if the repository already provides them.
+
+#### E. Administrative experience
+
+The source registry view should show, per source:
+- source name/type, enabled state and supported contribution types;
+- last attempt, last successful load, current/last status and execution history;
+- last change summary and actionable errors;
+- a refresh action when the source supports manual refresh.
+
+Keep distinct workflows/actions for:
+- **Refresh catalog source** — import reference/inventory data from `models.dev` or another registered source;
+- **Discover provider models** — query a configured provider's own discovery interface;
+- **Manual provider/model maintenance** — create or edit records not supplied by external sources.
+
+A catalog entry is not proof of live availability, working credentials, supported inference protocol, free access or AUTO eligibility. The Admin UI must preserve this distinction and expose existing offer-level eligibility reasons.
+
+#### F. Required implementation work packages
+
+| ID | Work package | Output / acceptance criterion |
+|---|---|---|
+| M0 | Baseline recheck | Verify current branch/HEAD/PR/worktree and relevant CI before work; no stale assumptions |
+| M1 | Domain/data-flow audit | Trace current Provider, DiscoveredModel, ProviderOffer, migrations, keys, joins, seed/bootstrap, discovery, economics, AUTO and Admin consumers; document responsibilities before adding entities |
+| M2 | Source fixture and schema contract | Check in representative source fixture; validate `catalog.json?type=all` shape, type coverage, canonical identity fields, required/optional fields and relationship joins |
+| M3 | Domain and field-ownership decision | Approve canonical model/association design only after M1; define source registry needs, source mapping, identity conflicts, per-field precedence and provenance |
+| M4 | Bootstrap/refresh orchestration contract | Define one reusable application service, deployment stage, Admin action, concurrency, transactions, first-bootstrap failure and last-known-good behavior |
+| M5 | Reconciliation and migration | Dry-run existing data mapping; preserve provider-scoped IDs/offers/economics; report collisions/unmapped rows; document rollback/recovery |
+| M6 | Manual/provider-discovery integration | Demonstrate that a manually added provider absent from `models.dev` can be configured and discovered without catalog-source membership |
+| M7 | Offer/economics/AUTO integration | Reuse existing offer and eligibility behavior; no source-only record becomes free or executable; no paid surprise fallback |
+| M8 | Admin/API and observability | Source list/status/history/refresh and distinct provider-discovery action; stable result/error contract |
+| M9 | Deterministic automated validation | Import, reconciliation, migration, failure, manual-entry, conflict, Admin/API and routing regression tests; build and CI green |
+| M10 | General workflow handoff | Add this plan to general project execution planning with dependencies and acceptance gates; only propose deployment-workflow edits after topology audit and explicit approval |
+| M11 | Consolidated real-world validation | Later phase for real credentials, actual provider calls, live quota/availability, GHCR/production startup and other external checks as applicable |
+
+#### G. Automated test matrix before real-world validation
+
+The implementation phase must deterministically test:
+- first import, repeat import with no changes, added/changed/unchanged records, and provider/model mappings;
+- full `type=all` fixture handling, nullable fields, unknown fields, missing required fields, malformed/truncated response and unexpected schema;
+- missing/conflicting/ambiguous canonical identity and multiple source records describing the same entity;
+- source refresh does not overwrite manually managed provider configuration or manual catalog records;
+- a provider not represented by `models.dev` can still be manually registered and provider-discovered;
+- source prices do not overwrite internal economics, and catalog existence does not imply free status or AUTO eligibility;
+- source failure during first bootstrap versus failure after a last-known-good snapshot exists;
+- repeated/concurrent refresh, cancellation, transaction rollback, accurate counters/history and recovery on the next successful refresh;
+- migration/backfill row counts, uniqueness, foreign keys, collision handling, recovery and existing offer/routing parity;
+- deployment-stage ordering after migrations, without making ordinary runtime reads depend on the external catalog;
+- existing discovery, quota, health, fallback and streaming regression tests.
+
+These tests do not validate real provider credentials or live upstream behavior. Those remain explicitly deferred to M11.
+
+#### H. General project planning and return to normal flow
+
+The project execution order is:
+1. Finish the current architecture/consolidation work on `integration/free-hosting-architecture`.
+2. Execute M0–M9 as the catalog implementation workstream, after the plan is incorporated into the general project plan and implementation is explicitly authorized.
+3. Keep deterministic build/tests/CI green and fix their failures before live validation.
+4. Execute M11 as the consolidated real-world validation phase, together with other checks already deferred to that phase.
+5. Return to the normal project backlog/flow after the catalog plan is incorporated and its scheduling is agreed.
+
+**Workflow distinction:** adding the catalog workstream to the project execution plan is separate from changing GitHub Actions/deployment workflow files. Deployment workflow changes must be designed after M1 confirms the actual topology, reviewed as a separate change, and explicitly approved. No workflow file is changed by this planning entry.
+
+#### I. Completion gates for this plan
+
+This plan is ready to be incorporated into the general project planning when:
+- the source contract and fixture strategy above are documented;
+- deploy bootstrap, Admin refresh, manual registration and provider discovery are separate, consistent workflows;
+- source field ownership, identity conflict policy, price/free boundary and failure behavior are explicit;
+- the implementation work packages and automated test matrix are recorded;
+- the boundary between implementation-time deterministic validation and the later real-world validation phase is explicit.
+
+**Current status:** the planning contract is consolidated and ready for inclusion in general planning. Repository/domain audit and fixture verification remain implementation-phase gates, not reasons to guess at schema or code now. No code, database schema, runtime behavior, or GitHub Actions/deployment workflow has been changed by this plan.
 
