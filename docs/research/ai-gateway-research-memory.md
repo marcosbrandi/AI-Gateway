@@ -1686,3 +1686,26 @@ Acceptance criteria for the future implementation plan:
 
 This is a planning refinement only. It does not authorize implementation or pre-judge whether the repository needs a new entity; the existing domain, migrations and consumers must be audited first.
 
+### Execution sequencing — catalog plan before consolidated real-world validation — 2026-10-12
+
+The user wants the catalog/source-registry plan to be scheduled for implementation **on the current `integration/free-hosting-architecture` branch before the final phase of real-world validation**. This is a sequencing decision, not a request to start implementation immediately.
+
+Required order:
+
+1. Continue the current branch's planned architecture/consolidation work and verify the repository baseline before each execution session.
+2. Complete the catalog/source-registry repository audit and design gates (existing entities, migrations, consumers, seed/bootstrap, discovery, offers, AUTO and Admin/API contracts).
+3. Implement the approved catalog plan on `integration/free-hosting-architecture`: deploy-time bootstrap using the configured baseline source (`models.dev` initially), source-specific Admin refresh/status/history, reusable ingestion/reconciliation, manual provider/model registration, per-provider model discovery, and offer/economics/eligibility integration as justified by the audit.
+4. Validate implementation without real provider credentials first: unit tests, checked-in fixtures, deterministic importer/reconciliation tests, migration/backfill dry-runs, failure/partial-snapshot tests, API/Admin tests, existing routing/fallback/streaming regression tests, build and CI. Do not claim external integration behavior is validated by these tests.
+5. Consolidate **new real-world validations into one explicitly scheduled later phase**, after the catalog implementation and automated checks are complete. That phase may include real API-key/credential checks, actual provider endpoint and discovery calls, live quota/availability behavior, production deployment/startup, and other tests that require real accounts or external services. Keep these checks deferred until that phase and report each result distinctly.
+6. If automated tests or CI fail before the real-world phase, investigate and correct root causes on the current branch, rerun focused tests and the full required validation set. Do not postpone deterministic failures to the real-world phase or use real credentials as a substitute for automated coverage.
+
+Sequencing guardrails:
+
+- Keep planning and subsequent implementation work on `integration/free-hosting-architecture` unless the user explicitly changes the target branch.
+- Do not begin the implementation solely because this sequencing decision was recorded; wait for the user's explicit instruction to start the implementation work.
+- Do not merge/rebase or change the PR base, do not alter unrelated deployment/extension behavior, and do not run real credential-dependent tests before the consolidated real-world phase without explicit authorization.
+- Before implementation, refresh the actual branch/HEAD/PR/worktree state; historical SHAs in this memory are snapshots, not current-state guarantees.
+- Preserve a checklist separating automated/local validation from deferred real-world validation, so the latter can be executed as one deliberate phase without losing test coverage.
+
+Acceptance criterion for sequencing: the catalog plan is implemented and passes fixture-based, automated and CI validation on the current branch before the project enters the consolidated real-world validation phase; all tests requiring real credentials or external production access remain explicitly deferred to that later phase.
+
