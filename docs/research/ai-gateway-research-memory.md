@@ -1651,3 +1651,38 @@ The plan is ready to move from documentation into implementation only when W0–
 ### Execution guardrails
 
 This is a future plan, not permission to begin implementation. On a future explicit request to execute, start with Phase 0 on the explicitly authorized working branch and verify current branch/PR state before changing anything. The last verified state during this refinement was `integration/free-hosting-architecture` at commit `a14cc33f44c260e6599fce67f67bc0d7390e4df0`, with PR #13 open against `foundation/architecture`; this status is a snapshot, not a promise that it remains current. Do not assume `main`, merge/rebase, alter extension source, run real credential-dependent provider checks, or change unrelated deployment behavior without explicit authorization.
+
+### Catalog sources registry and extensible ingestion — planning refinement 2026-10-12
+
+The catalog architecture must not hard-code `models.dev` as its only possible source. Future sources may provide provider inventory, model metadata, provider/model relationships, or other catalog information. Treat catalog sources as configurable domain records and source-specific ingestion adapters, subject to the repository/domain audit before selecting exact entities or schemas.
+
+Requirements:
+
+- Introduce the concept of a **Catalog Source** registry in the design. Each source record should identify the source, its kind/adapter, configuration needed to retrieve its data, enabled/disabled state, last attempt and last successful load, execution status, and source-specific provenance. Store secrets separately and reference them securely if a future source requires credentials.
+- `models.dev` is the initial configured source, not a permanent architectural singleton. The same orchestration and reconciliation pipeline must support additional catalog sources without duplicating importer/synchronizer logic.
+- Keep source-specific retrieval and parsing behind a reusable adapter/contract; normalize into an internal ingestion representation before applying domain reconciliation. Do not let source-specific schemas leak through all catalog consumers.
+- A source may contribute provider inventory, model metadata, provider-specific model implementations/IDs, or explicit identity mappings. Define supported contribution types and field ownership/precedence before enabling each source.
+- Track provenance per imported/mapped fact as needed (source identity, source record IDs, load/snapshot identifier and timestamp). Where multiple sources disagree, apply explicit field-level precedence or mark a conflict for review; do not let the last source to run blindly overwrite everything.
+- Refresh one source independently on demand from the Admin UI, and keep the deploy bootstrap policy explicit. The initial deploy should load the required baseline source(s); subsequent sources must be addable without requiring a code change to the orchestration flow, although a new adapter may require implementation.
+- Each source refresh must be idempotent, observable, protected against concurrent runs for the same source, and failure-safe. Invalid, incomplete, or unavailable source data must not trigger deletion or destructive reconciliation.
+- Preserve manual provider/model entries as a first-class input path. Source ingestion must not silently claim ownership of manually maintained fields or erase records merely because they are absent from one source.
+- Distinguish the **catalog source registry** from **provider integrations** and **provider discovery**. A catalog source supplies reference/inventory data; a provider integration is configured to execute requests; discovery observes what that integration currently exposes. These concepts may overlap in a particular implementation but are not interchangeable.
+- The Admin experience should expose catalog sources and their load status/history, plus source-specific refresh where enabled. Provider/model manual registration and the existing per-provider model-discovery action remain separate workflows.
+- Do not assume that every source is an API or that every source offers authoritative live availability or pricing. Model source capabilities and supported contribution types explicitly; never infer that a catalog entry is executable or free solely because it appears in a source.
+
+Proposed conceptual flow:
+
+`Catalog Source Registry → Source Adapter → Validated/Normalized Snapshot → Identity & Field-Ownership Reconciliation → Internal Catalog → Provider Offers / Operational Discovery / Eligibility`
+
+Acceptance criteria for the future implementation plan:
+
+1. `models.dev` is represented as a source configuration, not embedded as a special case across the domain.
+2. A second source can be introduced by adding/configuring its adapter and field/identity mapping, without redesigning the core reconciliation orchestration.
+3. Conflicting source facts are resolved by documented field ownership/precedence or surfaced for review.
+4. Manual catalog entries and provider integration configuration survive refreshes.
+5. Per-source status, last successful load, errors and change summary are visible and persisted.
+6. Source outage, malformed payload, partial snapshot and repeated refresh tests prove no unintended deletion or overwrite.
+7. Existing provider discovery, offer economics, AUTO eligibility and fallback semantics remain independent and unchanged unless separately approved.
+
+This is a planning refinement only. It does not authorize implementation or pre-judge whether the repository needs a new entity; the existing domain, migrations and consumers must be audited first.
+
