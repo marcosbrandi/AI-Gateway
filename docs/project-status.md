@@ -23,34 +23,9 @@ Admin Control Plane authentication and the Blazor WebAssembly Admin integration 
 
 ## Planned workstream — models.dev catalog ingestion
 
-**Status:** plan finalized in `docs/research/ai-gateway-research-memory.md`; implementation is scheduled for the current branch after the current architecture/consolidation work and before the consolidated real-world validation phase. This is a planning entry, not authorization to start implementation.
+**Execution phase:** after the current architecture/consolidation work and before the consolidated real-world validation phase.
 
-### Scope
-- Configure `models.dev` as the initial catalog source.
-- Load/reconcile the catalog during deployment after schema/migrations are ready, and expose a source-specific Admin refresh using the same application service.
-- Design an extensible catalog-source registry/adapter pipeline so future sources can be added without rewriting reconciliation.
-- Preserve manual provider/model registration independently of external catalog membership.
-- Keep provider-specific model discovery separate from source refresh.
-- Audit and reuse existing model/provider offer, economics, discovery and AUTO eligibility paths rather than duplicating them.
-- Preserve source provenance, field ownership, canonical identity conflict handling, status/history and last-known-good data on refresh failures.
-
-### Execution order
-1. Complete the current architecture/consolidation work.
-2. Reconfirm branch/HEAD/PR/worktree and audit current entities, migrations, seed/bootstrap, discovery, offers, Admin and routing consumers.
-3. Validate a versioned `models.dev` fixture/schema contract, including `catalog.json?type=all` and canonical identity behavior.
-4. Implement the approved catalog plan and deterministic tests on `integration/free-hosting-architecture` once explicitly authorized.
-5. Require build, automated tests and CI to be green before proceeding to live checks.
-6. Add credential-dependent provider calls, live quota/availability, production startup/deployment and other external validations to the already planned consolidated real-world validation phase.
-
-### Acceptance gates
-- Catalog refresh is idempotent, observable, safe to retry and does not delete data on partial/failed snapshots.
-- Source data cannot overwrite manual provider configuration, internal economics or AUTO policy.
-- Catalog presence does not imply execution readiness or free access.
-- A provider absent from `models.dev` can still be registered manually and discovered.
-- Existing offer-level routing, quota, health, fallback and streaming behavior remains covered by regression tests.
-- No GitHub Actions/deployment workflow file is changed until the deployment topology is audited and workflow edits are separately reviewed and explicitly approved.
-
-Detailed work packages, source contract, failure policy, test matrix and workflow gates are maintained in the research-memory plan linked above.
+Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
 
 ## Current project status
 
