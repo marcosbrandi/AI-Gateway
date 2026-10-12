@@ -345,3 +345,65 @@ Once the relevant gates are closed and the final audit recommendations are revie
 - [ ] M12 and M13 remain deferred follow-ups and do not expand the current ingestion implementation scope.
 - [ ] No implementation or unrelated repository changes are made without explicit authorization.
 
+## 13. Audit closure and recommendation register — 2026-10-12
+
+This section closes the current **read-only repository audit and planning handoff**, not the Models.dev implementation workstream. No source code, migrations, workflows, deployment configuration, or general project-status document were changed as part of this audit. M1 remains partial and M2 remains blocked; their exit criteria below are mandatory and cannot be inferred from this audit.
+
+### 13.1 Audited baseline
+
+- Repository: `marcosbrandi/AI-Gateway`
+- Branch: `integration/free-hosting-architecture`
+- Inspected HEAD: `b0c72e654aa02ac3135703aee7cd6d9d41400e7a`
+- Planning authority: this file.
+- General status pointer: `docs/project-status.md`
+- Implementation status: not authorized by this audit; no implementation changes were made.
+- Limitation: live Models.dev endpoint payloads could not be captured completely in this environment. No endpoint has been selected and no complete fixture has been validated.
+
+Revalidate the branch, HEAD, PR/base/merge state, and CI status immediately before implementation. Historical CI results do not establish that a later HEAD passed.
+
+### 13.2 Findings and proposed handoff
+
+The classifications below distinguish code/document facts from risks inferred from code. A risk is not a confirmed defect until a deterministic test or reproduction demonstrates it.
+
+| Finding | Evidence and confidence | Impact | Smallest reusable change proposed | Priority / dependency | Acceptance criteria | General-plan handoff |
+| --- | --- | --- | --- | --- | --- | --- |
+| External catalog contract and identity mapping are unresolved | M2 records that complete public payloads for all three endpoints were not captured; high confidence that the gate is open | Data integrity and catalog correctness | Capture dated, complete fixtures; validate schema and the source-specific relationship before choosing an adapter | **Blocker** for ingestion; precedes M3 | Fixtures cover real payload shape, IDs, missing/null values, duplicates, type coverage and completeness; deterministic mapping tests pass | Keep in this workstream; do not implement before M2 closes |
+| Current model identity is provider-scoped, not a proven global canonical registry | DbContext/model audit shows `DiscoveredModel` keyed by `(ProviderId, ModelId)`; resolver uses existing provider/model hints and syntax | Incorrect merges or duplicate conceptual models if source identity is guessed | Define field mapping and canonical identity policy from real source evidence; add a new structure only if required fields cannot be represented safely | **Blocker** for M3; depends on M1/M2 | No join by display name; ambiguous/unmatched records have explicit deterministic handling | Ingestion workstream |
+| Bootstrap implementations have different ID comparison behavior | `ProviderBootstrapper` uses `OrdinalIgnoreCase`; hosted bootstrap uses database equality in `AnyAsync`; code fact, consequence depends on database collation and inputs | Duplicate/colliding IDs or inconsistent registry behavior | Establish one provider-ID normalization/equality contract and use it at input, persistence and cache boundaries | P2; resolve before expanding provider-source registration | Case-variant IDs are rejected or normalized consistently; tests cover both bootstrap paths and PostgreSQL behavior | Cross-cutting provider configuration |
+| API-key bootstrap can race across replicas | Read-then-insert in `GatewayApiKeyBootstrapper` with unique hash index; race is code-evident, not reproduced | Startup failure under concurrent first bootstrap | Make the operation idempotent under the database uniqueness constraint and handle the expected conflict safely | P1 if multi-replica startup is supported; test before production scale-out | Concurrent bootstrap with same configured key leaves exactly one row and all replicas start or report a controlled outcome | Persistence/startup hardening |
+| First health-state creation can race | `PostgresProviderHealthTracker.GetAsync` queries then inserts a row keyed by provider; race not reproduced | A request can fail during concurrent first access | Use conflict-safe initialization/upsert or equivalent transaction-safe operation | P2; validate with real PostgreSQL | Concurrent first reads produce one state row without unexpected request failures | Persistence/startup hardening |
+| Offer reconciliation is serialized only inside one process | Singleton synchronization gate plus logical identity comparison; no database-enforced logical uniqueness was observed; cross-replica duplicate is a risk, not reproduced | Duplicate offers or inconsistent reconciliation under overlapping replicas | First inspect existing duplicates and nullable-key semantics; then choose DB uniqueness or another durable coordination strategy | P1 if multiple replicas can synchronize; depends on data/NULL policy | Two concurrent synchronizations on PostgreSQL preserve logical uniqueness, recover from conflicts, and retain last-known-good data on failure | Catalog/persistence hardening |
+| Provider health, quota and offer/model references need lifecycle review | Some provider references in the inspected DbContext have no explicit FK; impact depends on deletion and history-retention semantics | Orphaned records or overly destructive cascades | Document lifecycle/retention first; add only constraints that match the agreed policy | P2; not an automatic migration request | Tests define provider deletion, historical records and retention behavior | Data-integrity backlog |
+| Provider-wide quota observations may be excluded from model-specific lookup | `PostgresQuotaTracker.GetAsync` filters by model when a model ID is supplied; intended cumulative semantics are not yet proven | Incorrect eligibility if provider-wide and model-specific limits should combine | Specify quota-scope composition and encode it in a shared policy | P2; requires policy decision | Tests cover provider-wide exhausted/model available and inverse cases with expected results documented | Routing/quota hardening |
+| Forwarded-header trust boundary lacks real-path validation | API clears known proxy/network lists and consumes forwarded headers; Nginx does not explicitly overwrite X-Forwarded-Host; exploitability not proven | OAuth callback/host trust and security boundary | Trust only the intended proxy chain and explicitly set/forward the required headers | P1 security review; before external OAuth production validation | Integration test through actual Nginx→API path proves spoofed client headers cannot control trusted host/protocol/prefix | Security/deployment phase |
+| First-admin creation can race | Existence check followed by insert; current unique identity key only prevents duplicate same external identity; concurrency not reproduced | More than one initial administrator may be admitted in a race | Make first-admin bootstrap an atomic database-enforced decision | P1 security review | Concurrent first-admin attempts with different identities result in at most one initial admin | Admin-auth hardening |
+| External identity contract does not centrally express verified-email semantics | GitHub-specific flow selects verified emails in its fallback, while common normalizer does not enforce a verified-email contract; provider semantics differ | Account-linking or bootstrap policy ambiguity | Define a normalized, provider-aware trusted identity contract instead of assuming identical claims | P2; before adding further identity providers | Tests cover verified/unverified/missing email and provider-specific subject normalization | Authentication architecture |
+| Production encryption-key documentation conflicts | `docs/architecture.md` describes a production configuration key path while `docs/security.md` and code require `AI_GATEWAY_CREDENTIAL_MASTER_KEY` | Incorrect deployment configuration | Align architecture documentation to the enforced configuration contract | P2, low effort | Docs and configuration tests describe the same accepted production setting | Documentation maintenance |
+| Missing database connection configuration fails indirectly | `AddPersistence` returns without registering the factory, while hosted consumers are still registered; code path is evident | Confusing startup failure and diagnosis | Validate required persistence configuration before registering dependent services | P2; independent of M2 | Missing configuration fails early with a clear, deterministic message | Startup/configuration hardening |
+| Gateway API-key documentation may overstate current management endpoints | `docs/security.md` lists create/rename/rotate/revoke; inspected management routes did not show a corresponding API-key management surface; broader route coverage should be checked before asserting absence | Documentation/API contract mismatch | Verify full route and UI surface, then document only supported operations or create a separately scoped task | P2; confirmation required | Every documented operation maps to a tested supported path, or is explicitly marked planned | Admin/API backlog |
+
+### 13.3 Decisions and non-negotiable boundaries
+
+1. Do not select `api.json`, `models.json`, or `catalog.json` until M2 has complete, versioned fixtures and a tested source relationship.
+2. Do not join source records by display name. Define deterministic handling for missing, ambiguous and unmatched identities.
+3. Do not reuse provider discovery or offer synchronization as a substitute for external reference-catalog ingestion.
+4. External catalog membership must not configure endpoints, authentication, credentials, provider enablement, discovery settings, pricing/economics, offers, routing policy or AUTO eligibility.
+5. Missing price is unknown, never proof of free access.
+6. Failed or partial source refresh must preserve the last-known-good persisted catalog.
+7. Manual provider/model registration remains independent of external catalog membership.
+8. The future Admin catalog query (M12) reads persisted PostgreSQL state only and must not trigger refresh or discovery. Source management (M13) remains a separate future task.
+9. In-memory database tests and CI do not replace PostgreSQL concurrency/integrity tests or deferred real-world validation.
+10. Do not add schema constraints or migrations until existing data, nullable identity fields, duplicate records and lifecycle/retention rules have been reviewed.
+
+### 13.4 Remaining exit gates
+
+- [ ] **M1:** Close the current consumer/data-flow audit with the exact source-field-to-existing-entity mapping, including Admin/API reads, routing/classification consumers, provider seed behavior, startup/migration order, constraints, and all reads/writes of canonical identity.
+- [ ] **M2:** Capture complete real payloads for all three public endpoints, record retrieval date and URL, version fixtures, validate the schema and choose an endpoint/join strategy with tests.
+- [ ] **M3:** Approve identity, precedence, provenance, conflict and unmatched-record rules based on M1/M2 evidence.
+- [ ] **Cross-cutting:** For each proposed issue, record confirmed defect, inferred risk, test gap, accepted limitation or deferred enhancement; do not promote unverified risks to mandatory changes without evidence.
+- [ ] **Handoff:** Review the recommendations and add only accepted, evidence-backed tasks to the general AI-Gateway plan. Keep detailed ingestion tasks in this plan and retain one pointer from `docs/project-status.md`.
+- [ ] **Implementation authorization:** Obtain explicit approval before changing code, schema/migrations, workflows, deployment configuration or unrelated documents.
+
+### 13.5 Audit outcome
+
+The read-only audit and recommendation register are complete to the extent supported by the inspected repository snapshot. The Models.dev workstream itself is **not implementation-ready**: M1 is partial, M2 is blocked, and M3 depends on those gates. This is a deliberate stop condition, not a claim that the ingestion project is complete. The next actionable work is to close M1 and obtain the real source fixtures for M2; no importer implementation should begin before those conditions are met and implementation is explicitly authorized.
