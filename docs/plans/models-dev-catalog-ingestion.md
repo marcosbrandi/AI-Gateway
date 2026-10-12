@@ -16,11 +16,12 @@ This is a catalog-ingestion workstream, not a replacement for provider-specific 
 
 ### In scope
 
-- Configure `models.dev` as the initial catalog source.
-- Evaluate `https://models.dev/catalog.json?type=all` as the initial input because it combines provider-specific implementation data with provider-agnostic model metadata.
-- Verify the actual payload using a checked-in, versioned fixture and a deterministic schema/contract test before relying on field names or relationships.
-- Load/reconcile the catalog during deployment after schema/migrations are ready.
-- Provide Admin source status/history and an on-demand refresh action using the same ingestion service.
+- Configure `models.dev` as the initial external catalog source.
+- Inspect the real responses from `api.json?type=all`, `models.json?type=all`, and `catalog.json?type=all` before choosing the import contract. Do not decide based on endpoint names or illustrative JSON alone.
+- Prefer a single combined response only if its real structure contains the provider-specific records and model-only metadata required by AI-Gateway, with relationships that can be interpreted safely. Otherwise use the separate responses and define/test an explicit join.
+- Check in a representative, versioned fixture for the chosen source contract and deterministic tests before implementation relies on its shape.
+- Load/reconcile the catalog during deployment after the database schema and migrations are ready.
+- Provide Admin source status/history and an on-demand refresh action using the same application-level ingestion/reconciliation service.
 - Design an extensible source registry/adapter contract so future catalog sources can be added without hard-coding `models.dev` throughout the domain.
 - Preserve manual provider/model registration independently of external catalog membership.
 - Keep source ingestion separate from provider-specific model discovery.
@@ -40,19 +41,68 @@ This is a catalog-ingestion workstream, not a replacement for provider-specific 
 
 ## 3. Source contract and data ownership
 
-The official `models.dev` repository documents these endpoints:
+### 3.1 What the source endpoints mean
 
-- `/api.json`: provider records and provider-specific model implementations.
-- `/models.json`: provider-agnostic model metadata.
-- `/catalog.json`: combined provider and model metadata.
-- `?type=all`: requests the complete model-type catalog.
-- Generated API/catalog records may include `canonical_model_id` when a provider model refers to canonical lab/model metadata through `base_model`.
+The official `models.dev` README describes three related JSON views:
 
-Reference: [official models.dev repository and API/schema documentation](https://github.com/anomalyco/models.dev).
+| Endpoint | Meaning | What it contributes to our decision |
+|---|---|---|
+| `/api.json?type=all` | Provider-oriented catalog: provider records with their provider-specific model implementations | Candidate source for provider IDs and the model identifiers/configuration that a particular provider lists |
+| `/models.json?type=all` | Provider-agnostic model metadata | Candidate source for facts about an underlying model independent of where it is served |
+| `/catalog.json?type=all` | Combined view intended to expose provider data and model-only metadata together | Candidate single download, if the actual response contains all required records and a reliable relationship between them |
 
-These documentation statements are design inputs, not a substitute for fixture verification. Before implementation, capture a representative versioned fixture and validate its shape, size, required/optional fields, type coverage, relationship joins, canonical identity fields, and handling of unknown/null/missing fields. If the combined catalog is unsuitable, evaluate `api.json?type=all` plus `models.json?type=all` with an explicit, tested join.
+Official reference: [models.dev README/API documentation](https://github.com/anomalyco/models.dev).
 
-### Ownership boundaries
+These are **remote JSON documents**, not PostgreSQL tables and not proposed AI-Gateway database schemas. The PostgreSQL database remains the persistent store for the reconciled data used by the application.
+
+### 3.2 Illustrative concepts—not literal endpoint schemas
+
+Conceptually, the source distinguishes:
+
+- **Model-only metadata:** “What is this underlying model?” Examples of attributes can include display name, capabilities, modalities, and context limits.
+- **Provider-specific model entry:** “How does this provider expose that model?” It can have a provider-specific ID and provider-specific limits or metadata.
+
+A provider may serve a model created by another lab, and a model name alone is not a safe key for matching entries across providers.
+
+The examples above explain the concepts only. They are **not** an approved JSON schema, not a promise about top-level property names, and not a database design. The importer must be written against the real, versioned payload fixture, not these descriptions.
+
+### 3.3 Endpoint selection is an explicit M2 decision
+
+M2 must fetch/inspect all three actual responses and record:
+
+1. The top-level JSON shape and the path to provider records, model records, and their nested model entries.
+2. The stable IDs for providers and provider-specific models.
+3. Which fields describe the underlying model versus a provider's implementation.
+4. Whether and how a provider-specific entry can be linked to a model-only record.
+5. Whether the combined endpoint contains both sides and preserves the relationship needed for a safe join.
+6. Payload size, type coverage, required/optional/null fields, duplicate IDs, and behavior when fields are absent or unknown.
+7. Whether the source changes shape or meaning between the endpoints.
+
+**Selection rule:** choose `catalog.json?type=all` only if the fixture and tests prove it contains everything required and an unambiguous mapping for the intended import. Otherwise choose `api.json?type=all` plus `models.json?type=all` and implement an explicit, deterministic join. If neither path gives a safe mapping for some records, retain those as unresolved source records or report them; do not guess based on display names.
+
+### 3.4 Canonical identity must be verified, not assumed
+
+The repository documentation describes `base_model` as an authoring-time relationship in source TOML, but public discussions and generated API behavior indicate that this field may not be present in the generated JSON. The plan therefore does **not** assume that `base_model` or `canonical_model_id` is universally available or sufficient for matching.
+
+M2 must inspect actual current payloads and tests for any canonical-link field, establish its coverage and semantics, and document a fallback strategy. Missing canonical mapping must not cause a provider-specific ID to be silently treated as a globally canonical model. Never match records solely by display name.
+
+### 3.5 PostgreSQL mapping and data ownership
+
+After M0/M1 revalidate the current codebase, produce an explicit mapping table from each selected source field to an existing AI-Gateway entity/property or to a documented unresolved/ignored field. Do not design this mapping against a presumed schema.
+
+| Source concept | AI-Gateway handling |
+|---|---|
+| Source provider ID/name and provenance | Reconcile with existing provider/catalog concepts only after M1 confirms their current meaning; source presence does not auto-configure or enable a provider |
+| Provider-specific model ID | Preserve as a provider-scoped source identifier; do not assume it equals canonical model identity |
+| Model-only metadata | Map to canonical model metadata only when the join/identity is supported by evidence |
+| Provider-specific capabilities/limits | Treat as provider-specific values and define precedence against model-only defaults; do not silently overwrite manually managed values |
+| Prices/costs in source data | Exclude from AI-Gateway economic policy; never infer free eligibility from this import |
+| Endpoint/auth/env/configuration fields | Do not import as operational configuration |
+| Unmapped, conflicting, or ambiguous records | Report and retain provenance; do not guess, silently merge, or delete existing records |
+
+The audit must identify the actual PostgreSQL entities, tables, migrations, constraints, seeds, synchronizers, and consumers before the final mapping is approved. Do not create a second offer table or duplicate synchronizer merely to fit the source.
+
+### 3.6 Source ownership boundaries
 
 | Data / decision | Authority |
 |---|---|
@@ -64,7 +114,6 @@ These documentation statements are design inputs, not a substitute for fixture v
 | Protocol compatibility, health, quota and runtime eligibility | AI-Gateway execution/eligibility pipeline |
 | AUTO policy and routing/fallback rules | AI-Gateway |
 
-Do not create a second offer table or duplicate synchronizer merely to support this source. The domain audit must show where current responsibilities belong before schema changes are proposed.
 
 ## 4. Required workflows
 
@@ -93,7 +142,7 @@ Do not create a second offer table or duplicate synchronizer merely to support t
 |---|---|---|
 | M0 | Mandatory just-in-time baseline revalidation | Immediately before implementation, re-read the latest general project plan/status and relevant architecture/consolidation decisions; verify active branch, HEAD, PR/base branch and merge status, worktree/diff, latest CI, and all relevant source files/migrations. Produce a dated baseline note and update this plan where assumptions or dependencies changed. No implementation starts if this gate is incomplete. |
 | M1 | Current domain/data-flow audit | Against the freshly revalidated HEAD (not a historical snapshot), trace current Provider, DiscoveredModel, ProviderOffer, migrations, keys/joins, seed/bootstrap, discovery, economics, AUTO, Admin and routing consumers; document responsibilities before adding entities |
-| M2 | Source fixture and schema contract | Versioned fixture and deterministic contract test for `catalog.json?type=all`, type coverage, canonical identity, required/optional fields and joins; record fallback decision if needed |
+| M2 | Source fixture and schema contract | Inspect and compare all three real endpoint responses; check in versioned fixture(s) for the chosen contract; document top-level shapes, provider/model ID semantics, field ownership, canonical-link coverage, type coverage, null/unknown/missing fields, duplicate IDs and payload limits. Prove whether combined `catalog.json` is sufficient; otherwise specify and test the explicit `api.json` + `models.json` join. |
 | M3 | Domain and field-ownership decision | Document source registry/mapping, canonical identity, conflict handling, provenance and field precedence based on M1/M2 |
 | M4 | Bootstrap/refresh orchestration | One reusable application service; define deployment stage, Admin action, concurrency, transaction, first-bootstrap failure and last-known-good behavior |
 | M5 | Reconciliation and migration | Dry-run existing-data mapping; preserve provider-scoped IDs, offers and economics; report collisions/unmapped rows; document recovery/rollback |
@@ -109,8 +158,9 @@ Do not create a second offer table or duplicate synchronizer merely to support t
 At minimum, test:
 
 - First import; repeated no-op import; added, changed and unchanged records; provider/model mappings.
+- Chosen source contract using real, versioned fixtures; compare `api.json`, `models.json`, and `catalog.json` shapes and prove the endpoint selection/join decision.
 - Full `type=all` fixture handling, nullable and unknown fields, missing required fields, malformed/truncated responses and unexpected schema changes.
-- Missing/conflicting/ambiguous canonical identity and duplicate source records describing the same entity.
+- Missing/conflicting/ambiguous canonical identity, missing link fields, and duplicate source records describing the same entity.
 - Source refresh cannot overwrite manual provider configuration or manually maintained catalog records.
 - A provider absent from `models.dev` can still be manually registered and provider-discovered.
 - Source prices do not overwrite internal economics; unknown is not free; catalog presence does not imply AUTO eligibility.
@@ -126,7 +176,7 @@ Real provider credentials and live upstream behavior are not covered by this mat
 
 The workstream is complete only when all of the following are evidenced:
 
-- [ ] M0–M2 artifacts reviewed, including actual source fixture/schema contract and domain audit.
+- [ ] M0–M2 artifacts reviewed, including current domain audit, actual versioned endpoint fixture(s), explicit endpoint-selection decision, proven model/provider join and canonical-identity policy.
 - [ ] Source field ownership, canonical identity/conflict policy, economics boundary, manual-registration independence and failure behavior are explicit.
 - [ ] Deployment bootstrap and Admin refresh use the same ingestion/reconciliation service and run only after schema/migrations are ready.
 - [ ] Provider-specific discovery remains a separate workflow.
