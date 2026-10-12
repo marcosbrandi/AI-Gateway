@@ -286,3 +286,62 @@ M2 exit criteria still required:
 - [ ] Review the revised plan against these findings and mark acceptance gates only when evidence is linked.
 
 **Current validation result:** the workstream plan is well-defined as a set of requirements and decision gates, but it is not yet technically validated. In particular, endpoint selection and canonical identity mapping remain open. Do not begin implementation until the gates above are closed and implementation is explicitly authorized.
+
+## 12. Final handover to the general AI-Gateway plan
+
+This section defines the final handover from this standalone workstream to `docs/project-status.md` and the general AI-Gateway plan. It is a handover contract, not authorization to implement changes or to edit other repository files.
+
+### Handover timing and authority
+
+- Keep this file as the authoritative source for models.dev ingestion scope, technical decisions, work packages, and detailed acceptance criteria. The general plan should link here rather than duplicate these details.
+- Do not finalize the handover while M1 (current domain/data-flow audit) or M2 (real source payloads and endpoint contract) remains open. The validation log currently records M1 as partial and M2 as blocked; those statuses must be updated only when supported by evidence.
+- At the end of the audit and again at the implementation handoff, capture the exact repository, branch, HEAD, PR/base/merge state, relevant CI runs, inspected paths, and outstanding validation limitations. Revalidate against the then-current HEAD rather than treating earlier snapshots as current.
+- Separate confirmed defects from architectural risks, unverified hypotheses, and optional improvements. Link each confirmed finding to code, tests, schema/migration evidence, or a reproducible validation result.
+- The handover itself does not authorize runtime code, database schema, workflow, deployment, or other document changes. Such changes require their own explicit approval.
+
+### Required handover package
+
+Before incorporating recommendations into the general plan, provide a concise table with these fields:
+
+| Field | Required content |
+| --- | --- |
+| Finding | A concise statement of the issue or improvement |
+| Evidence and confidence | Exact paths/tests/CI or reproduction; label facts, inferences, and unresolved questions |
+| Impact | Runtime, data integrity, security, operations, maintainability, or user impact |
+| Recommendation | The smallest reusable change that addresses the root cause |
+| Priority and dependencies | Criticality, prerequisite decisions, and whether it blocks ingestion or can follow later |
+| Acceptance criteria | Deterministic test or observable evidence that proves the change |
+| General-plan handoff | Proposed phase/task and whether it belongs to the ingestion workstream or cross-cutting architecture backlog |
+
+### Cross-cutting topics to resolve before recommending plan changes
+
+The current read-only audit has raised the following topics for confirmation; they are not all established defects and must not be promoted into mandatory implementation tasks without evidence:
+
+1. **Cross-replica coordination and idempotency:** the current catalog synchronization gate is an in-process semaphore. Confirm which operations can overlap across API replicas and identify the minimal reliable coordination and retry strategy.
+2. **Logical uniqueness of provider offers:** assess whether the business identity `(ProviderId, ModelId, PeerId, NetworkId)` needs database-enforced uniqueness or another reconciliation safeguard. Account for nullable fields and existing duplicates before recommending a migration.
+3. **Referential integrity:** review provider references from models, offers, health, and quota observations; recommend foreign keys only where lifecycle semantics and historical retention are understood.
+4. **Startup, migration, and bootstrap ordering:** verify behavior with multiple replicas, missing configuration, failed migrations, and partial startup. Do not infer production safety from unit tests or CI alone.
+5. **Provider registry cache consistency:** confirm how administrative provider changes would refresh the singleton registry, including behavior when persistence succeeds but cache refresh fails.
+6. **Regression and failure testing:** evaluate deterministic coverage for concurrent/repeated refresh, cancellation, transaction rollback, partial-source failure, last-known-good preservation, recovery, and routing/offer parity.
+
+For each topic, record whether it is a confirmed issue, an accepted limitation, a test gap, or a deferred enhancement. Prefer a generalized solution that benefits the wider AI-Gateway architecture over a models.dev-specific workaround.
+
+### Items to consider for the general plan after validation
+
+Once the relevant gates are closed and the final audit recommendations are reviewed:
+
+- Keep a single pointer to this standalone plan in the models.dev execution phase; do not copy its detailed work packages into `docs/project-status.md`.
+- Retain M12 as a separate deferred Admin UI task for read-only queries over persisted PostgreSQL data. It must not call external sources or trigger refresh/discovery.
+- Retain M13 as a separate deferred Admin UI task for catalog-source registration and maintenance, using the generalized source-adapter and validation contract. Registering a source must not create or enable an operational provider or change credentials, economics, routing, or AUTO policy.
+- Add only the cross-cutting improvements supported by the final evidence to the appropriate general-plan phase/backlog, with dependencies and acceptance criteria. Do not pull deferred live-provider, credential, deployment, OAuth, or production-browser validation into deterministic ingestion work.
+- Update the general plan only after the handover table has been reviewed. Record accepted, deferred, and rejected recommendations explicitly so the same audit does not need to be repeated without cause.
+
+### Handover completion criteria
+
+- [ ] M1 is closed against a recorded current HEAD, with consumers, startup ordering, persistence constraints, and test coverage reviewed.
+- [ ] M2 is closed with dated/versioned real endpoint fixtures, a tested endpoint-selection decision, and a proven provider/model mapping or an explicit unresolved-record policy.
+- [ ] Each proposed improvement is classified as confirmed, inferred, or unverified and has evidence and acceptance criteria.
+- [ ] Dependencies and priorities are agreed; the general plan contains only concise handoff tasks and a link to this detailed plan.
+- [ ] M12 and M13 remain deferred follow-ups and do not expand the current ingestion implementation scope.
+- [ ] No implementation or unrelated repository changes are made without explicit authorization.
+
