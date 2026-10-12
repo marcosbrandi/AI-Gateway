@@ -1429,3 +1429,103 @@ RunAnywhere Wally: https://www.runanywhere.ai/
 Xiaomi MiMo-V2.6-Pro: https://mimo.mi.com/models/en-US/mimo-v2.6-pro
 Xiaomi MiMo V2.6 release: https://mimo.mi.com/docs/en-US/news/latest/v2-6
 RunAnywhere MiMo-V2.6-Pro announcement: https://www.linkedin.com/posts/runanywhere_mimo-v26-pro-is-live-on-wally-the-day-after-activity-7508331869499879424-DiNj
+
+## 45. Deferred Architecture Plan — Canonical Model Catalog and Provider Offers — 2026-10-12
+
+### Status and intent
+
+**Status: planned for a future implementation phase; no code changes authorized or performed as part of this planning entry.**
+
+The user decided that the AI-Gateway should own a canonical internal model catalog and explicitly map which providers offer each model. The `models.dev` project is to be used only as the source for an initial bootstrap load of known providers and model/provider relationships. It is not the runtime source of truth and must not be required for normal operation or recurring catalog synchronization.
+
+Dynamic discovery from configured providers remains the operational mechanism for determining which model IDs are actually exposed by each provider. Cost/economic classification is maintained inside AI-Gateway and must not be imported from `models.dev`.
+
+### Target domain concepts
+
+- **Model**: canonical internal identity for a model, independent of the providers serving it. May hold stable descriptive metadata and known capabilities, with source/provenance where useful.
+- **Provider**: a service/endpoint integration, including protocol/adapter and credential/configuration requirements.
+- **ModelProviderOffer** (working name): the relationship between a canonical Model and a Provider. It must preserve the provider-specific external model ID and any offer-specific discovery/capability/limit state. This is the concrete route candidate, not the canonical model itself.
+- **Internal economics/policy**: AI-Gateway-owned mapping associated with the relevant offer/provider/model scope. Pricing, free classification, quota, eligibility, health and routing policy must not be inferred merely from a model's presence in `models.dev`.
+
+Before adding or renaming entities, inspect the current domain and persistence model. Reuse or evolve existing concepts (including discovered-model/catalog structures) where appropriate; do not create duplicate concepts solely to match these proposed names.
+
+### Source-of-truth boundaries
+
+1. `models.dev` is a **one-time/bootstrap seed source** for known provider/model inventory and initial relationships.
+2. The internal catalog is the application-owned catalog used by Admin, discovery reconciliation and routing.
+3. Provider discovery remains authoritative for the model IDs currently exposed by a configured provider.
+4. Discovery absence is not immediate proof of permanent removal. Preserve prior records and distinguish never-verified, currently-discovered, missing-from-latest-discovery, disabled, and retired states as supported by the existing model.
+5. `models.dev` prices and economic fields are explicitly out of scope for import.
+6. Runtime provider health, credentials, observed quota, cooldowns and eligibility remain operational state, independent of bootstrap metadata.
+7. Never treat a seeded provider/model relationship as proof that the provider is configured, credentials are present, the offer is accessible to the account, or the offer is eligible for AUTO routing.
+
+### Deferred implementation plan
+
+**Phase 0 — Baseline audit**
+- Inspect the current branch, solution, domain entities, EF Core mappings/migrations, provider seed files (currently documented as `tools/seed/providers.json`), dynamic model discovery/reconciliation path, Model Availability Catalog, Admin UI and routing eligibility.
+- Confirm the existing provider inventory and existing model-related concepts before deciding whether a new canonical Model entity is required.
+- Record the actual baseline and any existing implementation gaps. Do not assume documentation names exactly match current code.
+
+**Phase 1 — Domain contract**
+- Define the canonical model identity separately from provider-specific external IDs.
+- Define the provider-offer relationship and its uniqueness constraints.
+- Define explicit matching precedence: stable explicit canonical ID where trustworthy; existing curated alias/crosswalk where available; otherwise leave the relationship unresolved for review. Never merge models solely by similar display names.
+- Decide which descriptive fields belong to Model versus the provider-specific offer, including capability/limit overrides.
+- Define lifecycle and provenance fields only where needed by existing architecture; avoid unnecessary schema duplication.
+
+**Phase 2 — Bootstrap importer**
+- Inspect the live `models.dev` schemas/endpoints and select the minimal data required for bootstrap.
+- Import provider identity and known model/provider relationships only; exclude all costs/prices and do not import secrets.
+- Make the import deterministic and idempotent.
+- Validate the full source snapshot before applying it. A timeout, malformed/partial response, schema mismatch or source outage must not be interpreted as a removal.
+- Produce a reviewable import summary (created, matched, updated metadata, unresolved mapping, rejected records) and retain source/version/time provenance where useful.
+- Seeded records remain unverified until reconciled with actual provider discovery.
+
+**Phase 3 — Discovery reconciliation**
+- Integrate the canonical catalog with existing dynamic provider discovery rather than creating a parallel discovery system.
+- Map provider-returned external model IDs to offers using provider-scoped exact IDs first, then explicit mappings.
+- Create/associate newly discovered models when identity can be established; mark ambiguous matches for review rather than guessing.
+- Preserve provider-specific IDs even when multiple providers offer the same canonical model.
+- Ensure discovery results can update observed availability/capabilities without overwriting internal economics or unrelated operational state.
+- Missing models in one discovery run must not be deleted immediately; use the existing lifecycle policy or define a deliberate repeated-miss/retirement policy.
+
+**Phase 4 — Internal economics**
+- Keep the cost/economic mapping inside AI-Gateway and separate from the `models.dev` importer.
+- Associate economics at the correct scope (offer/provider/model or an explicit inherited policy), with clear precedence and an explicit unknown state.
+- Do not equate missing/zero numeric price with free access. Distinguish recurring-free, promotional/starter credit, paid, plan-included and unknown where relevant to current project requirements.
+- Keep observed account quota and health separate from declared price/economic classification.
+
+**Phase 5 — Catalog consumers**
+- Update the Model Availability Catalog/Admin views to show canonical models and the providers/offers that serve them without duplicating a model per provider.
+- Ensure routing eligibility and AUTO continue to evaluate the concrete provider offer, including provider credentials, discovered availability, capabilities, internal cost policy, quota and health.
+- Do not change the existing OpenCode VS Code extension or unrelated deployment architecture as part of this work.
+
+**Phase 6 — Tests and acceptance**
+- Unit tests for canonical identity, offer uniqueness, explicit cross-provider mapping, unresolved/ambiguous matches, and provider-specific IDs.
+- Import tests for idempotency, partial/malformed source snapshots, duplicate records, schema changes, and no accidental removal on source failure.
+- Discovery reconciliation tests for new offers, existing offers, changed capabilities, model missing from one run, and reappearance/reactivation.
+- Economic tests proving that prices are not imported from `models.dev`, unknown cost is not treated as free, and internal rules survive imports/discovery.
+- Integration tests covering catalog → offer eligibility → AUTO candidate selection.
+- Verify no regression in existing health/retirement behavior, fallback behavior, or streaming constraints.
+- Keep external credential-dependent/live-provider validation in the explicitly deferred validation phase; do not fabricate successful live checks.
+
+### Success criteria
+
+- One canonical internal Model can be related to multiple Providers through distinct offers.
+- Provider-specific model IDs are preserved and never conflated with canonical identity.
+- Bootstrap is repeatable, safe on failure, auditable and independent from recurring runtime operation.
+- Dynamic discovery remains authoritative for current provider exposure.
+- Costs/economic policy remain internal and are not overwritten by seed imports or discovery.
+- A seeded record alone cannot become an AUTO-eligible route.
+- Existing tests and CI remain green, and no unrelated branch, extension, deployment or provider credentials are changed.
+
+### Retry and failure policy
+
+- On source/network failure or invalid snapshot: abort the bootstrap transaction, report the failure, preserve existing catalog state and retry later.
+- On ambiguous model identity: retain the provider-scoped discovered ID and unresolved mapping; do not merge by name.
+- On provider discovery failure: preserve the last known catalog data and update operational discovery/health status according to existing policies; do not delete offers.
+- On partial test/CI failure: inspect the full failure context, correct the underlying cause, rerun the focused tests, then rerun the required validation set. Do not bypass failing checks or report unexecuted validation as passed.
+
+### Execution guardrails
+
+This plan is a future task, not permission to start implementation now. When the user asks to execute it, begin with Phase 0 on the explicitly authorized working branch (latest known working branch: `integration/free-hosting-architecture`; verify branch/PR state before changes). Do not assume `main`, merge/rebase, alter extension source, run real credential-dependent provider checks, or modify unrelated deployment behavior without explicit authorization.
