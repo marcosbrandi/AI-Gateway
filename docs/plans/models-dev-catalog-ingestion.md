@@ -4,6 +4,7 @@
 **Owner branch for current planning changes:** `integration/free-hosting-architecture`
 **Planning date:** 2026-10-12
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
+**Baseline rule:** all repository/codebase observations in this plan are provisional until revalidated immediately before implementation. The general architecture/consolidation work is actively changing the project, so do not treat the planning date, current branch snapshot, existing entity names, migrations, CI evidence, or assumptions in this document as the implementation baseline.
 
 ## 1. Purpose and intended outcome
 
@@ -90,8 +91,8 @@ Do not create a second offer table or duplicate synchronizer merely to support t
 
 | ID | Work package | Required output / exit criterion |
 |---|---|---|
-| M0 | Baseline recheck | Confirm active branch, HEAD, PR, worktree and CI; no stale assumptions |
-| M1 | Domain/data-flow audit | Trace current Provider, DiscoveredModel, ProviderOffer, migrations, keys/joins, seed/bootstrap, discovery, economics, AUTO, Admin and routing consumers; document responsibilities before adding entities |
+| M0 | Mandatory just-in-time baseline revalidation | Immediately before implementation, re-read the latest general project plan/status and relevant architecture/consolidation decisions; verify active branch, HEAD, PR/base branch and merge status, worktree/diff, latest CI, and all relevant source files/migrations. Produce a dated baseline note and update this plan where assumptions or dependencies changed. No implementation starts if this gate is incomplete. |
+| M1 | Current domain/data-flow audit | Against the freshly revalidated HEAD (not a historical snapshot), trace current Provider, DiscoveredModel, ProviderOffer, migrations, keys/joins, seed/bootstrap, discovery, economics, AUTO, Admin and routing consumers; document responsibilities before adding entities |
 | M2 | Source fixture and schema contract | Versioned fixture and deterministic contract test for `catalog.json?type=all`, type coverage, canonical identity, required/optional fields and joins; record fallback decision if needed |
 | M3 | Domain and field-ownership decision | Document source registry/mapping, canonical identity, conflict handling, provenance and field precedence based on M1/M2 |
 | M4 | Bootstrap/refresh orchestration | One reusable application service; define deployment stage, Admin action, concurrency, transaction, first-bootstrap failure and last-known-good behavior |
@@ -137,15 +138,17 @@ The workstream is complete only when all of the following are evidenced:
 
 ## 9. Execution order and change control
 
-1. Finish the currently active architecture/consolidation review.
-2. Reconfirm branch/HEAD/PR/worktree/CI before beginning M0.
-3. Execute M0–M9 in dependency order. Do not guess schema or add entities before M1/M2 evidence.
-4. Make implementation changes only after the workstream is scheduled and explicitly authorized.
-5. Keep deterministic validation green before M11.
-6. Perform M11 with the project's other deferred real-world validations, then return to the normal backlog.
+1. Finish the currently active architecture/consolidation work to the agreed gate.
+2. **Immediately before implementation**, rerun M0 against the latest general plan and actual repository state. The codebase may have changed since this plan was authored; earlier audits and snapshots are not sufficient.
+3. Record the baseline: date/time, branch and HEAD, PR/base/merge state, worktree status, latest relevant CI, latest project-status/planning sections, and paths/commits inspected. Summarize changes since the prior planning snapshot that affect models, providers, offers, migrations, bootstrap, discovery, Admin, routing, deployment topology, or tests.
+4. Revalidate or redo M1/M2 against that exact HEAD. If architecture decisions, entities, migrations, consumers, or deployment topology changed, update this standalone plan and its acceptance criteria before implementation; do not force the code to match stale assumptions.
+5. Execute M0–M9 in dependency order. Do not guess schema or add entities before current M1/M2 evidence.
+6. Make implementation changes only after the workstream is scheduled and explicitly authorized.
+7. Keep deterministic validation green before M11.
+8. Perform M11 with the project's other deferred real-world validations, then return to the normal backlog.
 
 Deployment workflow edits are separate from this plan and require a topology audit, a separately reviewed change, and explicit approval. This plan does not authorize runtime, schema, or workflow changes by itself.
 
 ## 10. Current readiness statement
 
-The plan itself is now maintained as a standalone artifact. Its planning contract and work packages are defined, but this must not be reported as full technical validation: the actual versioned source fixture/contract test and repository/domain audit are explicit pre-implementation gates. The current architecture CI passing is evidence for the architecture branch's deterministic checks, not evidence that catalog ingestion has been implemented or exercised.
+The plan itself is maintained as a standalone artifact and defines the intended behavior, work packages, tests, and acceptance gates. It is **not a frozen specification of the current codebase**. The general project plan and architecture branch may change before this workstream starts. M0 is therefore a mandatory just-in-time gate: the implementer must inspect the latest general-plan state and actual code at the exact implementation baseline, record the evidence, and update this plan if necessary. The actual versioned source fixture/contract test and current repository/domain audit also remain pre-implementation gates. Passing architecture CI is evidence only for the checks in that CI run; it is not evidence that catalog ingestion has been implemented or exercised.
