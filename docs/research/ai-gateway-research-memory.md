@@ -1507,17 +1507,28 @@ The same canonical model can have several provider-scoped model IDs and offers. 
 
 #### Phase 2 — `models.dev` bootstrap contract
 
-- Inspect the live `api.json`, `models.json` and/or `catalog.json` payloads and schemas. Choose the smallest source representation that reliably supplies provider IDs, model IDs and provider/model relationships; avoid importing duplicate representations unnecessarily.
-- Record source ID aliases/crosswalks for cases where external provider IDs differ from AI-Gateway's curated provider IDs.
-- Use the source to build the initial inventory of known models and providers offering them. Do not treat every source provider as a configured integration.
-- Explicitly exclude price/cost/economic fields from import and tests.
-- Validate the full snapshot/schema before applying changes; importer should be deterministic, idempotent, cancellable, and produce a reviewable summary.
-- Preserve provenance (source, source identifier, import timestamp/version or snapshot hash) as needed for traceability.
-- If `models.dev` lacks a reliable canonical identity for two records, do not infer identity from similar names. Preserve separate entries or mark mapping unresolved.
-- Ensure a malformed response, timeout, unexpected schema, partial download or source outage aborts the import without removing/overwriting existing data.
+**Source-contract findings from the public `models.dev` documentation reviewed on 2026-10-12:**
+
+- `/api.json` contains provider records with provider-specific model implementations; `/models.json` contains provider-agnostic model metadata; `/catalog.json` combines provider and model-only metadata.
+- The source documents `canonical_model_id` on provider models that inherit from a `base_model`. This is useful explicit mapping evidence and preferable to guessing from display names, but still needs provenance and conflict handling.
+- Specialized model types may be omitted by default; the API documents `?type=all` for a complete catalog. The bootstrap contract must consciously decide whether to include all types or a documented subset, rather than silently accepting the default-filtered response.
+- Provider-specific payloads can include pricing/cost, endpoint/API, authentication environment-variable names, limits, and capability overrides. These fields must not be blindly mapped into AI-Gateway's provider configuration or economics.
+- References: https://github.com/anomalyco/models.dev (API documentation and source schema); https://models.dev/catalog.json; https://models.dev/api.json?type=all; https://models.dev/models.json?type=all.
+
+Implementation contract:
+
+- Prefer evaluating `catalog.json?type=all` as the bootstrap input because it combines provider-specific implementations with provider-agnostic metadata; confirm payload size, schema shape and the exact relationship fields against a checked-in fixture before committing to it. If the combined payload proves redundant or too costly to maintain, use `api.json?type=all` plus `models.json?type=all` with an explicit join contract instead.
+- Use an **allowlist of fields** to import. Never import source cost/pricing fields, API endpoints, auth environment variable names, enablement, credentials, discovery settings or AUTO policy. A denylist alone is too fragile when the upstream schema evolves.
+- Import provider/model inventory and source relationships, preserving source provider IDs and exact source model IDs. Maintain an explicit crosswalk from source provider IDs to AI-Gateway provider IDs; unmatched providers remain inventory-only and must not be silently created as configured integrations.
+- Treat `canonical_model_id` as high-value source evidence. Store the source value and provenance, but route it through the canonical identity/conflict policy. Conflicting canonical IDs, missing values or inconsistent source relationships must become unresolved mapping cases, not automatic merges.
+- Keep the distinction between a provider-agnostic model record and a provider's concrete implementation. Provider overrides in the source must not be promoted to universal canonical facts without an explicit precedence rule.
+- Inspect the actual payload for duplicate model identities, aliases, model type coverage, nullable/optional fields, source update/version signals and any schema/version marker. Do not assume that a filename or endpoint name alone guarantees a stable schema.
+- Validate the full snapshot/schema before applying changes; importer should be deterministic, idempotent, cancellable, and produce a reviewable summary including added/updated/unchanged/unmapped/conflicting records.
+- Preserve provenance (source endpoint, source provider/model identifiers, import timestamp, snapshot hash and any upstream version/update marker available) as needed for traceability.
+- Ensure a malformed response, timeout, unexpected schema, partial download or source outage aborts the import without removing or overwriting existing data. Require an explicit successful complete-snapshot validation before treating absent source records as candidates for retirement.
 - Imported provider inventory must not mutate manually configured base URLs, protocol, discovery mode, credentials, enabled state, economic policy or AUTO candidate state.
 
-**Exit criterion:** contract/schema fixture tests, repeatable import diff, failure-safe behavior and a documented mapping of source IDs to internal IDs.
+**Exit criterion:** a versioned fixture/schema contract, explicit import-field allowlist, repeatable import diff, source-to-internal ID crosswalk, failure-safe behavior and a documented decision on model-type coverage.
 
 #### Phase 3 — Existing catalog backfill and migration
 
