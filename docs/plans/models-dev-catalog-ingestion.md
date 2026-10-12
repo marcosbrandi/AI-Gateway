@@ -1,6 +1,6 @@
 # models.dev Catalog Ingestion Plan
 
-**Status:** Standalone workstream plan established; detailed implementation gates remain pending.
+**Status:** Execution-ready staged plan. Implementation decisions are evidence-gated: M0/M1 establish the exact code baseline and domain mapping; M2 captures and validates real source payloads; implementation of ingestion is prohibited until those gates and the dependent design gates pass.
 **Owner branch for current planning changes:** `integration/free-hosting-architecture`
 **Planning date:** 2026-10-12
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
@@ -262,7 +262,7 @@ Preliminary findings:
 
 M1 remains open: complete the consumer audit (Admin/API, routing/classification, provider seed semantics, startup/migration ordering, constraints/foreign keys, tests, and all reads/writes of `CanonicalModelId`) and record a final source-field-to-existing-entity mapping.
 
-### M2 — source contract and endpoint choice (blocked; not closed)
+### M2 — source contract and endpoint choice (first source-evidence gate; not yet closed)
 
 - The official README describes `api.json` as provider-oriented, `models.json` as provider-agnostic model metadata, and `catalog.json` as the combined view. It documents `?type=all` as including specialized model types. Reference: [official README](https://github.com/anomalyco/models.dev).
 - The repository's checked-in root `models.json` at inspected upstream ref `dev` has a different apparent shape: a top-level `data` array with fields such as `id`, `canonical_slug`, `context_length`, `architecture`, and `pricing`. This does not match the README's conceptual description of model-only metadata without further explanation.
@@ -294,7 +294,7 @@ This section defines the final handover from this standalone workstream to `docs
 ### Handover timing and authority
 
 - Keep this file as the authoritative source for models.dev ingestion scope, technical decisions, work packages, and detailed acceptance criteria. The general plan should link here rather than duplicate these details.
-- Do not finalize the handover while M1 (current domain/data-flow audit) or M2 (real source payloads and endpoint contract) remains open. The validation log currently records M1 as partial and M2 as blocked; those statuses must be updated only when supported by evidence.
+- The plan may be scheduled and executed while M1/M2 are open, because closing them is explicit work in the sequence. Do not begin importer implementation or approve schema/identity decisions until M1/M2 exit criteria pass with evidence. Update statuses only when supported by evidence.
 - At the end of the audit and again at the implementation handoff, capture the exact repository, branch, HEAD, PR/base/merge state, relevant CI runs, inspected paths, and outstanding validation limitations. Revalidate against the then-current HEAD rather than treating earlier snapshots as current.
 - Separate confirmed defects from architectural risks, unverified hypotheses, and optional improvements. Link each confirmed finding to code, tests, schema/migration evidence, or a reproducible validation result.
 - The handover itself does not authorize runtime code, database schema, workflow, deployment, or other document changes. Such changes require their own explicit approval.
@@ -406,4 +406,82 @@ The classifications below distinguish code/document facts from risks inferred fr
 
 ### 13.5 Audit outcome
 
-The read-only audit and recommendation register are complete to the extent supported by the inspected repository snapshot. The Models.dev workstream itself is **not implementation-ready**: M1 is partial, M2 is blocked, and M3 depends on those gates. This is a deliberate stop condition, not a claim that the ingestion project is complete. The next actionable work is to close M1 and obtain the real source fixtures for M2; no importer implementation should begin before those conditions are met and implementation is explicitly authorized.
+The read-only audit and recommendation register are complete to the extent supported by the inspected repository snapshot. The plan is **ready to execute as a gated sequence**; the importer is not yet ready to implement because M1 is partial, M2 source evidence is incomplete, and M3 depends on those gates. This distinction is intentional: the team should start at M0/M1 and the source-capture work package below without waiting for another planning decision, but must not implement the importer or commit schema/identity decisions until the evidence gates pass. All code, migration, workflow and deployment changes remain subject to the project's normal implementation authorization.
+
+
+
+## 14. Execution-ready runbook and decision rules
+
+This section makes the workstream executable without requiring another planning round. Execute the work packages in order, recording evidence in the repository. A failed gate returns to the named decision task; it does not authorize guessing or silently skipping the gate.
+
+### 14.1 Execution contract
+
+- Start at M0 on the then-current approved work branch. Do not assume the historical HEAD in Section 13.1 is still current.
+- The first work session is M0 + M1 closure and the M2 source-capture task. These are planning/evidence tasks, not importer implementation.
+- Treat the three endpoint captures as a required source-contract experiment. The inability of an inspection tool to return a multi-megabyte response is not evidence that the source itself is truncated; use a network-capable local/CI environment to download each full response to a temporary file, validate it, and record byte count and SHA-256.
+- If a live source cannot be fetched, returns non-success status, fails JSON parsing, changes shape unexpectedly, or appears incomplete, mark that capture failed and retry with bounded backoff. Do not create a fixture from a clipped response and do not mark M2 complete.
+- After two bounded attempts for each URL in one run, record the failure details and continue with M1 tasks that do not depend on the payload. Retry M2 in a later run. This is a controlled retry, not a reason to block all independent audit work.
+- Do not require user input for ordinary source-capture retries, test runs, or evidence recording. Escalate only if an irreversible product decision is required that cannot be resolved by the decision rules below; otherwise document the unresolved case and apply the safe fallback.
+
+### 14.2 M0/M1 evidence outputs
+
+Create or update a dated validation note under `docs/plans/validation/` (create the directory if needed) containing:
+1. Repository, branch, exact HEAD, working-tree/diff state, PR/base/merge state, and latest applicable CI result.
+2. Current entity/schema/migration inventory for providers, discovered models, offers, health, quota, credentials, and API keys.
+3. Every read/write of provider ID, provider model ID, vendor ID, canonical model ID, offers/economics, and availability state across discovery, Admin/API, routing and AUTO eligibility.
+4. Startup and deployment ordering for migrations, provider seed bootstrap, registry population, source bootstrap, and background discovery.
+5. Existing indexes/constraints, known duplicate/null identity cases, and the database behaviors that unit tests do not exercise.
+6. A field mapping worksheet with columns: source field/path, source meaning, target entity/property, owner (external/manual/provider-discovery/internal policy), null/unknown behavior, update precedence, and consumer.
+7. A finding register classifying each item as confirmed defect, inferred risk, test gap, accepted limitation, or deferred enhancement.
+
+M1 passes only when every field intended for ingestion has an owner and known consumers, and the mapping does not overwrite manually or operationally owned fields. Unknown fields may be explicitly ignored; no field may be imported merely because it exists in source JSON.
+
+### 14.3 M2 source capture procedure
+
+Capture these exact URLs independently:
+- `https://models.dev/api.json?type=all`
+- `https://models.dev/models.json?type=all`
+- `https://models.dev/catalog.json?type=all`
+
+For each response:
+1. Save the unmodified response temporarily outside the repository; record UTC retrieval time, URL, HTTP status, content type, byte count and SHA-256.
+2. Require HTTP success, non-empty body, successful full JSON parse, expected top-level kind, and no evidence of truncation. Record redirects and final URL.
+3. Enumerate top-level keys/counts, provider/model record counts, duplicate IDs, null/missing fields, and type/status distributions without logging secrets (the source is public, but fixtures should still avoid unrelated bulk).
+4. Compare all three shapes and locate an explicit, stable provider-model-to-underlying-model relationship. Do not infer a join from display name, family, matching suffix, or a guessed canonical ID.
+5. Build a small, committed fixture derived from the real response that includes representative positive cases and edge cases: at least two providers sharing a model concept, provider-specific ID differences, model-only metadata, null/missing optional fields, unknown fields, a deprecated or non-chat model type if present, duplicate/conflicting identity if present, and a record with no safe link if present. If an edge case does not occur in the real source, add a clearly labelled synthetic unit-test case rather than misrepresenting it as source evidence.
+6. Preserve source provenance in a fixture manifest: retrieval time, source URL, full-response SHA-256, source schema/shape version if exposed, extraction script/version, fixture path, selection rationale, and whether each record is source-derived or synthetic.
+7. Do not commit the entire large live payload unless repository policy and fixture size justify it. The fixture is a reproducible contract sample; the manifest hash proves which full response was inspected. Keep full raw payloads in a temporary artifact or CI artifact if repository size policy disallows committing them.
+8. Add deterministic tests against the committed fixture and validate that a changed/missing required path fails loudly rather than silently importing zero records.
+
+**Endpoint decision rule:**
+- Choose `catalog.json` only if the complete response contains the provider records and model-only metadata required by the approved mapping, with a proven stable relationship and no required information loss.
+- Otherwise choose `api.json` plus `models.json` only if a tested, documented stable join exists and its coverage/ambiguity is quantified.
+- If neither strategy provides a safe link for every record, import only the independently identifiable records, quarantine/unmap the rest with explicit diagnostics, and document the limitation. Never merge by display name and never fabricate canonical IDs.
+- Record the decision, rejected alternatives, measured coverage, unresolved-record policy and test evidence in this plan before M3 is approved.
+
+### 14.4 M3–M9 implementation order and deliverables
+
+1. **M3 — Mapping decision:** approve the source adapter contract, provider/model identity mapping, field allowlist, precedence, provenance and unmatched/conflict policy. Output: decision record and deterministic mapping tests. No migration design is approved before this output.
+2. **M4 — Orchestration:** implement one application-level ingestion/reconciliation service reused by startup/deployment bootstrap and Admin-triggered refresh. Define the controlled deployment execution point from the actual deployment topology; avoid uncoordinated per-replica refresh. Add run status/history and actionable errors. Source fetch, parse/validate, reconcile and commit must have clear boundaries.
+3. **M5 — Persistence/reconciliation:** run a dry-run against existing data; report collisions, unmatched records, duplicate logical identities and affected counts. Only then design the minimum schema/migration change, if one is proven necessary. Require transaction-safe commit, idempotent retries and last-known-good preservation.
+4. **M6 — Manual/provider discovery boundary:** add a test proving manually registered providers absent from Models.dev remain registerable and discoverable. Do not seed operational provider configuration from catalog source records.
+5. **M7 — Offers/economics/AUTO:** test that external source fields cannot update provider offers, internal economics, free classification, credentials, endpoint/auth configuration, discovery flags or AUTO policy. Unknown price remains unknown.
+6. **M8 — Admin/API:** add source status, last attempt/success, run history/counts and on-demand refresh. The refresh must call the same application service as bootstrap. Provider discovery remains a distinct action. Protect operations with existing Admin authorization and stable result/error contracts.
+7. **M9 — Deterministic validation:** run the full test matrix below, migration checks, solution build, relevant scripts/CI and regressions. Record exact commands, commit SHA, exit codes and CI URLs in the validation note. A green build alone does not pass this gate.
+
+### 14.5 Retry, rollback and stop rules
+
+- Source fetch/HTTP/transient errors: bounded retries with backoff; retain the previous persisted snapshot.
+- Parse/schema/identity validation errors: do not retry blindly as if transient; fail the run, preserve last-known-good state, record a useful diagnostic and require fixture/contract review.
+- Database transient/serialization/unique conflicts: retry only the idempotent transaction boundary; do not rerun external fetch unnecessarily if the validated snapshot is already available.
+- Cancellation or process termination before commit: no partial catalog changes. If the current persistence model cannot guarantee this, implement staging/transactional reconciliation before declaring acceptance.
+- First-ever bootstrap with no valid snapshot: report failed/degraded initialization and do not report success. Choose startup blocking versus degraded API startup only after the existing deployment/readiness contract is inspected and documented; default to fail readiness rather than serve a falsely initialized catalog.
+- Successful source fetch with zero records, unexpected large record-count collapse, missing required root sections, or a changed schema fingerprint: treat as suspicious/invalid, not as an instruction to delete all existing records.
+- Any unresolved canonical identity, provider collision, or unexpected economics change stops destructive reconciliation and goes to the unmapped/conflict report.
+- Never delete or mark provider-discovered availability unavailable solely because an external catalog record disappeared. Source membership and runtime availability are separate state machines.
+
+### 14.6 Final release gate
+
+The workstream is ready to hand off as implemented only after all M0–M9 acceptance gates pass with recorded evidence and the current HEAD is revalidated. M10 then updates the general plan with a concise pointer/status and accepted cross-cutting tasks only. M11 remains a separate real-world validation phase. M12 and M13 remain deferred.
+
+**Execution status at plan closure:** the plan is ready to run from M0/M1 and the M2 source-capture experiment. This does not claim that source payload validation or importer implementation has already succeeded.
