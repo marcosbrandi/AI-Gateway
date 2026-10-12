@@ -39,6 +39,14 @@ This is a catalog-ingestion workstream, not a replacement for provider-specific 
 - Changing deployment/GitHub Actions workflows before topology audit and separate explicit approval.
 - Real provider credentials, live quota/availability, GHCR publication, production deployment/startup, OAuth/browser checks; those belong to the consolidated real-world validation phase.
 
+### Deferred follow-up: persisted catalog query in the Admin UI
+
+After this workstream has been executed and validated, the general AI-Gateway plan should incorporate a separate future UI capability: a read-only query that lists models, the providers in which each model is recorded as available, and the cost/offer information currently stored in PostgreSQL.
+
+This follow-up is **not part of the current models.dev ingestion implementation**. The query must read persisted AI-Gateway data only. It must not call providers or external catalog sources in real time, and it must not trigger either source refresh or provider discovery. Those background routines remain independently responsible for updating stored data at their own later execution times.
+
+The UI must distinguish known cost, explicitly free/conditional offers, and unknown cost; missing price data must never be interpreted as zero. The displayed availability and costs describe the last persisted state, not a real-time guarantee.
+
 ## 3. Source contract and data ownership
 
 ### 3.1 What the source endpoints mean
@@ -152,6 +160,7 @@ The audit must identify the actual PostgreSQL entities, tables, migrations, cons
 | M9 | Deterministic automated validation | Tests for import, reconciliation, migrations, failures, manual registration, conflicts, Admin/API and routing regressions; build and CI green |
 | M10 | General-plan handoff | General plan links to this file in the appropriate phase; no duplicated detailed plan |
 | M11 | Consolidated real-world validation | Later phase for real credentials, live provider calls/quota/availability, GHCR/production startup and other external checks as applicable |
+| M12 | Future Admin UI catalog query (deferred) | After this workstream is executed and validated, incorporate into the general project plan a read-only UI query over PostgreSQL for models, recorded provider availability and stored costs/offers; no real-time external calls and no refresh/discovery side effects |
 
 ## 7. Deterministic test matrix (before real-world validation)
 
@@ -184,6 +193,7 @@ The workstream is complete only when all of the following are evidenced:
 - [ ] Existing offers, economics, routing, quota, health, fallback and streaming behavior pass regression tests.
 - [ ] Build, automated tests, research-script checks and applicable deterministic CI gates are green.
 - [ ] General project planning links to this file rather than copying its detailed contents.
+- [ ] Record M12 as a deferred follow-up in the general AI-Gateway plan after this workstream is executed and validated; do not expand the current implementation scope to include the UI query.
 - [ ] Real-world validation remains deferred to the agreed consolidated phase.
 
 ## 9. Execution order and change control
@@ -196,6 +206,7 @@ The workstream is complete only when all of the following are evidenced:
 6. Make implementation changes only after the workstream is scheduled and explicitly authorized.
 7. Keep deterministic validation green before M11.
 8. Perform M11 with the project's other deferred real-world validations, then return to the normal backlog.
+9. After this workstream is executed and validated, hand off M12 to the general project plan as a separate future UI task. M12 reads persisted PostgreSQL data only and must not trigger source refresh or provider discovery.
 
 Deployment workflow edits are separate from this plan and require a topology audit, a separately reviewed change, and explicit approval. This plan does not authorize runtime, schema, or workflow changes by itself.
 
