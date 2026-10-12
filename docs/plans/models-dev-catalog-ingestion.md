@@ -202,3 +202,71 @@ Deployment workflow edits are separate from this plan and require a topology aud
 ## 10. Current readiness statement
 
 The plan itself is maintained as a standalone artifact and defines the intended behavior, work packages, tests, and acceptance gates. It is **not a frozen specification of the current codebase**. The general project plan and architecture branch may change before this workstream starts. M0 is therefore a mandatory just-in-time gate: the implementer must inspect the latest general-plan state and actual code at the exact implementation baseline, record the evidence, and update this plan if necessary. The actual versioned source fixture/contract test and current repository/domain audit also remain pre-implementation gates. Passing architecture CI is evidence only for the checks in that CI run; it is not evidence that catalog ingestion has been implemented or exercised.
+
+
+## 11. Validation log — 2026-10-12
+
+This log records a plan-validation pass, not an implementation authorization.
+
+### M0 — baseline snapshot
+
+- Repository: `marcosbrandi/AI-Gateway`
+- Branch: `integration/free-hosting-architecture`
+- HEAD inspected: `bd76ecf77f9bac1c074c739a6910633a5c099825`
+- PR: [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13), open against `foundation/architecture`; not merged.
+- CI: [Build #921](https://github.com/marcosbrandi/AI-Gateway/actions/runs/38255346686), successful for the inspected HEAD.
+- The green CI is evidence for the architecture/consolidation checks only; it does not validate `models.dev` ingestion.
+
+### M1 — current domain/data-flow audit (partial; not closed)
+
+Files inspected on the above branch include:
+
+- `src/AiGateway.Domain/Models/DiscoveredModel.cs`
+- `src/AiGateway.Domain/Providers/Provider.cs`
+- `src/AiGateway.Domain/Providers/ProviderOffer.cs`
+- `src/AiGateway.Infrastructure/Models/ModelIdentityResolver.cs`
+- `src/AiGateway.Infrastructure/Models/ModelCatalogSynchronizer.cs`
+- `src/AiGateway.Infrastructure/Models/CatalogSynchronizer.cs`
+- `src/AiGateway.Infrastructure/Providers/OfferCatalogSynchronizer.cs`
+- `src/AiGateway.Infrastructure/Providers/ProviderBootstrapHostedService.cs`
+- `src/AiGateway.Infrastructure/Persistence/AiGatewayDbContext.cs`
+- `src/AiGateway.Infrastructure/Persistence/Migrations/20261001_InitialCreate.cs`
+- `src/AiGateway.Infrastructure/Persistence/Migrations/AiGatewayDbContextModelSnapshot.cs`
+- `docs/provider-model.md`
+
+Preliminary findings:
+
+1. PostgreSQL currently persists `providers`, `discovered_models`, and `provider_offers`; the inspected DbContext does not show a dedicated provider-agnostic canonical-model table.
+2. `discovered_models` is keyed by `(ProviderId, ModelId)` and stores `VendorId` and `CanonicalModelId` on each provider-scoped record. The current `ModelIdentityResolver` derives identity from `VendorHint` or provider/model-ID syntax; it does not resolve identity from models.dev.
+3. `ModelCatalogSynchronizer` is runtime provider discovery: it queries configured enabled providers and can mark previously discovered models unavailable when a provider no longer returns them. It must not be reused as the external reference-catalog importer without a separate contract.
+4. `OfferCatalogSynchronizer` is also provider discovery and updates existing offer economics/state. Source catalog ingestion must not call it as a substitute for source reconciliation or overwrite its operational/economic data.
+5. `ProviderBootstrapHostedService` inserts provider seed entries only when the provider ID does not exist. A models.dev provider record is not sufficient to create operational provider configuration; no source record may implicitly set endpoints, credentials, enablement or discovery policy.
+6. Existing generic `CatalogSynchronizer` orchestrates model discovery and offer discovery; its name does not make it a source-ingestion abstraction.
+7. The source-to-PostgreSQL mapping is not approved yet. We must decide, based on the full consumer/migration audit, whether existing provider-scoped model records are sufficient for all desired source metadata or whether a separate canonical metadata structure is justified. Do not add a table until that decision is evidence-based.
+
+M1 remains open: complete the consumer audit (Admin/API, routing/classification, provider seed semantics, startup/migration ordering, constraints/foreign keys, tests, and all reads/writes of `CanonicalModelId`) and record a final source-field-to-existing-entity mapping.
+
+### M2 — source contract and endpoint choice (blocked; not closed)
+
+- The official README describes `api.json` as provider-oriented, `models.json` as provider-agnostic model metadata, and `catalog.json` as the combined view. It documents `?type=all` as including specialized model types. Reference: [official README](https://github.com/anomalyco/models.dev).
+- The repository's checked-in root `models.json` at inspected upstream ref `dev` has a different apparent shape: a top-level `data` array with fields such as `id`, `canonical_slug`, `context_length`, `architecture`, and `pricing`. This does not match the README's conceptual description of model-only metadata without further explanation.
+- The upstream generator source in `packages/sdk/script/generate.ts` builds a combined object with `providers` and `models`, which is another useful source of evidence but does not by itself prove the exact public endpoint response.
+- Upstream issue [#2098](https://github.com/anomalyco/models.dev/issues/2098) reports that `base_model` is stripped from generated JSON and asks how to link provider entries to canonical models. Therefore do not assume `base_model` or `canonical_model_id` is present and reliable in every response.
+- The live JSON endpoints could not be retrieved directly through the available inspection channel during this pass. Consequently, no actual endpoint payload has yet been accepted as the versioned fixture and no endpoint has been selected.
+
+M2 exit criteria still required:
+
+1. Retrieve the actual public responses for `api.json?type=all`, `models.json?type=all`, and `catalog.json?type=all` from a network-capable environment.
+2. Capture representative, versioned fixtures (with a recorded retrieval date and source URL); validate top-level structure, provider/model paths, stable IDs, field semantics, type coverage, null/unknown/missing fields, duplicates, payload size and response completeness.
+3. Prove how provider-specific model IDs map to model-only metadata. Test the mapping; do not join by display name. If no reliable source relationship exists, document an explicit fallback and unresolved-record policy.
+4. Select the endpoint strategy only after these results. The combined endpoint is not selected yet.
+
+### Remaining gates before the plan can be called fully validated
+
+- [ ] Finish M1 against the current HEAD, including all consumers and migration/deployment ordering.
+- [ ] Close M2 with real payload fixtures and a tested identity/join decision.
+- [ ] Complete M3's PostgreSQL field mapping, precedence rules, provenance and conflict policy using M1/M2 evidence.
+- [ ] Reconfirm the deployment execution point and Admin refresh integration after the current architecture/consolidation gate; no workflow edits are authorized by this validation.
+- [ ] Review the revised plan against these findings and mark acceptance gates only when evidence is linked.
+
+**Current validation result:** the workstream plan is well-defined as a set of requirements and decision gates, but it is not yet technically validated. In particular, endpoint selection and canonical identity mapping remain open. Do not begin implementation until the gates above are closed and implementation is explicitly authorized.
