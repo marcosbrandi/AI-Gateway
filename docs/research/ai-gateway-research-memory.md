@@ -1588,6 +1588,44 @@ Implementation contract:
 - Run focused tests first, then the required full CI/build/architecture validation. Real credential-dependent live-provider checks remain in the separately deferred validation phase.
 - Prefer staged rollout: migration/backfill dry-run → compare old/new catalog outputs → shadow/read-only parity → switch catalog consumers → remove obsolete paths only after parity is demonstrated.
 
+### Execution backlog and dependency gates — planning refinement 2026-10-12
+
+This backlog makes the phases schedulable and reviewable without authorizing implementation. Each work package must produce its listed artifact and pass its gate before dependent work begins. Work packages are ordered by dependency, not estimated duration.
+
+| ID | Work package | Depends on | Required output | Acceptance gate |
+|---|---|---|---|---|
+| W0 | Reconfirm repository baseline | None | Branch/HEAD/PR snapshot; changed-file inventory; working-tree and CI status available from the authorized environment | Correct branch and PR relationship are confirmed; no unrelated changes are overwritten |
+| W1 | Trace current catalog and routing data flow | W0 | Entity responsibility matrix; relationship/consumer diagram; inventory of migrations, keys, indexes, synchronizers, API contracts and AUTO consumers | Every current read/write path for `DiscoveredModel` and `ProviderOffer` is identified; unknown consumers are recorded as blockers |
+| W2 | Build source schema and identity crosswalk | W0 | Checked-in representative `models.dev` fixtures; source field allowlist proposal; provider-ID crosswalk; canonical mapping/conflict report | Field ownership and canonical identity evidence are explicit; ambiguous or unmatched mappings are not silently resolved |
+| W3 | Approve target domain contract | W1, W2 | Proposed ER diagram; canonical identity rules; ownership/precedence matrix; uniqueness/index decisions; lifecycle and delete policy | Explicit decision on whether to add a canonical `Model` entity and how it relates to existing `DiscoveredModel` and `ProviderOffer`; no duplicate responsibilities |
+| W4 | Specify bootstrap importer | W2, W3 | Import input contract; deterministic transformation rules; dry-run output format; idempotency and failure semantics; audit/provenance fields | Import scope excludes prices and integration secrets/configuration; partial or invalid snapshots cannot mutate persisted inventory |
+| W5 | Specify migration/backfill | W3 | Dry-run mapping design; collision/unmapped report; row-count and referential-integrity checks; recovery/rollback procedure | No provider-specific rows or offers are collapsed; all destructive/ambiguous changes are identified before migration |
+| W6 | Specify discovery and economics integration | W3, W5 | Discovery reconciliation state diagram; economics ownership matrix; offer-level eligibility inputs/reasons; absence/retirement rules | Failure/skip, valid empty discovery, missing model and reappearing model are distinct cases; canonical identity alone never enables routing |
+| W7 | Specify Admin and API transition | W3, W6 | API/read-model compatibility plan; grouped canonical-model and per-offer diagnostic contract; consumer migration inventory | Operators can see provider-specific IDs and why each offer is or is not eligible; old consumers have a parity/switch plan |
+| W8 | Define implementation and rollout test matrix | W4, W5, W6, W7 | Test matrix mapped to risks and acceptance criteria; staged rollout/rollback checklist; deferred live-validation checklist | Every critical safety rule has a test; rollout has observable parity checks and a clear stop/rollback condition |
+
+#### Decision gates
+
+1. **Gate A — Repository facts:** do not choose a schema until W1 has traced real consumers, writes, keys, migrations and joins.
+2. **Gate B — Identity evidence:** do not auto-link records until W2/W3 define acceptable evidence and conflict handling. Source `canonical_model_id` is evidence, not permission to ignore contradictory mappings.
+3. **Gate C — Import safety:** do not persist bootstrap changes until W4 defines complete-snapshot validation, allowlisted fields, dry-run review and no-delete behavior for source failures.
+4. **Gate D — Data preservation:** do not switch catalog consumers until W5 demonstrates preserved provider records/offers and explains every unmapped row or collision.
+5. **Gate E — Routing parity:** do not change AUTO selection until W6/W7 show offer-level eligibility parity, including economics, quota, health, protocol/capabilities and existing fallback/streaming constraints.
+6. **Gate F — Rollout readiness:** do not remove legacy paths until W8 verifies the new read model against the current behavior and the rollback path is documented.
+
+#### Cross-cutting deliverables
+
+- **Field ownership matrix:** for each imported/source, canonical, provider-specific, economic and runtime field, identify its owner, update source, precedence and whether it may affect routing.
+- **Identity decision table:** specify outcomes for exact explicit mapping, source canonical ID, curated override, missing mapping, conflicting mapping, and heuristic-only similarity. Heuristic-only similarity must not auto-merge.
+- **Provider mapping status:** distinguish at least `Mapped`, `Unmapped`, `Ambiguous` and `Conflict`; keep these as proposed import/mapping states until the domain audit decides whether existing types can represent them without duplication.
+- **Import report:** include source/snapshot identity, records read, added/updated/unchanged, provider IDs not crosswalked, model mappings unresolved/conflicting, validation failures and whether persistence occurred.
+- **Operational eligibility explanation:** return stable reason codes for unavailable credentials/configuration, undiscovered/unavailable model, unsupported execution capability, disallowed economics, exhausted/unknown quota where policy requires blocking, unhealthy/cooling-down provider, and explicit policy exclusion. Reuse existing domain conventions where available instead of inventing duplicate enums.
+- **Out-of-scope validation:** live credentials, quota measurement against real accounts, provider endpoint calls requiring API keys, and production deployment remain deferred. Do not report these as passed based on fixtures or unit tests.
+
+#### Planning completion criterion
+
+The plan is ready to move from documentation into implementation only when W0–W3 have produced reviewable artifacts and Gate A/B decisions are explicit. Implementation still requires a separate explicit user instruction; until then, these work packages remain planning tasks and no code/schema/runtime changes are authorized.
+
 ### Success criteria
 
 - One canonical internal model can map to multiple providers without duplicating the canonical identity.
