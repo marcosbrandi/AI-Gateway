@@ -47,6 +47,8 @@ This follow-up is **not part of the current models.dev ingestion implementation*
 
 The UI must distinguish known cost, explicitly free/conditional offers, and unknown cost; missing price data must never be interpreted as zero. The displayed availability and costs describe the last persisted state, not a real-time guarantee.
 
+A second deferred Admin UI capability is source management: administrators should be able to register and maintain additional external catalog ingestion sources similar to `models.dev`. This belongs to the general AI-Gateway plan as a future task, not to the current implementation scope. The UI should manage source definitions/configuration and lifecycle through a generalized source-adapter contract; it must not imply that every source has the same schema or can be reconciled without source-specific validation. Source registration must not automatically import operational provider configuration, credentials, pricing policy, or routing eligibility. Each source must use the same validated ingestion/reconciliation boundaries and observability/failure guarantees defined by this plan.
+
 ## 3. Source contract and data ownership
 
 ### 3.1 What the source endpoints mean
@@ -161,6 +163,7 @@ The audit must identify the actual PostgreSQL entities, tables, migrations, cons
 | M10 | General-plan handoff | General plan links to this file in the appropriate phase; no duplicated detailed plan |
 | M11 | Consolidated real-world validation | Later phase for real credentials, live provider calls/quota/availability, GHCR/production startup and other external checks as applicable |
 | M12 | Future Admin UI catalog query (deferred) | After this workstream is executed and validated, incorporate into the general project plan a read-only UI query over PostgreSQL for models, recorded provider availability and stored costs/offers; no real-time external calls and no refresh/discovery side effects |
+| M13 | Future Admin UI catalog source management (deferred) | After this workstream is executed and validated, the general project plan schedules UI support for registering and maintaining additional external catalog ingestion sources; use the generalized source-adapter contract, validate each source independently, and preserve the provider configuration/economics/eligibility boundaries |
 
 ## 7. Deterministic test matrix (before real-world validation)
 
@@ -194,6 +197,7 @@ The workstream is complete only when all of the following are evidenced:
 - [ ] Build, automated tests, research-script checks and applicable deterministic CI gates are green.
 - [ ] General project planning links to this file rather than copying its detailed contents.
 - [ ] Record M12 as a deferred follow-up in the general AI-Gateway plan after this workstream is executed and validated; do not expand the current implementation scope to include the UI query.
+- [ ] Record M13 as a deferred follow-up in the general AI-Gateway plan after this workstream is executed and validated; do not expand the current implementation scope to include Admin UI source management.
 - [ ] Real-world validation remains deferred to the agreed consolidated phase.
 
 ## 9. Execution order and change control
@@ -207,6 +211,7 @@ The workstream is complete only when all of the following are evidenced:
 7. Keep deterministic validation green before M11.
 8. Perform M11 with the project's other deferred real-world validations, then return to the normal backlog.
 9. After this workstream is executed and validated, hand off M12 to the general project plan as a separate future UI task. M12 reads persisted PostgreSQL data only and must not trigger source refresh or provider discovery.
+10. Hand off M13 to the general project plan as a separate future UI task for registering and maintaining catalog ingestion sources. Keep source-specific schema validation and adapter/reconciliation behavior explicit; source registration alone must not create or enable operational providers.
 
 Deployment workflow edits are separate from this plan and require a topology audit, a separately reviewed change, and explicit approval. This plan does not authorize runtime, schema, or workflow changes by itself.
 
