@@ -495,3 +495,16 @@ The dated evidence note `docs/plans/validation/2026-10-14-models-dev-m0-m1.md` r
 - **M1:** partial domain/data-flow mapping is recorded. The full gate remains open pending the complete migration/index/constraint inventory, all relevant consumers/readers/writers, and deployment/migration/hosted-service startup ordering.
 - **M2:** two bounded attempts were made for each of the three required live endpoints. The remote scraping output clipped the original response bodies at about 39 KB; this is a tooling limitation, not evidence that the source is truncated. No clipped payload was used as a fixture, and no endpoint or join strategy was selected. Retry from a network-capable local/CI environment and record full-response validation and hashes.
 - **Implementation remains blocked:** no importer, schema/migration, CI workflow, deployment or provider-policy changes are authorized by this checkpoint. M3 remains blocked on complete M1 and M2 evidence.
+
+
+## 16. M2 capture helper — 2026-10-14
+
+Added `tools/research/capture-models-dev.ps1` to make the required full-response capture reproducible from PowerShell 7+. It writes payloads to a timestamped directory under `$env:TEMP` by default and records requested/final URL, retrieval timestamp, HTTP status, content type, byte count, SHA-256, top-level keys/counts, parse status and artifact paths in a manifest. It rejects non-success HTTP status, empty bodies, non-JSON content types, non-object roots and invalid JSON. It deliberately does not choose an endpoint, join records, or create fixtures.
+
+Manual invocation:
+
+```powershell
+pwsh -NoProfile -File .\tools\research\capture-models-dev.ps1
+```
+
+The helper is a capture aid, not evidence that M2 has passed. It has not yet been run against the live endpoints here, and no CI syntax-validation step was added because deployment/workflow changes remain outside the authorized scope. After a successful capture, review the full JSON shapes, then add endpoint-specific duplicate/null/identity coverage analysis and a fixture manifest as specified in §14.3. Do not commit the full payloads or use incomplete captures as fixtures.
