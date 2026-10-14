@@ -118,3 +118,14 @@ pwsh -NoProfile -File .\tools\research\capture-models-dev.ps1
 ```
 
 The output path defaults to a timestamped directory under `$env:TEMP`; pass `-OutputDirectory` to choose another temporary location. Inspect `manifest.json` and the three payloads before extracting any fixture. This helper has **not** yet been executed against the live endpoints in this environment and its PowerShell syntax has not yet been validated by the repository CI workflow. M2 remains open.
+
+
+## M1 adjacent risk — duplicate identities in a single discovery result
+
+The full synchronizer code review found an additional boundary worth preserving in the ingestion design:
+
+- `ModelCatalogSynchronizer` checks newly discovered model IDs against rows that existed before processing the current response. It does not first deduplicate the response itself.
+- `OfferCatalogSynchronizer` likewise checks new offers against the pre-existing rows, not against offers already queued for insertion in the same response.
+- Therefore duplicate logical identities inside one otherwise-successful discovery result may reach persistence and cause duplicate-key failures for models or duplicate logical offers for offers. This has not been reproduced against a live provider, and no data corruption claim is made.
+
+**Ingestion implication:** M2 must quantify source duplicates; M3/M5 must define deterministic duplicate handling before persistence. The new capture helper does not yet perform this analysis. This is recorded as an adjacent hardening risk, not changed in the existing provider-discovery synchronizers as part of the models.dev workstream.
