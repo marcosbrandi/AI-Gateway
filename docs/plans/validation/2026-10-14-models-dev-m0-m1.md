@@ -92,3 +92,16 @@ No fixture was made from clipped content and no endpoint/join strategy was selec
 - [ ] Importer/schema/workflow/deployment changes remain blocked pending gates and explicit authorization.
 
 This note records evidence only. It does not claim ingestion is implemented or that catalog membership proves live availability, compatibility, price, free access or AUTO eligibility.
+
+
+## M1 audit addendum — migration/startup and routing consumers
+
+A follow-up pass inspected `Program.cs`, `InfrastructureRegistration.cs`, `DatabaseInitializationHostedService.cs`, the EF Core migration files/model snapshot, `RoutingEligibilityPolicy.cs`, `AutoRouter.cs`, `PublicApiEndpoints.cs`, `SeedModelClassifier.cs`, and the OpenAI-compatible discovery/metadata parsers.
+
+- **Migration/startup ordering:** `Program.cs` registers `DatabaseInitializationHostedService` before API-key bootstrap, provider seed bootstrap, and provider-registry refresh. The database initializer calls EF Core `MigrateAsync`. Offer discovery and model-discovery hosted services are registered later through their registration methods. This is code-level ordering only; no real PostgreSQL startup/concurrency test was run.
+- **Current migration/schema facts:** migrations currently cover the initial provider/discovered-model/offer/quota/health tables, gateway API keys, admin users, and provider credentials. The model snapshot confirms the discovered-model composite key and offer provider/model index. No explicit FK for discovered-model/offer rows was observed in the inspected model configuration; provider credential has an explicit cascade FK. No source-ingestion table or source-run history exists.
+- **Classification flow:** `SeedModelClassifier` uses provider-level capability/pricing/allowance hints. Provider-specific metadata parsers can supply capabilities and execution-protocol support. These are discovery/classification inputs, not a verified mapping from models.dev.
+- **Routing consumers:** `RoutingEligibilityPolicy` checks provider enabled state, credential, health, discovered-model availability, required capabilities, protocol support, quota/free requirements and offer economics. `AutoRouter` matches requested IDs against provider model ID or `CanonicalModelId`; therefore a guessed canonical mapping could affect user-visible explicit model selection as well as AUTO candidate identity.
+- **Public surface:** public model/inference endpoints use the persisted model/routing pipeline. Management routes expose model discovery and model+offer synchronization, not an external reference-catalog ingestion operation.
+
+These checks narrow the remaining M1 work to a complete field-level reference scan and explicit source-field ownership for any fields selected after M2. They do not prove PostgreSQL data cleanliness, concurrency safety, or production readiness. M1 remains partial.
