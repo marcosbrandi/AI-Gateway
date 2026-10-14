@@ -105,3 +105,16 @@ A follow-up pass inspected `Program.cs`, `InfrastructureRegistration.cs`, `Datab
 - **Public surface:** public model/inference endpoints use the persisted model/routing pipeline. Management routes expose model discovery and model+offer synchronization, not an external reference-catalog ingestion operation.
 
 These checks narrow the remaining M1 work to a complete field-level reference scan and explicit source-field ownership for any fields selected after M2. They do not prove PostgreSQL data cleanliness, concurrency safety, or production readiness. M1 remains partial.
+
+
+## M2 enablement — capture helper added
+
+Added `tools/research/capture-models-dev.ps1` at commit `e30e541d961f9a4657cd26337999acdb0042ece7`. The script saves each original response body outside the repository, records the requested/final URL, UTC timestamp, HTTP status, content type, byte count and SHA-256, parses the complete JSON document, requires a JSON content type and top-level object, and writes a JSON manifest. It does not infer relationships or select an endpoint.
+
+Run from the repository root in PowerShell 7+:
+
+```powershell
+pwsh -NoProfile -File .\tools\research\capture-models-dev.ps1
+```
+
+The output path defaults to a timestamped directory under `$env:TEMP`; pass `-OutputDirectory` to choose another temporary location. Inspect `manifest.json` and the three payloads before extracting any fixture. This helper has **not** yet been executed against the live endpoints in this environment and its PowerShell syntax has not yet been validated by the repository CI workflow. M2 remains open.
