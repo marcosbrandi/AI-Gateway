@@ -71,11 +71,21 @@ try {
                 throw "Response body is empty."
             }
 
+            $mediaType = $response.Content.Headers.ContentType.MediaType
+            if ([string]::IsNullOrWhiteSpace($mediaType) -or
+                ($mediaType -ne "application/json" -and -not $mediaType.EndsWith("+json", [StringComparison]::OrdinalIgnoreCase))) {
+                throw "Expected a JSON content type, received '$mediaType'."
+            }
+
             $jsonText = [System.Text.Encoding]::UTF8.GetString($body)
             $document = [System.Text.Json.JsonDocument]::Parse($jsonText)
             try {
                 $root = $document.RootElement
                 $record.TopLevelKind = $root.ValueKind.ToString()
+
+                if ($root.ValueKind -ne [System.Text.Json.JsonValueKind]::Object) {
+                    throw "Expected a top-level JSON object, received '$($record.TopLevelKind)'."
+                }
 
                 if ($root.ValueKind -eq [System.Text.Json.JsonValueKind]::Object) {
                     $keys = [System.Collections.Generic.List[string]]::new()
