@@ -485,3 +485,13 @@ For each response:
 The workstream is ready to hand off as implemented only after all M0–M9 acceptance gates pass with recorded evidence and the current HEAD is revalidated. M10 then updates the general plan with a concise pointer/status and accepted cross-cutting tasks only. M11 remains a separate real-world validation phase. M12 and M13 remain deferred.
 
 **Execution status at plan closure:** the plan is ready to run from M0/M1 and the M2 source-capture experiment. This does not claim that source payload validation or importer implementation has already succeeded.
+
+
+## 15. Execution checkpoint — 2026-10-14
+
+The dated evidence note `docs/plans/validation/2026-10-14-models-dev-m0-m1.md` records the current execution results.
+
+- **M0:** remote branch/HEAD/PR and exact-HEAD CI were revalidated. Local working-tree status cannot be established through the GitHub API and remains a required just-in-time local check.
+- **M1:** partial domain/data-flow mapping is recorded. The full gate remains open pending the complete migration/index/constraint inventory, all relevant consumers/readers/writers, and deployment/migration/hosted-service startup ordering.
+- **M2:** two bounded attempts were made for each of the three required live endpoints. The remote scraping output clipped the original response bodies at about 39 KB; this is a tooling limitation, not evidence that the source is truncated. No clipped payload was used as a fixture, and no endpoint or join strategy was selected. Retry from a network-capable local/CI environment and record full-response validation and hashes.
+- **Implementation remains blocked:** no importer, schema/migration, CI workflow, deployment or provider-policy changes are authorized by this checkpoint. M3 remains blocked on complete M1 and M2 evidence.
