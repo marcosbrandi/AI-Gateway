@@ -67,6 +67,41 @@ For a hypothetical service continuously active for 730 hours/month with 2 vCPU, 
 
 **Decision:** Do not move Production to InstaCloud. Consider it only for isolated experiments, temporary environments, or intermittent auxiliary services if actual metered cost is favorable.
 
+## InstaBox (instabox.sh) — AI-agent cloud computers
+
+**Site:** https://instabox.sh/  
+**Pricing:** https://instabox.sh/pricing  
+**Documentation:** https://instabox.sh/docs
+
+### Capabilities verified on the official site (2026-10-14)
+
+- Described as full Linux virtual machines for long-running AI agents, with their own kernel and root access.
+- Official pricing page currently says: **“5 machines free for everyone,” each with 4 vCPUs and 8 GB memory**, while also saying future pricing will be introduced with a generous free tier. This is stronger evidence than the social post's invite-only wording, but account signup/access should still be checked directly.
+- Docker and Docker Compose are explicitly advertised as supported inside each machine.
+- Persistent storage; pause/resume; snapshots and starting new machines from snapshots.
+- Public ports can receive HTTPS URLs; a secrets vault is advertised.
+- CLI, API and TypeScript SDK are documented, including machine lifecycle, commands/files, snapshots, SSH and public ports.
+- The supplied social post additionally claims 20 GB storage per machine and built-in computer use. The official pages reviewed confirm computer-use positioning and persistent storage, but the specific 20 GB quota was **not independently verified** in the pages fetched.
+- If all five advertised machines are available simultaneously, the headline aggregate is 20 vCPU and 40 GB RAM. This is an advertised maximum, not a measured or guaranteed allocation.
+
+### Fit for AI-Gateway
+
+Potentially useful for disposable or isolated AI-agent/browser-automation experiments, CI jobs, integration tests, or a temporary Linux environment. Root access and Docker Compose make it more relevant to our architecture than a narrowly managed app platform, but do not establish suitability as the main production host.
+
+### Reasons not to replace current infrastructure
+
+1. The official pricing language says the free offer is current “for now” and future pricing is planned; this is not a durable production cost commitment.
+2. Account-level limits, machine availability, storage quota, egress/network restrictions, uptime/SLA, region, backup guarantees and recovery behavior need validation.
+3. Although Docker Compose is advertised, our complete AI-Gateway deployment and operational contract—private GHCR images pinned by immutable SHA, GitHub Actions deployment, health checks, PostgreSQL persistence/backups, and reliable rollback—has not been validated end-to-end.
+4. The service is purpose-built for agent computers, so it may be excellent for auxiliary workloads without necessarily being the right replacement for a continuously available, root-controlled production VPS.
+5. Changing the chosen production platform without demonstrated reliability, operational or cost benefits would add migration work and provider dependency.
+
+**Decision:** Record InstaBox as a **candidate for experiments/auxiliary AI-agent workloads**, not as a replacement for Contabo Production or Oracle Cloud Free Tier Homologation. Keep it disabled/outside any automatic production selection until actual account access, limits, security/isolation, cost after beta, and required workflows are validated. No API key or credential was supplied or stored.
+
+### Reconsideration triggers
+
+Re-evaluate InstaBox for an auxiliary workload only after confirming the account's actual limits and testing machine creation/deletion, persistence across pause/resume, snapshots/restore, computer-use isolation, outbound access, and the intended agent/browser automation. Reconsider production only if durable pricing, region/SLA, backup/restore, security and the complete deployment/rollback workflow are demonstrated.
+
 ## Why current choices remain appropriate
 
 The current architecture prioritizes:
@@ -98,7 +133,10 @@ Re-evaluate Shard Cloud or InstaCloud only if at least one of these conditions a
 - Shard Cloud tools / CI/CD: https://shardcloud.app/en/resources/tools
 - Shard Cloud terms: https://shardcloud.app/en/terms
 - InstaCloud pricing: https://www.instacloud.com/pricing
+- InstaBox home: https://instabox.sh/
+- InstaBox pricing: https://instabox.sh/pricing
+- InstaBox docs: https://instabox.sh/docs
 - Existing VPS decision record (default branch): https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/decisions/vps-hosting-comparison-2026-10-01.md
 
-**Review date:** 2026-10-14
+**Review date:** 2026-10-14  
 **Repository branch for this note:** `deployment/free-hosting`
