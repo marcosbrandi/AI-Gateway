@@ -117,7 +117,7 @@ Run from the repository root in PowerShell 7+:
 pwsh -NoProfile -File .\tools\research\capture-models-dev.ps1
 ```
 
-The output path defaults to a timestamped directory under `$env:TEMP`; pass `-OutputDirectory` to choose another temporary location. Inspect `manifest.json` and the three payloads before extracting any fixture. This helper has **not** yet been executed against the live endpoints in this environment and its PowerShell syntax has not yet been validated by the repository CI workflow. M2 remains open.
+The output path defaults to a timestamped directory under `$env:TEMP`; pass `-OutputDirectory` to choose another temporary location. Inspect `manifest.json` and the three payloads before extracting any fixture. This helper has **not** yet been executed against the live endpoints in this environment. Although PR CI run #948 passed the workflow's `Validate research scripts` step, that step parses only `scan-freellm.ps1`, `compare-freellm.ps1`, and `test-freellm-diff.ps1`; it does **not** parse or execute `capture-models-dev.ps1`. Therefore the new helper still lacks CI syntax validation and live endpoint validation. M2 remains open.
 
 
 ## M1 adjacent risk — duplicate identities in a single discovery result
