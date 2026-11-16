@@ -21,16 +21,11 @@ using System.Net.Http.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Ensure a development master key exists so local/Aspire runs don't fail closed.
-// Production deployments must supply AI_GATEWAY_CREDENTIAL_MASTER_KEY explicitly.
-if (string.IsNullOrWhiteSpace(builder.Configuration[CredentialEncryptionConfiguration.EnvironmentVariableName]))
-{
-    builder.Configuration[CredentialEncryptionConfiguration.EnvironmentVariableName] =
-        "dev-only-master-key-not-for-production";
-}
-
-if (builder.Environment.IsProduction())
-    CredentialEncryptionConfiguration.ValidateForProduction(builder.Configuration);
+// Development may use a local fallback, but an explicit User Secret must take
+// precedence. Every non-Development environment must provide the master key.
+CredentialEncryptionConfiguration.ConfigureForEnvironment(
+    builder.Configuration,
+    builder.Environment.IsDevelopment());
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
