@@ -21,8 +21,9 @@ using System.Net.Http.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Development may use a local fallback, but an explicit User Secret must take
-// precedence. Every non-Development environment must provide the master key.
+// Development may use a local fallback or .NET User Secrets.
+// Staging/Production must receive the master key from a protected environment
+// configuration source; never rely on the Development fallback there.
 CredentialEncryptionConfiguration.ConfigureForEnvironment(
     builder.Configuration,
     builder.Environment.IsDevelopment());
