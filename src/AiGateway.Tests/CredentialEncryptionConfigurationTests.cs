@@ -58,7 +58,9 @@ public sealed class CredentialEncryptionConfigurationTests
     [Fact]
     public void Development_fallback_is_stored_as_configuration_value()
     {
-        var configuration = new ConfigurationBuilder().Build();
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>())
+            .Build();
 
         CredentialEncryptionConfiguration.ConfigureForEnvironment(
             configuration,
