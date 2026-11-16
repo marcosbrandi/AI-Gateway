@@ -2,14 +2,23 @@ using AiGateway.Application.Security;
 
 namespace AiGateway.Infrastructure.Security;
 
-public sealed class ExternalAuthenticationProviderRegistry(
-    IEnumerable<ExternalAuthenticationProviderDescriptor> providers)
+public sealed class ExternalAuthenticationProviderRegistry
     : IExternalAuthenticationProviderRegistry
 {
-    private readonly IReadOnlyDictionary<string, ExternalAuthenticationProviderDescriptor> providers =
-        providers.ToDictionary(
-            item => ExternalIdentityNormalizer.NormalizeProvider(item.Id)!,
+    private readonly IReadOnlyList<ExternalAuthenticationProviderDescriptor> all;
+    private readonly IReadOnlyDictionary<string, ExternalAuthenticationProviderDescriptor> byId;
+
+    public ExternalAuthenticationProviderRegistry(
+        IEnumerable<ExternalAuthenticationProviderDescriptor> providers)
+    {
+        all = providers.ToArray();
+
+        byId = all.ToDictionary(
+            provider => ExternalIdentityNormalizer.NormalizeProvider(provider.Id)!,
             StringComparer.Ordinal);
+    }
+
+    public IReadOnlyCollection<ExternalAuthenticationProviderDescriptor> All => all;
 
     public bool TryGet(
         string provider,
@@ -23,6 +32,6 @@ public sealed class ExternalAuthenticationProviderRegistry(
             return false;
         }
 
-        return providers.TryGetValue(canonicalProvider, out descriptor!);
+        return byId.TryGetValue(canonicalProvider, out descriptor!);
     }
 }

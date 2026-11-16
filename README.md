@@ -186,6 +186,227 @@ docs/
 tools/
 ```
 
+## Local development tutorial
+
+This section walks through running the stack locally and enabling Admin sign-in.
+
+### Prerequisites
+
+| Requirement | Version / notes |
+|---|---|
+| .NET SDK | `10.0.100` or later feature band (`global.json` uses `latestFeature`) |
+| Docker Desktop / Engine | Required — Aspire starts PostgreSQL in a container |
+| A GitHub or Google account | Only needed for Admin sign-in |
+
+Verify the toolchain before starting:
+
+```powershell
+dotnet --version
+docker version
+```
+
+### 1. Start the stack
+
+Aspire is the local orchestrator. From the repository root:
+
+```powershell
+dotnet run --project src\AiGateway.AppHost\AiGateway.AppHost.csproj
+```
+
+This starts three resources and prints the dashboard URL:
+
+| Resource | URL | Purpose |
+|---|---|---|
+| API | `http://localhost:5100` | Gateway and Admin API |
+| Admin | `http://localhost:5200` | Blazor WebAssembly admin UI |
+| PostgreSQL | container-managed | Persistence |
+
+Useful checks once running:
+
+```powershell
+# Liveness
+Invoke-WebRequest http://localhost:5100/health -UseBasicParsing | Select-Object -ExpandProperty Content
+# -> {"status":"ok","service":"ai-gateway"}
+
+# Which sign-in providers are configured
+Invoke-WebRequest http://localhost:5100/admin/auth/providers -UseBasicParsing |
+    Select-Object -ExpandProperty Content
+# -> {"providers":[{"id":"google",...,"configured":false},{"id":"github",...,"configured":false}]}
+```
+
+> **Note:** the API reserves port `5100`, but the API process itself listens on a
+> dynamically assigned port behind the Aspire proxy. Always test through
+> `localhost:5100` rather than the raw process port.
+
+### 2. Sign in locally (development bypass)
+
+Open the Admin UI:
+
+```text
+http://localhost:5200
+```
+
+The Admin home page **is** the sign-in page. While signed out it shows three buttons:
+
+| Button | Shown when | Purpose |
+|---|---|---|
+| **Continue with development bypass** | `AiGateway:DevelopmentAuthEnabled` is `true` | Sign in locally with no OAuth (the local default) |
+| **Continue with Google** | Always | Real OAuth sign-in (see step 3) |
+| **Continue with GitHub** | Always | Real OAuth sign-in (see step 3) |
+
+The Google/GitHub buttons are always visible; they only complete once their OAuth client
+credentials are configured in step 3.
+
+#### Development bypass (no OAuth required)
+
+Click **Continue with development bypass**. It calls `GET /admin/auth/dev-login`, signs you in
+as the Development Administrator, and returns you to the Admin UI. There is no local password.
+
+The bypass is gated to the **Development** environment and returns `404` anywhere else. It signs
+in the address configured in `AI_GATEWAY_ADMIN_BYPASS_EMAIL`
+(`src/AiGateway.Api/appsettings.Development.json`), creating the `AdminUser` row on first use. If
+that setting is empty, the endpoint answers `401`.
+
+You can also drive it from the CLI, which is handy for API work:
+
+```powershell
+$jar = "$env:TEMP\ag-cookies.txt"
+curl.exe -s -c $jar -o NUL "http://localhost:5100/admin/auth/dev-login"  # issues the ai-gateway-admin cookie
+curl.exe -s -b $jar "http://localhost:5100/admin/auth/me"                # -> {"role":"Admin", ...}
+```
+
+#### Interactive API reference (Scalar)
+
+In Development the API also publishes an OpenAPI document and an interactive Scalar UI:
+
+| URL | Purpose |
+|---|---|
+| `http://localhost:5100/openapi/v1.json` | OpenAPI 3.1 document |
+| `http://localhost:5100/scalar/v1` | Interactive Scalar UI |
+
+The Admin cookie is scoped to the `localhost` **host**, not the port, so signing in once at
+`http://localhost:5200` is enough for Scalar at `http://localhost:5100/scalar/v1` to send it too.
+Scalar's **Test Request** buttons then call the Admin-protected `/internal/*` routes — for example
+`POST /internal/providers` — using your session. Unauthenticated calls return `401`.
+
+> The development bypass, OpenAPI, and Scalar are all gated to the **Development** environment.
+> Outside Development they are absent and the endpoints return `404`.
+
+**Admin authentication is external OAuth by design — there is no local password.** The bypass
+exists only to keep local development off the OAuth path; Google/GitHub remain the real sign-in
+mechanism described in step 3.
+
+### 3. Configure Admin sign-in
+
+Admin credentials are stored as .NET **user secrets**, so they stay out of the repository.
+`UserSecretsId` is already configured on `AiGateway.Api`.
+
+#### Google
+
+Create an OAuth client in the Google Cloud console, then:
+
+```powershell
+dotnet user-secrets set --project src\AiGateway.Api\AiGateway.Api.csproj "Authentication:Google:ClientId" "<your-client-id>"
+dotnet user-secrets set --project src\AiGateway.Api\AiGateway.Api.csproj "Authentication:Google:ClientSecret" "<your-client-secret>"
+```
+
+Register this authorized redirect URI:
+
+```text
+http://localhost:5100/admin/auth/external-callback/google
+```
+
+#### GitHub
+
+Create an OAuth app at GitHub → Settings → Developer settings → OAuth Apps, then:
+
+```powershell
+dotnet user-secrets set --project src\AiGateway.Api\AiGateway.Api.csproj "Authentication:GitHub:ClientId" "<your-client-id>"
+dotnet user-secrets set --project src\AiGateway.Api\AiGateway.Api.csproj "Authentication:GitHub:ClientSecret" "<your-client-secret>"
+```
+
+Set the callback URL to:
+
+```text
+http://localhost:5100/admin/auth/external-callback/github
+```
+
+GitHub is usually the faster path because it does not require a verified app.
+
+### 4. Set the bootstrap administrator
+
+The **first** successful external sign-in creates the administrator. Bootstrap requires
+**both** conditions (`AdminAuthenticationService`):
+
+1. `AI_GATEWAY_ADMIN_EMAIL` matches the signing-in account's email, and
+2. the `AdminUsers` table is **empty** (first user wins).
+
+The AppHost supplies this as a parameter with a development default of
+`admin@example.com`. Override it with an environment variable in the same command:
+
+```powershell
+${env:Parameters__admin-email} = "you@example.com"
+dotnet run --project src\AiGateway.AppHost\AiGateway.AppHost.csproj
+```
+
+> The `${env:...}` braces are **required** — the parameter key contains a hyphen.
+> Set it to the **same address** you will sign in with. If any admin row already
+> exists, bootstrap is refused.
+
+### 5. Verify sign-in
+
+1. Open `http://localhost:5200`
+2. The Google/GitHub button now completes sign-in (the buttons are always visible; step 3 makes them functional)
+3. Complete sign-in — you are redirected to `http://localhost:5200`
+4. `GET /admin/auth/me` returns your profile; management endpoints become available
+
+### Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| No "Continue with development bypass" button | `AiGateway:DevelopmentAuthEnabled` is not `true` | Set it in `src/AiGateway.Admin/wwwroot/appsettings.Development.json` (the local default is `true`) |
+| Development bypass returns `401` | `AI_GATEWAY_ADMIN_BYPASS_EMAIL` is empty | Set it in `src/AiGateway.Api/appsettings.Development.json` |
+| `/admin/auth/dev-login` returns `404` | Not running in the Development environment | Set `ASPNETCORE_ENVIRONMENT=Development` |
+| Sign-in 404s | Callback URI mismatch | Must match `/admin/auth/external-callback/{provider}` exactly |
+| Sign-in returns "Forbidden" | `AI_GATEWAY_ADMIN_EMAIL` mismatch, or `AdminUsers` not empty | Set `admin-email` to your address; clear the table for a fresh bootstrap |
+| Browser blocks `/admin/auth/me` (CORS) | Admin origin not allowed | Ensure `AiGateway__AdminOrigins` includes the Admin origin (`http://localhost:5200`) |
+| `401` on `/admin/auth/me` while signed out | Expected | The Admin cookie answers `401` rather than redirecting to a non-existent login page |
+
+### 6. Stop the stack
+
+Stop the AppHost with `Ctrl+C`. Aspire shuts down the child resources, but verify nothing
+is left behind:
+
+```powershell
+Get-Process -Name "AiGateway.Api","AiGateway.Admin","AiGateway.AppHost","dcp" -ErrorAction SilentlyContinue |
+    Stop-Process -Force
+```
+
+Aspire spawns several detached `dcp` helper processes that can survive shutdown and hold
+file locks in `bin/`, causing `MSB3021`/`MSB3027` on the next build.
+
+### Running the API without Aspire
+
+Useful for focused debugging. You must supply a connection string explicitly — Aspire
+normally injects it:
+
+```powershell
+${env:ConnectionStrings__ai-gateway} = "Host=127.0.0.1;Port=5432;Database=ai-gateway;Username=postgres;Password=aigateway_dev_only_password"
+${env:ASPNETCORE_URLS} = "http://127.0.0.1:5310"
+dotnet run --project src\AiGateway.Api\AiGateway.Api.csproj
+```
+
+> The braces around `${env:...}` are **required** in PowerShell — the connection-string
+> key contains a hyphen, which `$env:AiGateway-x` cannot parse.
+>
+> The database name is `ai-gateway` (hyphenated), matching Aspire's `AddDatabase("ai-gateway")`.
+
+Run tests with:
+
+```powershell
+dotnet test src\AiGateway.Tests\AiGateway.Tests.csproj
+```
+
 ## Documentation
 
 ### Architecture and behavior

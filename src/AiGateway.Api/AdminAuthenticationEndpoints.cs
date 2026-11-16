@@ -16,6 +16,7 @@ public static class AdminAuthenticationEndpoints
     {
         endpoints.MapGet("/admin/auth/dev-login", async (
             HttpContext httpContext,
+            IConfiguration configuration,
             [FromServices] IWebHostEnvironment environment,
             [FromServices] AdminAuthenticationService authenticationService,
             CancellationToken cancellationToken) =>
@@ -30,7 +31,25 @@ public static class AdminAuthenticationEndpoints
 
             await SignInAdminAsync(httpContext, user);
 
-            return Results.Redirect("/");
+            // The Admin UI is hosted on its own origin, so a relative redirect would
+            // land the browser on the API host after the cookie is issued.
+            return Results.Redirect(AdminOrigins.GetPrimary(configuration) ?? "/");
+        }).AllowAnonymous();
+
+        endpoints.MapGet("/admin/auth/providers", (
+            IConfiguration configuration,
+            [FromServices] IExternalAuthenticationProviderRegistry providerRegistry) =>
+        {
+            var providers = providerRegistry.All
+                .Select(provider => new
+                {
+                    id = provider.Id,
+                    displayName = provider.Scheme,
+                    configured = IsProviderConfigured(provider, configuration)
+                })
+                .ToArray();
+
+            return Results.Ok(new { providers });
         }).AllowAnonymous();
 
         endpoints.MapGet("/admin/auth/login/{provider}", (
@@ -59,7 +78,8 @@ public static class AdminAuthenticationEndpoints
             [FromServices] AdminAuthenticationService authenticationService,
             CancellationToken cancellationToken) =>
         {
-            if (!providerRegistry.TryGet(provider, out var providerDefinition))
+            if (!providerRegistry.TryGet(provider, out var providerDefinition) ||
+                !IsProviderConfigured(providerDefinition, configuration))
                 return Results.NotFound();
 
             var result = await httpContext.AuthenticateAsync(providerDefinition.Scheme);
@@ -79,7 +99,7 @@ public static class AdminAuthenticationEndpoints
 
             await httpContext.SignOutAsync(providerDefinition.Scheme);
 
-            var adminOrigin = configuration["AiGateway:AdminOrigin"];
+            var adminOrigin = AdminOrigins.GetPrimary(configuration);
 
             if (string.IsNullOrWhiteSpace(adminOrigin))
                 return Results.Redirect("/");

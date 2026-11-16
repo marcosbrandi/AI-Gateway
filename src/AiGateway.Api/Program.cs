@@ -16,9 +16,18 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Scalar.AspNetCore;
 using System.Net.Http.Json;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Ensure a development master key exists so local/Aspire runs don't fail closed.
+// Production deployments must supply AI_GATEWAY_CREDENTIAL_MASTER_KEY explicitly.
+if (string.IsNullOrWhiteSpace(builder.Configuration[CredentialEncryptionConfiguration.EnvironmentVariableName]))
+{
+    builder.Configuration[CredentialEncryptionConfiguration.EnvironmentVariableName] =
+        "dev-only-master-key-not-for-production";
+}
 
 if (builder.Environment.IsProduction())
     CredentialEncryptionConfiguration.ValidateForProduction(builder.Configuration);
@@ -39,11 +48,11 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("Admin", policy =>
     {
-        var adminOrigin = builder.Configuration["AiGateway:AdminOrigin"];
+        var adminOrigins = AdminOrigins.GetAll(builder.Configuration);
 
-        if (!string.IsNullOrWhiteSpace(adminOrigin))
+        if (adminOrigins.Length > 0)
         {
-            policy.WithOrigins(adminOrigin)
+            policy.WithOrigins(adminOrigins)
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();
@@ -74,19 +83,38 @@ builder.Services
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
         options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
-    })
-    .AddGoogle("Google", options =>
+    });
+
+// External OAuth schemes are only registered when their client credentials are
+// fully configured (user secrets or environment). Registering a scheme with an
+// empty ClientId makes ASP.NET Core's options validation fail with a 500 on
+// every request once authentication middleware resolves the options. The admin
+// login endpoints already fail closed for unconfigured providers, so skipping
+// registration here matches that contract instead of breaking the whole app.
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    builder.Services.AddAuthentication().AddGoogle("Google", options =>
     {
         options.SignInScheme = "External";
-        options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? string.Empty;
-        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? string.Empty;
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
         options.CallbackPath = "/admin/auth/external-callback/google";
-    })
-    .AddOAuth("GitHub", options =>
+    });
+}
+
+var githubClientId = builder.Configuration["Authentication:GitHub:ClientId"];
+var githubClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"];
+
+if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(githubClientSecret))
+{
+    builder.Services.AddAuthentication().AddOAuth("GitHub", options =>
     {
         options.SignInScheme = "External";
-        options.ClientId = builder.Configuration["Authentication:GitHub:ClientId"] ?? string.Empty;
-        options.ClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"] ?? string.Empty;
+        options.ClientId = githubClientId;
+        options.ClientSecret = githubClientSecret;
         options.AuthorizationEndpoint = "https://github.com/login/oauth/authorize";
         options.TokenEndpoint = "https://github.com/login/oauth/access_token";
         options.UserInformationEndpoint = "https://api.github.com/user";
@@ -129,6 +157,7 @@ builder.Services
                 context.Identity.AddClaim(new Claim(ClaimTypes.Email, email));
         };
     });
+}
 
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("Admin", policy =>
@@ -155,12 +184,21 @@ builder.Services.AddProviderHealth();
 builder.Services.AddRoutingFoundation();
 builder.Services.AddProviderExecution();
 
+// OpenAPI document generation plus the Scalar UI are developer tools: they
+// publish the full API surface, including the /internal management routes. Gate
+// them to Development, mirroring the dev-login endpoint's environment check.
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddOpenApi();
+}
+
 var app = builder.Build();
 
 app.UseForwardedHeaders();
 
-if (app.Environment.IsDevelopment())
-    app.UseCors("Admin");
+// CORS is applied in every environment; the policy only emits headers for the
+// explicitly configured Admin origins, so an empty configuration stays same-origin only.
+app.UseCors("Admin");
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -171,6 +209,13 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok" }))
 app.MapAdminAuthentication();
 app.MapPublicApi();
 app.MapManagementApi();
+
+if (app.Environment.IsDevelopment())
+{
+    // OpenAPI JSON at /openapi/v1.json, interactive UI at /scalar/v1.
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
 
 app.Run();
 

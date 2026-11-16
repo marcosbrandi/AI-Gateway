@@ -20,6 +20,9 @@
     </div>
 
     <script src="_framework/blazor.webassembly.js"></script>
+    <!-- Must be referenced AFTER blazor.webassembly.js: MudBlazor needs the Blazor
+         runtime to be present before its own script registers interop handlers. -->
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
 </body>
 
 </html>

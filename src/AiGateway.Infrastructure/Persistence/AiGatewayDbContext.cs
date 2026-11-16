@@ -36,6 +36,9 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.ResponsesPath).HasMaxLength(300);
             entity.Property(x => x.VendorHint).HasMaxLength(100);
             entity.Property(x => x.DiscoveryMode).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.CapabilityHints).HasConversion<int>();
+            entity.Property(x => x.PricingClassHint).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.AllowanceTypeHint).HasConversion<string>().HasMaxLength(50);
         });
 
         modelBuilder.Entity<ProviderHealth>(entity =>
@@ -86,6 +89,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.InputPrice).HasPrecision(18, 8);
             entity.Property(x => x.OutputPrice).HasPrecision(18, 8);
             entity.Property(x => x.CachedInputPrice).HasPrecision(18, 8);
+            entity.Property(x => x.DiscoveredAt).IsRequired();
             entity.Property(x => x.State).HasConversion<string>().HasMaxLength(50);
             entity.HasIndex(x => new { x.ProviderId, x.ModelId });
         });

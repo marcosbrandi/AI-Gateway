@@ -7,6 +7,7 @@ using AiGateway.Application.Providers;
 using AiGateway.Application.Quota;
 using AiGateway.Application.Routing;
 using AiGateway.Domain.Models;
+using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Providers;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Application.Security;
@@ -30,6 +31,7 @@ public static class ManagementApiEndpoints
                 new { method = "POST", path = "/v1/chat/completions", description = "OpenAI Chat Completions (bearer auth required)" },
                 new { method = "POST", path = "/v1/responses", description = "OpenAI Responses API (bearer auth required)" },
                 new { method = "GET", path = "/internal/providers", description = "Registered providers" },
+                new { method = "POST", path = "/internal/providers", description = "Register a new provider" },
                 new { method = "GET", path = "/internal/models", description = "Discovered models" },
                 new { method = "GET", path = "/internal/offers", description = "Discovered offers" },
                 new { method = "POST", path = "/internal/catalog/synchronize", description = "Run model and offer discovery" }
@@ -49,6 +51,96 @@ public static class ManagementApiEndpoints
                 provider.Enabled,
                 provider.DiscoveryEnabled
             })));
+
+        admin.MapPost("/providers", async (
+            CreateProviderRequest request,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            [FromServices] PostgresProviderRegistry registry,
+            CancellationToken cancellationToken) =>
+        {
+            var id = request.Id?.Trim() ?? string.Empty;
+            var name = request.Name?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(id))
+                return Results.BadRequest(new { error = "id is required" });
+
+            if (string.IsNullOrWhiteSpace(name))
+                return Results.BadRequest(new { error = "name is required" });
+
+            if (!IsValidProviderId(id))
+                return Results.BadRequest(new
+                {
+                    error = "id must be a lowercase slug: a letter or digit followed by " +
+                            "lowercase letters, digits or hyphens (for example 'my-provider')."
+                });
+
+            var definition = new ProviderDefinition(
+                id,
+                name,
+                string.IsNullOrWhiteSpace(request.Category) ? "direct" : request.Category,
+                string.IsNullOrWhiteSpace(request.Protocol) ? "openai-compatible" : request.Protocol,
+                request.BaseUrl,
+                request.ModelsPath,
+                request.ChatCompletionsPath,
+                request.ResponsesPath,
+                request.VendorHint,
+                request.CredentialReference,
+                request.DiscoveryMode,
+                request.DiscoveryEnabled ?? true,
+                request.Capabilities,
+                request.EconomicClass,
+                request.Enabled ?? false,
+                request.AutoCandidate ?? false,
+                request.AllowPaidFallback ?? false);
+
+            Provider provider;
+
+            try
+            {
+                provider = ProviderDefinitionMapper.Map(definition);
+            }
+            catch (UriFormatException exception)
+            {
+                return Results.BadRequest(new
+                {
+                    error = $"baseUrl must be an absolute URI: {exception.Message}"
+                });
+            }
+            catch (InvalidOperationException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+            catch (ArgumentException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            if (await db.Providers.AnyAsync(item => item.Id == provider.Id, cancellationToken))
+                return Results.Conflict(new
+                {
+                    error = $"Provider '{provider.Id}' already exists."
+                });
+
+            db.Providers.Add(provider);
+            await db.SaveChangesAsync(cancellationToken);
+
+            // The registry is a startup-populated cache, so refresh it before
+            // returning; otherwise discovery and routing keep serving the old set.
+            await registry.RefreshAsync(cancellationToken);
+
+            return Results.Created($"/internal/providers/{provider.Id}", new
+            {
+                provider.Id,
+                provider.Name,
+                provider.Category,
+                provider.Protocol,
+                provider.BaseUrl,
+                provider.Enabled,
+                provider.DiscoveryEnabled
+            });
+        });
 
         admin.MapGet("/providers/credentials", async (
             IDbContextFactory<AiGatewayDbContext> dbContextFactory,
@@ -320,6 +412,44 @@ public static class ManagementApiEndpoints
     }
 
     private sealed record ProviderCredentialRequest(string ApiKey);
+
+    private sealed record CreateProviderRequest(
+        string? Id,
+        string? Name,
+        string? Category,
+        string? Protocol,
+        string? BaseUrl,
+        string? ModelsPath,
+        string? ChatCompletionsPath,
+        string? ResponsesPath,
+        string? VendorHint,
+        string? CredentialReference,
+        string? DiscoveryMode,
+        bool? DiscoveryEnabled,
+        IReadOnlyList<string>? Capabilities,
+        string? EconomicClass,
+        bool? Enabled,
+        bool? AutoCandidate,
+        bool? AllowPaidFallback);
+
+    private static bool IsValidProviderId(string id)
+    {
+        if (id.Length == 0 || !IsSlugCharacter(id[0]))
+            return false;
+
+        foreach (var character in id)
+        {
+            if (!IsSlugCharacter(character))
+                return false;
+        }
+
+        return true;
+
+        static bool IsSlugCharacter(char character) =>
+            character is >= 'a' and <= 'z'
+                or >= '0' and <= '9'
+                or '-';
+    }
 
     private static async Task<IResult> ExecuteInternalAsync(
         HttpRequest request,

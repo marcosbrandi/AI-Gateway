@@ -1,5 +1,6 @@
 @page "/"
 @page "/catalog"
+@using System.Net
 @inject IAiGatewayAdminClient GatewayClient
 @inject AdminSession Session
 @inject IConfiguration Configuration
@@ -39,7 +40,7 @@
 
             @if (!string.IsNullOrWhiteSpace(_message))
             {
-                <MudAlert Severity="Severity.Error" Class="mt-4">@_message</MudAlert>
+                <MudAlert Severity="@_severity" Class="mt-4">@_message</MudAlert>
             }
         </MudPaper>
     </MudContainer>
@@ -163,7 +164,11 @@ else
         }
         catch (Exception exception)
         {
-            _message = exception.Message;
+            if (!HandleUnauthorized(exception))
+            {
+                _severity = Severity.Error;
+                _message = exception.Message;
+            }
         }
     }
 
@@ -228,10 +233,21 @@ else
 
     private async Task LogoutAsync()
     {
-        await Session.LogoutAsync();
+        try
+        {
+            await Session.LogoutAsync();
+        }
+        catch (Exception exception) when (
+            exception is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized })
+        {
+            // The session was already gone (expired or revoked); just show the sign-in panel.
+        }
+
         _user = null;
+        _providers = [];
         _result = null;
         _offerResult = null;
+        _message = null;
     }
 
     private async Task SynchronizeAllAsync()
@@ -266,12 +282,32 @@ else
         }
         catch (Exception exception)
         {
-            _severity = Severity.Error;
-            _message = exception.Message;
+            if (!HandleUnauthorized(exception))
+            {
+                _severity = Severity.Error;
+                _message = exception.Message;
+            }
         }
         finally
         {
             _running = false;
         }
+    }
+
+    // A management call answers 401 when the admin cookie has expired or was revoked.
+    // Drop back to the sign-in panel instead of surfacing the raw HTTP failure, which
+    // otherwise leaves a stale signed-in view whose actions all fail.
+    private bool HandleUnauthorized(Exception exception)
+    {
+        if (exception is not HttpRequestException { StatusCode: HttpStatusCode.Unauthorized })
+            return false;
+
+        _user = null;
+        _providers = [];
+        _result = null;
+        _offerResult = null;
+        _severity = Severity.Warning;
+        _message = "Your admin session expired. Sign in again to continue.";
+        return true;
     }
 }

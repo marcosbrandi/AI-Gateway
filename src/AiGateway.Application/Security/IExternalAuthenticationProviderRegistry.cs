@@ -7,6 +7,8 @@ public sealed record ExternalAuthenticationProviderDescriptor(
 
 public interface IExternalAuthenticationProviderRegistry
 {
+    IReadOnlyCollection<ExternalAuthenticationProviderDescriptor> All { get; }
+
     bool TryGet(
         string provider,
         out ExternalAuthenticationProviderDescriptor descriptor);

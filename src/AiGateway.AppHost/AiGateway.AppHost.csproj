@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.5.3">
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>AiGateway.AppHost</RootNamespace>
@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Update="Aspire.Hosting.AppHost" Version="13.5.3" />
+    <PackageReference Update="Aspire.Hosting.AppHost" Version="13.6.5" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <ProjectReference Include="..\AiGateway.Api\AiGateway.Api.csproj" />
     <ProjectReference Include="..\AiGateway.Admin\AiGateway.Admin.csproj" />
