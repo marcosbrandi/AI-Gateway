@@ -4,6 +4,7 @@ using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
 
 namespace AiGateway.Api;
 
@@ -64,7 +65,9 @@ public static class AdminAuthenticationEndpoints
 
             var properties = new AuthenticationProperties
             {
-                RedirectUri = $"/admin/auth/callback/{providerDefinition.Id}"
+                RedirectUri = BuildExternalCallbackRedirectUri(
+                    httpContext.Request.PathBase,
+                    providerDefinition.Id)
             };
 
             return Results.Challenge(properties, new[] { providerDefinition.Scheme });
@@ -130,6 +133,11 @@ public static class AdminAuthenticationEndpoints
 
         return endpoints;
     }
+
+    public static string BuildExternalCallbackRedirectUri(
+        PathString pathBase,
+        string providerId) =>
+        pathBase.Add(new PathString($"/admin/auth/callback/{providerId}")).ToString();
 
     private static async Task SignInAdminAsync(HttpContext httpContext, AdminUser user)
     {
