@@ -62,6 +62,22 @@ public sealed class CredentialEncryptionTests
                 .Decrypt(encrypted));
     }
 
+    [Fact]
+    public void Blank_environment_master_key_falls_back_to_user_secrets()
+    {
+        const string userSecret = "configured-user-secret";
+        var configuration = BuildConfiguration(userSecret);
+        configuration["AI_GATEWAY_CREDENTIAL_MASTER_KEY"] = " ";
+
+        var encrypted = new AesGcmCredentialEncryption(configuration)
+            .Encrypt("secret");
+
+        Assert.Equal(
+            "secret",
+            new AesGcmCredentialEncryption(BuildConfiguration(userSecret))
+                .Decrypt(encrypted));
+    }
+
     private static IConfiguration BuildConfiguration(string masterKey) =>
         new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
