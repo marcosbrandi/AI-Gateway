@@ -63,9 +63,10 @@ public sealed class AesGcmCredentialEncryption(IConfiguration configuration) : I
 
     private byte[] GetKey()
     {
-        var masterKey =
-            configuration["AI_GATEWAY_CREDENTIAL_MASTER_KEY"] ??
-            configuration["CredentialEncryption:MasterKey"];
+        var masterKey = configuration["AI_GATEWAY_CREDENTIAL_MASTER_KEY"];
+
+        if (string.IsNullOrWhiteSpace(masterKey))
+            masterKey = configuration["CredentialEncryption:MasterKey"];
 
         if (string.IsNullOrWhiteSpace(masterKey))
             throw new InvalidOperationException(
