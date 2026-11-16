@@ -22,9 +22,8 @@ public static class CredentialEncryptionConfiguration
             return;
         }
 
-        // Preserve an explicitly configured environment variable or User Secret.
-        // The fallback belongs only to local Development and must never populate
-        // the environment-variable key used by the production validation.
+        // Keep explicitly configured Development values (including .NET User Secrets).
+        // The fallback is local-only and is never written to the environment-variable key.
         if (string.IsNullOrWhiteSpace(configuration[EnvironmentVariableName]) &&
             string.IsNullOrWhiteSpace(configuration[ConfigurationKey]))
         {
