@@ -47,6 +47,28 @@ public sealed class AdminExternalCallbackTests
         Assert.Contains("GitHub Administrator", body, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task External_callback_rejects_ticket_from_a_different_provider()
+    {
+        await using var app = CreateApp();
+        using var client = app.GetTestClient();
+
+        var externalSignIn = await client.GetAsync("/test/sign-in-external?provider=google");
+        Assert.Equal(HttpStatusCode.OK, externalSignIn.StatusCode);
+
+        var externalCookie = GetCookie(externalSignIn, ".AspNetCore.External");
+        client.DefaultRequestHeaders.Add("Cookie", externalCookie);
+
+        var callback = await client.GetAsync("/admin/auth/callback/github");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, callback.StatusCode);
+        Assert.DoesNotContain(
+            callback.Headers.TryGetValues("Set-Cookie", out var cookies)
+                ? cookies
+                : [],
+            value => value.StartsWith("ai-gateway-admin=", StringComparison.OrdinalIgnoreCase));
+    }
+
     private static WebApplication CreateApp()
     {
         var builder = WebApplication.CreateBuilder();
@@ -96,7 +118,9 @@ public sealed class AdminExternalCallbackTests
         app.UseAuthorization();
         app.MapAdminAuthentication();
 
-        app.MapGet("/test/sign-in-external", async (HttpContext context) =>
+        app.MapGet("/test/sign-in-external", async (
+            HttpContext context,
+            string provider = "github") =>
         {
             var identity = new ClaimsIdentity(
             [
@@ -106,9 +130,13 @@ public sealed class AdminExternalCallbackTests
             ],
             "External");
 
+            var properties = new AuthenticationProperties();
+            properties.Items["ai_gateway_provider"] = provider;
+
             await context.SignInAsync(
                 "External",
-                new ClaimsPrincipal(identity));
+                new ClaimsPrincipal(identity),
+                properties);
 
             return Results.Ok();
         });
