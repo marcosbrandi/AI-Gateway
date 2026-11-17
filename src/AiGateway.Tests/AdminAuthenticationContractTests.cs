@@ -50,7 +50,17 @@ public sealed class AdminAuthenticationContractTests
         var body = await response.Content.ReadAsStringAsync();
 
         Assert.Contains("Test Admin", body, StringComparison.Ordinal);
-        Assert.Contains("\"role\":\"Admin\"", body, StringComparison.Ordinal);
+        Assert.Contains("\\"role\\":\\"Admin\\"", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Management_endpoints_reject_anonymous_requests()
+    {
+        await using var app = CreateApp();
+
+        var response = await app.GetTestClient().GetAsync("/internal/providers");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -66,8 +76,6 @@ public sealed class AdminAuthenticationContractTests
 
         var logout = await client.PostAsync("/admin/auth/logout", content: null);
         Assert.Equal(HttpStatusCode.OK, logout.StatusCode);
-
-        client.DefaultRequestHeaders.Remove("Cookie");
 
         client.DefaultRequestHeaders.Remove("Cookie");
 
@@ -102,11 +110,6 @@ public sealed class AdminAuthenticationContractTests
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return Task.CompletedTask;
                 };
-                options.Events.OnRedirectToAccessDenied = context =>
-                {
-                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                    return Task.CompletedTask;
-                };
             });
 
         builder.Services.AddAuthorizationBuilder()
@@ -119,6 +122,7 @@ public sealed class AdminAuthenticationContractTests
         app.UseAuthorization();
 
         app.MapAdminAuthentication();
+        app.MapManagementApi();
 
         app.MapGet("/test/sign-in", async (
             HttpContext httpContext,
