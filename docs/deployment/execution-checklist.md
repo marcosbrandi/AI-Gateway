@@ -154,8 +154,10 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 
 ### G2 - CI run evidence
 - [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
-- [x] Successful CI run for the consolidated branch code HEAD (Build #873, commit 909a16990cfabc736a4167b7882e59f605b52808); documentation was subsequently refreshed on the same branch.
-Success for G1: CI contains all deterministic deployment checks. G2 requires a successful run for the current consolidated HEAD; runtime smoke remains deferred.
+- [x] Historical Group 0 CI run for the then-current consolidated HEAD (Build #873, commit `909a16990cfabc736a4167b7882e59f605b52808`).
+- [x] Latest successful CI run for the current consolidated HEAD: **Build #990**, commit `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)). Restore, build, tests, research-script validation, production Compose validation, and API/Admin image builds completed successfully.
+Success for G1/G2 deterministic CI: the current consolidated HEAD has a successful CI run. Runtime smoke and external validation remain deferred.
+Retry: fix the failing CI stage and rerun the complete workflow.
 Retry: fix the failing CI stage and rerun the complete workflow.
 
 ## Phase H - CD
@@ -223,7 +225,7 @@ Consolidation retry: never modify the two source branches; fix only the consolid
 
 ## Group 0 — Architecture & Codebase Hardening
 
-Status: **complete**. The deterministic cross-review and Group 0 gate passed; Build #873 validated the current consolidated HEAD. It is deterministic and repository-contained; it does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
+Status: **complete**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #990 subsequently validated the current HEAD `8519302ca260114e1f9d5682d8d6471ac69f4dca`. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
 
 ### Group 0 checklist
 
