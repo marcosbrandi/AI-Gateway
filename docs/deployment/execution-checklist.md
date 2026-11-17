@@ -156,7 +156,7 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 - [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
 - [x] Historical Group 0 CI run for the then-current consolidated HEAD (Build #873, commit `909a16990cfabc736a4167b7882e59f605b52808`).
 - [x] Latest successful implementation CI: **Build #990**, commit `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)). Restore, build, tests, research-script validation, production Compose validation, and API/Admin image builds completed successfully.
-- [ ] Revalidate the documentation-only current HEAD `1573563ac1854cfc7698f9f3544295fc5980936a` with **Build #995** ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44080313356)); currently in progress.
+- [ ] Obtain a successful CI run for the final documentation-updated repository tree; Build #990 validates the preceding implementation snapshot, not these later documentation commits.
 Success for G1/G2 deterministic CI: require a successful run for the current consolidated HEAD. Runtime smoke and external validation remain deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
 Retry: fix the failing CI stage and rerun the complete workflow.
@@ -226,7 +226,7 @@ Consolidation retry: never modify the two source branches; fix only the consolid
 
 ## Group 0 — Architecture & Codebase Hardening
 
-Status: **complete**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #990 subsequently validated implementation snapshot `8519302ca260114e1f9d5682d8d6471ac69f4dca`. The documentation-only current HEAD is being revalidated by Build #995. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
+Status: **complete**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #990 subsequently validated implementation snapshot `8519302ca260114e1f9d5682d8d6471ac69f4dca`. Later documentation-only updates still require a successful CI run for the final repository tree. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
 
 ### Group 0 checklist
 
