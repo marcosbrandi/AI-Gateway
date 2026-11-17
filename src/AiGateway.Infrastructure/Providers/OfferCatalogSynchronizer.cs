@@ -72,6 +72,16 @@ public sealed class OfferCatalogSynchronizer(
                 .SelectMany(result => result.Items)
                 .ToArray();
 
+            // Multiple discovery adapters can report the same logical offer.
+            // Conflicting duplicate identities make the snapshot ambiguous, so
+            // reject the provider result and preserve the last-known-good catalog.
+            var identities = new HashSet<ProviderOffer>(ProviderOfferIdentityComparer.Instance);
+            if (discovered.Any(offer => !identities.Add(offer)))
+            {
+                providersFailed++;
+                continue;
+            }
+
             offersDiscovered += discovered.Length;
 
             var existing = await db.ProviderOffers
@@ -124,6 +134,26 @@ public sealed class OfferCatalogSynchronizer(
         string.Equals(left.ModelId, right.ModelId, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(left.PeerId, right.PeerId, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(left.NetworkId, right.NetworkId, StringComparison.OrdinalIgnoreCase);
+
+    private sealed class ProviderOfferIdentityComparer : IEqualityComparer<ProviderOffer>
+    {
+        public static ProviderOfferIdentityComparer Instance { get; } = new();
+
+        public bool Equals(ProviderOffer? left, ProviderOffer? right) =>
+            left is not null &&
+            right is not null &&
+            SameIdentity(left, right);
+
+        public int GetHashCode(ProviderOffer offer)
+        {
+            var hash = new HashCode();
+            hash.Add(offer.ProviderId, StringComparer.OrdinalIgnoreCase);
+            hash.Add(offer.ModelId, StringComparer.OrdinalIgnoreCase);
+            hash.Add(offer.PeerId, StringComparer.OrdinalIgnoreCase);
+            hash.Add(offer.NetworkId, StringComparer.OrdinalIgnoreCase);
+            return hash.ToHashCode();
+        }
+    }
 
     private static void Apply(ProviderOffer target, ProviderOffer source)
     {
