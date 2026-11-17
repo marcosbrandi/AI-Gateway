@@ -54,14 +54,18 @@ No provider-independent canonical-model entity, catalog-source registry, source 
 - Offer prices, free/promo classification, quota, health, credentials, and AUTO eligibility remain AI-Gateway-owned/runtime-owned.
 - Source provenance, snapshots, import history, and source registration require a generalized design; no existing persistence surface was found.
 - Duplicate identities within one discovery snapshot are now rejected safely. Cross-replica synchronization/offer uniqueness remains unresolved.
+- `RoutingEligibilityService` reads only persisted Available models/offers and joins offers by provider/model. `RoutingEligibilityPolicy` checks provider enabled state, credentials, health, model availability, capabilities, execution protocol, free-only requirement and quota. `AutoRouter` matches explicit requests against provider model ID or canonical ID and ranks candidates using allowance, pricing and offer price. Public `GET /v1/models` emits provider model IDs and vendor IDs; it does not expose source-catalog metadata.
+- The Admin surface and management endpoints expose manual provider registration, credential management, model/offer reads and synchronization; there is no external catalog source management surface.
+- Provider discovery uses the generic OpenAI-compatible adapter plus provider-specific modes/adapters and metadata parsers. Offer discovery is separately composed from provider-specific `IOfferDiscovery` implementations. The two pipelines remain separate.
+- Model discovery runs periodically (default 15 minutes). Automatic offer discovery is disabled by default and remains manually initiated through the Admin synchronization action. The shared synchronization gate is an in-process semaphore, not a distributed lock.
 
 ## Gate status
 
 - [x] Remote M0 branch/PR/CI revalidated at exact HEAD.
 - [ ] Local M0 worktree/branch/HEAD check.
-- [ ] M1 complete field-level reader/writer and migration/startup audit, including any remaining Admin/classification consumers.
+- [x] M1 field-level reader/writer and migration/startup audit across entities, constraints, seed/bootstrap, discovery adapters, classification, offers/economics, Admin/API, public catalog, routing/AUTO and execution-protocol eligibility.
 - [ ] M2 complete captures of all three real models.dev endpoints, with full JSON parse, byte count, retrieval metadata and SHA-256.
 - [ ] M3 identity, provenance, field ownership and conflict policy.
 - [ ] No models.dev importer/schema/deployment implementation before the plan's M0–M3 gates and explicit approval.
 
-**Current result:** M0 is partial because local worktree state is unavailable. M1 has a refreshed, evidence-backed domain/data-flow baseline but remains open for the final field-level reference scan. M2 is still open; the previous clipped remote responses are not valid fixtures, and the capture helper has not yet been run against complete payloads.
+**Current result:** M0 is partial because local worktree state is unavailable; check local branch/HEAD and `git status` before implementation. M1 is complete as a code-level/domain/data-flow audit for the current remote HEAD. M2 is still open; the previous clipped remote responses are not valid fixtures, and the capture helper has not yet been run against complete payloads. No importer, schema, source registry, or deployment change is authorized by this checkpoint.
