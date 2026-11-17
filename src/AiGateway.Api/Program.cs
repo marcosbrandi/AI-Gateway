@@ -30,16 +30,7 @@ CredentialEncryptionConfiguration.ConfigureForEnvironment(
     builder.Environment.IsDevelopment());
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-    options.ForwardedHeaders =
-        ForwardedHeaders.XForwardedFor |
-        ForwardedHeaders.XForwardedProto |
-        ForwardedHeaders.XForwardedHost |
-        ForwardedHeaders.XForwardedPrefix;
-
-    options.KnownIPNetworks.Clear();
-    options.KnownProxies.Clear();
-});
+    ForwardedHeadersConfiguration.Configure(options, builder.Configuration));
 
 builder.Services.AddCors(options =>
 {
