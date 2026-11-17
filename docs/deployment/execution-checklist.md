@@ -159,7 +159,6 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 - [ ] Obtain a successful CI run for the final documentation-updated repository tree; Build #990 validates the preceding implementation snapshot, not these later documentation commits.
 Success for G1/G2 deterministic CI: require a successful run for the current consolidated HEAD. Runtime smoke and external validation remain deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
-Retry: fix the failing CI stage and rerun the complete workflow.
 
 ## Phase H - CD
 - [ ] GHCR immutable SHA tags.
