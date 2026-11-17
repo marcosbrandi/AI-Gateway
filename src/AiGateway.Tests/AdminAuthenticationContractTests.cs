@@ -122,7 +122,8 @@ public sealed class AdminAuthenticationContractTests
         app.UseAuthorization();
 
         app.MapAdminAuthentication();
-        app.MapManagementApi();
+        app.MapGroup("/internal").RequireAuthorization("Admin")
+            .MapGet("/providers", () => Results.Ok());
 
         app.MapGet("/test/sign-in", async (
             HttpContext httpContext,
