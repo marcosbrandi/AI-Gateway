@@ -93,10 +93,15 @@ public static class AdminAuthenticationEndpoints
             if (!result.Succeeded || result.Principal is null)
                 return Results.Unauthorized();
 
-            if (!result.Properties?.Items.TryGetValue(
+            var ticketProvider =
+                result.Properties is not null &&
+                result.Properties.Items.TryGetValue(
                     "ai_gateway_provider",
-                    out var ticketProvider) == true ||
-                !string.Equals(
+                    out var configuredProvider)
+                    ? configuredProvider
+                    : null;
+
+            if (!string.Equals(
                     ticketProvider,
                     providerDefinition.Id,
                     StringComparison.OrdinalIgnoreCase))
