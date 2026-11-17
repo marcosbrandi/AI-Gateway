@@ -29,10 +29,7 @@ public sealed class AdminAuthenticationServiceTests
 
         var user = await service.AuthenticateExternalAsync(
             " Google ",
-            Principal(
-                "google-subject",
-                "admin@example.com",
-                "Existing Admin"),
+            Principal("google-subject", "admin@example.com", "Existing Admin"),
             CancellationToken.None);
 
         Assert.NotNull(user);
@@ -57,6 +54,111 @@ public sealed class AdminAuthenticationServiceTests
         Assert.NotNull(user);
         Assert.Equal("microsoft", user.ExternalProvider);
         Assert.Equal("12345", user.ExternalSubject);
+    }
+
+    [Theory]
+    [InlineData(null, "admin@example.com")]
+    [InlineData("provider-subject", null)]
+    [InlineData("", "admin@example.com")]
+    [InlineData("provider-subject", "")]
+    public async Task External_authentication_rejects_missing_required_claims(
+        string? subject,
+        string? email)
+    {
+        await using var db = CreateDb();
+        var service = CreateService(db, new Dictionary<string, string?>
+        {
+            ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
+        });
+
+        var claims = new List<Claim>();
+
+        if (subject is not null)
+            claims.Add(new Claim(ClaimTypes.NameIdentifier, subject));
+
+        if (email is not null)
+            claims.Add(new Claim(ClaimTypes.Email, email));
+
+        var user = await service.AuthenticateExternalAsync(
+            "GitHub",
+            new ClaimsPrincipal(new ClaimsIdentity(claims)),
+            CancellationToken.None);
+
+        Assert.Null(user);
+        Assert.Empty(await db.AdminUsers.ToListAsync());
+    }
+
+    [Fact]
+    public async Task External_authentication_rejects_an_existing_inactive_user()
+    {
+        await using var db = CreateDb();
+        var existing = new AdminUser(
+            "admin@example.com",
+            "Inactive Admin",
+            "github",
+            "github-subject");
+        existing.Deactivate();
+
+        db.AdminUsers.Add(existing);
+        await db.SaveChangesAsync();
+
+        var previousLogin = existing.LastLoginAt;
+        var service = CreateService(db, new Dictionary<string, string?>
+        {
+            ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
+        });
+
+        var user = await service.AuthenticateExternalAsync(
+            "GitHub",
+            Principal("github-subject", "admin@example.com", "Inactive Admin"),
+            CancellationToken.None);
+
+        Assert.Null(user);
+        Assert.False(existing.IsActive);
+        Assert.Equal(previousLogin, existing.LastLoginAt);
+    }
+
+    [Fact]
+    public async Task Bootstrap_rejects_an_identity_that_does_not_match_the_configured_admin_email()
+    {
+        await using var db = CreateDb();
+        var service = CreateService(db, new Dictionary<string, string?>
+        {
+            ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
+        });
+
+        var user = await service.AuthenticateExternalAsync(
+            "GitHub",
+            Principal("github-subject", "other@example.com", "Other User"),
+            CancellationToken.None);
+
+        Assert.Null(user);
+        Assert.Empty(await db.AdminUsers.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Bootstrap_is_not_allowed_after_an_admin_user_already_exists()
+    {
+        await using var db = CreateDb();
+        db.AdminUsers.Add(new AdminUser(
+            "first@example.com",
+            "First Admin",
+            "google",
+            "google-subject"));
+        await db.SaveChangesAsync();
+
+        var service = CreateService(db, new Dictionary<string, string?>
+        {
+            ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
+        });
+
+        var user = await service.AuthenticateExternalAsync(
+            "GitHub",
+            Principal("github-subject", "admin@example.com", "Second User"),
+            CancellationToken.None);
+
+        Assert.Null(user);
+        Assert.Single(await db.AdminUsers.ToListAsync());
     }
 
     private static ClaimsPrincipal Principal(
