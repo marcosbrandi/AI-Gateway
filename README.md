@@ -21,7 +21,7 @@ The consolidation combines:
 
 The source branches are now treated as frozen for this phase. PR #12 integrated the deployment branch into the consolidation branch.
 
-The latest successful implementation CI run, **Build #990**, passed for commit `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)), including build, tests, research-script validation, production Compose validation, and API/Admin image builds. The documentation updates in this review are subsequent documentation-only changes; the final repository tree still requires a successful CI run before the current branch HEAD can be marked green. Real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS/browser behavior, and rollback remain separate validation work.
+The latest successful full CI run, **Build #1043**, passed for commit `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)), including build, **201/201 tests**, research-script validation, production Compose validation, and API/Admin image builds. Subsequent documentation updates will be revalidated by CI. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, or rollback. Real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS/browser behavior, and rollback remain separate validation work.
 
 ### Current validation state
 
@@ -31,7 +31,7 @@ The latest successful implementation CI run, **Build #990**, passed for commit `
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Passed in Build #990 for the preceding implementation snapshot; final documentation tree awaits CI revalidation |
+| Automated tests | ✅ 201/201 passed in Build #1043 |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
@@ -42,7 +42,7 @@ The latest successful implementation CI run, **Build #990**, passed for commit `
 | Production HTTPS/DNS/browser validation | ⏸️ Pending |
 | Rollback/recovery validation | ⏸️ Pending |
 
-Build #990 passed for implementation snapshot `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)). Subsequent changes in this review are documentation-only; CI success for that earlier snapshot does not by itself validate the final documentation tree. CI success also does not prove real upstream-provider behavior, external OAuth, or a production deployment.
+Build #1043 passed for implementation snapshot `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)). This includes trusted-proxy configuration and network isolation changes. CI success does not prove real upstream-provider behavior, external OAuth, or a production deployment.
 
 ## Architecture
 
@@ -81,7 +81,7 @@ Aspire is the local orchestration boundary. The Admin application is Blazor WebA
 
 Production uses Docker Compose and published container images. Aspire is not the production orchestrator.
 
-Nginx serves the Admin WebAssembly application and proxies `/api` to the API. The API and PostgreSQL are kept behind the Docker network rather than being directly exposed as public host services.
+Nginx serves the Admin WebAssembly application and proxies `/api` to the API. Compose separates the proxy-facing network (Nginx + API) from an internal data network (API + PostgreSQL); PostgreSQL is not attached to the proxy-facing network. Forwarded headers are accepted only from the configured Nginx proxy IP (`PROXY_IP`), with the proxy subnet and address configurable through `.env`.
 
 ## Gateway capabilities
 
