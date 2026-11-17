@@ -6,7 +6,7 @@
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
 **Baseline rule:** all repository/codebase observations in this plan are provisional until revalidated immediately before implementation. The general architecture/consolidation work is actively changing the project, so do not treat the planning date, current branch snapshot, existing entity names, migrations, CI evidence, or assumptions in this document as the implementation baseline.
 
-**Latest baseline artifact:** [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md). M1's code-level/domain audit is complete for that remote HEAD; M0 remains partial until the local worktree is checked, and M2 remains open.
+**Latest baseline artifact:** [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md). M1's code-level/domain audit is complete for that remote HEAD; M0 remains partial until the local worktree is checked. M2's remote batch transport capture succeeded for all three endpoints, but per-endpoint byte counts, SHA-256, full parse, and versioned fixtures remain open because the connector output was truncated; see the dated checkpoint.
 
 ## 1. Purpose and intended outcome
 
