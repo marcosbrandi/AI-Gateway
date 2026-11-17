@@ -32,8 +32,8 @@ public sealed class AdminExternalCallbackTests
 
         Assert.Equal(HttpStatusCode.Redirect, callback.StatusCode);
         Assert.Equal(
-            "https://admin.example.test",
-            callback.Headers.Location?.ToString());
+            new Uri("https://admin.example.test/"),
+            callback.Headers.Location);
 
         var adminCookie = GetCookie(callback, "ai-gateway-admin");
         client.DefaultRequestHeaders.Remove("Cookie");
