@@ -76,10 +76,6 @@ public sealed class ModelCatalogSynchronizer(
 
             modelsDiscovered += discovered.Count;
 
-            var discoveredIds = discovered
-                .Select(model => model.ModelId)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
             var existing = await db.DiscoveredModels
                 .Where(model => model.ProviderId == provider.Id)
                 .ToListAsync(cancellationToken);
