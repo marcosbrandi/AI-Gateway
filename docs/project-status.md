@@ -46,7 +46,7 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 
 ## Immediate next steps
 
-1. Keep the deterministic Group 0 hardening gate closed only while its evidence remains green; consolidated Build #980 passed for commit `eda7b7e190d36eeea9842b633ce975d4c80675f4`; subsequent documentation commits are being revalidated by CI on the current head.
+1. The deterministic Group 0 hardening gate is green for the current consolidated HEAD: Build #990 passed for commit `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)). This is deterministic CI evidence only; it does not complete real provider, OAuth, or production validation.
 2. Continue Group 2 provider/model validation with deterministic tests first; credential-dependent upstream checks remain a separate, explicitly deferred activity.
 3. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
 4. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
