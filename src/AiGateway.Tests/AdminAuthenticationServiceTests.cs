@@ -12,7 +12,8 @@ public sealed class AdminAuthenticationServiceTests
     [Fact]
     public async Task External_identity_lookup_uses_the_canonical_provider()
     {
-        await using var db = CreateDb();
+        var options = CreateDbOptions();
+        await using var db = new AiGatewayDbContext(options);
         var existing = new AdminUser(
             "admin@example.com",
             "Existing Admin",
@@ -22,7 +23,7 @@ public sealed class AdminAuthenticationServiceTests
         db.AdminUsers.Add(existing);
         await db.SaveChangesAsync();
 
-        var service = CreateService(db, new Dictionary<string, string?>
+        var service = CreateService(options, new Dictionary<string, string?>
         {
             ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
         });
@@ -39,9 +40,8 @@ public sealed class AdminAuthenticationServiceTests
     [Fact]
     public async Task Bootstrap_persists_the_canonical_provider()
     {
-        await using var db = CreateDb();
-
-        var service = CreateService(db, new Dictionary<string, string?>
+        var options = CreateDbOptions();
+        var service = CreateService(options, new Dictionary<string, string?>
         {
             ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
         });
@@ -65,8 +65,8 @@ public sealed class AdminAuthenticationServiceTests
         string? subject,
         string? email)
     {
-        await using var db = CreateDb();
-        var service = CreateService(db, new Dictionary<string, string?>
+        var options = CreateDbOptions();
+        var service = CreateService(options, new Dictionary<string, string?>
         {
             ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
         });
@@ -85,13 +85,15 @@ public sealed class AdminAuthenticationServiceTests
             CancellationToken.None);
 
         Assert.Null(user);
-        Assert.Empty(await db.AdminUsers.ToListAsync());
+
+        await using var verificationDb = new AiGatewayDbContext(options);
+        Assert.Empty(await verificationDb.AdminUsers.ToListAsync());
     }
 
     [Fact]
     public async Task External_authentication_rejects_an_existing_inactive_user()
     {
-        await using var db = CreateDb();
+        var options = CreateDbOptions();
         var existing = new AdminUser(
             "admin@example.com",
             "Inactive Admin",
@@ -99,11 +101,14 @@ public sealed class AdminAuthenticationServiceTests
             "github-subject");
         existing.Deactivate();
 
-        db.AdminUsers.Add(existing);
-        await db.SaveChangesAsync();
+        await using (var seedDb = new AiGatewayDbContext(options))
+        {
+            seedDb.AdminUsers.Add(existing);
+            await seedDb.SaveChangesAsync();
+        }
 
         var previousLogin = existing.LastLoginAt;
-        var service = CreateService(db, new Dictionary<string, string?>
+        var service = CreateService(options, new Dictionary<string, string?>
         {
             ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
         });
@@ -121,8 +126,8 @@ public sealed class AdminAuthenticationServiceTests
     [Fact]
     public async Task Bootstrap_rejects_an_identity_that_does_not_match_the_configured_admin_email()
     {
-        await using var db = CreateDb();
-        var service = CreateService(db, new Dictionary<string, string?>
+        var options = CreateDbOptions();
+        var service = CreateService(options, new Dictionary<string, string?>
         {
             ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
         });
@@ -133,21 +138,27 @@ public sealed class AdminAuthenticationServiceTests
             CancellationToken.None);
 
         Assert.Null(user);
-        Assert.Empty(await db.AdminUsers.ToListAsync());
+
+        await using var verificationDb = new AiGatewayDbContext(options);
+        Assert.Empty(await verificationDb.AdminUsers.ToListAsync());
     }
 
     [Fact]
     public async Task Bootstrap_is_not_allowed_after_an_admin_user_already_exists()
     {
-        await using var db = CreateDb();
-        db.AdminUsers.Add(new AdminUser(
-            "first@example.com",
-            "First Admin",
-            "google",
-            "google-subject"));
-        await db.SaveChangesAsync();
+        var options = CreateDbOptions();
 
-        var service = CreateService(db, new Dictionary<string, string?>
+        await using (var seedDb = new AiGatewayDbContext(options))
+        {
+            seedDb.AdminUsers.Add(new AdminUser(
+                "first@example.com",
+                "First Admin",
+                "google",
+                "google-subject"));
+            await seedDb.SaveChangesAsync();
+        }
+
+        var service = CreateService(options, new Dictionary<string, string?>
         {
             ["AI_GATEWAY_ADMIN_EMAIL"] = "admin@example.com"
         });
@@ -158,7 +169,9 @@ public sealed class AdminAuthenticationServiceTests
             CancellationToken.None);
 
         Assert.Null(user);
-        Assert.Single(await db.AdminUsers.ToListAsync());
+
+        await using var verificationDb = new AiGatewayDbContext(options);
+        Assert.Single(await verificationDb.AdminUsers.ToListAsync());
     }
 
     private static ClaimsPrincipal Principal(
@@ -173,20 +186,16 @@ public sealed class AdminAuthenticationServiceTests
                 new Claim(ClaimTypes.Name, name)
             ]));
 
-    private static AiGatewayDbContext CreateDb()
-    {
-        var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
+    private static DbContextOptions<AiGatewayDbContext> CreateDbOptions() =>
+        new DbContextOptionsBuilder<AiGatewayDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
 
-        return new AiGatewayDbContext(options);
-    }
-
     private static AdminAuthenticationService CreateService(
-        AiGatewayDbContext db,
+        DbContextOptions<AiGatewayDbContext> options,
         IDictionary<string, string?> configuration)
     {
-        var factory = new TestDbContextFactory(db);
+        var factory = new TestDbContextFactory(options);
         return new AdminAuthenticationService(
             factory,
             new ConfigurationBuilder()
@@ -194,13 +203,14 @@ public sealed class AdminAuthenticationServiceTests
                 .Build());
     }
 
-    private sealed class TestDbContextFactory(AiGatewayDbContext context)
+    private sealed class TestDbContextFactory(
+        DbContextOptions<AiGatewayDbContext> options)
         : IDbContextFactory<AiGatewayDbContext>
     {
-        public AiGatewayDbContext CreateDbContext() => context;
+        public AiGatewayDbContext CreateDbContext() => new(options);
 
         public Task<AiGatewayDbContext> CreateDbContextAsync(
             CancellationToken cancellationToken = default) =>
-            Task.FromResult(context);
+            Task.FromResult(CreateDbContext());
     }
 }
