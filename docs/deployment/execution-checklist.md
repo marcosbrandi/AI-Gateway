@@ -99,7 +99,8 @@ Retry for static/deterministic failures: isolate the affected resource and corre
 - [x] Nginx configuration.
 - [x] Docker Compose.
 - [x] PostgreSQL persistent volume.
-- [x] Internal Docker network.
+- [x] Separate proxy-facing and internal data Docker networks; PostgreSQL is isolated from the Nginx-facing network.
+- [x] Forwarded headers trust only the configured Nginx proxy IP (`PROXY_IP`); proxy IP/subnet are configurable in `.env`.
 - [x] `/api` reverse proxy.
 - [x] SPA fallback.
 - [x] Production environment template.
@@ -155,8 +156,8 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 ### G2 - CI run evidence
 - [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
 - [x] Historical Group 0 CI run for the then-current consolidated HEAD (Build #873, commit `909a16990cfabc736a4167b7882e59f605b52808`).
-- [x] Latest successful implementation CI: **Build #990**, commit `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)). Restore, build, tests, research-script validation, production Compose validation, and API/Admin image builds completed successfully.
-- [ ] Obtain a successful CI run for the final documentation-updated repository tree; Build #990 validates the preceding implementation snapshot, not these later documentation commits.
+- [x] Latest successful full CI: **Build #1043**, commit `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)). Restore, build, 201 tests, research-script validation, production Compose validation, and API/Admin image builds completed successfully.
+- [ ] Re-run CI after the current documentation updates and record the final repository HEAD.
 Success for G1/G2 deterministic CI: require a successful run for the current consolidated HEAD. Runtime smoke and external validation remain deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
 
@@ -225,7 +226,7 @@ Consolidation retry: never modify the two source branches; fix only the consolid
 
 ## Group 0 — Architecture & Codebase Hardening
 
-Status: **complete**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #990 subsequently validated implementation snapshot `8519302ca260114e1f9d5682d8d6471ac69f4dca`. Later documentation-only updates still require a successful CI run for the final repository tree. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
+Status: **complete**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #1043 subsequently validated implementation snapshot `562b897bdfb55e35b775cc9380ab319d638870fa`, including trusted-proxy and network-isolation changes. Current documentation updates still require a final CI run. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
 
 ### Group 0 checklist
 
