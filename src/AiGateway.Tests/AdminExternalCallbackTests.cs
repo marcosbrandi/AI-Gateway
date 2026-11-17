@@ -62,11 +62,13 @@ public sealed class AdminExternalCallbackTests
         var callback = await client.GetAsync("/admin/auth/callback/github");
 
         Assert.Equal(HttpStatusCode.Unauthorized, callback.StatusCode);
-        Assert.DoesNotContain(
-            callback.Headers.TryGetValues("Set-Cookie", out var cookies)
-                ? cookies
-                : [],
-            value => value.StartsWith("ai-gateway-admin=", StringComparison.OrdinalIgnoreCase));
+        var adminCookies = callback.Headers.TryGetValues("Set-Cookie", out var cookies)
+            ? cookies.Where(value => value.StartsWith(
+                "ai-gateway-admin=",
+                StringComparison.OrdinalIgnoreCase)).ToArray()
+            : Array.Empty<string>();
+
+        Assert.Empty(adminCookies);
     }
 
     private static WebApplication CreateApp()
