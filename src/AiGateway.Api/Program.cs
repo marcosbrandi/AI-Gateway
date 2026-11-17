@@ -18,19 +18,16 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Scalar.AspNetCore;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Ensure a development master key exists so local/Aspire runs don't fail closed.
-// Production deployments must supply AI_GATEWAY_CREDENTIAL_MASTER_KEY explicitly.
-if (string.IsNullOrWhiteSpace(builder.Configuration[CredentialEncryptionConfiguration.EnvironmentVariableName]))
-{
-    builder.Configuration[CredentialEncryptionConfiguration.EnvironmentVariableName] =
-        "dev-only-master-key-not-for-production";
-}
-
-if (builder.Environment.IsProduction())
-    CredentialEncryptionConfiguration.ValidateForProduction(builder.Configuration);
+// Development may use a local fallback or .NET User Secrets.
+// Staging/Production must receive the master key from a protected environment
+// configuration source; never rely on the Development fallback there.
+CredentialEncryptionConfiguration.ConfigureForEnvironment(
+    builder.Configuration,
+    builder.Environment.IsDevelopment());
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -126,25 +123,51 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
         options.ClaimActions.MapJsonKey(ClaimTypes.Email, "email");
         options.Events.OnCreatingTicket = async context =>
         {
-            if (context.Identity is null ||
-                !string.IsNullOrWhiteSpace(context.Identity.FindFirst(ClaimTypes.Email)?.Value))
+            if (context.Identity is null)
                 return;
 
-            using var request = new HttpRequestMessage(
+            // The generic OAuth handler does not retrieve the user profile itself.
+            // Fetch it explicitly so the configured claim actions can map the
+            // stable GitHub user id and display name before identity normalization.
+            using var userRequest = new HttpRequestMessage(
+                HttpMethod.Get,
+                context.Options.UserInformationEndpoint);
+
+            userRequest.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", context.AccessToken);
+            userRequest.Headers.UserAgent.ParseAdd("AI-Gateway");
+
+            using var userResponse = await context.Backchannel.SendAsync(
+                userRequest,
+                context.HttpContext.RequestAborted);
+
+            userResponse.EnsureSuccessStatusCode();
+
+            using var userDocument = await JsonDocument.ParseAsync(
+                await userResponse.Content.ReadAsStreamAsync(
+                    context.HttpContext.RequestAborted),
+                cancellationToken: context.HttpContext.RequestAborted);
+
+            context.RunClaimActions(userDocument.RootElement);
+
+            if (!string.IsNullOrWhiteSpace(context.Identity.FindFirst(ClaimTypes.Email)?.Value))
+                return;
+
+            using var emailRequest = new HttpRequestMessage(
                 HttpMethod.Get,
                 "https://api.github.com/user/emails");
 
-            request.Headers.Authorization =
+            emailRequest.Headers.Authorization =
                 new AuthenticationHeaderValue("Bearer", context.AccessToken);
-            request.Headers.UserAgent.ParseAdd("AI-Gateway");
+            emailRequest.Headers.UserAgent.ParseAdd("AI-Gateway");
 
-            using var response = await context.Backchannel.SendAsync(
-                request,
+            using var emailResponse = await context.Backchannel.SendAsync(
+                emailRequest,
                 context.HttpContext.RequestAborted);
 
-            response.EnsureSuccessStatusCode();
+            emailResponse.EnsureSuccessStatusCode();
 
-            var emails = await response.Content.ReadFromJsonAsync<GitHubEmail[]>(
+            var emails = await emailResponse.Content.ReadFromJsonAsync<GitHubEmail[]>(
                 context.HttpContext.RequestAborted);
 
             var email = emails?

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -47,6 +48,21 @@ public sealed class AdminAuthenticationEndpointTests
             Uri.EscapeDataString($"https://gateway.example.test/api{callbackPath}"),
             location.ToString(),
             StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("", "/admin/auth/callback/github")]
+    [InlineData("/api", "/api/admin/auth/callback/github")]
+    [InlineData("/gateway/v1", "/gateway/v1/admin/auth/callback/github")]
+    public void External_callback_redirect_preserves_path_base(
+        string pathBase,
+        string expected)
+    {
+        var redirectUri = AdminAuthenticationEndpoints.BuildExternalCallbackRedirectUri(
+            new PathString(pathBase),
+            "github");
+
+        Assert.Equal(expected, redirectUri);
     }
 
     private static WebApplication CreateApp(string provider, string scheme)

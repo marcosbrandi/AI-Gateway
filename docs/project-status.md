@@ -1,9 +1,20 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-10-10
+**Last updated:** 2026-11-16
 
-Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Local runtime validation completed on 2026-10-07 using the development authentication bypass; external Google/GitHub OAuth remains deferred.  
+Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production.  
 **Active work branch:** `integration/free-hosting-architecture`
+
+### Environment and authentication policy
+
+| Environment | Admin authentication | Credential encryption |
+|---|---|---|
+| Development | Development-only bypass is permitted; keep the fixed test identity isolated from external identity flows. | Local fallback or .NET User Secrets. |
+| Staging / Production | Real external authentication; development bypass must remain unavailable. | Explicit master key from protected environment configuration (for example, deployment secrets). No Development fallback. |
+
+.NET User Secrets are a local Development configuration mechanism, not a production secret store. Deployments must inject the same required values through a protected secret source. The master key must remain stable while encrypted provider credentials exist; rotating it requires an explicit re-encryption/migration procedure.
+
+Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle, or production session behavior has been validated. Likewise, CI success does not prove those external flows.
 
 ## FreeLLM research
 
