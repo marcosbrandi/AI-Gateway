@@ -38,6 +38,8 @@ Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle
 
 Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
 
+Latest read-only baseline: [2026-11-17 M0/M1 refresh checkpoint](plans/validation/2026-11-17-models-dev-m0-m1-refresh.md). M1's current code audit is complete; M0's local worktree check and M2's complete source captures remain open.
+
 ## Current project status
 
 The foundation includes offer-aware routing, model-level execution protocol eligibility, provider-specific discovery adapters where required, public OpenAI-compatible API slices, PostgreSQL persistence foundations, and the FreeLLM discovery/diff pipeline.
