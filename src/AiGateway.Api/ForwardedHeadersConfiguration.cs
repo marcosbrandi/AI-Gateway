@@ -22,15 +22,28 @@ public static class ForwardedHeadersConfiguration
             ForwardedHeaders.XForwardedPrefix;
         options.ForwardLimit = 1;
 
-        var configuredProxies = configuration
-            .GetSection(KnownProxiesConfigurationKey)
-            .Get<string[]>() ?? [];
+        var configuredProxies = GetKnownProxies(configuration);
 
-        if (configuredProxies.Length == 0)
+        if (configuredProxies.Count == 0)
             return;
 
         options.KnownIPNetworks.Clear();
         options.KnownProxies.Clear();
+
+        foreach (var address in configuredProxies)
+            options.KnownProxies.Add(address);
+    }
+
+    public static IReadOnlyList<IPAddress> GetKnownProxies(
+        IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        var configuredProxies = configuration
+            .GetSection(KnownProxiesConfigurationKey)
+            .Get<string[]>() ?? [];
+
+        var addresses = new List<IPAddress>(configuredProxies.Length);
 
         foreach (var value in configuredProxies)
         {
@@ -40,7 +53,9 @@ public static class ForwardedHeadersConfiguration
                     $"'{value}' is not a valid IP address in {KnownProxiesConfigurationKey}.");
             }
 
-            options.KnownProxies.Add(address);
+            addresses.Add(address);
         }
+
+        return addresses;
     }
 }
