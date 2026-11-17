@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-17  
 **Branch:** `integration/free-hosting-architecture`  
-**HEAD:** `a015c579cb06e31338f3f2c139018b84018a567a`  
+**HEAD at this refresh:** `e5da0ab06f5fa9de1947640526f1d9642ee21dc9`  
 **Scope:** Remote baseline revalidation and current code/domain audit after the architecture consolidation review. Read-only with respect to models.dev ingestion: no importer, schema, migration, source registry, or deployment workflow was introduced.
 
 This checkpoint supersedes the 2026-10-14 remote snapshot for current-branch observations. The earlier note remains useful for historical source-capture attempts and the initial domain audit.
@@ -11,7 +11,7 @@ This checkpoint supersedes the 2026-10-14 remote snapshot for current-branch obs
 
 - GitHub reports the active consolidation branch at HEAD `a015c579cb06e31338f3f2c139018b84018a567a`.
 - [PR #13](https://github.com/marcosbrandi/AI-Gateway/pull/13) remains **open and unmerged**, from `integration/free-hosting-architecture` to `foundation/architecture`; GitHub reports it mergeable.
-- [Build #1062](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094760706) passed on this exact HEAD: restore, Release build, **203/203 tests**, research-script validation, production Compose validation, and API/Admin production image builds.
+- [Build #1070](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44095883891) passed on this exact HEAD: restore, Release build, **203/203 tests**, research-script validation, production Compose validation, and API/Admin production image builds.
 - The nine original PR inline review threads are resolved. This is review-state evidence, not merge approval.
 - The repository connector does not expose the user's local Git worktree. Local `git status`, current checked-out branch, and local HEAD therefore remain **unverified** and must be checked before any implementation or local script execution.
 
@@ -59,13 +59,48 @@ No provider-independent canonical-model entity, catalog-source registry, source 
 - Provider discovery uses the generic OpenAI-compatible adapter plus provider-specific modes/adapters and metadata parsers. Offer discovery is separately composed from provider-specific `IOfferDiscovery` implementations. The two pipelines remain separate.
 - Model discovery runs periodically (default 15 minutes). Automatic offer discovery is disabled by default and remains manually initiated through the Admin synchronization action. The shared synchronization gate is an in-process semaphore, not a distributed lock.
 
+## M2 — remote capture attempt (2026-11-17)
+
+### Transport capture
+
+- Submitted one asynchronous Context.dev batch for the three exact source URLs with `formats.bytes=true`, `maxAgeMs=0`, and a 90-second per-page timeout.
+- Batch ID: `batch_ae3eeecc52e52039cd59c87652cacaa4`.
+- Submission request ID: `1d5dacaf-6358-44e4-9e0d-c4a02a627590`.
+- Completion request ID: `d233a482-9e62-4d94-88d8-0341daeb87ed`.
+- Captured at `2026-11-17T13:54:11Z`; completed at `2026-11-17T13:54:15Z`.
+- Result: **3 succeeded, 0 failed, 0 pending**. The batch produced a compressed NDJSON artifact of **2,692,975 bytes**.
+- The service-side artifact is temporary and its download URL expires at `2026-11-18T13:54:16Z`.
+
+### Why M2 remains open
+
+The batch service confirmed that all three HTTP responses were captured. However, the connector's inline result transport truncates large `bytes.data.base64` fields (the returned model payload excerpt was cut at approximately 80 KB of base64), and the temporary GCS artifact could not be materialized into the analysis runtime. Therefore I have **not** claimed a full local JSON parse, original byte counts, or SHA-256 values for the three individual response bodies. The schema-extraction previews also explicitly returned `isTruncated=true`; their partial counts/IDs are not accepted as fixtures or authoritative totals.
+
+Do not use those inline excerpts as source fixtures. The authoritative way to close M2 remains running the repository's capture script in the local worktree:
+
+```powershell
+pwsh -File .\tools\research\capture-models-dev.ps1 -OutputDirectory .\artifacts\models-dev-m2
+```
+
+That script downloads each full body directly, records final URL, UTC retrieval time, HTTP status, content type, byte count and SHA-256, saves each JSON file, and validates complete JSON parsing/top-level shape. The user must provide the generated `manifest.json` and the three JSON files (or otherwise make them available in the project) for the cross-endpoint identity/coverage analysis. Do not ask for credentials; none are required.
+
+### Official source semantics confirmed separately
+
+The current [models.dev repository README](https://github.com/anomalyco/models.dev/blob/dev/README.md) distinguishes:
+- `api.json`: provider-oriented API response;
+- `models.json`: provider-agnostic model metadata;
+- `catalog.json`: intended to return provider endpoints and model-only metadata together;
+- generated provider entries that use `base_model` expose the canonical lab/model ID as `canonical_model_id` in `api.json` and `catalog.json`.
+
+This documentation informs what to inspect, but does not replace the real M2 payload fixture or prove current field coverage. The live endpoint previews were truncated, so no endpoint-selection decision is made here.
+
 ## Gate status
 
 - [x] Remote M0 branch/PR/CI revalidated at exact HEAD.
 - [ ] Local M0 worktree/branch/HEAD check.
 - [x] M1 field-level reader/writer and migration/startup audit across entities, constraints, seed/bootstrap, discovery adapters, classification, offers/economics, Admin/API, public catalog, routing/AUTO and execution-protocol eligibility.
-- [ ] M2 complete captures of all three real models.dev endpoints, with full JSON parse, byte count, retrieval metadata and SHA-256.
+- [x] M2 remote transport capture: all three endpoints returned successfully in batch `batch_ae3eeecc52e52039cd59c87652cacaa4` (3/3; 2,692,975-byte compressed NDJSON artifact).
+- [ ] M2 local materialization and integrity validation: full individual response bodies, byte counts, SHA-256, and full JSON parse. The connector's inline output was truncated; no truncated excerpt is accepted as a fixture.
 - [ ] M3 identity, provenance, field ownership and conflict policy.
 - [ ] No models.dev importer/schema/deployment implementation before the plan's M0–M3 gates and explicit approval.
 
-**Current result:** M0 is partial because local worktree state is unavailable; check local branch/HEAD and `git status` before implementation. M1 is complete as a code-level/domain/data-flow audit for the current remote HEAD. M2 is still open; the previous clipped remote responses are not valid fixtures, and the capture helper has not yet been run against complete payloads. No importer, schema, source registry, or deployment change is authorized by this checkpoint.
+**Current result:** M0 is partial because local worktree state is unavailable; check local branch/HEAD and `git status` before implementation. M1 is complete as a code-level/domain/data-flow audit for the current remote HEAD. M2 transport capture is complete (3/3), but M2 validation remains open: the full artifact could not be materialized in this runtime, the inline previews were truncated, and the local capture helper has not yet produced verified per-endpoint byte counts, SHA-256 hashes, full parses, or fixtures. No importer, schema, source registry, or deployment change is authorized by this checkpoint.
