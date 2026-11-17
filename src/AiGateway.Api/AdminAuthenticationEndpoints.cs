@@ -63,12 +63,15 @@ public static class AdminAuthenticationEndpoints
                 !IsProviderConfigured(providerDefinition, configuration))
                 return Results.NotFound();
 
+            // Bind the temporary External ticket to the provider that initiated
+            // this challenge. The callback route alone is not proof of the issuer.
             var properties = new AuthenticationProperties
             {
                 RedirectUri = BuildExternalCallbackRedirectUri(
                     httpContext.Request.PathBase,
                     providerDefinition.Id)
             };
+            properties.Items["ai_gateway_provider"] = providerDefinition.Id;
 
             return Results.Challenge(properties, new[] { providerDefinition.Scheme });
         }).AllowAnonymous();
@@ -89,6 +92,18 @@ public static class AdminAuthenticationEndpoints
 
             if (!result.Succeeded || result.Principal is null)
                 return Results.Unauthorized();
+
+            if (!result.Properties?.Items.TryGetValue(
+                    "ai_gateway_provider",
+                    out var ticketProvider) == true ||
+                !string.Equals(
+                    ticketProvider,
+                    providerDefinition.Id,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                await httpContext.SignOutAsync("External");
+                return Results.Unauthorized();
+            }
 
             var user = await authenticationService.AuthenticateExternalAsync(
                 providerDefinition.Id,
