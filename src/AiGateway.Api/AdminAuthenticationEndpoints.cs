@@ -85,7 +85,7 @@ public static class AdminAuthenticationEndpoints
                 !IsProviderConfigured(providerDefinition, configuration))
                 return Results.NotFound();
 
-            var result = await httpContext.AuthenticateAsync(providerDefinition.Scheme);
+            var result = await httpContext.AuthenticateAsync("External");
 
             if (!result.Succeeded || result.Principal is null)
                 return Results.Unauthorized();
@@ -100,7 +100,7 @@ public static class AdminAuthenticationEndpoints
 
             await SignInAdminAsync(httpContext, user);
 
-            await httpContext.SignOutAsync(providerDefinition.Scheme);
+            await httpContext.SignOutAsync("External");
 
             var adminOrigin = AdminOrigins.GetPrimary(configuration);
 
