@@ -63,6 +63,17 @@ public sealed class ModelCatalogSynchronizer(
             }
 
             var discovered = result.Items;
+            var discoveredIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            // A successful HTTP response is not a valid catalog snapshot if it
+            // contains duplicate provider-scoped model identities. Reject the
+            // provider result before mutating persisted state.
+            if (discovered.Any(model => !discoveredIds.Add(model.ModelId)))
+            {
+                providersFailed++;
+                continue;
+            }
+
             modelsDiscovered += discovered.Count;
 
             var discoveredIds = discovered
