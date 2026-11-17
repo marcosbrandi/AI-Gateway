@@ -176,14 +176,21 @@ src/
 
 docs/
   architecture.md
+  routing.md
   provider-model.md
   model-availability.md
   quota-policy.md
   security.md
+  project-status.md
   deployment/
     execution-checklist.md
+    aspire-contabo-plan.md
+  plans/
+  research/
 
 tools/
+  seed/          # bootstrap provider catalog (providers.json + schema)
+  research/      # models.dev / free-LLM capture and comparison scripts
 ```
 
 ## Local development tutorial
@@ -226,12 +233,13 @@ Useful checks once running:
 ```powershell
 # Liveness
 Invoke-WebRequest http://localhost:5100/health -UseBasicParsing | Select-Object -ExpandProperty Content
-# -> {"status":"ok","service":"ai-gateway"}
+# -> {"status":"ok"}
 
 # Which sign-in providers are configured
 Invoke-WebRequest http://localhost:5100/admin/auth/providers -UseBasicParsing |
     Select-Object -ExpandProperty Content
-# -> {"providers":[{"id":"google",...,"configured":false},{"id":"github",...,"configured":false}]}
+# -> {"providers":[{"id":"google","displayName":"Google","configured":false},
+#                  {"id":"github","displayName":"GitHub","configured":false}]}
 ```
 
 > **Note:** the API reserves port `5100`, but the API process itself listens on a
@@ -443,8 +451,6 @@ Real provider validation is **manual by design**. It must not be part of the nor
 
 Run it from the repository workspace in VS Code, using the PowerShell terminal.
 
-#### Before starting
-
 #### Create and use .NET User Secrets
 
 For local development, keep secrets outside the repository by using **ASP.NET Core User Secrets**. User Secrets are stored in the local user profile, not in the Git working tree.
@@ -556,7 +562,7 @@ During the future OAuth validation phase:
 For the current local API topology, the expected callback is:
 
 ~~~text
-http://localhost:5100/admin/auth/google/callback
+http://localhost:5100/admin/auth/external-callback/google
 ~~~
 
 Use the exact callback path configured by the application. OAuth redirect URIs must match the URI registered with Google.
@@ -606,7 +612,7 @@ The redirect URI configured in Google must exactly match the URI used by the API
 For local development:
 
 ~~~text
-http://localhost:5100/admin/auth/google/callback
+http://localhost:5100/admin/auth/external-callback/google
 ~~~
 
 For production, do not reuse the localhost URI. Production OAuth configuration belongs to the production validation phase and must use the final HTTPS public origin.
@@ -619,18 +625,23 @@ The administrator starts the Google login from the Admin application:
 Admin UI
    |
    v
-GET /admin/auth/google
+GET /admin/auth/login/google
    |
    v
 Google login/consent
    |
    v
-GET /admin/auth/google/callback
+GET /admin/auth/external-callback/google
    |
-   +--> validate Google response
+   +--> validate the Google response (OAuth handler)
+   +--> redirect to /admin/auth/callback/google
+   |
+   v
+GET /admin/auth/callback/google
+   |
    +--> identify the user
    +--> authorize/create/update AdminUser
-   +--> issue AiGateway.Admin cookie
+   +--> issue the ai-gateway-admin cookie
    |
    v
 Admin UI
@@ -672,6 +683,7 @@ dotnet user-secrets set "Authentication:GitHub:ClientSecret" "<github-client-sec
 
 Use real OAuth credentials only during the OAuth validation phase; the current development authentication bypass does not require them.
 
+#### Provider credentials
 
 1. Start the local application through Aspire.
 2. Open the Admin WebAssembly UI.

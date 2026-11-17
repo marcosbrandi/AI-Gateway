@@ -57,3 +57,4 @@ TestResult.xml
 nunit-*.xml
 
 .fake
+src/AiGateway.Api/client_secret_712364010097-hepmurgp726btn7mhi0e9lsui4kp0998.apps.googleusercontent.com.json

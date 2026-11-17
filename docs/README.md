@@ -1,1 +1,30 @@
-Documentation for the AI Gateway architecture, routing, provider/model discovery, availability, quota policy and security.
+# Documentation
+
+Reference documentation for the AI Gateway architecture and behavior.
+
+## Architecture and behavior
+
+| Document | Contents |
+|---|---|
+| [architecture.md](architecture.md) | Logical layers, project responsibilities, architectural rules and the runtime startup sequence |
+| [routing.md](routing.md) | Routing and the `auto` model, eligibility and fallback |
+| [provider-model.md](provider-model.md) | Provider and model discovery, metadata parsing and model identity |
+| [model-availability.md](model-availability.md) | The Provider × Model availability catalog |
+| [quota-policy.md](quota-policy.md) | Quota observation and policy |
+| [security.md](security.md) | Admin authentication, API keys and credential encryption |
+
+## Deployment and status
+
+| Document | Contents |
+|---|---|
+| [deployment/execution-checklist.md](deployment/execution-checklist.md) | Operational source of truth for the consolidation and remaining validation work |
+| [deployment/aspire-contabo-plan.md](deployment/aspire-contabo-plan.md) | Development and deployment plan for Aspire and Contabo |
+| [project-status.md](project-status.md) | Current project status |
+
+## Plans and research
+
+- [plans/](plans/) — catalog ingestion plans and validation checkpoints
+- [research/](research/) — provider and metadata research notes
+
+For a local walkthrough of running the stack and signing in, see the root
+[README](../README.md).
