@@ -18,7 +18,8 @@ public sealed class ForwardedHeadersConfigurationTests
 
         var proxies = ForwardedHeadersConfiguration.GetKnownProxies(configuration);
 
-        Assert.Equal([IPAddress.Parse("172.30.100.10")], proxies);
+        var proxy = Assert.Single(proxies);
+        Assert.Equal(IPAddress.Parse("172.30.100.10"), proxy);
     }
 
     [Fact]
