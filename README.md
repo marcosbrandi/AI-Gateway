@@ -31,7 +31,7 @@ The current work is intentionally separated from real/runtime validation. Static
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Passing in consolidated CI |
+| Automated tests | ✅ Passed in historical consolidated CI (Build #873; current HEAD requires a fresh run) |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
@@ -42,7 +42,7 @@ The current work is intentionally separated from real/runtime validation. Static
 | Production HTTPS/DNS/browser validation | ⏸️ Pending |
 | Rollback/recovery validation | ⏸️ Pending |
 
-The latest consolidated CI validation passed as **Build #873** for commit `909a16990cfabc736a4167b7882e59f605b52808`, including restore, build, tests, research-script validation, production Compose validation, and API/Admin production image builds. This confirms deterministic CI only; it does not prove production deployment or real upstream-provider behavior.
+A historical consolidated CI validation passed as **Build #873** for commit `909a16990cfabc736a4167b7882e59f605b52808`, including restore, build, tests, research-script validation, production Compose validation, and API/Admin production image builds. That run predates the current branch head and is retained as historical evidence only; it must not be treated as validation of the current code. A fresh successful workflow for the current commit is required before marking the deterministic CI gate green. CI success does not prove production deployment or real upstream-provider behavior.
 
 ## Architecture
 
