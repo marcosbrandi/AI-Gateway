@@ -280,6 +280,106 @@ public sealed class CatalogSynchronizerTests
         Assert.Equal(ProviderOfferState.Available, offer.State);
     }
 
+    [Fact]
+    public async Task ModelCatalog_Rejects_duplicate_model_ids_without_mutating_existing_catalog()
+    {
+        var provider = CreateProvider();
+        var factory = CreateDbFactory();
+        var existing = CreateModel(provider.Id, "model-a");
+        existing.MarkAvailable();
+
+        await using (var seedDb = await factory.CreateDbContextAsync())
+        {
+            seedDb.DiscoveredModels.Add(existing);
+            await seedDb.SaveChangesAsync();
+        }
+
+        var synchronizer = new ModelCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            new StubModelDiscovery(
+                CreateModel(provider.Id, "model-b"),
+                CreateModel(provider.Id, "MODEL-B")),
+            new StubModelClassifier(),
+            factory,
+            new CatalogSynchronizationGate());
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+        var persisted = Assert.Single(db.DiscoveredModels);
+
+        Assert.Equal(1, result.ProvidersFailed);
+        Assert.Equal(0, result.ModelsDiscovered);
+        Assert.Equal(0, result.ModelsAdded);
+        Assert.Equal(0, result.ModelsMarkedUnavailable);
+        Assert.Equal("model-a", persisted.ModelId);
+        Assert.Equal(ModelDiscoveryState.Available, persisted.State);
+    }
+
+    [Fact]
+    public async Task OfferCatalog_Rejects_duplicate_offer_identities_across_discovery_adapters()
+    {
+        var provider = CreateProvider();
+        var factory = CreateDbFactory();
+        var existing = CreateOffer(
+            provider.Id,
+            "model-a",
+            "peer-a",
+            ModelPricingClass.Paid,
+            ModelAllowanceType.None,
+            0.10m,
+            70);
+
+        await using (var seedDb = await factory.CreateDbContextAsync())
+        {
+            seedDb.ProviderOffers.Add(existing);
+            await seedDb.SaveChangesAsync();
+        }
+
+        var discoveries = new IOfferDiscovery[]
+        {
+            new StubOfferDiscovery(
+                provider.Id,
+                CreateOffer(
+                    provider.Id,
+                    "model-b",
+                    "peer-b",
+                    ModelPricingClass.Paid,
+                    ModelAllowanceType.None,
+                    0.25m,
+                    75)),
+            new StubOfferDiscovery(
+                provider.Id,
+                CreateOffer(
+                    provider.Id,
+                    "MODEL-B",
+                    "peer-b",
+                    ModelPricingClass.Paid,
+                    ModelAllowanceType.None,
+                    0.50m,
+                    95))
+        };
+
+        var synchronizer = new OfferCatalogSynchronizer(
+            new StubProviderRegistry(provider),
+            discoveries,
+            factory,
+            new CatalogSynchronizationGate());
+
+        var result = await synchronizer.SynchronizeAsync(CancellationToken.None);
+
+        await using var db = await factory.CreateDbContextAsync();
+        var persisted = Assert.Single(db.ProviderOffers);
+
+        Assert.Equal(1, result.ProvidersFailed);
+        Assert.Equal(0, result.OffersDiscovered);
+        Assert.Equal(0, result.OffersAdded);
+        Assert.Equal(0, result.OffersUpdated);
+        Assert.Equal(existing.Id, persisted.Id);
+        Assert.Equal(0.10m, persisted.Price);
+        Assert.Equal(70, persisted.TrustScore);
+    }
+
     private static Provider CreateProvider()
     {
         var provider = new Provider(
