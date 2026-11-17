@@ -156,7 +156,7 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 ### G2 - CI run evidence
 - [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
 - [x] Historical Group 0 CI run for the then-current consolidated HEAD (Build #873, commit `909a16990cfabc736a4167b7882e59f605b52808`).
-- [x] Latest successful full CI: **Build #1043**, commit `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)). Restore, build, 201 tests, research-script validation, production Compose validation, and API/Admin image builds completed successfully.
+- [x] Latest successful full CI: **Build #1056**, commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)). Restore, build, 203 tests, research-script validation, production Compose validation, and API/Admin image builds completed successfully.
 - [ ] Re-run CI after the current documentation updates and record the final repository HEAD.
 Success for G1/G2 deterministic CI: require a successful run for the current consolidated HEAD. Runtime smoke and external validation remain deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
@@ -226,7 +226,7 @@ Consolidation retry: never modify the two source branches; fix only the consolid
 
 ## Group 0 — Architecture & Codebase Hardening
 
-Status: **complete**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #1043 subsequently validated implementation snapshot `562b897bdfb55e35b775cc9380ab319d638870fa`, including trusted-proxy and network-isolation changes. Current documentation updates still require a final CI run. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
+Status: **complete**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #1050 subsequently validated implementation snapshot `6c7d8ac305ba850abd72ee7cf74f5d3fee79fd07`, including trusted-proxy and network-isolation changes; Build #1056 validated subsequent catalog duplicate-identity hardening at `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b`. Current documentation updates still require a final CI run. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
 
 ### Group 0 checklist
 
@@ -325,7 +325,10 @@ Scope:
 - [x] Deterministic provider registry initialization and registration tests.
 - [x] Deterministic model catalog reconciliation tests: add, update/classification refresh, reactivate and mark unavailable.
 - [x] Deterministic offer catalog reconciliation tests: add, update while preserving identity, and mark unavailable.
+- [x] Reject duplicate provider-scoped model IDs (case-insensitive) before catalog reconciliation; preserve the last-known-good model state.
+- [x] Reject duplicate logical offer identities across discovery adapters before offer reconciliation; preserve the last-known-good offer state.
 - [x] CI Build and Test pass with the reconciliation coverage (Build #588, commit 3876da27ef874d801a9c1c86145583e1a8d92d26).
+- [x] Latest deterministic catalog hardening CI: **Build #1056**, commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)); 203/203 tests, Compose validation, and both production image builds passed.
 - Validate real provider credentials where applicable.
 - Validate provider-specific discovery.
 - Validate OpenAI-compatible `/models` discovery.
