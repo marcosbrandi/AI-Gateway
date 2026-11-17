@@ -1,6 +1,6 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-16
+**Last updated:** 2026-11-17
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production.  
 **Active work branch:** `integration/free-hosting-architecture`
@@ -46,7 +46,7 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 
 ## Immediate next steps
 
-1. Keep the deterministic Group 0 hardening gate closed only while its evidence remains green; consolidated Build #873 passed for commit `909a16990cfabc736a4167b7882e59f605b52808`.
+1. Keep the deterministic Group 0 hardening gate closed only while its evidence remains green; consolidated Build #980 passed for commit `eda7b7e190d36eeea9842b633ce975d4c80675f4`; subsequent documentation commits are being revalidated by CI on the current head.
 2. Continue Group 2 provider/model validation with deterministic tests first; credential-dependent upstream checks remain a separate, explicitly deferred activity.
 3. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
 4. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
