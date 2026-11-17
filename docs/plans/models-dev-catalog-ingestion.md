@@ -6,6 +6,8 @@
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
 **Baseline rule:** all repository/codebase observations in this plan are provisional until revalidated immediately before implementation. The general architecture/consolidation work is actively changing the project, so do not treat the planning date, current branch snapshot, existing entity names, migrations, CI evidence, or assumptions in this document as the implementation baseline.
 
+**Latest baseline artifact:** [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md). M1's code-level/domain audit is complete for that remote HEAD; M0 remains partial until the local worktree is checked, and M2 remains open.
+
 ## 1. Purpose and intended outcome
 
 Integrate `models.dev` as the initial external reference source for AI-Gateway's provider/model catalog. The catalog must load during deployment after the database schema and migrations are ready, and administrators must be able to request a refresh through the Admin UI. Both paths must use the same application-level ingestion and reconciliation service.
