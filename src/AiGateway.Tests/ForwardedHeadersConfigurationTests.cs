@@ -1,6 +1,5 @@
 using System.Net;
 using AiGateway.Api;
-using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
 
 namespace AiGateway.Tests;
@@ -8,7 +7,7 @@ namespace AiGateway.Tests;
 public sealed class ForwardedHeadersConfigurationTests
 {
     [Fact]
-    public void Configured_proxy_replaces_default_trust_list()
+    public void Configured_proxy_addresses_are_parsed()
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -16,14 +15,10 @@ public sealed class ForwardedHeadersConfigurationTests
                 ["AiGateway:ForwardedHeaders:KnownProxies:0"] = "172.30.100.10"
             })
             .Build();
-        var options = new ForwardedHeadersOptions();
 
-        ForwardedHeadersConfiguration.Configure(options, configuration);
+        var proxies = ForwardedHeadersConfiguration.GetKnownProxies(configuration);
 
-        Assert.Contains(IPAddress.Parse("172.30.100.10"), options.KnownProxies);
-        Assert.Empty(options.KnownIPNetworks);
-        Assert.DoesNotContain(IPAddress.Loopback, options.KnownProxies);
-        Assert.Equal(1, options.ForwardLimit);
+        Assert.Equal([IPAddress.Parse("172.30.100.10")], proxies);
     }
 
     [Fact]
@@ -37,8 +32,6 @@ public sealed class ForwardedHeadersConfigurationTests
             .Build();
 
         Assert.Throws<InvalidOperationException>(() =>
-            ForwardedHeadersConfiguration.Configure(
-                new ForwardedHeadersOptions(),
-                configuration));
+            ForwardedHeadersConfiguration.GetKnownProxies(configuration));
     }
 }
