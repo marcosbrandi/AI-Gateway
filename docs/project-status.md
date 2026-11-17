@@ -46,8 +46,8 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 
 ## Immediate next steps
 
-1. Build #1043 passed for implementation snapshot `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)): 201/201 tests, build, research validation, Compose validation, and both production image builds. Subsequent documentation updates require CI revalidation. This is deterministic evidence only and does not complete real provider, OAuth, or production validation.
-2. Continue Group 2 provider/model validation with deterministic tests first; credential-dependent upstream checks remain a separate, explicitly deferred activity.
+1. Build #1056 passed for implementation snapshot `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)): 203/203 tests, build, research validation, Compose validation, and both production image builds. It includes trusted-proxy/network isolation, OAuth provider-ticket binding, and duplicate catalog-identity rejection. Subsequent documentation updates require CI revalidation. This is deterministic evidence only and does not complete real provider, OAuth, or production validation.
+2. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is now covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
 3. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
 4. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
 5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
