@@ -21,7 +21,7 @@ The consolidation combines:
 
 The source branches are now treated as frozen for this phase. PR #12 integrated the deployment branch into the consolidation branch.
 
-The latest successful full CI run, **Build #1043**, passed for commit `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)), including build, **201/201 tests**, research-script validation, production Compose validation, and API/Admin image builds. Subsequent documentation updates will be revalidated by CI. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, or rollback. Real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS/browser behavior, and rollback remain separate validation work.
+The latest successful full CI run, **Build #1056**, passed for commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)), including build, **203/203 tests**, research-script validation, production Compose validation, and API/Admin image builds. It includes trusted-proxy/network isolation and duplicate catalog-identity safeguards. Subsequent documentation updates will be revalidated by CI. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, or rollback. Real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS/browser behavior, and rollback remain separate validation work.
 
 ### Current validation state
 
@@ -31,7 +31,7 @@ The latest successful full CI run, **Build #1043**, passed for commit `562b897bd
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ 201/201 passed in Build #1043 |
+| Automated tests | ✅ 203/203 passed in Build #1056 |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
