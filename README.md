@@ -21,7 +21,7 @@ The consolidation combines:
 
 The source branches are now treated as frozen for this phase. PR #12 integrated the deployment branch into the consolidation branch.
 
-The current work is intentionally separated from real/runtime validation. Static review, automated tests, production Compose validation, and production image builds are complete; real environment, provider, and production deployment validation remain for the final validation phases.
+The current work is intentionally separated from real/runtime validation. Structural checks, automated tests, production Compose validation, and production image builds passed in the last successful consolidated CI run (Build #978, commit `bafa63149ad82c1e12109aa5f0d68e90990d2309`). Subsequent commits are being revalidated; the current branch head must have a successful CI run before its state is considered green. Real environment, provider, and production deployment validation remain for the final validation phases.
 
 ### Current validation state
 
@@ -31,7 +31,7 @@ The current work is intentionally separated from real/runtime validation. Static
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Passed in historical consolidated CI (Build #873; current HEAD requires a fresh run) |
+| Automated tests | ✅ Passed in last successful CI (Build #978; current HEAD revalidation pending) |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
@@ -42,7 +42,7 @@ The current work is intentionally separated from real/runtime validation. Static
 | Production HTTPS/DNS/browser validation | ⏸️ Pending |
 | Rollback/recovery validation | ⏸️ Pending |
 
-A historical consolidated CI validation passed as **Build #873** for commit `909a16990cfabc736a4167b7882e59f605b52808`, including restore, build, tests, research-script validation, production Compose validation, and API/Admin production image builds. That run predates the current branch head and is retained as historical evidence only; it must not be treated as validation of the current code. A fresh successful workflow for the current commit is required before marking the deterministic CI gate green. CI success does not prove production deployment or real upstream-provider behavior.
+The last successful consolidated CI validation was **Build #978** for commit `bafa63149ad82c1e12109aa5f0d68e90990d2309`, including restore, build, tests, research-script validation, production Compose validation, and API/Admin production image builds. It predates the current branch head and is evidence only for that commit. The current head has a new CI run in progress; only a successful run for the current commit can mark the deterministic CI gate green. CI success does not prove production deployment or real upstream-provider behavior.
 
 ## Architecture
 
