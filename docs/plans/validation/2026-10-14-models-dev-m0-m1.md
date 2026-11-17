@@ -129,3 +129,14 @@ The full synchronizer code review found an additional boundary worth preserving 
 - Therefore duplicate logical identities inside one otherwise-successful discovery result may reach persistence and cause duplicate-key failures for models or duplicate logical offers for offers. This has not been reproduced against a live provider, and no data corruption claim is made.
 
 **Ingestion implication:** M2 must quantify source duplicates; M3/M5 must define deterministic duplicate handling before persistence. The new capture helper does not yet perform this analysis. This is recorded as an adjacent hardening risk, not changed in the existing provider-discovery synchronizers as part of the models.dev workstream.
+
+### Follow-up — duplicate discovery identities hardened in Group 2
+
+After this checkpoint, the separate Group 2 catalog hardening pass addressed the adjacent synchronizer risk without implementing models.dev ingestion:
+
+- `ModelCatalogSynchronizer` rejects a provider's successful model snapshot if provider-scoped model IDs repeat case-insensitively. It skips reconciliation for that provider and preserves the persisted catalog.
+- `OfferCatalogSynchronizer` rejects a provider's combined offer snapshot if the same logical identity appears more than once across its discovery adapters. It likewise skips reconciliation and preserves the persisted offers.
+- Deterministic regression tests cover duplicate model IDs and duplicate offer identities across adapters, including the no-mutation/last-known-good behavior.
+- Build #1056 passed 203/203 tests at commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)).
+
+This closes the duplicate-identity hardening item for the existing provider-discovery synchronizers. It does not complete M1/M2, choose a models.dev source endpoint, or authorize an importer.
