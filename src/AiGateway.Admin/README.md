@@ -22,12 +22,12 @@ While signed out the UI shows:
 
 - **Continue with development bypass** — visible when `AiGateway:DevelopmentAuthEnabled`
   is `true` (the local default). Calls `GET /admin/auth/dev-login`.
-- **Continue with Google** / **Continue with GitHub** — always visible; they complete only
-  once the matching OAuth client is configured on the API.
+- **Continue with Google** / **Continue with GitHub** — always visible. Each button starts
+  the corresponding API OAuth challenge; it works only when that provider's client id and
+  client secret are configured on the API. An unconfigured provider returns `404`.
 
-The UI renders only the OAuth buttons the API reports as configured, so a button never
-`404`s on click, and it falls back to the sign-in panel whenever a management call returns
-`401`.
+The UI does not currently filter OAuth buttons using the provider-configuration endpoint.
+It falls back to the sign-in panel whenever a management call returns `401`.
 
 ## Configuration (`wwwroot/appsettings*.json`)
 
