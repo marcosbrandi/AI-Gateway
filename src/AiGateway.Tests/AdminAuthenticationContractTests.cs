@@ -50,7 +50,7 @@ public sealed class AdminAuthenticationContractTests
         var body = await response.Content.ReadAsStringAsync();
 
         Assert.Contains("Test Admin", body, StringComparison.Ordinal);
-        Assert.Contains("\\"role\\":\\"Admin\\"", body, StringComparison.Ordinal);
+        Assert.Contains("\"role\":\"Admin\"", body, StringComparison.Ordinal);
     }
 
     [Fact]
