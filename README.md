@@ -21,7 +21,7 @@ The consolidation combines:
 
 The source branches are now treated as frozen for this phase. PR #12 integrated the deployment branch into the consolidation branch.
 
-The current work is intentionally separated from real/runtime validation. Structural checks, automated tests, production Compose validation, and production image builds passed in the last successful consolidated CI run (Build #980, commit `eda7b7e190d36eeea9842b633ce975d4c80675f4`). Subsequent commits are being revalidated; the current branch head must have a successful CI run before its state is considered green. Real environment, provider, and production deployment validation remain for the final validation phases.
+The current work is intentionally separated from real/runtime validation. Deterministic structural checks, automated tests, research-script validation, production Compose validation, and API/Admin production image builds passed in the latest consolidated CI run, **Build #990**, for the current branch HEAD `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)). This confirms the deterministic CI gate for that exact commit; real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS/browser behavior, and rollback remain separate validation work.
 
 ### Current validation state
 
@@ -31,7 +31,7 @@ The current work is intentionally separated from real/runtime validation. Struct
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Passed in last successful CI (Build #980; current HEAD revalidation pending) |
+| Automated tests | ✅ Passed for current HEAD (Build #990) |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
@@ -42,7 +42,7 @@ The current work is intentionally separated from real/runtime validation. Struct
 | Production HTTPS/DNS/browser validation | ⏸️ Pending |
 | Rollback/recovery validation | ⏸️ Pending |
 
-The last successful consolidated CI validation was **Build #980** for commit `eda7b7e190d36eeea9842b633ce975d4c80675f4`, including restore, build, tests, research-script validation, production Compose validation, and API/Admin production image builds. It predates the current branch head and is evidence only for that commit. The current head has a new CI run in progress; only a successful run for the current commit can mark the deterministic CI gate green. CI success does not prove production deployment or real upstream-provider behavior.
+The latest consolidated CI validation is **Build #990** for commit `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)). It completed successfully and covers the deterministic build/test and deployment-structure checks, including production Compose validation and API/Admin image builds. CI success does not prove real upstream-provider behavior, external OAuth, or a production deployment.
 
 ## Architecture
 
@@ -306,7 +306,7 @@ mechanism described in step 3.
 
 ### 3. Configure Admin sign-in
 
-Admin credentials are stored as .NET **user secrets**, so they stay out of the repository.
+Google/GitHub OAuth client credentials are stored as .NET **User Secrets** during local development, so they stay out of the repository. The administrator identity is managed separately by the API.
 `UserSecretsId` is already configured on `AiGateway.Api`.
 
 #### Google
