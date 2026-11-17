@@ -160,6 +160,13 @@ All production components run on the same VPS initially.
 
 This is intentionally simple and inexpensive. The architecture remains portable because the application is containerized.
 
+The Compose topology separates two networks:
+
+- `proxy`: Nginx and API; Nginx has the configured static address `PROXY_IP`.
+- `data`: API and PostgreSQL only; this network is marked internal, so the web container cannot connect directly to PostgreSQL.
+
+The API trusts forwarded headers only from the configured proxy IP. Keep `PROXY_IP` inside `PROXY_SUBNET`; if the subnet is changed to avoid a host/VPN overlap, both values are supplied through the deployment `.env` file. For a different reverse-proxy topology, configure `AiGateway:ForwardedHeaders:KnownProxies` with the exact trusted proxy addresses rather than trusting all network clients.
+
 ---
 
 # 4. Repository Structure
