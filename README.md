@@ -21,7 +21,7 @@ The consolidation combines:
 
 The source branches are now treated as frozen for this phase. PR #12 integrated the deployment branch into the consolidation branch.
 
-The latest successful consolidated CI run, **Build #990**, passed for implementation snapshot `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)), including build, tests, research-script validation, production Compose validation, and API/Admin image builds. Three documentation-only commits followed, producing current HEAD `1573563ac1854cfc7698f9f3544295fc5980936a`; **Build #995** is revalidating that HEAD ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44080313356)). Do not mark the current HEAD green until that run succeeds. Real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS/browser behavior, and rollback remain separate validation work.
+The latest successful implementation CI run, **Build #990**, passed for commit `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)), including build, tests, research-script validation, production Compose validation, and API/Admin image builds. The documentation updates in this review are subsequent documentation-only changes; the final repository tree still requires a successful CI run before the current branch HEAD can be marked green. Real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS/browser behavior, and rollback remain separate validation work.
 
 ### Current validation state
 
@@ -31,7 +31,7 @@ The latest successful consolidated CI run, **Build #990**, passed for implementa
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Passed in Build #990; documentation-only current HEAD revalidation is in progress (Build #995) |
+| Automated tests | ✅ Passed in Build #990 for the preceding implementation snapshot; final documentation tree awaits CI revalidation |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
@@ -42,7 +42,7 @@ The latest successful consolidated CI run, **Build #990**, passed for implementa
 | Production HTTPS/DNS/browser validation | ⏸️ Pending |
 | Rollback/recovery validation | ⏸️ Pending |
 
-Build #990 passed for implementation snapshot `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)). The current HEAD `1573563ac1854cfc7698f9f3544295fc5980936a` contains documentation-only follow-up commits and is being revalidated by Build #995 ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44080313356)). CI success does not prove real upstream-provider behavior, external OAuth, or a production deployment.
+Build #990 passed for implementation snapshot `8519302ca260114e1f9d5682d8d6471ac69f4dca` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44078715174)). Subsequent changes in this review are documentation-only; CI success for that earlier snapshot does not by itself validate the final documentation tree. CI success also does not prove real upstream-provider behavior, external OAuth, or a production deployment.
 
 ## Architecture
 
