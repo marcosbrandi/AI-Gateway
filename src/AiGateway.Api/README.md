@@ -36,14 +36,19 @@ execution (`/internal/routing/execute`, `/internal/routing/responses`).
 | `GET` | `/admin/auth/dev-login` | Development-only bypass; `404` outside Development |
 | `GET` | `/admin/auth/providers` | Which OAuth providers are configured |
 | `GET` | `/admin/auth/login/{provider}` | Starts the external OAuth challenge |
-| `GET` | `/admin/auth/callback/{provider}` | Issues the Admin cookie after OAuth succeeds |
+| `GET` | `/admin/auth/callback/{provider}` | Internal callback: validates the external ticket and issues the Admin cookie |
 | `GET` | `/admin/auth/me` | Current Admin profile (Admin policy) |
 | `POST` | `/admin/auth/logout` | Clears the Admin cookie (Admin policy) |
 
 Google and GitHub OAuth schemes are registered **only** when their client id and
 secret are configured, so an unconfigured run fails closed instead of failing options
-validation. Their registered OAuth callback path is
-`/admin/auth/external-callback/{provider}`.
+validation. The external OAuth middleware callback is
+`/admin/auth/external-callback/{provider}` (for example,
+`http://localhost:5100/admin/auth/external-callback/google` for local Google OAuth).
+After the middleware processes the provider response, the application redirects to the
+internal `/admin/auth/callback/{provider}` endpoint, which validates the external ticket
+and issues the Admin cookie. Register the **external** callback URI with Google/GitHub,
+not the internal application callback.
 
 Unauthenticated Admin requests answer `401` (and `403` when authenticated but not
 authorized) rather than redirecting to a non-existent login page (`AdminCookieEvents`).
