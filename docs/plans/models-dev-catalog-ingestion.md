@@ -1,12 +1,12 @@
 # models.dev Catalog Ingestion Plan
 
-**Status:** Execution-ready staged plan. Implementation decisions are evidence-gated: M0/M1 establish the exact code baseline and domain mapping; M2 captures and validates real source payloads; implementation of ingestion is prohibited until those gates and the dependent design gates pass.
+**Status:** Planning and architecture decisions consolidated; implementation remains unauthorized. M0–M8 evidence/design work and decisions O03–O09 are recorded in §17. No importer, schema/migration, workflow, deployment, or runtime code has been implemented.
 **Owner branch for current planning changes:** `integration/free-hosting-architecture`
 **Planning date:** 2026-10-12
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
 **Baseline rule:** all repository/codebase observations in this plan are provisional until revalidated immediately before implementation. The general architecture/consolidation work is actively changing the project, so do not treat the planning date, current branch snapshot, existing entity names, migrations, CI evidence, or assumptions in this document as the implementation baseline.
 
-**Latest baseline artifact:** [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md). M1's code-level/domain audit is complete for that remote HEAD; M0 remains partial until the local worktree is checked. M2's remote batch transport capture succeeded for all three endpoints, but per-endpoint byte counts, SHA-256, full parse, and versioned fixtures remain open because the connector output was truncated; see the dated checkpoint.
+**Latest baseline artifact:** [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md). The later local M0/M1/M2 evidence and complete decision set are consolidated in §17; the 2026-11-17 checkpoint is historical and is superseded where §17 records newer verified evidence.
 
 ## 1. Purpose and intended outcome
 
@@ -510,3 +510,116 @@ pwsh -NoProfile -File .\tools\research\capture-models-dev.ps1
 ```
 
 The helper is a capture aid, not evidence that M2 has passed. It has not yet been run against the live endpoints here. PR CI run #948 completed successfully for the existing pipeline, including .NET build/tests, `Validate research scripts`, production Compose validation, and both production image builds. However, the `Validate research scripts` step parses only `scan-freellm.ps1`, `compare-freellm.ps1`, and `test-freellm-diff.ps1`; it does **not** parse or execute `capture-models-dev.ps1`. Thus the new helper still lacks CI syntax validation, and the live capture/endpoint contract remain unverified. No workflow was changed for this task. After a successful capture, review the full JSON shapes, then add endpoint-specific duplicate/null/identity coverage analysis and a fixture manifest as specified in §14.3. Do not commit the full payloads or use incomplete captures as fixtures.
+
+
+## 17. Consolidated evidence and approved architecture decisions — 2026-11-18
+
+This section is the current authoritative decision addendum. Where earlier sections or dated checkpoints describe gates as open, provisional, or undecided, this section supersedes those statements for the evidence and decisions explicitly recorded here. Historical checkpoints remain unchanged as historical records.
+
+### 17.1 Evidence status
+
+- **M0 — baseline:** complete for the approved planning baseline. Branch: `integration/free-hosting-architecture`; validated HEAD: `03933a4ae543fe9a29150d79ce9d85347b8bbcfe`; PR #13 remains open and unmerged. The local worktree was clean and synchronized at that HEAD. CI runs [#1072](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44098063904) and [#1073](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44098075574) passed on that exact HEAD: 203 tests, zero failures and zero skipped tests in each run, plus the applicable build, research-script, production Compose and API/Admin image validations. Do not infer that these results validate any later code changes.
+- **M1 — domain/data-flow audit:** complete against HEAD `03933a4...`. `Provider` is operational configuration; `DiscoveredModel` is provider-scoped; `ProviderOffer` is runtime offer/economics state. There is no independent canonical external-catalog entity, source registry, provenance/snapshot/run-history entity, or distributed catalog lease in the audited baseline. Provider discovery and offer discovery are separate from external catalog ingestion. The existing `ModelIdentityResolver` is not a safe cross-provider canonical join. Runtime routing/AUTO consumes operational provider, model, offer, credential, health, quota, protocol and economics state; external catalog ingestion must not populate or imply any of these.
+- **M2 — complete source capture and analysis:** complete. The uploaded `models-dev-m2.zip` was independently checked against its manifest: byte counts, SHA-256 hashes and full JSON parsing all matched. `catalog.json` is the exact combined union of `api.json` and `models.json`, so a single combined capture is sufficient for the initial import contract; do not redundantly ingest the two component payloads as separate sources.
+- M2 observed 326 providers, 643 independent model records and 10,021 provider-specific model records. Of the provider-specific records, 8,564 (85.46%) contain `canonical_model_id`; 1,457 do not. There are 669 distinct canonical IDs; 66 do not resolve to a key in the independent model set, affecting 94 provider-model records. Forty independent model records are not referenced by provider-specific records. These unresolved, absent and unreferenced cases must be preserved/reported, not guessed or silently discarded.
+- All provider, provider-model and independent-model map keys matched their record IDs in the capture. Provider-model records have a stable explicit `canonical_model_id` where present, but it is optional and not universally resolvable. Do not join by display name, family, suffix, or similarity. The capture's exact hashes and full field/type distributions are recorded in the M2 validation evidence from this workstream; the raw multi-megabyte payloads are not to be committed wholesale.
+- **Representative versioned fixture and deterministic fixture tests remain prerequisites** before implementation relies on the contract. The successful full capture does not mean fixture creation or importer implementation has occurred.
+- **M3–M9:** design/strategy decisions are recorded below; no implementation or automated validation of the future importer is claimed.
+
+### 17.2 Domain, identity, provenance and reconciliation boundaries
+
+1. External catalog data is a separate reference-data domain. It must not be imported into or conflated with operational `Provider`, `DiscoveredModel`, `ProviderOffer`, credentials, health, quota, internal economics, protocol compatibility, free classification, or AUTO eligibility.
+2. Conceptual persistence responsibilities are source registry, source-run history, immutable/versioned snapshots, source-scoped providers, source-scoped model definitions, source-scoped provider-model entries, and a PostgreSQL-backed source lease. These are conceptual responsibilities, not approved literal table/entity names or a completed schema.
+3. Identity is source-scoped. Provider identity is `SourceId + ExternalProviderId`; independent model identity is `SourceId + ExternalModelId`; provider-model identity is `SourceId + ExternalProviderId + ExternalModelId`. A canonical ID is optional and source-scoped. Never infer a global identity from a name or provider-specific ID.
+4. Preserve missing canonical IDs, unresolved canonical references, and model-only records without provider references. Keep model-only metadata separate from provider-specific implementation metadata.
+5. Use explicit source-field allowlists and field ownership. Unknown optional fields may be ignored; missing optional values mean unknown, not guessed. Provider endpoint, auth/environment configuration, credentials, operational enablement/discovery settings, source costs and routing policy are not imported.
+6. External source costs never update internal economics or establish free status. Missing/partial price information is not proof of zero cost. Catalog membership never establishes availability, credentials, protocol compatibility, quota, health or routing eligibility.
+7. Preserve source provenance: source identity, retrieval time, source URL, content hash, contract/schema version or fingerprint, run outcome and record counts. Keep run summaries/history and last-known-good snapshots. Do not persist full raw payloads indefinitely.
+8. A complete valid snapshot is staged and validated before publication. Publish by atomically switching the active snapshot pointer in a short database transaction. Consumers read only the active snapshot. Failed, partial, malformed, incompatible or suspicious snapshots never replace it.
+9. A successful full snapshot may mark source records absent from the new snapshot as no longer current, while preserving snapshot history. Failed/incomplete snapshots cannot do so. No source may overwrite another source's records.
+10. Hash-identical input is idempotent and does not republish. Fetch/parse/validation is outside a long-running database transaction; only publication is atomic.
+
+### 17.3 Approved startup, readiness and bootstrap behavior
+
+- API startup must be non-blocking with respect to models.dev. Runtime providers and unrelated features continue operating when the source is unavailable.
+- `/health` remains a liveness endpoint. Overall application readiness is based on operational dependencies, not external catalog availability.
+- External catalog status/readiness is reported independently. `NeverSynchronized`, `Stale`, or a latest failed run does not remove the API from service. If no valid snapshot exists, the catalog itself is unavailable/not ready; if a previous valid snapshot exists, it remains available even when stale or when the latest refresh failed.
+- Initial staleness threshold is **7 days**, configurable per source in application settings/environment configuration. Staleness is calculated from the last successfully published snapshot; stale data remains available and is not automatically discarded.
+- Bootstrap is a **separate deployment job**, executed after migrations. It invokes the same application synchronization service used by manual Admin refresh. It must not run independently in every API replica. The API can start independently of the job.
+- The bootstrap job uses the same PostgreSQL lease and fencing-token mechanism as manual refresh, is safe to rerun, and a failure does not block operational provider functionality. If no prior snapshot exists, catalog state remains unavailable; if one exists, it remains active.
+- A distributed PostgreSQL lease provides exclusivity across replicas. The lease has expiry, renewal, unique executor identity and a monotonically increasing fencing token. Publication must verify the current fencing token so an expired/stale executor cannot publish after a newer executor has taken over.
+
+### 17.4 Approved validation, retention and retry policy
+
+- Reject empty snapshots by default.
+- Compare provider, independent-model and provider-model record counts independently with the last valid snapshot. Reject a reduction greater than 50% in any one of these sets; the initial configurable `MinimumRetainedPercentage` is 50. A rejected snapshot does not replace the last valid snapshot.
+- These checks also apply with no previous baseline insofar as empty-snapshot rejection and structural/contract validation can be applied.
+- Always retain the active snapshot and at least one previous valid snapshot. Retain summarized run history for **90 days**, configurable in application settings. Cleanup must never delete the active snapshot. Do not retain full raw payloads indefinitely.
+- Use bounded retries with exponential backoff and jitter for transient failures; respect `Retry-After` where supplied. Do not blindly retry invalid JSON, incompatible schema, or permanent contract errors.
+- A valid empty response is not treated as a successful instruction to erase data; it is rejected under the default empty-snapshot policy. Large count reductions are evaluated independently for all three record sets.
+- Keep the last-known-good snapshot on any fetch, parse, validation, persistence or publication failure. Record a useful run outcome and diagnostic without logging raw payloads or secrets.
+
+### 17.5 Approved manual-refresh and Admin API contract
+
+All endpoints below require the existing Admin authorization policy. DTOs are separate from persistence entities; IDs are stable; timestamps are UTC; raw source payloads are never returned.
+
+| Endpoint | Approved behavior |
+|---|---|
+| `GET /internal/external-catalog` | Return current source state and active snapshot metadata |
+| `GET /internal/external-catalog/runs` | Return paginated run history |
+| `GET /internal/external-catalog/runs/{runId}` | Return one run's execution details |
+| `POST /internal/external-catalog/synchronize` | Request a refresh through the shared application service |
+
+- A newly accepted refresh returns **202 Accepted**, a `runId`, a `statusUrl`, and an HTTP `Location` header.
+- If the source already has an active run, return **409 Conflict** with code `catalog_sync_already_running`, the `activeRunId`, and its `statusUrl`. Do not queue a duplicate or wait for the active run.
+- Proposed catalog state values are `NeverSynchronized`, `Running`, `Available`, `Stale`, and `Failed`. Latest run outcome is a separate dimension from current snapshot availability/staleness.
+- Run records include source and contract version, start/end UTC, content hash, outcome/reason, counts, published/preserved snapshot, duration and retry count. Avoid raw payloads and sensitive data in logs.
+- Metrics should cover duration, success/failure, age of last valid snapshot and imported record counts. The existing `/health` liveness behavior must not be changed by catalog state.
+
+### 17.6 Approved contract compatibility and multi-source architecture
+
+- Build a multi-source architecture from the beginning, but implement only the models.dev adapter initially.
+- Each source has independent identity, configuration, validation, staleness policy, retention/validation thresholds, history and active snapshot. Data and publication are isolated by source.
+- Source-specific adapters implement shared internal contracts; adding a source must not require changing the synchronization core or persistence semantics. Do not build speculative generic features without a demonstrated need.
+- Each adapter explicitly declares the source contract versions it supports. Record the contract version and schema fingerprint for each run/snapshot.
+- Additive unknown optional fields may be ignored. Missing required fields, incompatible types/structure, or an unsupported contract version fail validation and prevent publication. No silent coercion or guessed defaults.
+- On contract incompatibility, preserve the active last-known-good snapshot and report a failed run requiring adapter/fixture review. Do not make a source schema change look like a successful empty import.
+
+### 17.7 Approved PostgreSQL integration-test strategy
+
+- Use a real PostgreSQL service container in GitHub Actions for integration tests, with a configurable connection string so the same tests can run locally against a PostgreSQL instance.
+- Do not add a Testcontainers NuGet dependency at this stage.
+- Keep EF Core InMemory tests for fast unit-level behavior, but do not treat them as proof of PostgreSQL transaction, locking, constraint or concurrency behavior.
+- PostgreSQL integration tests must cover distributed lease exclusivity, lease expiry/takeover, renewal, monotonically increasing fencing tokens, stale-executor publication rejection, atomic active-snapshot publication, rollback, uniqueness/foreign-key/index constraints and concurrent refresh behavior.
+
+### 17.8 Test acceptance matrix
+
+Before importer implementation is considered complete, deterministic tests must cover at least:
+
+- Real, versioned representative fixture; full parsing; required/optional/null/unknown fields; missing canonical IDs; unresolved canonical references; unreferenced model-only records.
+- Source-scoped identity isolation, identical external IDs across different sources, provider-specific model IDs, and proof that no name/suffix-based joins occur.
+- Empty and populated database migrations, repeated/idempotent import, active and previous snapshot retention, run-history retention and cleanup safety.
+- Atomic publication, failed publication rollback, last-known-good preservation and hash-identical no-op behavior.
+- Lease exclusivity across independent database connections/replicas, expiry/takeover, renewal, fencing-token monotonicity and stale executor rejection.
+- Transient timeout, HTTP 429 with `Retry-After`, 5xx, malformed/truncated JSON, unsupported/incompatible schema, empty snapshot, suspicious count reductions and recovery on a later valid run.
+- Isolation tests proving catalog ingestion does not mutate operational providers, discovered models, offers, credentials, health, quota, economics, free classification or AUTO eligibility.
+- A provider absent from models.dev remains manually registerable and discoverable through its configured provider discovery adapter.
+- Admin authorization (anonymous/non-admin denied, Admin accepted), status/history/detail, 202 and 409 semantics, duplicate refresh behavior, cancellation and no raw payload/secret exposure.
+- Catalog outage or first-bootstrap failure does not block runtime providers or overall application readiness.
+- InMemory tests remain useful but do not replace PostgreSQL integration coverage.
+
+Existing test patterns identified in the audited baseline include xUnit, ASP.NET Core TestServer, EF Core InMemory and tests around catalog synchronization, identity resolution, migrations, Admin authentication, provider creation, offer discovery and AUTO routing. No Testcontainers package was identified in the test project at the time of audit.
+
+### 17.9 Explicitly deferred and prohibited work
+
+- No importer, domain entities, migrations, source registry, persistence schema, API endpoints, Admin UI, CI workflow, deployment job, runtime code, or provider policy has been implemented by this documentation update.
+- Do not implement until representative versioned fixtures and deterministic fixture tests are present, the final implementation baseline is revalidated, and the user explicitly authorizes implementation.
+- Do not modify existing operational provider/discovery/offer/economics/AUTO behavior as part of external catalog ingestion.
+- Do not make catalog availability a dependency of API liveness/readiness or runtime routing.
+- Do not add Testcontainers at this stage.
+- Admin UI source management and the broader persisted catalog query remain separate deferred follow-up tasks as described earlier in this plan.
+- The separate issue in the existing OpenAI-compatible offer discovery parser—partial missing price fields potentially being treated as zero/free—was identified during M7 review. It is pre-existing and out of scope for this catalog workstream; track/fix it separately with tests for missing, partial, explicit-zero and positive price values.
+
+### 17.10 Current gate and next action
+
+The planning and architecture decision round is complete through O09. M0, M1 and M2 evidence are complete as recorded above. The remaining prerequisites before implementation are to produce and review the representative versioned fixture and deterministic fixture tests, then perform just-in-time baseline revalidation. No implementation authorization is implied by approval of this document update. The next work is to prepare the fixture/test contract and its provenance manifest, keeping all work read-only until implementation is explicitly authorized.
