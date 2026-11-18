@@ -140,3 +140,67 @@ Re-evaluate Shard Cloud or InstaCloud only if at least one of these conditions a
 
 **Review date:** 2026-10-14  
 **Repository branch for this note:** `deployment/free-hosting`
+
+
+## Oracle Cloud Always Free — current capacity and limits review (2026-11-18)
+
+**Official sources:**
+- https://www.oracle.com/cloud/free/
+- https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
+- https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm
+
+### Verified Always Free allowances
+
+- **Ampere A1 (Arm):** 1,500 OCPU-hours and 9,000 GB-hours per month, equivalent to **2 OCPUs and 12 GB RAM total** for an Always Free tenancy.
+- **AMD E2.1.Micro:** up to two instances, each with **1/8 OCPU and 1 GB RAM**.
+- **Block Volume:** **200 GB total**, shared by boot volumes and attached block volumes; the minimum boot volume is 47 GB per compute instance in the current documentation.
+- **Outbound data transfer:** **10 TB/month** Always Free.
+- Always Free compute instances must be created in the tenancy's **home region**.
+- A Free Tier signup also advertises US$300 in trial credits for 30 days; these are separate from Always Free entitlements and must not be treated as recurring free capacity.
+
+### Important qualifications
+
+1. The resource limits are tenancy-wide and storage is shared. Do not assume all advertised compute shapes can be combined in every arrangement; verify actual limits, quotas, boot-volume requirements and available capacity in the OCI Console before provisioning.
+2. Oracle documents that idle Always Free compute instances may be reclaimed. The documented test uses a seven-day period: CPU utilization at the 95th percentile below 20%, network utilization below 20%, and, for A1, memory utilization below 20%.
+3. Ampere capacity can be unavailable in the home region. An out-of-host-capacity error is a capacity constraint, not a configuration issue.
+4. The 10 TB allowance is outbound transfer, not a guaranteed network throughput or a promise of 10 TB of usable application bandwidth.
+5. Account verification and card requirements should be checked in the live signup flow; do not treat the social post as the definitive policy.
+
+### Fit and decision
+
+Oracle remains the selected **Homologation** candidate. The A1 allocation (2 OCPU / 12 GB) is materially more useful for a containerized .NET/PostgreSQL test stack than the AMD micro instances. The AMD instances are best treated as tiny auxiliary/test nodes, not as equivalent alternatives to the A1 VM.
+
+**Decision unchanged:** keep Oracle Cloud Always Free for Homologation, subject to successful provisioning in the home region and explicit budget/quota controls. Do not rely on it as the only copy of important data or as a production availability guarantee. Keep backups external and validate restore.
+
+## Google Cloud Free Tier — Compute Engine e2-micro (2026-11-18)
+
+**Official source:** https://docs.cloud.google.com/free/docs/free-cloud-features
+
+### Verified allowance
+
+- One non-preemptible `e2-micro` VM per month in one of three US regions: Oregon (`us-west1`), Iowa (`us-central1`) or South Carolina (`us-east1`).
+- 30 GB-months of standard persistent disk.
+- 1 GB/month of outbound data transfer from North America to eligible destinations (China and Australia excluded).
+- The free instance allowance is time-based and shared across eligible regions; it is not one free VM in each region.
+- Billing-account setup is required for Google Cloud Free Tier usage; confirm the current card/verification requirements during signup.
+
+### Fit and decision
+
+The e2-micro is a very small shared-core instance with 1 GB RAM. Its 1 GB/month outbound transfer allowance is especially restrictive for a public-facing gateway or regular integration testing. The US-only region restriction may also increase latency for users and systems in Brazil.
+
+**Decision:** keep Google Cloud as a secondary learning/utility candidate only. Do not select it for AI-Gateway Homologation or Production while Oracle A1 remains provisionable and meets the test workload more closely.
+
+## Comparison — free compute candidates
+
+| Criterion | Oracle Always Free | Google Cloud Free Tier |
+|---|---|---|
+| Main VM | A1: 2 OCPU / 12 GB RAM total | e2-micro: shared-core / 1 GB RAM |
+| Additional micro VMs | Up to 2 AMD E2.1.Micro, 1 GB each | No equivalent additional always-free VM allocation |
+| Disk | 200 GB combined boot + block | 30 GB-month standard persistent disk |
+| Outbound transfer | 10 TB/month | 1 GB/month |
+| Region | Tenancy home region | Three eligible US regions |
+| Main caveat | Capacity and idle-instance reclamation | Very low RAM and egress allowance |
+
+**Overall decision:** Oracle remains the substantially stronger free-tier candidate for AI-Gateway Homologation. Google Cloud does not justify changing the current environment decision. Both offers remain subject to account-level eligibility, quotas, billing setup and live availability.
+
+**Review date:** 2026-11-18
