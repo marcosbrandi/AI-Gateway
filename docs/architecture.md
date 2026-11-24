@@ -127,3 +127,47 @@ Persistent model catalog
 The development and production foundation uses versioned EF Core migrations. The API applies pending migrations during startup through the database initialization hosted service; production rollout therefore requires the migration set to be compatible with the deployed application version.
 
 Model discovery runs as a background cycle with a configurable interval and can also be triggered explicitly through the internal synchronization endpoint.
+
+
+## Multi-user product architecture — approved target, not yet implemented
+
+This section records approved architectural decisions. It must not be read as a description of the current code, which still has an Admin-oriented identity model and globally scoped provider credentials.
+
+### Product and identity
+
+- The product is free and publicly accessible for now. Ordinary users may register. No subscriptions, billing, per-user quotas, or per-user entitlements are part of the current product direction.
+- Configure the master administrator through `AdminUser:Email`. Public registration always creates an ordinary active user. The master remains an administrator and cannot be demoted or deactivated through the UI; the master may promote ordinary users using `IsAdmin`.
+- Resolve effective Admin status from the configured master email or the persisted `IsAdmin` flag, using normalized case-insensitive email comparison and a verified email claim.
+- Link external identities using stable `(provider, subject)` values. Never link accounts solely because their email strings match.
+- New internal UUID identifiers use UUIDv7 where appropriate (`.NET 10 Guid.CreateVersion7()`, PostgreSQL `uuid`). Do not migrate existing identifiers solely to change UUID version; do not replace existing provider slugs/external IDs or monotonic fencing counters with UUIDs.
+
+### Gateway API key ownership
+
+Every Gateway API key belongs to one user. Existing keys are assigned to the master in a migration while preserving their IDs, hashes, prefixes, status and timestamps. A validated Gateway API key establishes the inference caller's user context; it does not confer Admin privileges or authenticate the Admin browser session.
+
+### Provider governance and credentials
+
+- Provider registration and homologation are Admin-only.
+- Ordinary users can add credentials only for existing homologated providers.
+- Provider credentials are owned by users. Permit one active credential per `(UserId, ProviderId)`; replacing it rotates the secret for that same owner/provider pair.
+- Inventory existing persisted global credentials and verify provenance before migrating them to the master user. Do not assume the database contains only expected rows.
+- Homologation state is separate from operational enablement and AUTO candidacy. The target review states are `NotReviewed`, `Approved`, and `Rejected`; seeded providers begin `NotReviewed`. Approval does not automatically enable a provider.
+- Credential registration grants that user model visibility immediately, without a prior validation gate. Credential readiness, provider health, quota and execution success remain separate states.
+
+### User-scoped inference pipeline
+
+The authenticated user context must flow end-to-end:
+
+`Gateway API key validation → model catalog filtering → candidate generation → credential resolution → routing → execution → audit/usage records`.
+
+The same user-scoped availability policy must be used by `/v1/models`, Playground and AUTO. A model is visible to an ordinary user only when it is offered by a homologated and enabled provider for which that user has registered their own provider credential. Operational readiness is evaluated separately. Never resolve or expose another user's credentials or model access.
+
+Provider-wide infrastructure health must remain distinct from account-specific authentication failures, rate limits and quotas. Scope quota observations to the provider account/credential where appropriate; they are not user quotas. Per-user usage may be retained for audit and diagnostics, but it must not become a quota or access block.
+
+### User-facing applications
+
+- `/playground` is available to ordinary users and Admins and uses the same public Gateway inference pipeline, model policy and user-owned API-key context. It must not call upstream providers or internal AUTO services directly. Admin status does not imply paid usage or special inference entitlements.
+- `/developer` is the user-facing portal for managing owned AI-Gateway API keys and client setup guides. Show a newly created key's full secret once and store only a secure hash.
+- `/admin` remains the administrative application. Admin status is derived from the configured master identity or the simple `IsAdmin` flag; do not introduce complex RBAC without a separate decision.
+
+These are approved target decisions. Implementations, migrations, tests and public documentation of completed behavior must follow only after the corresponding work is actually delivered and validated.
