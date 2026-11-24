@@ -12,16 +12,11 @@ A client should not need to know which upstream provider or model is serving a r
 
 The repository has completed the **foundation + free-hosting architecture consolidation** on:
 
-`integration/free-hosting-architecture`
+`integration/consolidated`
 
-The consolidation combines:
+This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
 
-- `foundation/architecture`
-- `deployment/free-hosting`
-
-The source branches are now treated as frozen for this phase. PR #12 integrated the deployment branch into the consolidation branch.
-
-The latest successful full CI run, **Build #1056**, passed for commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)), including build, **203/203 tests**, research-script validation, production Compose validation, and API/Admin image builds. It includes trusted-proxy/network isolation and duplicate catalog-identity safeguards. Subsequent documentation updates will be revalidated by CI. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, or rollback. Real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS/browser behavior, and rollback remain separate validation work.
+The latest known successful full CI run on the parent baseline is **Build #1076**, for commit `11dc072c15dc6f47ccf6ccec20438127af583e4d` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44351109020)). It passed before the research-document-only commit that created this branch. **The current HEAD has not yet had a CI run**, so this branch must not be described as CI-validated until a workflow completes for its exact commit. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, or rollback. Those remain separate validation work.
 
 ### Current validation state
 
@@ -31,7 +26,7 @@ The latest successful full CI run, **Build #1056**, passed for commit `7bbf69958
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ 203/203 passed in Build #1056 |
+| Automated tests | ✅ 203/203 passed in parent baseline Build #1076; current HEAD pending CI |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
@@ -43,6 +38,23 @@ The latest successful full CI run, **Build #1056**, passed for commit `7bbf69958
 | Rollback/recovery validation | ⏸️ Pending |
 
 Build #1043 passed for implementation snapshot `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)). This includes trusted-proxy configuration and network isolation changes. CI success does not prove real upstream-provider behavior, external OAuth, or a production deployment.
+
+## Product and identity architecture — approved target
+
+The following is the approved product direction, **not a claim about the current implementation**. The current code remains an Admin-oriented foundation; public multi-user registration and user-owned provider credentials have not yet been implemented.
+
+- The product remains free and publicly accessible for now. Ordinary users may register; there are no subscriptions, billing plans, per-user quotas, or commercial entitlements.
+- The master administrator is configured by `AdminUser:Email`. Public registration must always create an ordinary active user, never an administrator. The configured master remains an administrator and cannot be demoted or deactivated through the UI. The master may promote ordinary users with the existing simple `IsAdmin` flag.
+- External identities are linked by stable `(provider, subject)` identity, never by email alone. Admin sign-in requires a verified email from the identity provider.
+- Each user owns their AI-Gateway API keys. Existing Gateway API keys are to be assigned to the master during migration without changing their IDs, hashes, prefixes, status, or timestamps. A Gateway API key authenticates its owner for inference; it never grants Admin UI privileges.
+- Provider registration and homologation remain Admin-only. Ordinary users may register their own upstream provider credentials only for already homologated providers. One active credential is allowed per `(UserId, ProviderId)`; replacement rotates that user's credential.
+- Existing global provider credentials are to be assigned to the master after their persisted inventory and provenance are checked. New credentials are user-owned and encrypted at rest.
+- Registering a user's provider credential makes the corresponding provider models visible to that user immediately; it does not prove the credential is valid or guarantee successful execution. Readiness and execution remain separate operational states.
+- Model catalog visibility, candidate generation, credential resolution, routing, execution, and audit/usage records must all carry the authenticated Gateway API key owner's user context. No user's credentials or model access may leak to another user.
+- Provider homologation is distinct from operational enablement and AUTO candidacy. The planned review states are `NotReviewed`, `Approved`, and `Rejected`; seed entries begin as `NotReviewed`. Approval alone does not enable a provider.
+- Provider/account quota observations must be scoped to the relevant upstream account or credential where appropriate. They are not user quotas and must not block users through invented per-user limits.
+
+Until implementation and migration are complete, describe these points as target architecture only. Existing behavior described in the local-development instructions below is the current implementation baseline.
 
 ## Architecture
 
@@ -376,7 +388,7 @@ dotnet run --project src\AiGateway.AppHost\AiGateway.AppHost.csproj
 | Development bypass returns `401` | `AI_GATEWAY_ADMIN_BYPASS_EMAIL` is empty | Set it in `src/AiGateway.Api/appsettings.Development.json` |
 | `/admin/auth/dev-login` returns `404` | Not running in the Development environment | Set `ASPNETCORE_ENVIRONMENT=Development` |
 | Sign-in 404s | Callback URI mismatch | Must match `/admin/auth/external-callback/{provider}` exactly |
-| Sign-in returns "Forbidden" | `AI_GATEWAY_ADMIN_EMAIL` mismatch, or `AdminUsers` not empty | Set `admin-email` to your address; clear the table for a fresh bootstrap |
+| Sign-in returns "Forbidden" | `AI_GATEWAY_ADMIN_EMAIL` mismatch, or `AdminUsers` not empty | Set the configured development administrator email correctly; use a separate disposable development database for a fresh bootstrap. Do not clear identity tables in a shared or persistent database. |
 | Browser blocks `/admin/auth/me` (CORS) | Admin origin not allowed | Ensure `AiGateway__AdminOrigins` includes the Admin origin (`http://localhost:5200`) |
 | `401` on `/admin/auth/me` while signed out | Expected | The Admin cookie answers `401` rather than redirecting to a non-existent login page |
 
@@ -425,6 +437,7 @@ dotnet test src\AiGateway.Tests\AiGateway.Tests.csproj
 - [Model Availability](docs/model-availability.md)
 - [Quota and Policy](docs/quota-policy.md)
 - [Security](docs/security.md)
+- [Cloud Platform Evaluations](docs/research/cloud-platform-evaluations-2026-10-14.md)
 
 ### Deployment and validation
 
@@ -799,11 +812,7 @@ Source branches for this consolidation:
 - `foundation/architecture`
 - `deployment/free-hosting`
 
-The consolidation is reviewed through **PR #13** into `foundation/architecture`.
-
-PR #13 is intentionally a **review gate**. It should not be merged automatically as part of the validation workflow.
-
-The next implementation/validation work should continue from the consolidated branch unless the branch strategy is explicitly changed.
+The consolidated working branch is `integration/consolidated`. PR #13 still targets `foundation/architecture` from the predecessor branch `integration/free-hosting-architecture`; it is an open historical review gate and has not been merged. Do not merge or close it automatically. The current branch is the working baseline for the next authorized work.
 
 ## Guiding principle
 
