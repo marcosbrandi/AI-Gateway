@@ -196,17 +196,16 @@ Retry: correct the affected hardening item and rerun its validation.
 The original deployment branch gate remains a historical source-branch gate. It is not reopened by consolidation. Runtime validation remains deferred by project decision.
 
 ## Consolidation — current branch
-- [x] Freeze deployment/free-hosting.
-- [x] Freeze foundation/architecture.
-- [x] Record exact source HEADs.
-- [x] Compare source branches.
-- [x] Define target consolidated architecture.
-- [x] Create integration/consolidated from foundation/architecture.
-- [x] Integrate deployment/free-hosting deliberately through PR #12.
-- [x] Run CI against the consolidated branch.
-- [x] Complete deterministic structural review.
-- [x] Reconcile documentation and workflow branch coverage.
-- [x] Record consolidation review exit.
+
+- [x] Preserve the predecessor integration baseline at `11dc072c15dc6f47ccf6ccec20438127af583e4d` (`integration/free-hosting-architecture`).
+- [x] Create `integration/consolidated` from that exact predecessor HEAD.
+- [x] Preserve `docs/research/cloud-platform-evaluations-2026-10-14.md` from `deployment/free-hosting` without changing its contents.
+- [x] Verify the initial branch delta contained only the research document.
+- [x] Review and update README, architecture, security, provider/model, availability, routing, quota, project status, documentation index and this checklist.
+- [x] Record the current-vs-approved-target boundary for the multi-user product architecture.
+- [x] Keep PR #13 open and unmerged; it still references the predecessor integration branch and is not the current branch's merge gate.
+- [ ] Run CI against the exact current `integration/consolidated` HEAD.
+- [ ] Review CI results and resolve any documentation or repository validation failures.
 
 ### Consolidation review boundary
 
