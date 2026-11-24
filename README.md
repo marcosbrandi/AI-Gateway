@@ -805,14 +805,17 @@ Real validation is intentionally not mixed into the consolidation work.
 
 Current working branch:
 
-`integration/free-hosting-architecture`
+`integration/consolidated`
 
-Source branches for this consolidation:
+Historical source branches:
 
 - `foundation/architecture`
 - `deployment/free-hosting`
+- `integration/free-hosting-architecture` (immediate parent)
 
-The consolidated working branch is `integration/consolidated`. PR #13 still targets `foundation/architecture` from the predecessor branch `integration/free-hosting-architecture`; it is an open historical review gate and has not been merged. Do not merge or close it automatically. The current branch is the working baseline for the next authorized work.
+The new branch preserves the prior integration baseline and adds the cloud-platform evaluation research. PR #13 still points from the predecessor branch to `foundation/architecture`; it remains an open review gate and has not been merged or closed. Do not merge, close, or delete branches without explicit authorization.
+
+The next authorized implementation/validation work should continue from `integration/consolidated`.
 
 ## Guiding principle
 
