@@ -38,7 +38,7 @@ Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle
 
 Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
 
-Latest read-only baseline: [2026-11-17 M0/M1 refresh checkpoint](plans/validation/2026-11-17-models-dev-m0-m1-refresh.md). M1's current code audit is complete; M0's local worktree check and M2's complete source captures remain open.
+Latest evidence is recorded in [models.dev Catalog Ingestion Plan §17.1](plans/models-dev-catalog-ingestion.md): M0 baseline evidence, M1 domain/data-flow audit, and M2 complete source capture/analysis are complete for the recorded baseline. This does not mean the importer is implemented or ready to implement: the plan still requires a representative versioned fixture, deterministic fixture tests, and just-in-time baseline revalidation before implementation. M3 and later work remain pending.
 
 ## Current project status
 
