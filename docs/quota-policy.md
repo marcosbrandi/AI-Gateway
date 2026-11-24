@@ -135,3 +135,12 @@ AUTO
 The exact ordering is configurable.
 
 A free-only policy must never silently become a paid request.
+
+
+## Account scope and multi-user policy — approved target, not yet implemented
+
+Quota observations must be scoped to the upstream account or credential that produced them when the provider exposes account-specific limits. A provider-wide infrastructure outage/health signal is separate from account-specific authentication failures, rate limits and quota exhaustion.
+
+In the approved multi-user architecture, the Gateway does not impose per-user quotas, subscriptions, billing entitlements or usage-based blocking. Per-user usage records may be retained for audit and diagnostics only. A user's quota state must be derived from that user's own upstream credential/account; never use another user's quota observation or credential as a substitute.
+
+The current quota observation model does not yet establish the required user/credential ownership scope. Add that scope as part of the user-owned provider credential implementation, while preserving historical observations and avoiding false assumptions about their provenance.
