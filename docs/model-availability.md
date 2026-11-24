@@ -197,3 +197,21 @@ Current modes include:
 - `RunwareModelSearch`
 
 This prevents the Gateway from silently assuming `GET /models` where the upstream does not document it.
+
+
+## User-scoped availability — approved target, not yet implemented
+
+The current catalog and public `/v1/models` behavior are globally scoped. The approved multi-user target requires the same user-scoped availability policy to be used by `/v1/models`, Playground and AUTO.
+
+For an ordinary user, an offer is visible only when:
+
+1. its provider is homologated/approved;
+2. the provider is operationally enabled for discovery/use;
+3. the user has registered their own provider credential for that provider; and
+4. the model is part of the provider's discovered catalog.
+
+Visibility is not an execution guarantee. Credential validity/readiness, provider health, account-specific quota, model retirement, capability fit and policy restrictions remain independent runtime eligibility signals. Registering a credential makes the user's models visible immediately; it does not certify that inference will succeed.
+
+The master administrator's legacy provider credentials are owned by the master. They must not become shared credentials for ordinary users. Admin status does not automatically grant inference access to every provider or a paid/privileged model entitlement.
+
+The user identity derived from the validated Gateway API key must be carried through catalog filtering, candidate generation, credential resolution, routing and execution. Never expose another user's provider offers or account state. Provider-wide infrastructure health may be shared; account-specific authentication, rate-limit and quota state must remain scoped to the relevant provider credential/account.
