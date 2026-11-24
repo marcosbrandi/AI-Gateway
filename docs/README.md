@@ -11,7 +11,7 @@ Reference documentation for the AI Gateway architecture and behavior.
 | [provider-model.md](provider-model.md) | Provider and model discovery, metadata parsing and model identity |
 | [model-availability.md](model-availability.md) | The Provider × Model availability catalog |
 | [quota-policy.md](quota-policy.md) | Quota observation and policy |
-| [security.md](security.md) | Admin authentication, API keys and credential encryption |
+| [security.md](security.md) | Current Admin authentication and credential encryption, plus approved multi-user security target |
 
 ## Deployment and status
 
@@ -24,7 +24,8 @@ Reference documentation for the AI Gateway architecture and behavior.
 ## Plans and research
 
 - [plans/](plans/) — catalog ingestion plans and validation checkpoints
-- [research/](research/) — provider and metadata research notes
+- [research/](research/) — provider, metadata and infrastructure research notes
+- [research/cloud-platform-evaluations-2026-10-14.md](research/cloud-platform-evaluations-2026-10-14.md) — hosting platform evaluations and current environment decisions (historical pricing; revalidate before provisioning)
 
 For a local walkthrough of running the stack and signing in, see the root
 [README](../README.md).
