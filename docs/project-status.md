@@ -1,9 +1,9 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-17
+**Last updated:** 2026-11-24
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production.  
-**Active work branch:** `integration/free-hosting-architecture`
+**Active work branch:** `integration/consolidated`
 
 ### Environment and authentication policy
 
@@ -48,14 +48,37 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 
 ## Immediate next steps
 
-1. Build #1056 passed for implementation snapshot `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)): 203/203 tests, build, research validation, Compose validation, and both production image builds. It includes trusted-proxy/network isolation, OAuth provider-ticket binding, and duplicate catalog-identity rejection. Subsequent documentation updates require CI revalidation. This is deterministic evidence only and does not complete real provider, OAuth, or production validation.
+1. The latest successful full CI run on the parent baseline is Build #1076 for `11dc072c15dc6f47ccf6ccec20438127af583e4d` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44351109020)). The current consolidated HEAD includes a documentation-only research-file addition after that baseline; no workflow run is currently recorded for the exact current HEAD. Run CI on the current branch before describing it as validated. CI evidence does not complete real provider, OAuth, or production validation.
 2. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is now covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
 3. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
 4. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
 5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
 6. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
 
-The README and deployment checklist are the operational references for phase order and detailed validation criteria. Do not infer runtime or upstream-provider success from CI alone.
+The README and deployment checklist are the operational references for phase order and detailed validation criteria. The current branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); its historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
+
+
+## Consolidated branch and approved product architecture
+
+The active working branch is `integration/consolidated`, created from `integration/free-hosting-architecture` and extended with the cloud-platform evaluation research from `deployment/free-hosting`. The research document was added without modifying its contents. The previous source branches remain intact. PR #13 remains open against `foundation/architecture` from the predecessor branch; it has not been merged or closed.
+
+The new branch commit is documentation-only. The parent baseline's Build #1076 is historical evidence, not a CI result for the current HEAD. No tests or runtime validation were performed as part of this documentation update; CI must run against the exact resulting commit.
+
+The multi-user product architecture has been approved but is not implemented yet. The target includes public ordinary-user registration, a configured non-demotable master administrator, user-owned Gateway API keys and upstream provider credentials, Admin-only provider homologation, user-scoped model visibility/routing/credential resolution, and no billing or per-user quota enforcement. See [Architecture](architecture.md), [Security](security.md), [Provider and Model Discovery](provider-model.md), [Model Availability](model-availability.md), [Routing](routing.md), and [Quota and Policy](quota-policy.md) for the target details. Do not report these as delivered until code, migrations and tests establish them.
+
+### Current vs. target implementation boundary
+
+| Capability | Current baseline | Approved target |
+|---|---|---|
+| Identity | Admin-oriented identity model | Multi-user identities with stable external provider/subject links |
+| Admin bootstrap | Existing first-user/bootstrap implementation | Master configured by `AdminUser:Email`; public registration never grants Admin |
+| Gateway API keys | No user ownership in current schema | Every key owned by one user; legacy keys assigned to master |
+| Provider credentials | Global provider credential store | One active user-owned credential per provider/user pair |
+| Provider governance | Operational flags only | Separate Admin-only homologation state |
+| Model visibility | Global catalog behavior | Filtered by authenticated user's own provider credentials |
+| Quotas | Provider/model observations | Upstream-account scoped; no per-user Gateway quotas |
+| Playground / Developer Portal | Not delivered as approved public-user flows | Public user-scoped Playground and API-key Developer Portal |
+
 
 ## Project rules
 
