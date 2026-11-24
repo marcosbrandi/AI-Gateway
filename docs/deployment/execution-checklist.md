@@ -156,7 +156,7 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 ### G2 - CI run evidence
 - [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
 - [x] Historical Group 0 CI run for the then-current consolidated HEAD (Build #873, commit `909a16990cfabc736a4167b7882e59f605b52808`).
-- [x] Latest successful full CI: **Build #1056**, commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)). Restore, build, 203 tests, research-script validation, production Compose validation, and API/Admin image builds completed successfully.
+- [x] Latest known successful full CI on the parent baseline: **Build #1076**, commit `11dc072c15dc6f47ccf6ccec20438127af583e4d` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44351109020)). This run predates the current consolidated branch's documentation commits. **No workflow run is recorded for the current HEAD**; run CI against the exact current commit before marking this branch validated.
 - [ ] Re-run CI after the current documentation updates and record the final repository HEAD.
 Success for G1/G2 deterministic CI: require a successful run for the current consolidated HEAD. Runtime smoke and external validation remain deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
@@ -226,7 +226,7 @@ Consolidation retry: never modify the two source branches; fix only the consolid
 
 ## Group 0 — Architecture & Codebase Hardening
 
-Status: **complete**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #1050 subsequently validated implementation snapshot `6c7d8ac305ba850abd72ee7cf74f5d3fee79fd07`, including trusted-proxy and network-isolation changes; Build #1056 validated subsequent catalog duplicate-identity hardening at `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b`. Current documentation updates still require a final CI run. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
+Status: **historically complete for the predecessor integration baseline**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #1050 validated implementation snapshot `6c7d8ac305ba850abd72ee7cf74f5d3fee79fd07`; Build #1056 validated catalog duplicate-identity hardening at `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b`. Build #1076 is the latest known successful full CI for parent commit `11dc072c15dc6f47ccf6ccec20438127af583e4d`. The current branch's documentation commits have not yet been covered by CI. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
 
 ### Group 0 checklist
 
@@ -328,7 +328,7 @@ Scope:
 - [x] Reject duplicate provider-scoped model IDs (case-insensitive) before catalog reconciliation; preserve the last-known-good model state.
 - [x] Reject duplicate logical offer identities across discovery adapters before offer reconciliation; preserve the last-known-good offer state.
 - [x] CI Build and Test pass with the reconciliation coverage (Build #588, commit 3876da27ef874d801a9c1c86145583e1a8d92d26).
-- [x] Latest deterministic catalog hardening CI: **Build #1056**, commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)); 203/203 tests, Compose validation, and both production image builds passed.
+- [x] Previous deterministic catalog hardening CI: **Build #1056**, commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)); 203/203 tests, Compose validation, and both production image builds passed. The latest known full CI is Build #1076 on the parent baseline; neither run validates the current documentation-only commits.
 - Validate real provider credentials where applicable.
 - Validate provider-specific discovery.
 - Validate OpenAI-compatible `/models` discovery.
