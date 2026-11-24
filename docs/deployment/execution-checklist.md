@@ -1,10 +1,10 @@
 # AI-Gateway - Deployment Execution Checklist
 
-Branch: integration/free-hosting-architecture
+Branch: integration/consolidated
 Scope: review and stabilize the consolidated architecture branch. The source branches deployment/free-hosting and foundation/architecture remain frozen and are not modified by consolidation work.
 
 ## Operating rules
-- Work only on integration/free-hosting-architecture for consolidation work.
+- Work only on integration/consolidated for consolidation work.
 - Never merge, rebase, cherry-pick, reset, force-push, or modify another branch as part of this plan.
 - Every step has a checkpoint and retry procedure.
 - Do not claim execution success from static inspection when runtime evidence is required.
@@ -201,7 +201,7 @@ The original deployment branch gate remains a historical source-branch gate. It 
 - [x] Record exact source HEADs.
 - [x] Compare source branches.
 - [x] Define target consolidated architecture.
-- [x] Create integration/free-hosting-architecture from foundation/architecture.
+- [x] Create integration/consolidated from foundation/architecture.
 - [x] Integrate deployment/free-hosting deliberately through PR #12.
 - [x] Run CI against the consolidated branch.
 - [x] Complete deterministic structural review.
