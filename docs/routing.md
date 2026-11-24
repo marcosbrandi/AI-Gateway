@@ -178,3 +178,18 @@ The current internal execution endpoint is:
 It accepts an OpenAI-compatible JSON body with an `auto...` model, resolves the route, replaces the logical model with the selected provider model, and proxies the response.
 
 This endpoint is deliberately internal. Authentication, public API compatibility, explicit-model routing, retry/fallback orchestration, quota observation and production request limits remain separate work items.
+
+
+## Multi-user routing context — approved target, not yet implemented
+
+The current routing foundation resolves provider credentials from a global store. The approved target requires the authenticated Gateway API key owner to be part of every routing decision and execution context.
+
+The user context must flow through:
+
+`API key validation → user-scoped model visibility → candidate generation → credential resolution → eligibility/ranking → execution → audit/usage`.
+
+A candidate for an ordinary user may use only a homologated and enabled provider for which that user owns a provider credential. Do not fall back to the master administrator's credential or another user's credential. Credential registration grants model visibility immediately, while credential readiness and successful execution remain separate eligibility/diagnostic states.
+
+Use the same user-scoped availability policy for `/v1/models`, Playground and AUTO. Admin privileges do not bypass model availability, grant paid entitlements or change the owner of an inference request authenticated by a Gateway API key.
+
+Provider infrastructure health is distinct from account-specific authentication, rate-limit and quota state. Shared provider health can inform candidate evaluation, but account-specific quota observations must be scoped to the relevant provider account/credential. User usage records are for audit/diagnostics, not per-user quota enforcement.
