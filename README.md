@@ -44,7 +44,17 @@ Build #1043 passed for implementation snapshot `562b897bdfb55e35b775cc9380ab319d
 The following is the approved product direction, **not a claim about the current implementation**. The current code remains an Admin-oriented foundation; public multi-user registration and user-owned provider credentials have not yet been implemented.
 
 - The product remains free and publicly accessible for now. Ordinary users may register; there are no subscriptions, billing plans, per-user quotas, or commercial entitlements.
-- The master administrator is configured by `AdminUser:Email`. Public registration must always create an ordinary active user, never an administrator. The configured master remains an administrator and cannot be demoted or deactivated through the UI. The master may promote ordinary users with the existing simple `IsAdmin` flag.
+- Master administrators are configured by the single `AdminUsers` setting, whose value is a comma-separated list (CSV) of verified email addresses. Public registration must always create an ordinary active user, never an administrator. Every configured master remains an administrator and cannot be demoted, blocked, or deleted. A master may administer non-master users according to the user-administration policy.
+
+Example `appsettings.json`:
+
+```json
+{
+  "AdminUsers": "master1@example.com,master2@example.com"
+}
+```
+
+The setting is a single string value: do not nest it under an `Emails` property.
 - External identities are linked by stable `(provider, subject)` identity, never by email alone. Admin sign-in requires a verified email from the identity provider.
 - Each user owns their AI-Gateway API keys. Existing Gateway API keys are to be assigned to the master during migration without changing their IDs, hashes, prefixes, status, or timestamps. A Gateway API key authenticates its owner for inference; it never grants Admin UI privileges.
 - Provider registration and homologation remain Admin-only. Ordinary users may register their own upstream provider credentials only for already homologated providers. One active credential is allowed per `(UserId, ProviderId)`; replacement rotates that user's credential.
