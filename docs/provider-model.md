@@ -130,3 +130,18 @@ Runware uses AIR model identifiers such as `google:gemini@3.1-pro` and supports 
 The current Runware documentation does **not** establish `GET /v1/models` as its model discovery mechanism. Its native Model Search API uses `taskType: modelSearch`.
 
 Therefore Runware is seeded with discovery disabled until a dedicated discovery adapter is implemented and verified. This is intentional: **a provider being OpenAI-compatible for inference does not imply that its discovery protocol is OpenAI-compatible.**
+
+
+## Provider governance and user credential ownership — approved target
+
+The current provider registry and credential store are globally scoped. The following is the approved multi-user target and is **not yet implemented**.
+
+- Provider registration, metadata changes and homologation are Admin-only.
+- Homologation is a review decision separate from `Enabled`, `DiscoveryEnabled` and `AutoCandidate`. Use the target states `NotReviewed`, `Approved` and `Rejected`; seeded providers begin `NotReviewed`. Approval alone must not enable runtime use.
+- Ordinary users may register their own upstream API credential only for an existing homologated provider. They cannot create providers, alter provider metadata or approve a provider.
+- Store one active credential per `(UserId, ProviderId)`. Replacing a credential rotates the secret for that owner/provider pair.
+- Existing global credential rows are to be assigned to the master user only after inventorying persisted rows and checking provenance.
+- A user's provider credential grants that user immediate visibility of the provider's discovered models. Do not require a successful credential validation before making the models visible; instead expose readiness/validation as a separate operational state.
+- The provider/model catalog exposed to a user must be filtered using that user's own credentials. Provider discovery metadata may be shared, but credentials, account readiness and account-specific quota state must not cross user boundaries.
+
+Provider seed data is a global operational registry, not a declaration that every provider is homologated or available to every user. Models.dev and other external metadata catalogs are research/metadata inputs, not operational provider credentials or proof of provider approval.
