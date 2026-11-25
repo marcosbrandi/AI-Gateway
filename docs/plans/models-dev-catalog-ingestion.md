@@ -1,7 +1,7 @@
 # models.dev Catalog Ingestion Plan
 
 **Status:** Planning and architecture decisions consolidated; implementation remains unauthorized. M0–M8 evidence/design work and decisions O03–O09 are recorded in §17. No importer, schema/migration, workflow, deployment, or runtime code has been implemented.
-**Owner branch for current planning changes:** `integration/free-hosting-architecture`
+**Owner branch for current planning changes:** `integration/consolidated`
 **Planning date:** 2026-10-12
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
 **Baseline rule:** all repository/codebase observations in this plan are provisional until revalidated immediately before implementation. The general architecture/consolidation work is actively changing the project, so do not treat the planning date, current branch snapshot, existing entity names, migrations, CI evidence, or assumptions in this document as the implementation baseline.
