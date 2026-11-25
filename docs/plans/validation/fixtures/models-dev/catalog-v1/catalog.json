@@ -132,6 +132,7 @@
             "context": 4000,
             "output": 2048
           },
+          "status": "deprecated",
           "cost": {
             "input": 0.1,
             "output": 0.5
