@@ -63,10 +63,13 @@ public sealed class OpenAiCompatibleProviderExecutor(
         message.Content.Headers.ContentType = new MediaTypeHeaderValue(request.ContentType);
         message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
 
+        HttpResponseMessage? response = null;
+        var responseOwnershipTransferred = false;
+
         try
         {
             var client = httpClientFactory.CreateClient("provider-execution");
-            var response = await client.SendAsync(
+            response = await client.SendAsync(
                 message,
                 HttpCompletionOption.ResponseHeadersRead,
                 cancellationToken);
@@ -99,11 +102,15 @@ public sealed class OpenAiCompatibleProviderExecutor(
 
             var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
 
-            return new ProviderExecutionResult(
+            var result = new ProviderExecutionResult(
                 (int)response.StatusCode,
                 response.Content.Headers.ContentType?.ToString(),
                 stream,
-                headers);
+                headers,
+                response);
+
+            responseOwnershipTransferred = true;
+            return result;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -122,6 +129,11 @@ public sealed class OpenAiCompatibleProviderExecutor(
 
             // Do not propagate upstream exception details: they can contain request metadata.
             throw new HttpRequestException("Provider request failed due to a transport error.");
+        }
+        finally
+        {
+            if (!responseOwnershipTransferred)
+                response?.Dispose();
         }
     }
 
