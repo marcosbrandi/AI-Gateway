@@ -17,61 +17,73 @@ public sealed class AutoExecutionService(
         ProviderExecutionResult? lastRetryableResult = null;
         Exception? lastRetryableException = null;
 
-        while (true)
+        try
         {
-            var routeRequest = request with
+            while (true)
             {
-                ExcludedProviders = excludedProviders
-            };
-
-            RouteDecision route;
-
-            try
-            {
-                route = await router.RouteAsync(routeRequest, cancellationToken);
-            }
-            catch (NoRouteAvailableException) when (
-                lastRetryableResult is not null ||
-                lastRetryableException is not null)
-            {
-                if (lastRetryableResult is not null)
-                    return lastRetryableResult;
-
-                throw lastRetryableException!;
-            }
-
-            try
-            {
-                var result = await executor.ExecuteAsync(
-                    route,
-                    executionRequest,
-                    cancellationToken);
-
-                if (!ProviderHealthPolicy.IsRetryableFailure(
-                        (System.Net.HttpStatusCode)result.StatusCode))
+                var routeRequest = request with
                 {
-                    await lastRetryableResult.DisposeIfPresentAsync();
-                    return result;
+                    ExcludedProviders = excludedProviders
+                };
+
+                RouteDecision route;
+
+                try
+                {
+                    route = await router.RouteAsync(routeRequest, cancellationToken);
+                }
+                catch (NoRouteAvailableException) when (
+                    lastRetryableResult is not null ||
+                    lastRetryableException is not null)
+                {
+                    if (lastRetryableResult is not null)
+                    {
+                        var result = lastRetryableResult;
+                        lastRetryableResult = null;
+                        return result;
+                    }
+
+                    throw lastRetryableException!;
                 }
 
-                excludedProviders.Add(route.Provider);
-                await lastRetryableResult.DisposeIfPresentAsync();
-                lastRetryableResult = result;
-                lastRetryableException = null;
+                try
+                {
+                    var result = await executor.ExecuteAsync(
+                        route,
+                        executionRequest,
+                        cancellationToken);
+
+                    if (!ProviderHealthPolicy.IsRetryableFailure(
+                            (System.Net.HttpStatusCode)result.StatusCode))
+                    {
+                        await lastRetryableResult.DisposeIfPresentAsync();
+                        lastRetryableResult = null;
+                        return result;
+                    }
+
+                    excludedProviders.Add(route.Provider);
+                    await lastRetryableResult.DisposeIfPresentAsync();
+                    lastRetryableResult = result;
+                    lastRetryableException = null;
+                }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+                {
+                    excludedProviders.Add(route.Provider);
+                    lastRetryableException = new TimeoutException(
+                        $"Provider '{route.Provider}' request timed out.");
+                }
+                catch (Exception exception) when (
+                    ProviderHealthPolicy.IsRetryableException(exception) &&
+                    !cancellationToken.IsCancellationRequested)
+                {
+                    excludedProviders.Add(route.Provider);
+                    lastRetryableException = exception;
+                }
             }
-            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-            {
-                excludedProviders.Add(route.Provider);
-                lastRetryableException = new TimeoutException(
-                    $"Provider '{route.Provider}' request timed out.");
-            }
-            catch (Exception exception) when (
-                ProviderHealthPolicy.IsRetryableException(exception) &&
-                !cancellationToken.IsCancellationRequested)
-            {
-                excludedProviders.Add(route.Provider);
-                lastRetryableException = exception;
-            }
+        }
+        finally
+        {
+            await lastRetryableResult.DisposeIfPresentAsync();
         }
     }
 }
