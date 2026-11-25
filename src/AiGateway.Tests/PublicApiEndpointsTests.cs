@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using AiGateway.Api;
@@ -47,6 +48,67 @@ public sealed class PublicApiEndpointsTests
         Assert.Equal("test-model", model.GetProperty("id").GetString());
         Assert.Equal("model", model.GetProperty("object").GetString());
         Assert.Equal("test-provider", model.GetProperty("owned_by").GetString());
+    }
+
+    [Fact]
+    public async Task ChatCompletions_AtConfiguredBodyLimit_IsAccepted()
+    {
+        const int maxRequestBytes = 32;
+        await using var app = CreateApp(maxRequestBytes: maxRequestBytes);
+
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Authorization =
+            new("Bearer", "test-gateway-key");
+
+        using var content = new ByteArrayContent(CreateValidBody(maxRequestBytes));
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+        var response = await client.PostAsync("/v1/chat/completions", content);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ChatCompletions_AboveConfiguredBodyLimit_ReturnsPayloadTooLarge()
+    {
+        const int maxRequestBytes = 32;
+        await using var app = CreateApp(maxRequestBytes: maxRequestBytes);
+
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Authorization =
+            new("Bearer", "test-gateway-key");
+
+        using var content = new ByteArrayContent(CreateValidBody(maxRequestBytes + 1));
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+        var response = await client.PostAsync("/v1/chat/completions", content);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ChatCompletions_WithoutContentLength_StillEnforcesBodyLimit()
+    {
+        const int maxRequestBytes = 32;
+        await using var app = CreateApp(maxRequestBytes: maxRequestBytes);
+
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Authorization =
+            new("Bearer", "test-gateway-key");
+
+        using var content = new UnknownLengthContent(CreateValidBody(maxRequestBytes + 1));
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            "/v1/chat/completions")
+        {
+            Content = content
+        };
+
+        Assert.Null(content.Headers.ContentLength);
+
+        var response = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
     }
 
     [Fact]
@@ -129,7 +191,21 @@ public sealed class PublicApiEndpointsTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    private static WebApplication CreateApp(string? gatewayKey = "test-gateway-key")
+    private static byte[] CreateValidBody(int byteLength)
+    {
+        const string json = """{"model":"auto"}""";
+        var jsonBytes = Encoding.UTF8.GetByteCount(json);
+
+        if (byteLength < jsonBytes)
+            throw new ArgumentOutOfRangeException(nameof(byteLength));
+
+        return Encoding.UTF8.GetBytes(
+            json + new string(' ', byteLength - jsonBytes));
+    }
+
+    private static WebApplication CreateApp(
+        string? gatewayKey = "test-gateway-key",
+        long maxRequestBytes = 4 * 1024 * 1024)
     {
         var builder = WebApplication.CreateBuilder();
 
@@ -140,7 +216,8 @@ public sealed class PublicApiEndpointsTests
             builder.Configuration["AI_GATEWAY_API_KEY"] = gatewayKey;
         }
 
-        builder.Configuration["AI_GATEWAY_MAX_REQUEST_BYTES"] = "4194304";
+        builder.Configuration["AI_GATEWAY_MAX_REQUEST_BYTES"] =
+            maxRequestBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         builder.Services.AddSingleton<IModelCatalog, TestModelCatalog>();
         builder.Services.AddSingleton<IAutoExecutionService, TestExecutionService>();
@@ -152,6 +229,30 @@ public sealed class PublicApiEndpointsTests
         app.Start();
 
         return app;
+    }
+
+    private sealed class UnknownLengthContent(byte[] content) : HttpContent
+    {
+        private readonly byte[] _content = content;
+
+        public UnknownLengthContent(byte[] content) : this()
+        {
+            _content = content;
+            Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        }
+
+        private UnknownLengthContent() { }
+
+        protected override Task SerializeToStreamAsync(
+            Stream stream,
+            TransportContext? context) =>
+            stream.WriteAsync(_content, 0, _content.Length);
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
     }
 
     private sealed class TestGatewayApiKeyValidator(string? validKey) : IGatewayApiKeyValidator
