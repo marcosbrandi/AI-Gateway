@@ -1,0 +1,59 @@
+{
+  "source": "models.dev",
+  "endpoint": "https://models.dev/catalog.json?type=all",
+  "retrievedAtUtc": "2026-11-25T02:29:20.410Z",
+  "sourceRepository": "https://github.com/anomalyco/models.dev",
+  "sourceRepositoryCommit": "d0491dfc9719ae5b68603c7dc61710a3bc7833f3",
+  "fixtureFile": "catalog.json",
+  "fixtureCharacterCount": 7905,
+  "sourcePayloadSha256": null,
+  "sourcePayloadByteCount": null,
+  "sourcePayloadNote": "The complete live response was not archived. This is a reduced extraction from the live combined endpoint, not the historical 2026-11-18 M2 capture.",
+  "contractVersion": "Not declared by the endpoint; adapter contract version remains to be defined.",
+  "fixtureRecordCounts": {
+    "providers": 3,
+    "providerModels": 4,
+    "independentModels": 2
+  },
+  "selections": [
+    {
+      "case": "shared-canonical-model-across-providers",
+      "providerModelPaths": [
+        "providers.phala.models.deepseek/deepseek-v3.2",
+        "providers.alibaba-cn.models.deepseek-v3.2"
+      ],
+      "canonicalModelId": "deepseek/deepseek-v3.2",
+      "independentModelPath": "models.deepseek/deepseek-v3.2"
+    },
+    {
+      "case": "provider-specific-id-differs-from-canonical-id",
+      "providerModelPaths": [
+        "providers.phala.models.deepseek/deepseek-v3.2",
+        "providers.alibaba-cn.models.deepseek-v3.2"
+      ],
+      "canonicalModelId": "deepseek/deepseek-v3.2"
+    },
+    {
+      "case": "missing-canonical-model-id",
+      "providerModelPath": "providers.xai.models.grok-4.20-0309-reasoning"
+    },
+    {
+      "case": "unresolved-canonical-model-reference",
+      "providerModelPath": "providers.alibaba-cn.models.deepseek-v4-flash",
+      "canonicalModelId": "deepseek/deepseek-v4-flash",
+      "independentModelEntryPresent": false
+    },
+    {
+      "case": "independent-model-without-provider-reference",
+      "independentModelPath": "models.auto",
+      "providerReferenceSearch": "No provider TOML match for base_model = \"auto\" was found in the upstream repository search."
+    }
+  ],
+  "syntheticCases": [],
+  "notes": [
+    "Preserves the combined catalog root shape: providers and models.",
+    "Intentionally reduced fixture; not a full catalog snapshot.",
+    "No name/similarity-based canonical identity inference.",
+    "No operational Provider, DiscoveredModel, ProviderOffer, credential, price, free, or AUTO state is represented or changed."
+  ]
+}
