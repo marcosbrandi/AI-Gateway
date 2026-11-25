@@ -1,16 +1,17 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-24
+**Last updated:** 2026-11-25
 
-Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production.  
-**Active work branch:** `integration/consolidated`
+Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch now targets .NET 11 and Aspire 17 and includes H1-H4 hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration.  
+**Active work branch:** `integration/consolidated`  
+**Current HEAD before H5 documentation updates:** `7bfa36b6ab9260009b61ceb95b049d02ea41593c`
 
 ### Environment and authentication policy
 
 | Environment | Admin authentication | Credential encryption |
 |---|---|---|
 | Development | Development-only bypass is permitted; keep the fixed test identity isolated from external identity flows. | Local fallback or .NET User Secrets. |
-| Staging / Production | Real external authentication; development bypass must remain unavailable. | Explicit master key from protected environment configuration (for example, deployment secrets). No Development fallback. |
+| Staging / Production | Real external authentication; development bypass must remain unavailable. | Required `AI_GATEWAY_CREDENTIAL_MASTER_KEY` environment variable from a protected secret source. No Development fallback. |
 
 .NET User Secrets are a local Development configuration mechanism, not a production secret store. Deployments must inject the same required values through a protected secret source. The master key must remain stable while encrypted provider credentials exist; rotating it requires an explicit re-encryption/migration procedure.
 
@@ -42,18 +43,18 @@ Latest evidence is recorded in [models.dev Catalog Ingestion Plan §17.1](plans/
 
 ## Current project status
 
-The foundation includes offer-aware routing, model-level execution protocol eligibility, provider-specific discovery adapters where required, public OpenAI-compatible API slices, PostgreSQL persistence foundations, and the FreeLLM discovery/diff pipeline.
+The foundation includes offer-aware routing, model-level execution protocol eligibility, provider-specific discovery adapters where required, public OpenAI-compatible API slices, PostgreSQL persistence foundations, and the FreeLLM discovery/diff pipeline. The consolidated implementation targets .NET 11 / Aspire 17. H1-H4 hardening is implemented: streamed request bodies are bounded, upstream HTTP response ownership is explicit, liveness is independent from database readiness, and local/Compose PostgreSQL configuration is aligned on pinned version 18.7. These deterministic code/configuration changes do not replace deferred runtime and production validation.
 
 Credential-dependent runtime validation remains consolidated under GitHub issue #8. Antseed buyer-proxy runtime validation remains separate because it can be performed locally without a provider API key when the buyer environment is available.
 
 ## Immediate next steps
 
-1. The latest successful full CI run on the parent baseline is Build #1076 for `11dc072c15dc6f47ccf6ccec20438127af583e4d` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44351109020)). The current consolidated HEAD includes a documentation-only research-file addition after that baseline; no workflow run is currently recorded for the exact current HEAD. Run CI on the current branch before describing it as validated. CI evidence does not complete real provider, OAuth, or production validation.
-2. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is now covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
-3. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
-4. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
-5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-6. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+1. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
+2. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
+3. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
+4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
+5. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+6. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
 
 The README and deployment checklist are the operational references for phase order and detailed validation criteria. The current branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); its historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
 
@@ -62,7 +63,7 @@ The README and deployment checklist are the operational references for phase ord
 
 The active working branch is `integration/consolidated`, created from `integration/free-hosting-architecture` and extended with the cloud-platform evaluation research from `deployment/free-hosting`. The research document was added without modifying its contents. The previous source branches remain intact. PR #13 remains open against `foundation/architecture` from the predecessor branch; it has not been merged or closed.
 
-The new branch commit is documentation-only. The parent baseline's Build #1076 is historical evidence, not a CI result for the current HEAD. No tests or runtime validation were performed as part of this documentation update; CI must run against the exact resulting commit.
+The consolidated branch includes implementation and hardening work beyond the original documentation-only branch creation. The latest successful full CI for the exact H4 HEAD is **Build #1134**, commit `7bfa36b6ab9260009b61ceb95b049d02ea41593c` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45685589496)). It passed restore, build, automated tests, research validation, Compose configuration validation, and both production image builds. This evidence does not establish real provider credentials, external OAuth, PostgreSQL runtime persistence, production deployment, HTTPS, backups, or rollback. H5 documentation changes require a fresh CI run against their resulting commit.
 
 The multi-user product architecture has been approved but is not implemented yet. The target includes public ordinary-user registration, a configured non-demotable master administrator, user-owned Gateway API keys and upstream provider credentials, Admin-only provider homologation, user-scoped model visibility/routing/credential resolution, and no billing or per-user quota enforcement. See [Architecture](architecture.md), [Security](security.md), [Provider and Model Discovery](provider-model.md), [Model Availability](model-availability.md), [Routing](routing.md), and [Quota and Policy](quota-policy.md) for the target details. Do not report these as delivered until code, migrations and tests establish them.
 
