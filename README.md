@@ -16,7 +16,7 @@ The repository has completed the **foundation + free-hosting architecture consol
 
 This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
 
-The latest known successful full CI run on the parent baseline is **Build #1076**, for commit `11dc072c15dc6f47ccf6ccec20438127af583e4d` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44351109020)). It passed before the research-document-only commit that created this branch. **The current HEAD has not yet had a CI run**, so this branch must not be described as CI-validated until a workflow completes for its exact commit. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, or rollback. Those remain separate validation work.
+The latest successful full CI run for the current consolidated HEAD is **Build #1134**, commit `7bfa36b6ab9260009b61ceb95b049d02ea41593c` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45685589496)). It passed restore, build, tests, research validation, Docker Compose configuration validation, and API/Admin production image builds. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
 
 ### Current validation state
 
@@ -26,7 +26,7 @@ The latest known successful full CI run on the parent baseline is **Build #1076*
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ 203/203 passed in parent baseline Build #1076; current HEAD pending CI |
+| Automated tests | ✅ Passed in Build #1134 for the current HEAD (test count not recorded here) |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
@@ -44,17 +44,19 @@ Build #1043 passed for implementation snapshot `562b897bdfb55e35b775cc9380ab319d
 The following is the approved product direction, **not a claim about the current implementation**. The current code remains an Admin-oriented foundation; public multi-user registration and user-owned provider credentials have not yet been implemented.
 
 - The product remains free and publicly accessible for now. Ordinary users may register; there are no subscriptions, billing plans, per-user quotas, or commercial entitlements.
-- Master administrators are configured by the single `AdminUsers` setting, whose value is a comma-separated list (CSV) of verified email addresses. Public registration must always create an ordinary active user, never an administrator. Every configured master remains an administrator and cannot be demoted, blocked, or deleted. A master may administer non-master users according to the user-administration policy.
+- The approved target configures the single master administrator through `AdminUser:Email`. Public registration must always create an ordinary active user, never an administrator. The configured master remains an administrator and cannot be demoted or deactivated through the UI; the master may promote ordinary users through the `IsAdmin` flag.
 
 Example `appsettings.json`:
 
 ```json
 {
-  "AdminUsers": "master1@example.com,master2@example.com"
+  "AdminUser": {
+    "Email": "master@example.com"
+  }
 }
 ```
 
-The setting is a single string value: do not nest it under an `Emails` property.
+This is the approved target configuration, not the current bootstrap implementation. The current external sign-in bootstrap uses `AI_GATEWAY_ADMIN_EMAIL` and creates the first `AdminUser` only while the `AdminUsers` table is empty. Do not interpret the table name as a configuration key or CSV list.
 - External identities are linked by stable `(provider, subject)` identity, never by email alone. Admin sign-in requires a verified email from the identity provider.
 - Each user owns their AI-Gateway API keys. Existing Gateway API keys are to be assigned to the master during migration without changing their IDs, hashes, prefixes, status, or timestamps. A Gateway API key authenticates its owner for inference; it never grants Admin UI privileges.
 - Provider registration and homologation remain Admin-only. Ordinary users may register their own upstream provider credentials only for already homologated providers. One active credential is allowed per `(UserId, ProviderId)`; replacement rotates that user's credential.
@@ -254,9 +256,15 @@ This starts three resources and prints the dashboard URL:
 Useful checks once running:
 
 ```powershell
-# Liveness
-Invoke-WebRequest http://localhost:5100/health -UseBasicParsing | Select-Object -ExpandProperty Content
+# Liveness (process-only; independent of PostgreSQL)
+Invoke-WebRequest http://localhost:5100/health/live -UseBasicParsing | Select-Object -ExpandProperty Content
 # -> {"status":"ok"}
+
+# Readiness (includes PostgreSQL connectivity)
+Invoke-WebRequest http://localhost:5100/health/ready -UseBasicParsing | Select-Object -ExpandProperty Content
+# -> {"status":"ready","dependencies":{"database":"ok"}}
+
+# Backward-compatible /health alias also checks readiness
 
 # Which sign-in providers are configured
 Invoke-WebRequest http://localhost:5100/admin/auth/providers -UseBasicParsing |
@@ -741,7 +749,7 @@ Use the VS Code integrated terminal with PowerShell. The exact provider/model re
 Example local check:
 
 ```powershell
-Invoke-RestMethod http://localhost:5100/health
+Invoke-RestMethod http://localhost:5100/health/ready
 ```
 
 After authenticating as Admin, use the Admin UI to synchronize the catalog and inspect provider/model state.
