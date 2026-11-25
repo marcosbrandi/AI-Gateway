@@ -171,7 +171,7 @@ Automated tests cover the discovery, parsing, identity, offer, policy, routing, 
 
 ## Technology direction
 
-- .NET 10 / ASP.NET Core
+- .NET 11 / ASP.NET Core
 - C#
 - Minimal APIs
 - Vertical Slices
@@ -223,7 +223,8 @@ This section walks through running the stack locally and enabling Admin sign-in.
 
 | Requirement | Version / notes |
 |---|---|
-| .NET SDK | `10.0.100` or later feature band (`global.json` uses `latestFeature`) |
+| .NET SDK | `11.0.100` or later feature band (`global.json` uses `latestFeature`) |
+| .NET Aspire | 17.0.0 packages; the AppHost bundles the CLI and remains started with `dotnet run` |
 | Docker Desktop / Engine | Required — Aspire starts PostgreSQL in a container |
 | A GitHub or Google account | Only needed for Admin sign-in |
 
