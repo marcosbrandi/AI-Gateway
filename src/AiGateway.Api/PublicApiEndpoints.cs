@@ -96,13 +96,27 @@ public static class PublicApiEndpoints
         ExecutionProtocol protocol,
         CancellationToken cancellationToken)
     {
+        var maxRequestBytes = request.HttpContext.RequestServices
+            .GetRequiredService<IConfiguration>()
+            .GetValue<long?>("AI_GATEWAY_MAX_REQUEST_BYTES") ?? 4 * 1024 * 1024;
+
         JsonDocument document;
 
         try
         {
-            document = await JsonDocument.ParseAsync(
+            await using var limitedBody = new LimitedReadStream(
                 request.Body,
+                maxRequestBytes);
+
+            document = await JsonDocument.ParseAsync(
+                limitedBody,
                 cancellationToken: cancellationToken);
+        }
+        catch (RequestBodyTooLargeException)
+        {
+            return Results.Problem(
+                "Request body exceeds the configured gateway limit.",
+                statusCode: StatusCodes.Status413PayloadTooLarge);
         }
         catch (JsonException)
         {
