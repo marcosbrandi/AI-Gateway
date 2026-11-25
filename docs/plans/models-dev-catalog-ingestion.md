@@ -622,4 +622,16 @@ Existing test patterns identified in the audited baseline include xUnit, ASP.NET
 
 ### 17.10 Current gate and next action
 
-The planning and architecture decision round is complete through O09. M0, M1 and M2 evidence are complete as recorded above. The remaining prerequisites before implementation are to produce and review the representative versioned fixture and deterministic fixture tests, then perform just-in-time baseline revalidation. No implementation authorization is implied by approval of this document update. The next work is to prepare the fixture/test contract and its provenance manifest, keeping all work read-only until implementation is explicitly authorized.
+The planning and architecture decision round is complete through O09. M0, M1 and M2 evidence are complete as recorded above. The remaining prerequisites before importer implementation are to produce and review the representative versioned fixture and deterministic fixture tests, then perform just-in-time baseline revalidation. Preparation of the fixture/test contract and provenance-manifest template is a separate documentation/test-design activity; it does not authorize importer, schema, workflow, deployment, or runtime implementation. See §17.11 and the linked 2026-11-25 contract note.
+
+
+### 17.11 Fixture and deterministic-test contract preparation — 2026-11-25
+
+The preparation contract is recorded in [the 2026-11-25 models.dev fixture/test contract](validation/2026-11-25-models-dev-fixture-test-contract.md), with a machine-readable [provenance manifest template](validation/models-dev-catalog-fixture-manifest.template.json).
+
+- The approved initial source remains the single combined `catalog.json?type=all` capture. §17.1 records that it is the exact combined union of `api.json` and `models.json`; do not create three overlapping source fixtures.
+- The M2 capture statistics and identity edge cases in §17.1 define required fixture coverage. The fixture must preserve real source records for present/resolved canonical IDs, missing canonical IDs, unresolved canonical references, and independent model records not referenced by provider-specific entries.
+- Synthetic mutated payloads are appropriate for malformed JSON, wrong types, missing required fields, unknown optional fields, duplicate identities, and other negative cases. They must be visibly separate from the real-source fixture and must not be described as captured source records.
+- The fixture's source provenance must be completed from the verified M2 capture archive/manifest: exact requested/final URL, UTC retrieval time, HTTP status, content type, original response byte count and SHA-256, plus fixture byte count/SHA-256 and selected source record IDs. Do not fill unavailable values from estimates or from this plan's summary statistics.
+- The representative fixture itself and executable deterministic tests are **not claimed as completed** by this contract-preparation step. The actual source response bytes must be extracted from the verified capture artifact, reviewed, and committed with the completed manifest before the fixture gate can close.
+- No importer, persistence schema, migration, API/Admin endpoint, CI workflow, deployment job, or runtime behavior is authorized by this preparation note. Implementation remains gated by fixture review, deterministic fixture tests, and just-in-time M0 revalidation.
