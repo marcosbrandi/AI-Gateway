@@ -2,9 +2,9 @@
 
 **Last updated:** 2026-11-25
 
-Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch now targets .NET 11 and Aspire 17 and includes H1-H4 hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration.  
+Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
-**Current HEAD before H5 documentation updates:** `7bfa36b6ab9260009b61ceb95b049d02ea41593c`
+**HEAD after H5 documentation updates:** `4cc43192293f29756ae7c13b1603d8080b5a4b0a`
 
 ### Environment and authentication policy
 
@@ -63,7 +63,7 @@ The README and deployment checklist are the operational references for phase ord
 
 The active working branch is `integration/consolidated`, created from `integration/free-hosting-architecture` and extended with the cloud-platform evaluation research from `deployment/free-hosting`. The research document was added without modifying its contents. The previous source branches remain intact. PR #13 remains open against `foundation/architecture` from the predecessor branch; it has not been merged or closed.
 
-The consolidated branch includes implementation and hardening work beyond the original documentation-only branch creation. The latest successful full CI for the exact H4 HEAD is **Build #1134**, commit `7bfa36b6ab9260009b61ceb95b049d02ea41593c` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45685589496)). It passed restore, build, automated tests, research validation, Compose configuration validation, and both production image builds. This evidence does not establish real provider credentials, external OAuth, PostgreSQL runtime persistence, production deployment, HTTPS, backups, or rollback. H5 documentation changes require a fresh CI run against their resulting commit.
+The consolidated branch includes implementation and hardening work beyond the original documentation-only branch creation. The latest successful full CI for the exact H5 HEAD is **Build #1138**, commit `4cc43192293f29756ae7c13b1603d8080b5a4b0a` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45687441887)). It passed restore, build, automated tests, research validation, Compose configuration validation, and both production image builds. This evidence does not establish real provider credentials, external OAuth, PostgreSQL runtime persistence, production deployment, HTTPS, backups, or rollback.
 
 The multi-user product architecture has been approved but is not implemented yet. The target includes public ordinary-user registration, a configured non-demotable master administrator, user-owned Gateway API keys and upstream provider credentials, Admin-only provider homologation, user-scoped model visibility/routing/credential resolution, and no billing or per-user quota enforcement. See [Architecture](architecture.md), [Security](security.md), [Provider and Model Discovery](provider-model.md), [Model Availability](model-availability.md), [Routing](routing.md), and [Quota and Policy](quota-policy.md) for the target details. Do not report these as delivered until code, migrations and tests establish them.
 
