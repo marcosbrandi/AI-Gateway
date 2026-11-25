@@ -99,6 +99,8 @@ Retry for static/deterministic failures: isolate the affected resource and corre
 - [x] Nginx configuration.
 - [x] Docker Compose.
 - [x] PostgreSQL persistent volume.
+- [x] Local and production PostgreSQL image pinned to `18.7`; both use database name `ai-gateway`.
+- [x] PostgreSQL 18 volume mount uses `/var/lib/postgresql` in Compose; AppHost applies the image tag before `WithDataVolume()`.
 - [x] Separate proxy-facing and internal data Docker networks; PostgreSQL is isolated from the Nginx-facing network.
 - [x] Forwarded headers trust only the configured Nginx proxy IP (`PROXY_IP`); proxy IP/subnet are configurable in `.env`.
 - [x] `/api` reverse proxy.
@@ -108,9 +110,12 @@ Retry for static/deterministic failures: isolate the affected resource and corre
 - [x] CI is configured to build both production images and validate Compose configuration.
 
 ### D2 - Runtime validation — deferred
+- [ ] **Deferred — runtime:** Verify PostgreSQL 18.7 starts with the existing local Aspire volume and data remains available after restart.
+- [ ] **Deferred — runtime:** Before production rollout, confirm no out-of-band PostgreSQL 17 data volume exists; if one does, back up and perform a supported major-version migration rather than reusing it with PostgreSQL 18.
 - [ ] **Deferred — runtime:** Build all production images locally.
 - [ ] **Deferred — runtime:** Start Compose stack.
 - [ ] **Deferred — runtime:** Validate Admin, API, PostgreSQL persistence, authentication, health and restart behavior.
+- [ ] **Deferred — runtime:** Verify backup/restore and data persistence for the pinned PostgreSQL 18.7 image.
 Success for this phase: production topology is structurally defined as Nginx + Admin WASM + API + PostgreSQL, with secrets supplied externally. Runtime validation is deferred.
 Retry for static/deterministic failures: isolate the affected image or configuration and rebuild it. Runtime failures belong to the later real-validation phase.
 
