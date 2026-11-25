@@ -4,7 +4,7 @@
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
-**HEAD after H5 documentation updates:** `4cc43192293f29756ae7c13b1603d8080b5a4b0a`
+**H5 baseline HEAD (validated by Build #1138):** `4cc43192293f29756ae7c13b1603d8080b5a4b0a`
 
 ### Environment and authentication policy
 
@@ -39,7 +39,7 @@ Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle
 
 Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
 
-Latest evidence is recorded in [models.dev Catalog Ingestion Plan §17.1](plans/models-dev-catalog-ingestion.md): M0 baseline evidence, M1 domain/data-flow audit, and M2 complete source capture/analysis are complete for the recorded baseline. This does not mean the importer is implemented or ready to implement: the plan still requires a representative versioned fixture, deterministic fixture tests, and just-in-time baseline revalidation before implementation. M3 and later work remain pending.
+Latest evidence is recorded in [models.dev Catalog Ingestion Plan §17.1](plans/models-dev-catalog-ingestion.md): M0 baseline evidence, M1 domain/data-flow audit, and M2 complete source capture/analysis are complete for the recorded baseline. This does not mean the importer is implemented or ready to implement: the plan still requires a representative versioned fixture, deterministic fixture tests, and just-in-time baseline revalidation before implementation. M3 and later work remain pending. The fixture selection, provenance and deterministic-test contract has now been prepared in [the 2026-11-25 fixture/test contract](plans/validation/2026-11-25-models-dev-fixture-test-contract.md), with a [provenance manifest template](plans/validation/models-dev-catalog-fixture-manifest.template.json). The actual representative fixture, completed manifest and executable deterministic tests remain pending; this preparation does not implement the importer.
 
 ## Current project status
 
