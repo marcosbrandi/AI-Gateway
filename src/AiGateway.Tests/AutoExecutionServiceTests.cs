@@ -214,6 +214,89 @@ public sealed class AutoExecutionServiceTests
         Assert.Equal(new[] { "first" }, executor.Calls);
     }
 
+    [Fact]
+    public async Task CancellationDuringFallback_DisposesRetainedRetryableResponse()
+    {
+        var firstProvider = CreateProvider("first");
+        var secondProvider = CreateProvider("second");
+        var firstModel = CreateModel(firstProvider.Id, "first-model");
+        var secondModel = CreateModel(secondProvider.Id, "second-model");
+        var router = new AutoRouter(new StubEligibilityService(
+            Evaluation(firstModel, firstProvider),
+            Evaluation(secondModel, secondProvider)));
+        var retainedContent = new TrackingStream();
+        using var cancellation = new CancellationTokenSource();
+
+        var executor = new StubExecutor(
+            new ExecutionStep("first", 503, ContentFactory: () => retainedContent),
+            new ExecutionStep(
+                "second",
+                Exception: new OperationCanceledException(),
+                BeforeException: cancellation.Cancel));
+        var service = new AutoExecutionService(router, executor);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            service.ExecuteAsync(
+                new AutoRoutingRequest("auto"),
+                new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
+                cancellation.Token));
+
+        Assert.True(retainedContent.IsDisposed);
+        Assert.Equal(new[] { "first", "second" }, executor.Calls);
+    }
+
+    [Fact]
+    public async Task UnexpectedExceptionDuringFallback_DisposesRetainedRetryableResponse()
+    {
+        var firstProvider = CreateProvider("first");
+        var secondProvider = CreateProvider("second");
+        var firstModel = CreateModel(firstProvider.Id, "first-model");
+        var secondModel = CreateModel(secondProvider.Id, "second-model");
+        var router = new AutoRouter(new StubEligibilityService(
+            Evaluation(firstModel, firstProvider),
+            Evaluation(secondModel, secondProvider)));
+        var retainedContent = new TrackingStream();
+        var executor = new StubExecutor(
+            new ExecutionStep("first", 503, ContentFactory: () => retainedContent),
+            new ExecutionStep("second", Exception: new InvalidOperationException("unexpected")));
+        var service = new AutoExecutionService(router, executor);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.ExecuteAsync(
+                new AutoRoutingRequest("auto"),
+                new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
+                CancellationToken.None));
+
+        Assert.True(retainedContent.IsDisposed);
+    }
+
+    [Fact]
+    public async Task ReplacingRetryableResponse_DisposesPreviousResponseAndReturnsLastResponse()
+    {
+        var firstProvider = CreateProvider("first");
+        var secondProvider = CreateProvider("second");
+        var firstModel = CreateModel(firstProvider.Id, "first-model");
+        var secondModel = CreateModel(secondProvider.Id, "second-model");
+        var router = new AutoRouter(new StubEligibilityService(
+            Evaluation(firstModel, firstProvider),
+            Evaluation(secondModel, secondProvider)));
+        var firstContent = new TrackingStream();
+        var lastContent = new TrackingStream();
+        var executor = new StubExecutor(
+            new ExecutionStep("first", 503, ContentFactory: () => firstContent),
+            new ExecutionStep("second", 429, ContentFactory: () => lastContent));
+        var service = new AutoExecutionService(router, executor);
+
+        await using var result = await service.ExecuteAsync(
+            new AutoRoutingRequest("auto"),
+            new ProviderExecutionRequest("{}" .ToUtf8Bytes()),
+            CancellationToken.None);
+
+        Assert.Equal(429, result.StatusCode);
+        Assert.True(firstContent.IsDisposed);
+        Assert.False(lastContent.IsDisposed);
+    }
+
     private static RoutingCandidateEvaluation Evaluation(
         DiscoveredModel model,
         Provider provider) =>
@@ -261,7 +344,8 @@ public sealed class AutoExecutionServiceTests
         string Provider,
         int? StatusCode = null,
         Exception? Exception = null,
-        Func<Stream>? ContentFactory = null);
+        Func<Stream>? ContentFactory = null,
+        Action? BeforeException = null);
 
     private sealed class StubExecutor(params ExecutionStep[] steps)
         : IProviderExecutor
@@ -278,7 +362,10 @@ public sealed class AutoExecutionServiceTests
             var step = _steps.Dequeue();
 
             if (step.Exception is not null)
+            {
+                step.BeforeException?.Invoke();
                 throw step.Exception;
+            }
 
             return Task.FromResult(new ProviderExecutionResult(
                 step.StatusCode!.Value,
@@ -287,6 +374,25 @@ public sealed class AutoExecutionServiceTests
                 new Dictionary<string, IEnumerable<string>>()));
         }
     }
+    private sealed class TrackingStream : MemoryStream
+    {
+        public bool IsDisposed { get; private set; }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                IsDisposed = true;
+
+            base.Dispose(disposing);
+        }
+
+        public override ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
+    }
+
     private sealed class OutputThenFailureStream(string output) : Stream
     {
         private readonly byte[] _output = System.Text.Encoding.UTF8.GetBytes(output);
