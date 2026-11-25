@@ -231,17 +231,15 @@ public sealed class PublicApiEndpointsTests
         return app;
     }
 
-    private sealed class UnknownLengthContent(byte[] content) : HttpContent
+    private sealed class UnknownLengthContent : HttpContent
     {
-        private readonly byte[] _content = content;
+        private readonly byte[] _content;
 
-        public UnknownLengthContent(byte[] content) : this()
+        public UnknownLengthContent(byte[] content)
         {
             _content = content;
             Headers.ContentType = new MediaTypeHeaderValue("application/json");
         }
-
-        private UnknownLengthContent() { }
 
         protected override Task SerializeToStreamAsync(
             Stream stream,
