@@ -95,7 +95,7 @@ Unit, integration and routing-policy tests.
 5. The Model Availability Catalog and router consume the same authoritative candidate state.
 6. Provider credentials are server-side secrets stored encrypted in PostgreSQL.
 7. A single instance-level credential master key is used to encrypt/decrypt provider credentials. Provider API keys are never configured as per-provider environment variables.
-8. In development the master key is supplied through `AI_GATEWAY_CREDENTIAL_MASTER_KEY`; production may supply the same setting through `CredentialEncryption:MasterKey` in the deployment configuration. The master key must not be committed with a real value.
+8. The configuration key is `CredentialEncryption:MasterKey`. In Development, the value may come from .NET User Secrets or the `AI_GATEWAY_CREDENTIAL_MASTER_KEY` environment variable; the local AppHost supplies a development-only value. In Staging/Production, the application specifically requires the `AI_GATEWAY_CREDENTIAL_MASTER_KEY` environment variable. Supplying only `CredentialEncryption:MasterKey` in production configuration does not satisfy validation. The production value must come from a protected secret source and must never be committed.
 9. The Admin UI is the supported path for adding/replacing/removing provider credentials; the API never returns the plaintext credential.
 10. The Admin UI is a browser client and does not call upstream providers directly.
 11. Streaming fallback should prefer pre-output failures to avoid duplicate side effects.
@@ -139,7 +139,7 @@ This section records approved architectural decisions. It must not be read as a 
 - Configure the master administrator through `AdminUser:Email`. Public registration always creates an ordinary active user. The master remains an administrator and cannot be demoted or deactivated through the UI; the master may promote ordinary users using `IsAdmin`.
 - Resolve effective Admin status from the configured master email or the persisted `IsAdmin` flag, using normalized case-insensitive email comparison and a verified email claim.
 - Link external identities using stable `(provider, subject)` values. Never link accounts solely because their email strings match.
-- New internal UUID identifiers use UUIDv7 where appropriate (`.NET 10 Guid.CreateVersion7()`, PostgreSQL `uuid`). Do not migrate existing identifiers solely to change UUID version; do not replace existing provider slugs/external IDs or monotonic fencing counters with UUIDs.
+- New internal UUID identifiers use UUIDv7 where appropriate (`Guid.CreateVersion7()`, PostgreSQL `uuid`). Do not migrate existing identifiers solely to change UUID version; do not replace existing provider slugs/external IDs or monotonic fencing counters with UUIDs.
 
 ### Gateway API key ownership
 
