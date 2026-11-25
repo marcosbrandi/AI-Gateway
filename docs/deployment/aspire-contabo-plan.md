@@ -245,11 +245,11 @@ PostgreSQL is part of both environments.
 
 ### Development
 
-Aspire provisions the PostgreSQL container and connection information.
+Aspire provisions the PostgreSQL `18.7` container and connection information. The AppHost pins the image tag before attaching its persistent data volume, so the volume layout matches PostgreSQL 18.
 
 ### Production
 
-Docker Compose runs PostgreSQL on the Contabo VPS.
+Docker Compose runs the same pinned PostgreSQL `18.7` image on the Contabo VPS. The Compose data volume is mounted at `/var/lib/postgresql`, which is the PostgreSQL 18 official-image volume target.
 
 The production database uses a persistent Docker volume.
 
@@ -260,6 +260,10 @@ postgres
 ```
 
 The database must never depend on the lifecycle of the PostgreSQL container.
+
+Both environments use the database name `ai-gateway`. PostgreSQL image tags are pinned to an explicit patch release; upgrades are deliberate changes, not floating `18`, `18-alpine`, or `latest` tags.
+
+**Existing-volume safety:** PostgreSQL 17 and earlier use a different data-directory layout from PostgreSQL 18. Never point PostgreSQL 18 at an existing PostgreSQL 17 volume. Before any rollout, confirm whether a target volume already contains data. If it does, take and verify a backup and perform a supported major-version migration (for example, `pg_upgrade` or dump/restore); do not attempt an in-place image-tag change. The documented production VPS is not yet provisioned, but any out-of-band database must be checked before deployment. A same-major patch update (18.6 to 18.7) still requires a backup and a persistence/restart check.
 
 Backups are a required production-hardening phase.
 
