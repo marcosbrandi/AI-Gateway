@@ -1,0 +1,59 @@
+{
+  "manifestVersion": "1.0.0",
+  "fixtureContractVersion": "1.0.0",
+  "status": "template_pending_source_capture_metadata_and_fixture",
+  "source": {
+    "id": "models.dev",
+    "requestedUrl": "https://models.dev/catalog.json?type=all",
+    "finalUrl": null,
+    "retrievedAtUtc": null,
+    "httpStatus": null,
+    "contentType": null,
+    "byteCount": null,
+    "sha256": null,
+    "captureArtifact": "models-dev-m2.zip",
+    "captureManifestSha256": null
+  },
+  "fullCaptureCountsFromPlanSection17_1": {
+    "providers": 326,
+    "independentModels": 643,
+    "providerModels": 10021,
+    "providerModelsWithCanonicalModelId": 8564,
+    "providerModelsWithoutCanonicalModelId": 1457,
+    "distinctCanonicalIds": 669,
+    "unresolvedDistinctCanonicalIds": 66,
+    "providerModelsAffectedByUnresolvedCanonicalIds": 94,
+    "unreferencedIndependentModels": 40
+  },
+  "fixture": {
+    "path": "docs/plans/validation/fixtures/models-dev/catalog-v1/catalog.json",
+    "byteCount": null,
+    "sha256": null,
+    "counts": {
+      "providers": null,
+      "independentModels": null,
+      "providerModels": null
+    },
+    "selectedRecords": {
+      "providerWithModelEntries": [],
+      "canonicalIdResolved": [],
+      "canonicalIdMissing": [],
+      "canonicalIdUnresolved": [],
+      "independentModelUnreferenced": [],
+      "providerWithMultipleModelEntries": []
+    },
+    "selectionMethod": null
+  },
+  "validation": {
+    "sourceFullJsonParse": null,
+    "fixtureJsonParse": null,
+    "sourceToFixtureFidelityReviewed": null,
+    "fixtureSha256IndependentlyVerified": null,
+    "manifestReviewed": null
+  },
+  "notes": [
+    "Null values are intentionally unfilled until copied from the verified original M2 capture manifest and the actual checked-in fixture.",
+    "Full-capture counts are historical source evidence; they are not expected counts for the representative subset fixture.",
+    "Do not populate missing provenance fields with estimates or values inferred from this template."
+  ]
+}
