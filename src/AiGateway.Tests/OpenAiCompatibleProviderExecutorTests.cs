@@ -137,6 +137,52 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     }
 
     [Fact]
+    public async Task ProviderResponse_DisposesHttpResponseWhenResultIsDisposed()
+    {
+        var provider = CreateProvider();
+        var handler = new CapturingHandler();
+        var executor = CreateExecutor(provider, handler, new StubQuotaResponseObserver());
+
+        var result = await executor.ExecuteAsync(
+            new RouteDecision("auto", provider.Id, "test-model", "auto", false),
+            new ProviderExecutionRequest(
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+            CancellationToken.None);
+
+        var content = Assert.IsType<TrackingContent>(handler.Response!.Content);
+        Assert.False(content.IsDisposed);
+
+        await result.DisposeAsync();
+
+        Assert.True(content.IsDisposed);
+        await result.DisposeAsync();
+        Assert.True(content.IsDisposed);
+    }
+
+    [Fact]
+    public async Task QuotaObserverCancellation_DisposesHttpResponseBeforeRethrowing()
+    {
+        var provider = CreateProvider();
+        var handler = new CapturingHandler();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        var quotaObserver = new StubQuotaResponseObserver
+        {
+            Exception = new OperationCanceledException(cancellation.Token)
+        };
+        var executor = CreateExecutor(provider, handler, quotaObserver);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            executor.ExecuteAsync(
+                new RouteDecision("auto", provider.Id, "test-model", "auto", false),
+                new ProviderExecutionRequest(
+                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                cancellation.Token));
+
+        Assert.True(Assert.IsType<TrackingContent>(handler.Response!.Content).IsDisposed);
+    }
+
+    [Fact]
     public async Task ResponsesProtocol_WithoutEndpoint_IsRejected()
     {
         var provider = CreateProvider();
@@ -274,12 +320,26 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         public HttpClient CreateClient(string name) => new(handler);
     }
 
+    private sealed class TrackingContent(byte[] content) : ByteArrayContent(content)
+    {
+        public bool IsDisposed { get; private set; }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                IsDisposed = true;
+
+            base.Dispose(disposing);
+        }
+    }
+
     private sealed class CapturingHandler(
         Action<HttpResponseMessage>? configureResponse = null,
         Exception? exceptionToThrow = null) : HttpMessageHandler
     {
         public Uri? RequestUri { get; private set; }
         public string Body { get; private set; } = string.Empty;
+        public HttpResponseMessage? Response { get; private set; }
 
         protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
@@ -293,10 +353,12 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
             var response = new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent("""{"id":"response-1"}""", Encoding.UTF8, "application/json")
+                Content = new TrackingContent(Encoding.UTF8.GetBytes("""{"id":"response-1"}"""))
             };
+            response.Content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
 
             configureResponse?.Invoke(response);
+            Response = response;
             return response;
         }
     }
