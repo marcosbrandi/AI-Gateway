@@ -40,7 +40,7 @@ var api = builder.AddDotnetProject(
     .WithEnvironment("DOTNET_ENVIRONMENT", builder.Environment.EnvironmentName)
     .WithHttpEndpoint(port: 5100, name: "gateway-http")
     .WithExternalHttpEndpoints()
-    .WithHttpHealthCheck("/health", endpointName: "gateway-http")
+    .WithHttpHealthCheck("/health/ready", endpointName: "gateway-http")
     // Comma-separated: IConfiguration binds string[] values on ',', not ';'.
     .WithEnvironment("AiGateway__AdminOrigins", "http://localhost:5200,https://localhost:5200")
     .WithEnvironment("AI_GATEWAY_ADMIN_EMAIL", adminEmail)
