@@ -10,7 +10,7 @@
     "httpStatus": 200,
     "contentType": "application/json",
     "byteCount": 7285989,
-    "sha256": "3fc76d9b0ebec0052cb97fcaf27c3b7df40bf9f59b0a434f3270c0c3e3cc689d",
+    "sha256": "3fc76d9b0ebec0052cb97fcaf27c3b7df40bf9f59b0a434f3270c0c0e3cc689d",
     "captureArtifact": "models-dev-m2.zip",
     "captureArchiveSha256": "1d5a0a2a60cdd99c6f0662dc9d0d255313ef61403097e270e1296199fed6fe1b",
     "captureManifestSha256": "1605eff72c8e477dfb129e6d18cf0d9aef0465e500ffe0b745a4d9502fe6af08"
