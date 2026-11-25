@@ -20,6 +20,8 @@ var credentialMasterKey = builder.AddParameter(
     builder.Configuration["Parameters:credential-master-key"] ?? "dev-only-master-key-not-for-production");
 
 var postgres = builder.AddPostgres("postgres", password: postgresPassword)
+    // Keep local and production on the same explicitly pinned PostgreSQL patch release.
+    .WithImageTag("18.7")
     // Explicit, workspace-owned volume. Keeps data persistent across runs; the
     // container itself is still session-scoped. Do not rename casually: the volume
     // is initialized with the postgres-password parameter on first boot, and a
