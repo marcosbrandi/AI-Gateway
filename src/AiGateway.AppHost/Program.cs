@@ -28,7 +28,10 @@ var postgres = builder.AddPostgres("postgres", password: postgresPassword)
     .WithDataVolume("aigateway-postgres-data")
     .AddDatabase("ai-gateway");
 
-var api = builder.AddProject<Projects.AiGateway_Api>("api")
+var api = builder.AddDotnetProject(
+        "api",
+        "../AiGateway.Api/AiGateway.Api.csproj",
+        options => options.ExcludeLaunchProfile = true)
     // Aspire starts projects with --no-launch-profile, so a launch profile's
     // ASPNETCORE_ENVIRONMENT never reaches the API (and local runs silently become
     // Production). Propagate the AppHost environment instead: Development locally,
@@ -45,7 +48,10 @@ var api = builder.AddProject<Projects.AiGateway_Api>("api")
     .WithReference(postgres)
     .WaitFor(postgres);
 
-builder.AddProject<Projects.AiGateway_Admin>("admin")
+builder.AddDotnetProject(
+        "admin",
+        "../AiGateway.Admin/AiGateway.Admin.csproj",
+        options => options.ExcludeLaunchProfile = true)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
     .WithHttpEndpoint(port: 5200, name: "admin-http")
     .WaitFor(api);
