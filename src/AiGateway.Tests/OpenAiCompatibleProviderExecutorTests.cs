@@ -165,10 +165,10 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         var provider = CreateProvider();
         var handler = new CapturingHandler();
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
         var quotaObserver = new StubQuotaResponseObserver
         {
-            Exception = new OperationCanceledException(cancellation.Token)
+            Exception = new OperationCanceledException(cancellation.Token),
+            BeforeThrow = cancellation.Cancel
         };
         var executor = CreateExecutor(provider, handler, quotaObserver);
 
@@ -296,6 +296,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         public string? ModelId { get; private set; }
         public HttpStatusCode StatusCode { get; private set; }
         public Exception? Exception { get; init; }
+        public Action? BeforeThrow { get; init; }
 
         public Task ObserveAsync(
             string providerId,
@@ -309,7 +310,10 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             StatusCode = response.StatusCode;
 
             if (Exception is not null)
+            {
+                BeforeThrow?.Invoke();
                 throw Exception;
+            }
 
             return Task.CompletedTask;
         }
