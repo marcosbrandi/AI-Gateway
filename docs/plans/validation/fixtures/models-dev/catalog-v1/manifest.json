@@ -1,0 +1,102 @@
+{
+  "manifestVersion": "1.0.0",
+  "fixtureContractVersion": "1.0.0",
+  "status": "complete",
+  "source": {
+    "id": "models.dev",
+    "requestedUrl": "https://models.dev/catalog.json?type=all",
+    "finalUrl": "https://models.dev/catalog.json?type=all",
+    "retrievedAtUtc": "2026-11-17T15:58:58.1541221+00:00",
+    "httpStatus": 200,
+    "contentType": "application/json",
+    "byteCount": 7285989,
+    "sha256": "3fc76d9b0ebec0052cb97fcaf27c3b7df40bf9f59b0a434f3270c0c3e3cc689d",
+    "captureArtifact": "models-dev-m2.zip",
+    "captureArchiveSha256": "1d5a0a2a60cdd99c6f0662dc9d0d255313ef61403097e270e1296199fed6fe1b",
+    "captureManifestSha256": "1605eff72c8e477dfb129e6d18cf0d9aef0465e500ffe0b745a4d9502fe6af08"
+  },
+  "fullCaptureCountsFromPlanSection17_1": {
+    "providers": 326,
+    "independentModels": 643,
+    "providerModels": 10021,
+    "providerModelsWithCanonicalModelId": 8564,
+    "providerModelsWithoutCanonicalModelId": 1457,
+    "distinctCanonicalIds": 669,
+    "unresolvedDistinctCanonicalIds": 66,
+    "providerModelsAffectedByUnresolvedCanonicalIds": 94,
+    "unreferencedIndependentModels": 40
+  },
+  "fixture": {
+    "path": "docs/plans/validation/fixtures/models-dev/catalog-v1/catalog.json",
+    "byteCount": 9663,
+    "sha256": "a24c85146c10f826e0a76df8b178300fe23970dade05052ede81ce0c62a6df3d",
+    "counts": {
+      "providers": 1,
+      "independentModels": 1,
+      "providerModels": 9
+    },
+    "selectedRecords": {
+      "providerWithModelEntries": [
+        {
+          "id": "inference",
+          "path": "providers.inference"
+        }
+      ],
+      "canonicalIdResolved": [
+        {
+          "providerId": "inference",
+          "modelId": "mistral/mistral-nemo-12b-instruct",
+          "canonicalModelId": "mistral/mistral-nemo",
+          "path": "providers.inference.models.mistral/mistral-nemo-12b-instruct"
+        }
+      ],
+      "canonicalIdMissing": [
+        {
+          "providerId": "inference",
+          "modelId": "qwen/qwen-2.5-7b-vision-instruct",
+          "path": "providers.inference.models.qwen/qwen-2.5-7b-vision-instruct",
+          "canonicalModelIdProperty": "absent"
+        }
+      ],
+      "canonicalIdUnresolved": [
+        {
+          "providerId": "inference",
+          "modelId": "qwen/qwen3-embedding-4b",
+          "canonicalModelId": "alibaba/qwen3-embedding-4b",
+          "path": "providers.inference.models.qwen/qwen3-embedding-4b"
+        }
+      ],
+      "independentModelUnreferenced": [
+        {
+          "modelId": "google/gemma-2-2b-it",
+          "path": "models.google/gemma-2-2b-it"
+        }
+      ],
+      "providerWithMultipleModelEntries": [
+        {
+          "id": "inference",
+          "modelCount": 9,
+          "path": "providers.inference.models"
+        }
+      ]
+    },
+    "selectionMethod": "Deterministically extract the complete providers.inference record (all 9 provider-specific model entries) and the independent models.google/gemma-2-2b-it record from the verified catalog.json capture; preserve source objects and keys; serialize as UTF-8 JSON with two-space indentation and one trailing LF."
+  },
+  "validation": {
+    "sourceFullJsonParse": true,
+    "fixtureJsonParse": true,
+    "sourceToFixtureFidelityReviewed": true,
+    "fixtureSha256IndependentlyVerified": true,
+    "manifestReviewed": true,
+    "mapKeysMatchRecordIds": true,
+    "canonicalCasesVerified": true,
+    "independentModelUnreferencedVerified": true
+  },
+  "notes": [
+    "Full-capture counts are historical source evidence and are not expected counts for the representative subset fixture.",
+    "The complete inference provider record is preserved, including all nine source model entries.",
+    "The absent canonical_model_id case remains absent; it is not rewritten as null.",
+    "The independent Gemma model is retained although no provider-specific canonical_model_id references it.",
+    "No source records, IDs, canonical links, prices, or operational provider data were synthesized or normalized."
+  ]
+}
