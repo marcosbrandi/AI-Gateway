@@ -162,7 +162,7 @@ Retry: correct infrastructure only and repeat connectivity/security smoke tests.
 - [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
 - [x] Historical Group 0 CI run for the then-current consolidated HEAD (Build #873, commit `909a16990cfabc736a4167b7882e59f605b52808`).
 - [x] Latest successful full CI before the H5 documentation updates: **Build #1134**, commit `7bfa36b6ab9260009b61ceb95b049d02ea41593c` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45685589496)). It passed restore, build, tests, research validation, Compose configuration validation, and API/Admin production image builds. The H5 documentation commits are not yet covered; run CI against their exact resulting HEAD before marking the documentation update validated.
-- [ ] Re-run CI after H5 documentation updates and record the exact final repository HEAD.
+- [x] Re-run CI after H5 documentation updates: **Build #1138**, exact HEAD `4cc43192293f29756ae7c13b1603d8080b5a4b0a` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45687441887)); restore, build, tests, research validation, Compose validation, and both production image builds passed.
 Success for G1/G2 deterministic CI: require a successful run for the current consolidated HEAD. Runtime smoke and external validation remain deferred.
 Retry: fix the failing CI stage and rerun the complete workflow.
 
@@ -230,7 +230,7 @@ Consolidation retry: never modify the two source branches; fix only the consolid
 
 ## Group 0 — Architecture & Codebase Hardening
 
-Status: **implementation hardening completed through H4; H5 documentation reconciliation in progress**. H1 enforces request-body limits for known and unknown content lengths; H2 makes upstream response/stream ownership and fallback disposal explicit; H3 separates process liveness from database readiness while retaining `/health` as a readiness compatibility alias; H4 pins PostgreSQL 18.7 and aligns database naming and PostgreSQL 18 volume layout across Aspire and Compose. Build #1134 validated the exact H4 HEAD `7bfa36b6ab9260009b61ceb95b049d02ea41593c` with restore, build, tests, research validation, Compose validation, and both production image builds. H5 changes still require a fresh full CI run. This is repository-contained validation only; real provider credentials, external OAuth, GHCR publication, Contabo access, PostgreSQL runtime persistence, backup/restore, and production runtime validation remain separate.
+Status: **implementation hardening completed through H4; H5 documentation reconciliation completed and validated**. H1 enforces request-body limits for known and unknown content lengths; H2 makes upstream HTTP response/stream ownership and fallback disposal explicit; H3 separates process liveness from database readiness while retaining `/health` as a readiness compatibility alias; H4 pins PostgreSQL 18.7 and aligns database naming and PostgreSQL 18 volume layout across Aspire and Compose. H5 reconciles the project status, architecture, README and deployment checklist with the implemented behavior and deferred validation boundaries. Build #1138 validated the exact H5 HEAD `4cc43192293f29756ae7c13b1603d8080b5a4b0a` with restore, build, tests, research validation, Compose validation, and both production image builds. This is repository-contained validation only; real provider credentials, external OAuth, GHCR publication, Contabo access, PostgreSQL runtime persistence, backup/restore, and production runtime validation remain separate.
 
 ### Group 0 checklist
 
@@ -334,6 +334,7 @@ Scope:
 - [x] CI Build and Test pass with the reconciliation coverage (Build #588, commit 3876da27ef874d801a9c1c86145583e1a8d92d26).
 - [x] Previous deterministic catalog hardening CI: **Build #1056**, commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)); 203/203 tests, Compose validation, and both production image builds passed.
 - [x] Full CI for the H4 implementation/configuration baseline: **Build #1134**, commit `7bfa36b6ab9260009b61ceb95b049d02ea41593c` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45685589496)); restore, build, tests, research validation, Compose validation, and both production image builds passed. H5 documentation changes require their own exact-HEAD CI run.
+- [x] Full CI after H5 documentation reconciliation: **Build #1138**, exact H5 HEAD `4cc43192293f29756ae7c13b1603d8080b5a4b0a` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45687441887)); all deterministic build/test/research/Compose/image steps passed.
 - Validate real provider credentials where applicable.
 - Validate provider-specific discovery.
 - Validate OpenAI-compatible `/models` discovery.
