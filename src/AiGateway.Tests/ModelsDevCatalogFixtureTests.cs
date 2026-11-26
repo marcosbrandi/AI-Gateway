@@ -32,7 +32,7 @@ public sealed class ModelsDevCatalogFixtureTests
         var independentModels = root.GetProperty("models");
 
         Assert.Single(providers.EnumerateObject());
-        Assert.Single(independentModels.EnumerateObject());
+        Assert.Equal(2, independentModels.EnumerateObject().Count());
 
         var provider = providers.GetProperty("inference");
         var providerModelCount = provider.GetProperty("models").EnumerateObject().Count();
