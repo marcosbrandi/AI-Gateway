@@ -28,11 +28,11 @@
   },
   "fixture": {
     "path": "docs/plans/validation/fixtures/models-dev/catalog-v1/catalog.json",
-    "byteCount": 9663,
-    "sha256": "a24c85146c10f826e0a76df8b178300fe23970dade05052ede81ce0c62a6df3d",
+    "byteCount": 10500,
+    "sha256": "ec07cfa57b16ce2ab2de774d6d3a7a2b321b7346c179d5f9fe142d26c82f1afc",
     "counts": {
       "providers": 1,
-      "independentModels": 1,
+      "independentModels": 2,
       "providerModels": 9
     },
     "selectedRecords": {
@@ -47,7 +47,8 @@
           "providerId": "inference",
           "modelId": "mistral/mistral-nemo-12b-instruct",
           "canonicalModelId": "mistral/mistral-nemo",
-          "path": "providers.inference.models.mistral/mistral-nemo-12b-instruct"
+          "path": "providers.inference.models.mistral/mistral-nemo-12b-instruct",
+          "independentModelPath": "models.mistral/mistral-nemo"
         }
       ],
       "canonicalIdMissing": [
@@ -80,7 +81,7 @@
         }
       ]
     },
-    "selectionMethod": "Deterministically extract the complete providers.inference record (all 9 provider-specific model entries) and the independent models.google/gemma-2-2b-it record from the verified catalog.json capture; preserve source objects and keys; serialize as UTF-8 JSON with two-space indentation and one trailing LF."
+    "selectionMethod": "Deterministically extract the complete providers.inference record (all 9 provider-specific model entries) and the independent models.mistral/mistral-nemo and models.google/gemma-2-2b-it records from the verified catalog.json capture; preserve source objects and keys; serialize as UTF-8 JSON with two-space indentation and one trailing LF."
   },
   "validation": {
     "sourceFullJsonParse": true,
@@ -90,12 +91,14 @@
     "manifestReviewed": true,
     "mapKeysMatchRecordIds": true,
     "canonicalCasesVerified": true,
-    "independentModelUnreferencedVerified": true
+    "independentModelUnreferencedVerified": true,
+    "resolvedCanonicalReferenceVerified": true
   },
   "notes": [
     "Full-capture counts are historical source evidence and are not expected counts for the representative subset fixture.",
     "The complete inference provider record is preserved, including all nine source model entries.",
     "The absent canonical_model_id case remains absent; it is not rewritten as null.",
+    "The Mistral Nemo independent model is retained as the exact source target of the inference provider-model canonical_model_id reference.",
     "The independent Gemma model is retained although no provider-specific canonical_model_id references it.",
     "No source records, IDs, canonical links, prices, or operational provider data were synthesized or normalized."
   ]
