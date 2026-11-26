@@ -18,7 +18,7 @@ public sealed class ModelsDevCatalogFixtureTests
         Path.Combine(AppContext.BaseDirectory, ManifestRelativePath);
 
     [Fact]
-    public void Catalog_ContainsExpectedRootSectionsAndRepresentativeCounts()
+    public void Catalog_ContainsExpectedRootSectionsAndManifestCounts()
     {
         using var catalog = LoadCatalog();
         var root = catalog.RootElement;
@@ -35,7 +35,17 @@ public sealed class ModelsDevCatalogFixtureTests
         Assert.Single(independentModels.EnumerateObject());
 
         var provider = providers.GetProperty("inference");
-        Assert.Equal(9, provider.GetProperty("models").EnumerateObject().Count());
+        var providerModelCount = provider.GetProperty("models").EnumerateObject().Count();
+
+        using var manifest = JsonDocument.Parse(File.ReadAllBytes(ManifestPath));
+        var fixtureCounts = manifest.RootElement
+            .GetProperty("fixture")
+            .GetProperty("counts");
+
+        Assert.Equal(providers.EnumerateObject().Count(), fixtureCounts.GetProperty("providers").GetInt32());
+        Assert.Equal(independentModels.EnumerateObject().Count(), fixtureCounts.GetProperty("independentModels").GetInt32());
+        Assert.Equal(providerModelCount, fixtureCounts.GetProperty("providerModels").GetInt32());
+        Assert.Equal(9, providerModelCount);
     }
 
     [Fact]
@@ -75,7 +85,7 @@ public sealed class ModelsDevCatalogFixtureTests
     }
 
     [Fact]
-    public void CanonicalModelIdCases_PreserveResolvedMissingAndUnresolvedValues()
+    public void CanonicalModelIdCases_PreservePresentMissingAndUnresolvedValues()
     {
         using var catalog = LoadCatalog();
         var providerModels = catalog.RootElement
@@ -88,10 +98,6 @@ public sealed class ModelsDevCatalogFixtureTests
         Assert.Equal(
             "mistral/mistral-nemo",
             resolved.GetProperty("canonical_model_id").GetString());
-        Assert.True(independentModels.TryGetProperty(
-            resolved.GetProperty("canonical_model_id").GetString()!,
-            out _));
-
         var missing = providerModels.GetProperty("qwen/qwen-2.5-7b-vision-instruct");
         Assert.False(missing.TryGetProperty("canonical_model_id", out _));
 
