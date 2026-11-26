@@ -31,4 +31,12 @@
     <ProjectReference Include="../AiGateway.Infrastructure/AiGateway.Infrastructure.csproj" />
     <ProjectReference Include="../AiGateway.Api/AiGateway.Api.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../docs/plans/validation/fixtures/models-dev/catalog-v1/catalog.json"
+             Link="Fixtures/ModelsDev/catalog-v1/catalog.json"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../docs/plans/validation/fixtures/models-dev/catalog-v1/manifest.json"
+             Link="Fixtures/ModelsDev/catalog-v1/manifest.json"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
