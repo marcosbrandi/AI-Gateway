@@ -95,9 +95,10 @@ public sealed class ModelsDevCatalogFixtureTests
         var independentModels = catalog.RootElement.GetProperty("models");
 
         var resolved = providerModels.GetProperty("mistral/mistral-nemo-12b-instruct");
-        Assert.Equal(
-            "mistral/mistral-nemo",
-            resolved.GetProperty("canonical_model_id").GetString());
+        var resolvedCanonicalId = resolved.GetProperty("canonical_model_id").GetString();
+        Assert.Equal("mistral/mistral-nemo", resolvedCanonicalId);
+        Assert.True(independentModels.TryGetProperty(resolvedCanonicalId!, out var resolvedIndependentModel));
+        Assert.Equal(resolvedCanonicalId, resolvedIndependentModel.GetProperty("id").GetString());
         var missing = providerModels.GetProperty("qwen/qwen-2.5-7b-vision-instruct");
         Assert.False(missing.TryGetProperty("canonical_model_id", out _));
 
