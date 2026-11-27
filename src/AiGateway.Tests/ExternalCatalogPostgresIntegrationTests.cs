@@ -220,11 +220,11 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         var leases = database.CreateLeaseStore();
         var runs = database.CreateRunStore();
 
-        var firstLease = await leases.TryAcquireAsync("models.dev", "worker-a", TimeSpan.FromMilliseconds(150), default);
+        var firstLease = await leases.TryAcquireAsync("models.dev", "worker-a", TimeSpan.FromSeconds(2), default);
         Assert.NotNull(firstLease);
         var runId = await runs.TryStartAsync(firstLease!, default);
         Assert.NotNull(runId);
-        await Task.Delay(350);
+        await Task.Delay(TimeSpan.FromMilliseconds(2300));
 
         var replacementLease = await leases.TryAcquireAsync("models.dev", "worker-b", TimeSpan.FromMinutes(1), default);
         Assert.NotNull(replacementLease);
@@ -372,7 +372,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         await using var database = await TestDatabase.CreateAsync();
         var previousSnapshotId = await CreateActiveSnapshotAsync(database);
         var leases = database.CreateLeaseStore();
-        var oldLease = await leases.TryAcquireAsync("models.dev", "worker-a", TimeSpan.FromMilliseconds(150), default);
+        var oldLease = await leases.TryAcquireAsync("models.dev", "worker-a", TimeSpan.FromSeconds(2), default);
         Assert.NotNull(oldLease);
         var runId = await database.CreateRunStore().TryStartAsync(oldLease!, default);
         Assert.NotNull(runId);
@@ -380,7 +380,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         var snapshots = database.CreateSnapshotStore();
         var stagedId = await snapshots.TryStageAsync(oldLease!, runId!.Value, CreateValidImport(), default);
         Assert.NotNull(stagedId);
-        await Task.Delay(350);
+        await Task.Delay(TimeSpan.FromMilliseconds(2300));
 
         var replacement = await leases.TryAcquireAsync("models.dev", "worker-b", TimeSpan.FromMinutes(1), default);
         Assert.NotNull(replacement);
