@@ -18,7 +18,8 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
     public const string SupportedManifestVersion = "1.0.0";
     public const string SupportedSourceContractVersion = "1.0.0";
     public const int MaximumPayloadBytes = 32 * 1024 * 1024;
-    private const int MaximumManifestBytes = 256 * 1024;
+    public const int MaximumCompressedArtifactBytes = 16 * 1024 * 1024;
+    public const int MaximumManifestBytes = 256 * 1024;
 
     private static readonly JsonDocumentOptions DocumentOptions = new()
     {
@@ -95,9 +96,20 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
         ReadOnlyMemory<byte> compressedPayload,
         ReadOnlyMemory<byte> manifestPayload)
     {
-        const int maximumCompressedBytes = 16 * 1024 * 1024;
-        if (compressedPayload.IsEmpty || compressedPayload.Length > maximumCompressedBytes)
-            throw new FormatException($"Compressed seed must be between 1 and {maximumCompressedBytes} bytes.");
+        var document = ReadGzipSeed(compressedPayload, manifestPayload);
+        return Parse(document.Payload, document.Manifest);
+    }
+
+    /// <summary>
+    /// Validates and bounded-decompresses the packaged gzip seed into the common
+    /// source-document shape consumed by the shared synchronization service.
+    /// </summary>
+    public ExternalCatalogSourceDocument ReadGzipSeed(
+        ReadOnlyMemory<byte> compressedPayload,
+        ReadOnlyMemory<byte> manifestPayload)
+    {
+        if (compressedPayload.IsEmpty || compressedPayload.Length > MaximumCompressedArtifactBytes)
+            throw new FormatException($"Compressed seed must be between 1 and {MaximumCompressedArtifactBytes} bytes.");
         if (manifestPayload.IsEmpty || manifestPayload.Length > MaximumManifestBytes)
             throw new FormatException($"Manifest must be between 1 and {MaximumManifestBytes} bytes.");
 
@@ -165,7 +177,7 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
             if (!FixedTimeHashEquals(expectedUncompressedHash, Sha256(uncompressed)))
                 throw new FormatException("Decompressed seed SHA-256 does not match the manifest.");
 
-            return Parse(uncompressed, manifestPayload);
+            return new ExternalCatalogSourceDocument(uncompressed, manifestPayload);
         }
         catch (InvalidDataException exception)
         {
