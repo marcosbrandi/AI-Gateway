@@ -33,6 +33,11 @@ public sealed class ModelsDevCatalogSeedLoader(
         if (string.IsNullOrWhiteSpace(manifestPath))
             manifestPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(seedPath))!, "manifest.json");
 
+        if (!Path.IsPathRooted(seedPath))
+            seedPath = Path.Combine(AppContext.BaseDirectory, seedPath);
+        if (!Path.IsPathRooted(manifestPath))
+            manifestPath = Path.Combine(AppContext.BaseDirectory, manifestPath);
+
         var seedInfo = new FileInfo(seedPath);
         if (!seedInfo.Exists)
             throw new FileNotFoundException("The packaged models.dev seed artifact was not found.", seedPath);

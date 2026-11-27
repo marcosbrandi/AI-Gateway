@@ -37,6 +37,8 @@ public sealed class ExternalCatalogPersistenceModelTests
             descriptor.ServiceType == typeof(AiGateway.Application.Catalog.IExternalCatalogSourceParser));
         Assert.Contains(services, descriptor =>
             descriptor.ServiceType == typeof(AiGateway.Application.Catalog.IExternalCatalogSynchronizationService));
+        Assert.Contains(services, descriptor =>
+            descriptor.ServiceType == typeof(AiGateway.Application.Catalog.IExternalCatalogSourceSeedLoader));
     }
 
     [Fact]
