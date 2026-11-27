@@ -545,7 +545,12 @@ This section is the current authoritative decision addendum. Where earlier secti
 - `/health` remains a liveness endpoint. Overall application readiness is based on operational dependencies, not external catalog availability.
 - External catalog status/readiness is reported independently. `NeverSynchronized`, `Stale`, or a latest failed run does not remove the API from service. If no valid snapshot exists, the catalog itself is unavailable/not ready; if a previous valid snapshot exists, it remains available even when stale or when the latest refresh failed.
 - Initial staleness threshold is **7 days**, configurable per source in application settings/environment configuration. Staleness is calculated from the last successfully published snapshot; stale data remains available and is not automatically discarded.
-- Bootstrap is a **separate deployment job**, executed after migrations. It invokes the same application synchronization service used by manual Admin refresh. It must not run independently in every API replica. The API can start independently of the job.
+- Bootstrap is a **separate deployment job**, executed after database migrations. It invokes the same application synchronization service used by manual Admin refresh and must not run independently in every API replica. The API can start independently of the job.
+- The repository carries a versioned offline initial snapshot for each configured source. For models.dev, this is the reviewed combined capture described in §17.12. The deployment image must include the snapshot and provenance manifest; bootstrap resolves its path from explicit configuration or a stable application-relative default, never from the process working directory.
+- If a source has **no active snapshot**, bootstrap validates and imports the repository snapshot first, preserving its original source-capture timestamp and content hash. It then attempts an online refresh. If the online refresh succeeds and passes all validation/publication gates, it becomes active; if it fails or is unavailable, the offline snapshot remains active.
+- If an active snapshot already exists, bootstrap **never imports or republishes the repository snapshot over it**, regardless of the packaged file's age. It attempts the normal online refresh; failure preserves the active last-known-good snapshot.
+- Freshness is based on the source snapshot's original capture/publication time, not its later import time. An old seed can therefore be immediately reported as Stale while remaining available.
+- Offline import and online refresh use the same source-scoped lease, validation, reconciliation and atomic publication service. The offline path does not bypass count-reduction, empty-snapshot, identity, provenance or last-known-good protections.
 - The bootstrap job uses the same PostgreSQL lease and fencing-token mechanism as manual refresh, is safe to rerun, and a failure does not block operational provider functionality. If no prior snapshot exists, catalog state remains unavailable; if one exists, it remains active.
 - A distributed PostgreSQL lease provides exclusivity across replicas. The lease has expiry, renewal, unique executor identity and a monotonically increasing fencing token. Publication must verify the current fencing token so an expired/stale executor cannot publish after a newer executor has taken over.
 
@@ -620,18 +625,81 @@ Existing test patterns identified in the audited baseline include xUnit, ASP.NET
 - Admin UI source management and the broader persisted catalog query remain separate deferred follow-up tasks as described earlier in this plan.
 - The separate issue in the existing OpenAI-compatible offer discovery parser—partial missing price fields potentially being treated as zero/free—was identified during M7 review. It is pre-existing and out of scope for this catalog workstream; track/fix it separately with tests for missing, partial, explicit-zero and positive price values.
 
-### 17.10 Current gate and next action
+### 17.10 Current gate and next action — 2026-11-27
 
-The planning and architecture decision round is complete through O09. M0, M1 and M2 evidence are complete as recorded above. The remaining prerequisites before importer implementation are to produce and review the representative versioned fixture and deterministic fixture tests, then perform just-in-time baseline revalidation. Preparation of the fixture/test contract and provenance-manifest template is a separate documentation/test-design activity; it does not authorize importer, schema, workflow, deployment, or runtime implementation. See §17.11 and the linked 2026-11-25 contract note.
+The representative versioned fixture and deterministic fixture-integrity tests have been delivered on integration/consolidated. The recorded remote baseline is HEAD 68ffc48f061db8926c826004f8aca7ff80b491ec. Build [#1157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45861335994) completed successfully for this exact HEAD: 222 tests passed, zero failed and zero skipped; build reported zero warnings and zero errors, and research-script, Compose and production API/Admin image validation jobs were green.
 
+- **M0:** remote branch/HEAD and exact-HEAD CI evidence were revalidated. PR #13 remains open and unmerged. The local worktree state has not been confirmed in this review, so local clean/synchronized status remains an outstanding M0 check.
+- **M1:** the static domain/data-flow audit was revisited against the consolidated implementation baseline. It is not live PostgreSQL or runtime validation.
+- **M2:** the complete original source capture and its provenance/hashes remain verified as recorded in §17.1.
+- **Fixture gate:** delivered. The representative fixture and manifest are checked in under docs/plans/validation/fixtures/models-dev/catalog-v1/; executable deterministic tests are in src/AiGateway.Tests/ModelsDevCatalogFixtureTests.cs. They validate fixture structure, map-key/record-ID consistency, canonical-ID edge cases, the unreferenced independent model, provider model entries, and fixture/manifest integrity.
+- **M3–M9:** design decisions and validation strategy have been analyzed and consolidated, but importer implementation, PostgreSQL integration tests, and execution of the future importer test matrix are not complete.
+- **M10:** the handoff into the general project plan is aligned by this documentation update. The offline-seed/bootstrap decision is specified in §17.12 and referenced in §17.3.
 
-### 17.11 Fixture and deterministic-test contract preparation — 2026-11-25
+The next technical gate is to obtain local M0 branch/HEAD/worktree confirmation, then perform a just-in-time review of the exact implementation baseline before separately authorizing importer implementation. Build #1157 does not validate code changes made after its exact HEAD.
 
-The preparation contract is recorded in [the 2026-11-25 models.dev fixture/test contract](validation/2026-11-25-models-dev-fixture-test-contract.md), with a machine-readable [provenance manifest template](validation/models-dev-catalog-fixture-manifest.template.json).
+### 17.11 Fixture and deterministic-test delivery — 2026-11-27
 
-- The approved initial source remains the single combined `catalog.json?type=all` capture. §17.1 records that it is the exact combined union of `api.json` and `models.json`; do not create three overlapping source fixtures.
-- The M2 capture statistics and identity edge cases in §17.1 define required fixture coverage. The fixture must preserve real source records for present/resolved canonical IDs, missing canonical IDs, unresolved canonical references, and independent model records not referenced by provider-specific entries.
-- Synthetic mutated payloads are appropriate for malformed JSON, wrong types, missing required fields, unknown optional fields, duplicate identities, and other negative cases. They must be visibly separate from the real-source fixture and must not be described as captured source records.
-- The fixture's source provenance must be completed from the verified M2 capture archive/manifest: exact requested/final URL, UTC retrieval time, HTTP status, content type, original response byte count and SHA-256, plus fixture byte count/SHA-256 and selected source record IDs. Do not fill unavailable values from estimates or from this plan's summary statistics.
-- The representative fixture itself and executable deterministic tests are **not claimed as completed** by this contract-preparation step. The actual source response bytes must be extracted from the verified capture artifact, reviewed, and committed with the completed manifest before the fixture gate can close.
-- No importer, persistence schema, migration, API/Admin endpoint, CI workflow, deployment job, or runtime behavior is authorized by this preparation note. Implementation remains gated by fixture review, deterministic fixture tests, and just-in-time M0 revalidation.
+The preparation contract dated 2026-11-25 has been fulfilled for the representative source fixture and its deterministic integrity tests:
+
+- The selected source remains the single combined https://models.dev/catalog.json?type=all capture. The original archive was independently checked against its manifest; the combined capture is the exact union of api.json and models.json.
+- The checked-in fixture is validation/fixtures/models-dev/catalog-v1/catalog.json, with its provenance manifest at validation/fixtures/models-dev/catalog-v1/manifest.json.
+- The representative fixture contains 1 provider, 2 independent models and 9 provider-model records. It preserves a resolved canonical reference, a missing canonical ID, an unresolved canonical reference, and an independent model not referenced by provider-specific entries.
+- Fixture SHA-256: ec07cfa57b16ce2ab2de774d6d3a7a2b321b7346c179d5f9fe142d26c82f1afc.
+- Original M2 archive SHA-256: 1d5a0a2a60cdd99c6f0662dc9d0d255313ef61403097e270e1296199fed6fe1b; combined source catalog SHA-256: 3fc76d9b0ebec0052cb97fcaf27c3b7df40bf9f59b0a434f3270c0c3e3cc689d.
+- Tests are offline and deterministic. They validate fixture parsing and selected source identity/canonical-reference cases, plus byte count and hash against the manifest.
+- Synthetic malformed/incompatible payload tests, duplicate-identity parser tests, and importer/reconciliation/transaction tests remain future work for the adapter and importer implementation. Their absence is not concealed by the fixture-integrity test result.
+
+The 2026-11-25 contract note remains as historical preparation evidence and is updated to distinguish completed fixture delivery from deferred negative/parser/importer tests.
+
+### 17.12 Approved repository snapshot and offline bootstrap policy — 2026-11-27
+
+#### Purpose
+
+A new Staging/Production installation must be able to initialize the external reference catalog without requiring models.dev to be reachable at deployment time. The reviewed offline capture is therefore a versioned deployment input, not merely a developer-local Library artifact.
+
+#### Versioned artifact
+
+- The repository will carry one reviewed, combined models.dev catalog snapshot plus a provenance manifest. The initial artifact is derived from the verified M2 capture and represents the combined catalog.json?type=all response; do not add api.json and models.json as separate overlapping sources.
+- Store the deployment seed under a stable source/version directory, for example data/external-catalog/models-dev/2026-11-17/catalog.json.gz and manifest.json. The exact path and compression choice are implementation details to be confirmed when adding the artifact; the logical requirement is one deterministic snapshot and its manifest.
+- The manifest records source ID, requested/final URL where known, original capture time in UTC, HTTP status/content type where captured, original response byte count and SHA-256, uncompressed catalog byte count and SHA-256, compression/format, source contract version, and provider/model/provider-model counts. Do not invent unavailable provenance values.
+- Do not commit redundant component payloads or an indefinite history of every full raw response. Retain the reviewed seed needed for reproducible bootstrap and use database snapshot/run retention for operational history.
+- The deployment image/build context must include the versioned seed and manifest. Bootstrap locates it using explicit configuration or a stable application-relative path. It must not depend on the developer's Library, a mounted workstation directory, or the current working directory.
+
+#### Bootstrap decision table
+
+| PostgreSQL state | Required behavior |
+|---|---|
+| No active snapshot for the source | Validate and import the packaged offline seed; then attempt an online refresh |
+| Offline seed invalid/missing and no active snapshot | Record bootstrap failure; catalog remains unavailable; API and operational providers continue |
+| Offline seed imported; online refresh succeeds and validates | Publish the online snapshot atomically; retain the offline snapshot as previous valid history |
+| Offline seed imported; online refresh fails, is unavailable or is rejected | Keep the offline snapshot active |
+| An active snapshot already exists | Never import the packaged seed over it; attempt online refresh only |
+| Existing active snapshot and online refresh fails | Preserve the existing active snapshot |
+
+#### Temporal and state semantics
+
+- Preserve the source capture timestamp. Import time and database publication time are separate timestamps and must not rewrite source age.
+- Staleness is computed from the last successfully published snapshot's source freshness timestamp under the configured seven-day threshold. A seed captured on 2026-11-17 is already older than seven days on 2026-11-27; if no newer valid online snapshot is published, it must be reported as Stale, while remaining available.
+- A later deployment must not make an old seed appear fresh merely because it was imported again. An identical hash to the currently active snapshot is an idempotent no-op.
+- The offline seed and online adapter share source identity, contract validation, count safeguards, staging, lease/fencing, atomic publication, provenance and last-known-good rules. The seed path is not a privileged bypass.
+
+#### Operational boundaries
+
+- Bootstrap remains a separate one-shot deployment job after migrations, not an API hosted service and not one job per API replica.
+- API startup/readiness and operational provider discovery/routing do not wait for models.dev or depend on catalog availability.
+- Manual Admin refresh and deployment bootstrap use the same application-level synchronization/publication service and PostgreSQL source lease.
+- The initial repository artifact is a deterministic bootstrap seed. It does not authorize a recurring scheduler, automatic periodic refresh, changes to operational provider/model/offer records, or import of credentials, endpoints, costs, free status or routing policy.
+- Adding the binary/compressed artifact, packaging it in Docker images, implementing the bootstrap executable, and changing CI/CD/Compose are implementation/deployment changes. They remain separately gated; this documentation update does not perform them.
+
+#### Acceptance criteria for the artifact/bootstrap implementation
+
+- The committed seed and manifest are verified in CI by byte count and SHA-256 after decompression.
+- A fresh PostgreSQL database imports the seed and records its original source timestamp/provenance.
+- A valid online response replaces the seed through the normal atomic publication path.
+- An unavailable or invalid online source preserves the seed as active.
+- A database with an active newer snapshot never regresses to the packaged seed.
+- Repeated bootstrap is idempotent and does not reset freshness.
+- The packaged artifact is present in the exact Staging/Production deployment image or artifact consumed by the job.
+- Bootstrap failure does not block API liveness/readiness or operational provider functionality.
+
