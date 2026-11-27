@@ -1,10 +1,11 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-25
+**Last updated:** 2026-11-27
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
-**H5 baseline HEAD (validated by Build #1138):** `4cc43192293f29756ae7c13b1603d8080b5a4b0a`
+**Current consolidated HEAD:** `68ffc48f061db8926c826004f8aca7ff80b491ec`  
+**Latest exact-HEAD CI:** [Build #1157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45861335994) — 222 tests passed; zero failed/skipped; build with zero warnings/errors; research, Compose and API/Admin image validation green.
 
 ### Environment and authentication policy
 
@@ -39,7 +40,7 @@ Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle
 
 Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
 
-Latest evidence is recorded in [models.dev Catalog Ingestion Plan §17.1](plans/models-dev-catalog-ingestion.md): M0 baseline evidence, M1 domain/data-flow audit, and M2 complete source capture/analysis are complete for the recorded baseline. This does not mean the importer is implemented or ready to implement: the plan still requires a representative versioned fixture, deterministic fixture tests, and just-in-time baseline revalidation before implementation. M3 and later work remain pending. The fixture selection, provenance and deterministic-test contract has now been prepared in [the 2026-11-25 fixture/test contract](plans/validation/2026-11-25-models-dev-fixture-test-contract.md), with a [provenance manifest template](plans/validation/models-dev-catalog-fixture-manifest.template.json). The actual representative fixture, completed manifest and executable deterministic tests remain pending; this preparation does not implement the importer.
+Latest evidence and work-package status are maintained in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), especially §§17.10–17.12. The representative versioned fixture, provenance manifest and deterministic fixture-integrity tests are delivered; [the 2026-11-25 fixture/test contract](plans/validation/2026-11-25-models-dev-fixture-test-contract.md) distinguishes completed fixture coverage from deferred synthetic negative/parser tests. Exact-HEAD [Build #1157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45861335994) passed on `68ffc48f061db8926c826004f8aca7ff80b491ec` with 222 tests. Remote baseline and CI evidence are revalidated; local worktree cleanliness/synchronization is still unconfirmed and remains part of just-in-time M0. M3–M9 design/strategy has been analyzed, but importer, schema, PostgreSQL integration tests, Admin API/UI and deployment bootstrap are not implemented. M10 documentary handoff is aligned by this update. The approved offline-seed policy is: import the repository seed only when no active snapshot exists, then attempt online refresh; never overwrite an existing active snapshot with the packaged seed. The seed's original capture time controls freshness.
 
 ## Current project status
 
@@ -50,11 +51,13 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 ## Immediate next steps
 
 1. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
-2. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
-3. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
-4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-5. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
-6. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
+2. Complete the local M0 branch/HEAD/worktree confirmation before any importer implementation.
+3. Keep models.dev importer implementation separately gated; its offline seed artifact, image packaging, bootstrap executable, PostgreSQL integration job and deployment wiring are not yet implemented.
+4. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
+5. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
+6. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
+7. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+8. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
 
 The README and deployment checklist are the operational references for phase order and detailed validation criteria. The current branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); its historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
 
