@@ -68,6 +68,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
                 pricingClass: ModelPricingClass.Paid,
                 allowanceType: ModelAllowanceType.Recurring,
                 hasDiscoveryMetadata: true));
+            seed.DiscoveredModels.Add(new DiscoveredModel(providerId, "manual-unknown-price"));
             seed.ProviderOffers.Add(new ProviderOffer(
                 providerId,
                 modelId,
@@ -78,6 +79,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
                 priceUnit: "request",
                 inputPrice: 2.5m,
                 outputPrice: 7.5m));
+            seed.ProviderOffers.Add(new ProviderOffer(providerId, "manual-unknown-price"));
             seed.ProviderCredentials.Add(new ProviderCredential(
                 providerId,
                 encryptedSecret,
@@ -150,6 +152,17 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         Assert.Equal(7.5m, persistedOffer.OutputPrice);
         Assert.False(persistedOffer.IsFree);
 
+        var unknownPriceModel = await verify.DiscoveredModels.SingleAsync(
+            x => x.ProviderId == providerId && x.ModelId == "manual-unknown-price");
+        var unknownPriceOffer = await verify.ProviderOffers.SingleAsync(
+            x => x.ProviderId == providerId && x.ModelId == "manual-unknown-price");
+        Assert.Equal(ModelPricingClass.Unknown, unknownPriceModel.PricingClass);
+        Assert.Equal(ModelPricingClass.Unknown, unknownPriceOffer.PricingClass);
+        Assert.Null(unknownPriceOffer.Price);
+        Assert.Null(unknownPriceOffer.InputPrice);
+        Assert.Null(unknownPriceOffer.OutputPrice);
+        Assert.False(unknownPriceOffer.IsFree);
+
         Assert.Equal(encryptedSecret, persistedCredential.EncryptedSecret);
         Assert.True(persistedCredential.IsActive);
         Assert.DoesNotContain("manual-provider", await verify.ExternalCatalogProviders
@@ -159,8 +172,8 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         Assert.Equal("external-provider", (await verify.ExternalCatalogProviders
             .SingleAsync(x => x.SnapshotId == stagedId)).ExternalProviderId);
         Assert.Equal(1, await verify.Providers.CountAsync());
-        Assert.Equal(1, await verify.DiscoveredModels.CountAsync());
-        Assert.Equal(1, await verify.ProviderOffers.CountAsync());
+        Assert.Equal(2, await verify.DiscoveredModels.CountAsync());
+        Assert.Equal(2, await verify.ProviderOffers.CountAsync());
         Assert.Equal(1, await verify.ProviderCredentials.CountAsync());
     }
 
