@@ -55,7 +55,7 @@ public partial class AddExternalCatalogPersistence : Migration
             {
                 table.PrimaryKey("PK_external_catalog_snapshots", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_external_catalog_snapshots_external_catalog_sources_SourceId",
+                    name: "FK_ec_snap_source",
                     column: x => x.SourceId,
                     principalTable: "external_catalog_sources",
                     principalColumn: "Id",
@@ -88,19 +88,19 @@ public partial class AddExternalCatalogPersistence : Migration
             {
                 table.PrimaryKey("PK_external_catalog_sync_runs", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_external_catalog_sync_runs_external_catalog_sources_SourceId",
+                    name: "FK_ec_runs_source",
                     column: x => x.SourceId,
                     principalTable: "external_catalog_sources",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Restrict);
                 table.ForeignKey(
-                    name: "FK_external_catalog_sync_runs_external_catalog_snapshots_PublishedSnapshot",
+                    name: "FK_ec_runs_published_snapshot",
                     columns: x => new { x.SourceId, x.PublishedSnapshotId },
                     principalTable: "external_catalog_snapshots",
                     principalColumns: new[] { "SourceId", "Id" },
                     onDelete: ReferentialAction.Restrict);
                 table.ForeignKey(
-                    name: "FK_external_catalog_sync_runs_external_catalog_snapshots_PreservedSnapshot",
+                    name: "FK_ec_runs_preserved_snapshot",
                     columns: x => new { x.SourceId, x.PreservedSnapshotId },
                     principalTable: "external_catalog_snapshots",
                     principalColumns: new[] { "SourceId", "Id" },
@@ -122,7 +122,7 @@ public partial class AddExternalCatalogPersistence : Migration
             {
                 table.PrimaryKey("PK_external_catalog_sync_leases", x => x.SourceId);
                 table.ForeignKey(
-                    name: "FK_external_catalog_sync_leases_external_catalog_sources_SourceId",
+                    name: "FK_ec_lease_source",
                     column: x => x.SourceId,
                     principalTable: "external_catalog_sources",
                     principalColumn: "Id",
@@ -142,7 +142,7 @@ public partial class AddExternalCatalogPersistence : Migration
             {
                 table.PrimaryKey("PK_external_catalog_providers", x => new { x.SnapshotId, x.ExternalProviderId });
                 table.ForeignKey(
-                    name: "FK_external_catalog_providers_external_catalog_snapshots_SnapshotId",
+                    name: "FK_ec_provider_snapshot",
                     column: x => x.SnapshotId,
                     principalTable: "external_catalog_snapshots",
                     principalColumn: "Id",
@@ -162,7 +162,7 @@ public partial class AddExternalCatalogPersistence : Migration
             {
                 table.PrimaryKey("PK_external_catalog_independent_models", x => new { x.SnapshotId, x.ExternalModelId });
                 table.ForeignKey(
-                    name: "FK_external_catalog_independent_models_external_catalog_snapshots_SnapshotId",
+                    name: "FK_ec_independent_snapshot",
                     column: x => x.SnapshotId,
                     principalTable: "external_catalog_snapshots",
                     principalColumn: "Id",
@@ -183,13 +183,13 @@ public partial class AddExternalCatalogPersistence : Migration
             {
                 table.PrimaryKey("PK_external_catalog_provider_models", x => new { x.SnapshotId, x.ExternalProviderId, x.ExternalModelId });
                 table.ForeignKey(
-                    name: "FK_external_catalog_provider_models_external_catalog_snapshots_SnapshotId",
+                    name: "FK_ec_provider_model_snapshot",
                     column: x => x.SnapshotId,
                     principalTable: "external_catalog_snapshots",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
-                    name: "FK_external_catalog_provider_models_external_catalog_providers_SnapshotId_ExternalProviderId",
+                    name: "FK_ec_provider_model_provider",
                     columns: x => new { x.SnapshotId, x.ExternalProviderId },
                     principalTable: "external_catalog_providers",
                     principalColumns: new[] { "SnapshotId", "ExternalProviderId" },
@@ -207,6 +207,16 @@ public partial class AddExternalCatalogPersistence : Migration
             columns: new[] { "SourceId", "StartedAtUtc" });
 
         migrationBuilder.CreateIndex(
+            name: "IX_external_catalog_sync_runs_SourceId_PublishedSnapshotId",
+            table: "external_catalog_sync_runs",
+            columns: new[] { "SourceId", "PublishedSnapshotId" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_external_catalog_sync_runs_SourceId_PreservedSnapshotId",
+            table: "external_catalog_sync_runs",
+            columns: new[] { "SourceId", "PreservedSnapshotId" });
+
+        migrationBuilder.CreateIndex(
             name: "IX_external_catalog_sync_leases_ExpiresAtUtc",
             table: "external_catalog_sync_leases",
             column: "ExpiresAtUtc");
@@ -217,7 +227,7 @@ public partial class AddExternalCatalogPersistence : Migration
             columns: new[] { "SnapshotId", "CanonicalModelId" });
 
         migrationBuilder.AddForeignKey(
-            name: "FK_external_catalog_sources_external_catalog_snapshots_ActiveSnapshot",
+            name: "FK_ec_source_active_snapshot",
             table: "external_catalog_sources",
             columns: new[] { "Id", "ActiveSnapshotId" },
             principalTable: "external_catalog_snapshots",
@@ -228,7 +238,7 @@ public partial class AddExternalCatalogPersistence : Migration
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropForeignKey(
-            name: "FK_external_catalog_sources_external_catalog_snapshots_ActiveSnapshot",
+            name: "FK_ec_source_active_snapshot",
             table: "external_catalog_sources");
 
         migrationBuilder.DropTable(name: "external_catalog_sync_runs");

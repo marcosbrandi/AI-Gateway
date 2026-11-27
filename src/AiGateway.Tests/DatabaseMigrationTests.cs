@@ -65,7 +65,7 @@ public sealed class DatabaseMigrationTests
         var migrations = db.Database.GetMigrations().ToArray();
 
         Assert.Equal(
-            "20261007_AddProviderCredentials",
+            "20261127_AddExternalCatalogPersistence",
             migrations[^1]);
     }
 }

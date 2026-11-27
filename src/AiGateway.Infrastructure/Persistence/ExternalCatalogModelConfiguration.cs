@@ -60,6 +60,8 @@ internal static class ExternalCatalogModelConfiguration
             entity.Property(x => x.FailureCode).HasMaxLength(100);
             entity.Property(x => x.FailureMessage).HasMaxLength(2000);
             entity.HasIndex(x => new { x.SourceId, x.StartedAtUtc });
+            entity.HasIndex(x => new { x.SourceId, x.PublishedSnapshotId });
+            entity.HasIndex(x => new { x.SourceId, x.PreservedSnapshotId });
             entity.HasOne<ExternalCatalogSource>()
                 .WithMany()
                 .HasForeignKey(x => x.SourceId)

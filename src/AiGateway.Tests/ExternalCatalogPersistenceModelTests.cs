@@ -60,7 +60,12 @@ public sealed class ExternalCatalogPersistenceModelTests
         var metadata = provider.FindProperty(nameof(ExternalCatalogProvider.MetadataJson));
 
         Assert.Equal("jsonb", metadata!.GetColumnType());
-        Assert.Null(db.Model.FindEntityType(typeof(AiGateway.Domain.Providers.Provider))!
-            .FindNavigation(nameof(ExternalCatalogProvider.MetadataJson)));
+        var operationalProvider = db.Model.FindEntityType(typeof(AiGateway.Domain.Providers.Provider))!;
+        Assert.DoesNotContain(
+            operationalProvider.GetForeignKeys(),
+            foreignKey => foreignKey.PrincipalEntityType.ClrType == typeof(ExternalCatalogProvider));
+        Assert.DoesNotContain(
+            provider.GetForeignKeys(),
+            foreignKey => foreignKey.PrincipalEntityType.ClrType == typeof(AiGateway.Domain.Providers.Provider));
     }
 }

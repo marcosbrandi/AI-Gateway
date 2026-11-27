@@ -1,6 +1,6 @@
 # models.dev Catalog Ingestion Plan
 
-**Status:** Planning and architecture decisions consolidated; implementation remains unauthorized. M0–M8 evidence/design work and decisions O03–O09 are recorded in §17. No importer, schema/migration, workflow, deployment, or runtime code has been implemented.
+**Status:** Architecture decisions consolidated; M6 manual-discovery isolation test and M3 additive persistence model/migration are implemented on dedicated feature branches. M4 synchronization lifecycle, M5 PostgreSQL recovery/preservation validation, importer, Admin API/UI, bootstrap and deployment remain in progress/not yet implemented.
 **Owner branch for current planning changes:** `integration/consolidated`
 **Planning date:** 2026-10-12
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.

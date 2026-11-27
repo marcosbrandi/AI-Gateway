@@ -512,6 +512,8 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.Property<string>("Status").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
                     b.HasKey("Id");
                     b.HasIndex("SourceId", "StartedAtUtc");
+                    b.HasIndex("SourceId", "PublishedSnapshotId");
+                    b.HasIndex("SourceId", "PreservedSnapshotId");
                     b.ToTable("external_catalog_sync_runs", (string)null);
                 });
 
