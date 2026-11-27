@@ -2,14 +2,14 @@
 
 **Date:** 2026-11-25  
 **Workstream:** `docs/plans/models-dev-catalog-ingestion.md`  
-**Status:** Contract prepared; representative fixture and executable tests are not yet delivered.  
+**Status:** Representative fixture, provenance manifest and deterministic fixture-integrity tests delivered on 2026-11-27. Synthetic negative parser cases and importer tests remain deferred.  
 **Scope:** Fixture selection, provenance, deterministic test expectations. No importer or runtime implementation.
 
 ## 1. Purpose and boundaries
 
-This document converts the approved M2 evidence and §17 architecture decisions into a reviewable contract for the representative source fixture and its deterministic tests.
+This document records the contract used to select and validate the representative source fixture. The fixture, manifest and deterministic fixture-integrity tests have since been delivered; see plan §17.11 for exact artifacts and hashes.
 
-It is not an importer specification, a persistence schema, or evidence that fixture parsing/tests have already been implemented. The source fixture must contain copied records from the verified original response; illustrative JSON and synthetic examples are not substitutes.
+It is not an importer specification or a persistence schema. Parser negative/compatibility tests and importer behavior remain deferred; illustrative or synthetic cases are not source observations.
 
 The external catalog remains reference data. It must not create or update operational providers, provider credentials, provider-discovered models/offers, internal economics, quota, health, free classification, protocol eligibility, or AUTO policy.
 
@@ -133,23 +133,25 @@ Use the accompanying `models-dev-catalog-fixture-manifest.template.json` as the 
 
 Do not include credentials, request headers containing secrets, raw API keys, or full raw payloads in the manifest.
 
-## 8. Fixture test acceptance checklist
+## 8. Fixture delivery status and remaining test work
 
-- [ ] Original verified M2 archive/manifest is available to the fixture author.
-- [ ] The combined source response is selected; component endpoint payloads are not duplicated.
-- [ ] Full original source JSON was parsed successfully before extraction.
-- [ ] Required real-source edge cases in §4 are selected and their exact IDs/paths recorded.
-- [ ] Fixture preserves source values, IDs, map keys and explicit relationships.
-- [ ] Fixture JSON parses successfully and is small enough for ordinary repository review.
-- [ ] Original response and fixture byte counts/SHA-256 values are independently verified.
-- [ ] Manifest contains complete provenance and actual fixture counts.
-- [ ] Fixture-based tests cover parsing and the identity invariants in §5.
-- [ ] Synthetic negative tests cover §6 without being confused with real source data.
-- [ ] Tests run offline and produce identical results across repeated runs.
-- [ ] Reviewer confirms no display-name join, guessed canonical ID, price import, or operational-provider mutation is implied.
+- [x] Original verified M2 archive/manifest was used.
+- [x] The single combined source response was selected; component endpoint payloads were not duplicated.
+- [x] Full original source JSON was parsed before extraction.
+- [x] Required real-source edge cases in §4 were selected and recorded in the checked-in manifest.
+- [x] Fixture preserves source values, IDs, map keys and explicit relationships.
+- [x] Fixture JSON parses and is small enough for ordinary repository review.
+- [x] Original response and fixture byte counts/SHA-256 values were independently verified.
+- [x] Manifest contains provenance and actual fixture counts.
+- [x] Fixture-based deterministic tests cover parsing and the selected identity/canonical-reference invariants.
+- [ ] Synthetic negative parser/compatibility tests cover §6. These are deferred to source adapter implementation and remain separate from the real-source fixture.
+- [x] Fixture tests run offline and deterministically.
+- [x] Review confirms no display-name join, guessed canonical ID, price import, or operational-provider mutation is implied.
+
+The checked-in fixture has 1 provider, 2 independent models and 9 provider-model records. Its SHA-256 is ec07cfa57b16ce2ab2de774d6d3a7a2b321b7346c179d5f9fe142d26c82f1afc. Full-capture hashes are recorded in plan §17.1/§17.11.
 
 ## 9. Explicit non-goals and next gate
 
 This contract does not implement the parser, importer, entities, migrations, database constraints, distributed lease, snapshot publication, Admin API/UI, CI service container, bootstrap job, or runtime behavior.
 
-After the real fixture and manifest are produced, review them against this contract and add the deterministic fixture tests to the test project. Only then perform just-in-time M0 baseline revalidation. Importer implementation remains a separate work package and requires its own explicit authorization.
+The real fixture, manifest and deterministic fixture-integrity tests are delivered. The remaining gate is just-in-time M0 baseline revalidation (including local worktree confirmation), followed by separately authorized importer implementation. Parser negative cases listed in §6 remain future adapter tests.
