@@ -289,6 +289,37 @@ For a failure:
 4. Run the complete CI workflow again.
 5. Do not proceed to the next validation group until the Group 0 gate is green.
 
+## Planned workstream — external reference catalog bootstrap
+
+Status: **architecture and planning only; not implemented or runtime-validated**. Follow [the models.dev Catalog Ingestion Plan](../plans/models-dev-catalog-ingestion.md) for technical decisions and acceptance gates.
+
+Scope and intended order:
+
+1. **Baseline and contract gate**
+   - [ ] Confirm local integration/consolidated branch, exact HEAD and clean/synchronized worktree.
+   - [x] Review and commit the representative models.dev fixture, manifest and deterministic fixture-integrity tests (Build #1157 is green on the recorded HEAD).
+   - [ ] Complete source-adapter negative/compatibility tests with importer work.
+2. **Persistence and reconciliation**
+   - [ ] Add source-scoped catalog domain/persistence and additive EF Core migration.
+   - [ ] Add PostgreSQL integration-test job using a real PostgreSQL service; validate lease/fencing, constraints, publication transaction, rollback and cleanup.
+   - [ ] Implement staged complete-snapshot validation, count safeguards, idempotency, immutable snapshot history and last-known-good publication.
+3. **Shared synchronization and bootstrap**
+   - [ ] Implement one application synchronization service shared by Admin refresh and deployment bootstrap.
+   - [ ] Implement a separate one-shot bootstrap executable/job after migrations; do not run per API replica or block API startup/readiness.
+   - [ ] Package the reviewed offline models.dev seed and provenance manifest in the exact Staging/Production deployment artifact/image.
+   - [ ] With no active snapshot, import the offline seed and then attempt online refresh. With an active snapshot, never replace it from the packaged seed; attempt online refresh only.
+   - [ ] Preserve original source capture time; import time must not make an old seed fresh. A seed older than seven days is Stale but remains available.
+   - [ ] Verify source outage/invalid response preserves the active snapshot and does not block API readiness or operational provider behavior.
+4. **Admin and isolation**
+   - [ ] Implement the separately specified Admin status/history/refresh API contract and UI.
+   - [ ] Prove manual provider registration, operational discovery, offers, credentials, economics and AUTO remain independent.
+5. **Real validation**
+   - [ ] Validate fresh-database bootstrap, existing-database non-regression, online refresh, offline fallback, Staging/Production image contents and deployment recovery in M11.
+
+Success criteria: every stage has deterministic evidence; PostgreSQL concurrency/publication behavior is tested against PostgreSQL; the packaged seed is hash-verified; a new environment can initialize offline; an existing environment cannot regress to the packaged seed; online refresh is safe; and catalog failure does not block the Gateway.
+
+Retry: classify failures as source contract, parsing, identity, persistence/migration, lease/concurrency, publication, packaging/path, deployment ordering, Admin contract or runtime isolation. Fix the smallest responsible layer, rerun its deterministic tests, then rerun the complete catalog integration gate. Do not treat static inspection or a green general build as real deployment validation.
+
 ## Final Real Validation Plan
 
 All real/runtime validation is intentionally concentrated in the final stage and must not be mixed into the consolidation work. The three validation groups are:
