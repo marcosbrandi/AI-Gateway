@@ -1,4 +1,6 @@
 using AiGateway.Application.Catalog;
+using AiGateway.Domain.Models;
+using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +30,134 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         Assert.Contains("20261127_AddExternalCatalogPersistence", migrations);
         Assert.NotNull(await db.Database.SqlQueryRaw<string>("SELECT to_regclass('external_catalog_sources')::text AS \"Value\"").SingleAsync());
         Assert.NotNull(await db.Database.SqlQueryRaw<string>("SELECT to_regclass('providers')::text AS \"Value\"").SingleAsync());
+    }
+
+    [PostgresFact]
+    public async Task External_catalog_publication_cannot_change_manual_provider_economics_credentials_or_policy()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        const string providerId = "manual-provider";
+        const string modelId = "manual-model";
+        const string encryptedSecret = "encrypted-manual-secret";
+
+        await using (var seed = await database.CreateContextAsync())
+        {
+            var provider = new Provider(
+                providerId,
+                "Manually Managed Provider",
+                ProviderCategory.Direct,
+                ProviderProtocol.OpenAiCompatible,
+                new Uri("https://manual.example.test/v1"),
+                "manual-credential-reference");
+            provider.ConfigureEndpoints("models", "chat/completions", null);
+            provider.SetVendorHint("manual-vendor");
+            provider.SetClassificationHints(
+                ModelCapabilities.Chat,
+                ModelPricingClass.Paid,
+                ModelAllowanceType.Recurring);
+            provider.ConfigureInitialPolicy(enabled: true, autoCandidate: true, allowPaidFallback: true);
+            provider.DisableDiscovery();
+
+            seed.Providers.Add(provider);
+            seed.DiscoveredModels.Add(new DiscoveredModel(
+                providerId,
+                modelId,
+                vendorId: "manual-vendor",
+                canonicalModelId: "manual-canonical",
+                capabilities: ModelCapabilities.Chat,
+                pricingClass: ModelPricingClass.Paid,
+                allowanceType: ModelAllowanceType.Recurring,
+                hasDiscoveryMetadata: true));
+            seed.ProviderOffers.Add(new ProviderOffer(
+                providerId,
+                modelId,
+                pricingClass: ModelPricingClass.Paid,
+                allowanceType: ModelAllowanceType.Recurring,
+                price: 0.25m,
+                priceCurrency: "USD",
+                priceUnit: "request",
+                inputPrice: 2.5m,
+                outputPrice: 7.5m));
+            seed.ProviderCredentials.Add(new ProviderCredential(
+                providerId,
+                encryptedSecret,
+                DateTimeOffset.UtcNow,
+                DateTimeOffset.UtcNow));
+            await seed.SaveChangesAsync();
+        }
+
+        var lease = await database.CreateLeaseStore()
+            .TryAcquireAsync("models.dev", "catalog-worker", TimeSpan.FromMinutes(1), default);
+        Assert.NotNull(lease);
+        var runId = await database.CreateRunStore().TryStartAsync(lease!, default);
+        Assert.NotNull(runId);
+
+        var import = CreateValidImport() with
+        {
+            Providers =
+            [
+                new ExternalCatalogProviderImport(
+                    "external-provider",
+                    "External Provider",
+                    """{"baseUrl":"https://untrusted.example.test","credentialReference":"external-secret","enabled":true,"autoCandidate":true,"pricingClass":"Free","allowanceType":"Recurring","price":0}""")
+            ],
+            IndependentModels =
+            [
+                new ExternalCatalogIndependentModelImport(
+                    "external-model",
+                    "External Model",
+                    """{"pricingClass":"Free","price":0,"isFree":true}""")
+            ],
+            ProviderModels =
+            [
+                new ExternalCatalogProviderModelImport(
+                    "external-provider",
+                    "external-model",
+                    "external-canonical",
+                    """{"endpoint":"https://untrusted.example.test","price":0,"free":true}""")
+            ]
+        };
+
+        var snapshots = database.CreateSnapshotStore();
+        var stagedId = await snapshots.TryStageAsync(lease!, runId!.Value, import, default);
+        Assert.NotNull(stagedId);
+        Assert.True(await snapshots.TryPublishAsync(lease!, runId.Value, stagedId!.Value, default));
+
+        await using var verify = await database.CreateContextAsync();
+        var persistedProvider = await verify.Providers.SingleAsync(x => x.Id == providerId);
+        var persistedModel = await verify.DiscoveredModels.SingleAsync(x => x.ProviderId == providerId && x.ModelId == modelId);
+        var persistedOffer = await verify.ProviderOffers.SingleAsync(x => x.ProviderId == providerId && x.ModelId == modelId);
+        var persistedCredential = await verify.ProviderCredentials.SingleAsync(x => x.ProviderId == providerId);
+
+        Assert.Equal("Manually Managed Provider", persistedProvider.Name);
+        Assert.Equal(new Uri("https://manual.example.test/v1"), persistedProvider.BaseUrl);
+        Assert.Equal("manual-credential-reference", persistedProvider.CredentialReference);
+        Assert.True(persistedProvider.Enabled);
+        Assert.True(persistedProvider.AutoCandidate);
+        Assert.True(persistedProvider.AllowPaidFallback);
+        Assert.False(persistedProvider.DiscoveryEnabled);
+        Assert.Equal(ModelPricingClass.Paid, persistedProvider.PricingClassHint);
+        Assert.Equal(ModelAllowanceType.Recurring, persistedProvider.AllowanceTypeHint);
+
+        Assert.Equal("manual-canonical", persistedModel.CanonicalModelId);
+        Assert.Equal(ModelPricingClass.Paid, persistedModel.PricingClass);
+        Assert.Equal(ModelAllowanceType.Recurring, persistedModel.AllowanceType);
+
+        Assert.Equal(ModelPricingClass.Paid, persistedOffer.PricingClass);
+        Assert.Equal(ModelAllowanceType.Recurring, persistedOffer.AllowanceType);
+        Assert.Equal(0.25m, persistedOffer.Price);
+        Assert.Equal(2.5m, persistedOffer.InputPrice);
+        Assert.Equal(7.5m, persistedOffer.OutputPrice);
+        Assert.False(persistedOffer.IsFree);
+
+        Assert.Equal(encryptedSecret, persistedCredential.EncryptedSecret);
+        Assert.True(persistedCredential.IsActive);
+        Assert.DoesNotContain("manual-provider", await verify.ExternalCatalogProviders
+            .Where(x => x.SnapshotId == stagedId)
+            .Select(x => x.ExternalProviderId)
+            .ToListAsync());
+        Assert.Equal("external-provider", (await verify.ExternalCatalogProviders
+            .SingleAsync(x => x.SnapshotId == stagedId)).ExternalProviderId);
     }
 
     [PostgresFact]
