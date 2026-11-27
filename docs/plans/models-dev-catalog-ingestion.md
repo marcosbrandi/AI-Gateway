@@ -238,7 +238,6 @@ This log records a plan-validation pass, not an implementation authorization.
 ### M1 — current domain/data-flow audit (partial; not closed)
 
 Files inspected on the above branch include:
-
 - `src/AiGateway.Domain/Models/DiscoveredModel.cs`
 - `src/AiGateway.Domain/Providers/Provider.cs`
 - `src/AiGateway.Domain/Providers/ProviderOffer.cs`
@@ -477,8 +476,7 @@ For each response:
 - Parse/schema/identity validation errors: do not retry blindly as if transient; fail the run, preserve last-known-good state, record a useful diagnostic and require fixture/contract review.
 - Database transient/serialization/unique conflicts: retry only the idempotent transaction boundary; do not rerun external fetch unnecessarily if the validated snapshot is already available.
 - Cancellation or process termination before commit: no partial catalog changes. If the current persistence model cannot guarantee this, implement staging/transactional reconciliation before declaring acceptance.
-- First-ever bootstrap with no valid snapshot: report failed/degraded initialization and do not report success. Choose startup blocking versus degraded API startup only after the existing deployment/readiness contract is inspected and documented; default to fail readiness rather than serve a falsely initialized catalog.
-- Successful source fetch with zero records, unexpected large record-count collapse, missing required root sections, or a changed schema fingerprint: treat as suspicious/invalid, not as an instruction to delete all existing records.
+- First-ever bootstrap with no valid snapshot: report failed/degraded initialization and do not report success. Choose startup blocking versus degraded API startup only after the existing deployment/readiness contract is inspected and documented; default to fail readiness rather than serve a falsely initialized catalog.- Successful source fetch with zero records, unexpected large record-count collapse, missing required root sections, or a changed schema fingerprint: treat as suspicious/invalid, not as an instruction to delete all existing records.
 - Any unresolved canonical identity, provider collision, or unexpected economics change stops destructive reconciliation and goes to the unmapped/conflict report.
 - Never delete or mark provider-discovered availability unavailable solely because an external catalog record disappeared. Source membership and runtime availability are separate state machines.
 
@@ -652,19 +650,24 @@ The preparation contract dated 2026-11-25 has been fulfilled for the representat
 
 The 2026-11-25 contract note remains as historical preparation evidence and is updated to distinguish completed fixture delivery from deferred negative/parser/importer tests.
 
-### 17.12 Approved repository snapshot and offline bootstrap policy — 2026-11-27
+### 17.12 Committed repository snapshot and offline bootstrap policy — 2026-11-27
 
 #### Purpose
 
 A new Staging/Production installation must be able to initialize the external reference catalog without requiring models.dev to be reachable at deployment time. The reviewed offline capture is therefore a versioned deployment input, not merely a developer-local Library artifact.
 
-#### Versioned artifact
+#### Versioned artifact — committed
 
-- The repository will carry one reviewed, combined models.dev catalog snapshot plus a provenance manifest. The initial artifact is derived from the verified M2 capture and represents the combined catalog.json?type=all response; do not add api.json and models.json as separate overlapping sources.
-- Store the deployment seed under a stable source/version directory, for example data/external-catalog/models-dev/2026-11-17/catalog.json.gz and manifest.json. The exact path and compression choice are implementation details to be confirmed when adding the artifact; the logical requirement is one deterministic snapshot and its manifest.
-- The manifest records source ID, requested/final URL where known, original capture time in UTC, HTTP status/content type where captured, original response byte count and SHA-256, uncompressed catalog byte count and SHA-256, compression/format, source contract version, and provider/model/provider-model counts. Do not invent unavailable provenance values.
+- The repository now carries one complete, combined models.dev catalog snapshot plus its provenance manifest. It is the response from `https://models.dev/catalog.json?type=all`; do not add `api.json` and `models.json` as separate overlapping sources.
+- Committed artifact paths:
+  - `data/external-catalog/models-dev/2026-11-27/catalog.json.gz`
+  - `data/external-catalog/models-dev/2026-11-27/manifest.json`
+- The manifest is `manifestVersion=1.0.0`, `sourceContractVersion=1.0.0`, and `status=complete`. It records source ID `models.dev`, the requested and final URL, capture time `2026-11-27T14:56:15.094950+00:00`, HTTP 200, content type `application/json`, original response size 7,469,416 bytes, and original response SHA-256 `3b1c7ac483fdabed3ff88aa30856442d04122e0b8de8076a7dfc3ec9842047b2`.
+- The gzip artifact is 782,948 bytes with SHA-256 `a8ffcc297283c8d75ca2ba98e6eb67f99bf46c1d76374e08d430773f77ee3f29`. Its uncompressed size is 7,469,416 bytes and its uncompressed SHA-256 matches the original response: `3b1c7ac483fdabed3ff88aa30856442d04122e0b8de8076a7dfc3ec9842047b2`.
+- The captured catalog contains 328 providers (all 328 with models), 661 independent models, and 10,162 provider-model entries. Of the provider-model entries, 8,830 have a canonical model ID; the manifest records 679 distinct canonical IDs, 69 unresolved distinct canonical IDs, and 51 unreferenced independent models. These are source-capture counts, not counts of operationally configured or executable AI-Gateway providers/models.
+- The temporary workflow used to capture and validate this artifact was removed after the snapshot was committed. No permanent snapshot-capture workflow was added.
 - Do not commit redundant component payloads or an indefinite history of every full raw response. Retain the reviewed seed needed for reproducible bootstrap and use database snapshot/run retention for operational history.
-- The deployment image/build context must include the versioned seed and manifest. Bootstrap locates it using explicit configuration or a stable application-relative path. It must not depend on the developer's Library, a mounted workstation directory, or the current working directory.
+- The committed artifact is not yet packaged into the deployment image/build context. The eventual deployment image/build context must include the versioned seed and manifest. Bootstrap must locate it using explicit configuration or a stable application-relative path; it must not depend on the developer's Library, a mounted workstation directory, or the current working directory.
 
 #### Bootstrap decision table
 
@@ -680,7 +683,7 @@ A new Staging/Production installation must be able to initialize the external re
 #### Temporal and state semantics
 
 - Preserve the source capture timestamp. Import time and database publication time are separate timestamps and must not rewrite source age.
-- Staleness is computed from the last successfully published snapshot's source freshness timestamp under the configured seven-day threshold. A seed captured on 2026-11-17 is already older than seven days on 2026-11-27; if no newer valid online snapshot is published, it must be reported as Stale, while remaining available.
+- Staleness is computed from the last successfully published snapshot's source freshness timestamp under the configured seven-day threshold. The committed seed was captured on 2026-11-27; if no newer valid online snapshot is published, its age must be evaluated from that capture timestamp, not from a later import time.
 - A later deployment must not make an old seed appear fresh merely because it was imported again. An identical hash to the currently active snapshot is an idempotent no-op.
 - The offline seed and online adapter share source identity, contract validation, count safeguards, staging, lease/fencing, atomic publication, provenance and last-known-good rules. The seed path is not a privileged bypass.
 
@@ -689,8 +692,8 @@ A new Staging/Production installation must be able to initialize the external re
 - Bootstrap remains a separate one-shot deployment job after migrations, not an API hosted service and not one job per API replica.
 - API startup/readiness and operational provider discovery/routing do not wait for models.dev or depend on catalog availability.
 - Manual Admin refresh and deployment bootstrap use the same application-level synchronization/publication service and PostgreSQL source lease.
-- The initial repository artifact is a deterministic bootstrap seed. It does not authorize a recurring scheduler, automatic periodic refresh, changes to operational provider/model/offer records, or import of credentials, endpoints, costs, free status or routing policy.
-- Adding the binary/compressed artifact, packaging it in Docker images, implementing the bootstrap executable, and changing CI/CD/Compose are implementation/deployment changes. They remain separately gated; this documentation update does not perform them.
+- The committed repository artifact is a deterministic bootstrap seed. It does not authorize a recurring scheduler, automatic periodic refresh, changes to operational provider/model/offer records, or import of credentials, endpoints, costs, free status or routing policy.
+- Adding the binary/compressed artifact to deployment images, implementing the bootstrap executable, and changing CI/CD/Compose remain separate implementation/deployment scopes. The artifact's presence in Git does not imply that it is already available inside a production image or consumed by a deployment job.
 
 #### Acceptance criteria for the artifact/bootstrap implementation
 
@@ -702,4 +705,3 @@ A new Staging/Production installation must be able to initialize the external re
 - Repeated bootstrap is idempotent and does not reset freshness.
 - The packaged artifact is present in the exact Staging/Production deployment image or artifact consumed by the job.
 - Bootstrap failure does not block API liveness/readiness or operational provider functionality.
-
