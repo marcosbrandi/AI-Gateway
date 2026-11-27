@@ -800,3 +800,37 @@ A new Staging/Production installation must be able to initialize the external re
 **CI evidence:**
 - Commit `119703e5be8da396e458d633a8a260375db351ec`, run [#1187](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46065441840), completed successfully across build, tests, research scripts, Compose validation, and both production images.
 - The test and documentation additions are in commit `8c6d3ee0959b68009b9147b644190a7f9d4abd80`; exact-commit run [#1189](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46065868334) is pending. Run [#1188](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46065804659) validates the intermediate test commit, not the latest documentation commit.
+
+### 17.20 models.dev parser, source transport and offline seed reader — 2026-11-27
+
+**Status:** Implemented on the PR branch; full parser/seed validation passed CI on the parser-only commit. The latest combined synchronization/seed-import commit is still being validated.
+
+- Added the shared `IExternalCatalogSourceParser` contract and registered the models.dev parser as a source-specific implementation.
+- The parser accepts only manifest version `1.0.0` and source contract version `1.0.0`, source id `models.dev`, complete captures, HTTP 200, JSON content type and the official `https://models.dev/catalog.json?type=all` requested/final URL.
+- Validates UTF-8 payload byte count and SHA-256, UTC retrieval timestamp, duplicate JSON property names, map key/record ID equality, required root maps and non-empty provider/independent/provider-model populations.
+- Preserves absent and unresolved `canonical_model_id` values. It does not infer canonical IDs from display names and does not discard unreferenced independent models.
+- Builds bounded allowlisted metadata projections only. Provider API, environment, package and documentation fields are not persisted as provider configuration; source cost fields are excluded. Nested modalities, limits and weights are projected field-by-field. Unknown optional fields are ignored and counted in validation summary.
+- When a manifest declares population counts, the parser checks them against the parsed catalog, including distinct/unresolved canonical IDs and unreferenced independent models.
+- Gzip seed handling verifies the compressed artifact SHA-256, declared compressed/uncompressed lengths and uncompressed SHA-256 before bounded decompression. Limits: 16 MiB compressed artifact, 32 MiB uncompressed payload and 256 KiB manifest.
+- Added the HTTP fetcher for the official combined catalog. It bounds the response at 32 MiB, requires JSON content type, records provenance, retries 429/5xx/network/timeouts up to four attempts, respects bounded Retry-After and uses exponential backoff with jitter. API HttpClient timeout is 30 seconds.
+- Added an offline seed loader with configurable seed/manifest paths. Relative paths resolve from `AppContext.BaseDirectory`; the default manifest is adjacent to the seed. It does not depend on the process working directory.
+- Parser tests include the committed full gzip seed and assert 328 providers, 661 independent models, 10,162 provider models, 69 unresolved canonical IDs and 51 unreferenced independent models. CI run [#1202](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46066818203) completed fully green for that parser/seed implementation.
+
+### 17.21 Shared synchronization orchestration — 2026-11-27
+
+**Status:** Application service implemented; PostgreSQL integration tests added.
+
+- Added `IExternalCatalogSynchronizationService` and a shared implementation used with a caller-supplied source-document loader. This permits online refresh and offline bootstrap to use the same lease/run/parse/stage/publish path.
+- The service resolves a parser by source ID, acquires a ten-minute PostgreSQL lease, starts a durable run, loads and parses the source document, stages the snapshot, and invokes the atomic publication transaction.
+- A held lease returns `AlreadyRunning` without invoking the source loader. Invalid payloads fail the durable run. Cancellation is recorded when possible. Lease release is attempted in all execution paths; an expired executor remains fenced by the persistence layer.
+- The service records source hash, record counts and retry count when available. Failure codes distinguish invalid payload, source unavailable, lease loss, publication rejection and general synchronization failures.
+- Added PostgreSQL tests for successful parse/stage/publish, failed source hash preserving the last-known-good active snapshot, and a busy source not being fetched.
+- Added a full offline-seed-to-PostgreSQL integration test that loads the committed gzip seed through the seed loader and the same synchronization service, checks all 328/661/10,162 catalog row counts, and verifies operational Provider, DiscoveredModel, ProviderOffer and ProviderCredential tables remain empty.
+- **Not yet implemented:** the one-shot bootstrap executable/Compose service, durable Pending-run queue and Admin API/worker. The source loader and shared service are prerequisites, not substitutes for those delivery components.
+
+### 17.22 Validation checkpoint — 2026-11-27
+
+- CI [#1203](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46066907330), [#1204](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46066994164), [#1205](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067165231), [#1206](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067226629), [#1207](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067462506), [#1208](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067521180) and [#1209](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067619865) completed successfully at their respective commits.
+- Runs #1210, #1211 and #1212 failed during Build because `InfrastructureRegistration.cs` did not import the namespace containing `ModelsDevCatalogSeedLoader`. No tests ran in those attempts.
+- Added the missing namespace import in commit `d76fd0f9bac1153d8727ac868270546f9f7c65ed`. Exact-commit CI [#1213](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067965674) is pending.
+- No production migration, merge, deployment or operational provider/model/economics mutation has been performed.
