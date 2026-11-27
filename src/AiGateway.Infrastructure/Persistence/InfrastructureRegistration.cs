@@ -29,6 +29,7 @@ public static class InfrastructureRegistration
         services.AddSingleton<IExternalCatalogLeaseStore, PostgresExternalCatalogLeaseStore>();
         services.AddSingleton<IExternalCatalogSyncRunStore, PostgresExternalCatalogSyncRunStore>();
         services.AddSingleton<IExternalCatalogSnapshotStore, PostgresExternalCatalogSnapshotStore>();
+        services.AddSingleton<IExternalCatalogSourceStateReader, PostgresExternalCatalogSourceStateReader>();
         services.AddSingleton<ModelsDevCatalogParser>();
         services.AddSingleton<IExternalCatalogSourceParser>(provider =>
             provider.GetRequiredService<ModelsDevCatalogParser>());

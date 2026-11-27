@@ -579,6 +579,44 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         Assert.Empty(await verify.ExternalCatalogProviders.ToListAsync());
     }
 
+    [PostgresFact]
+    public async Task Source_state_reader_returns_enabled_source_without_active_snapshot()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+
+        var state = await database.CreateSourceStateReader().GetAsync("models.dev", default);
+
+        Assert.NotNull(state);
+        Assert.Equal("models.dev", state.SourceId);
+        Assert.True(state.Enabled);
+        Assert.Null(state.ActiveSnapshotId);
+        Assert.Null(state.ActiveProviderCount);
+        Assert.Null(state.LastSuccessAtUtc);
+        Assert.Null(state.LatestRunId);
+    }
+
+    [PostgresFact]
+    public async Task Source_state_reader_returns_active_snapshot_and_latest_run_consistently()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var activeSnapshotId = await CreateActiveSnapshotAsync(database);
+        var lease = await database.CreateLeaseStore()
+            .TryAcquireAsync("models.dev", "state-reader-test", TimeSpan.FromMinutes(1), default);
+        Assert.NotNull(lease);
+        var runId = await database.CreateRunStore().TryStartAsync(lease!, default);
+        Assert.NotNull(runId);
+
+        var state = await database.CreateSourceStateReader().GetAsync("models.dev", default);
+
+        Assert.NotNull(state);
+        Assert.Equal(activeSnapshotId, state.ActiveSnapshotId);
+        Assert.Equal(0, state.ActiveProviderCount);
+        Assert.Equal("Running", state.LatestRunStatus);
+        Assert.Equal(runId, state.LatestRunId);
+        Assert.Equal(activeSnapshotId, state.LatestRunPreservedSnapshotId);
+        Assert.Null(state.LatestRunPublishedSnapshotId);
+    }
+
     private static byte[] CreateSourceManifest(byte[] payload, string? sourceSha256 = null)
     {
         var sha256 = sourceSha256 ??
@@ -719,6 +757,10 @@ public sealed class ExternalCatalogPostgresIntegrationTests
 
         public IExternalCatalogSnapshotStore CreateSnapshotStore() =>
             new PostgresExternalCatalogSnapshotStore(
+                _services.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>());
+
+        public IExternalCatalogSourceStateReader CreateSourceStateReader() =>
+            new PostgresExternalCatalogSourceStateReader(
                 _services.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>());
 
         public async ValueTask DisposeAsync()

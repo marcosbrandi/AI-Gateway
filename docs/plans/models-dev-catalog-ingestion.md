@@ -835,3 +835,15 @@ A new Staging/Production installation must be able to initialize the external re
 - Run #1213 and documentation follow-up run #1214 then failed during Build because `ModelsDevCatalogSeedLoaderTests.cs` lacked the `AiGateway.Application.Catalog` import for `ModelsDevCatalogParser`. Fixed in commit `9bf5e69a6ead84cf251381c74ae519e3f9875e33`.
 - Exact-code CI [#1215](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46068211746) is pending. The documentation-only follow-up at current branch HEAD also requires its exact-commit CI.
 - No production migration, merge, deployment or operational provider/model/economics mutation has been performed.
+
+
+### 17.23 Source-state query foundation — 2026-11-27
+
+**Status:** Implemented on the PR branch; exact-commit CI pending.
+
+- Added the read-only `IExternalCatalogSourceStateReader` application contract and PostgreSQL implementation.
+- The query returns source enablement, active snapshot provenance/counts, last attempt/success/error, and the latest synchronization run outcome.
+- Source, active snapshot and latest run are read in one SQL statement (including a lateral latest-run lookup), avoiding an application-side combination of independently timed reads.
+- Missing source IDs return null; a registered source with no active snapshot is represented explicitly and is distinguishable from a missing source.
+- Added PostgreSQL integration coverage for a source with no active snapshot and for a source with an active snapshot plus a running refresh. The reader is registered through infrastructure DI.
+- This is the read-side prerequisite for a one-shot bootstrap decision. It does not yet implement the bootstrap executable, Compose dependency ordering, or Admin endpoints.
