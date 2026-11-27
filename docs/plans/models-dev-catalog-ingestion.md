@@ -851,7 +851,7 @@ A new Staging/Production installation must be able to initialize the external re
 
 ### 17.24 One-shot offline bootstrap and deployment packaging — 2026-11-27
 
-**Status:** Implemented on the PR branch; exact-commit CI validation pending. No deployment executed.
+**Status:** Implemented and validated by exact-commit CI [#1219](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46075283790). No deployment executed.
 
 - Added a one-shot `--catalog-bootstrap` command to the API assembly. It runs as a separate process/container from the API host and uses the same registered PostgreSQL lease, durable run, parser, snapshot staging and atomic publication services.
 - The command reads source state first. It skips when an active snapshot already exists, fails closed for a missing or disabled source, and loads the packaged seed only when the source is enabled and has no active snapshot. A competing executor is treated as an idempotent no-op; synchronization failures return a non-zero exit code.
@@ -860,4 +860,4 @@ A new Staging/Production installation must be able to initialize the external re
 - Added a Compose `catalog-bootstrap` one-shot service using the API image. It waits for `api` to become healthy, then exits. The API does not depend on bootstrap, and the web service continues to depend only on API health; a failed bootstrap cannot block API startup or operational provider functionality.
 - Repeated Compose starts are safe: once an active snapshot exists, bootstrap exits successfully without re-importing or changing freshness. Concurrent bootstrap attempts are fenced by the existing PostgreSQL lease.
 - This is a one-shot initializer only. No recurring scheduler, online refresh schedule, Admin worker/API, production migration execution, merge or deployment is included.
-- Validation gate: exact-commit CI must pass Build, all tests (including PostgreSQL integration tests), Compose validation and both production image builds. The image build must include the compressed seed and manifest.
+- **Validation:** exact-commit CI [#1219](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46075283790) completed successfully. Build, all tests (including PostgreSQL integration tests), research scripts, production Compose validation, API image build and Admin web image build all passed. This validates the packaged bootstrap artifact and deployment configuration; it does not represent a deployment or production migration.
