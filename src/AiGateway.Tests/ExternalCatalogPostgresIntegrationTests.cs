@@ -7,6 +7,8 @@ using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using AiGateway.Infrastructure.Catalog;
 using Xunit;
 
 namespace AiGateway.Tests;
@@ -57,6 +59,58 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         Assert.Equal(2, snapshot.IndependentModelCount);
         Assert.Equal(9, snapshot.ProviderModelCount);
         Assert.Null(source.LastError);
+    }
+
+    [PostgresFact]
+    public async Task Offline_seed_bootstrap_uses_the_shared_service_and_keeps_operational_catalog_empty()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                [ModelsDevCatalogSeedLoader.SeedPathConfigurationKey] =
+                    "Fixtures/ModelsDev/Seed/catalog.json.gz"
+            })
+            .Build();
+        var parser = new ModelsDevCatalogParser();
+        var seedLoader = new ModelsDevCatalogSeedLoader(configuration, parser);
+        var service = new ExternalCatalogSynchronizationService(
+            database.CreateLeaseStore(),
+            database.CreateRunStore(),
+            database.CreateSnapshotStore(),
+            [parser]);
+
+        var result = await service.SynchronizeAsync(
+            "models.dev",
+            "deployment-bootstrap",
+            cancellationToken => seedLoader.LoadAsync(cancellationToken),
+            default);
+
+        Assert.Equal(ExternalCatalogSynchronizationStatus.Succeeded, result.Status);
+        Assert.NotNull(result.RunId);
+        Assert.NotNull(result.SnapshotId);
+
+        await using var verify = await database.CreateContextAsync();
+        var source = await verify.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+        var run = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == result.RunId);
+        var snapshot = await verify.ExternalCatalogSnapshots.SingleAsync(x => x.Id == result.SnapshotId);
+        Assert.Equal(result.SnapshotId, source.ActiveSnapshotId);
+        Assert.Equal(ExternalCatalogSyncRunStatus.Succeeded, run.Status);
+        Assert.Equal(328, snapshot.ProviderCount);
+        Assert.Equal(661, snapshot.IndependentModelCount);
+        Assert.Equal(10_162, snapshot.ProviderModelCount);
+        Assert.Equal(
+            DateTimeOffset.Parse("2026-11-27T14:56:15.094950+00:00"),
+            snapshot.SourceRetrievedAtUtc);
+
+        Assert.Equal(328, await verify.ExternalCatalogProviders.CountAsync(x => x.SnapshotId == result.SnapshotId));
+        Assert.Equal(661, await verify.ExternalCatalogIndependentModels.CountAsync(x => x.SnapshotId == result.SnapshotId));
+        Assert.Equal(10_162, await verify.ExternalCatalogProviderModels.CountAsync(x => x.SnapshotId == result.SnapshotId));
+
+        Assert.Empty(await verify.Providers.ToListAsync());
+        Assert.Empty(await verify.DiscoveredModels.ToListAsync());
+        Assert.Empty(await verify.ProviderOffers.ToListAsync());
+        Assert.Empty(await verify.ProviderCredentials.ToListAsync());
     }
 
     [PostgresFact]
