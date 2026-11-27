@@ -168,6 +168,149 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         Assert.Equal("Source could not be reached.", sourceAfter.LastError);
     }
 
+    [PostgresFact]
+    public async Task Staging_and_publication_atomically_replace_the_active_snapshot()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var previousSnapshotId = await CreateActiveSnapshotAsync(database);
+        var leases = database.CreateLeaseStore();
+        var lease = await leases.TryAcquireAsync("models.dev", "worker-a", TimeSpan.FromMinutes(1), default);
+        Assert.NotNull(lease);
+        var runStore = database.CreateRunStore();
+        var runId = await runStore.TryStartAsync(lease!, default);
+        Assert.NotNull(runId);
+
+        var snapshotStore = database.CreateSnapshotStore();
+        var stagedSnapshotId = await snapshotStore.TryStageAsync(
+            lease!, runId!.Value, CreateValidImport(), default);
+        Assert.NotNull(stagedSnapshotId);
+
+        await using (var staged = await database.CreateContextAsync())
+        {
+            var source = await staged.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+            var snapshot = await staged.ExternalCatalogSnapshots.SingleAsync(x => x.Id == stagedSnapshotId);
+            Assert.Equal(previousSnapshotId, source.ActiveSnapshotId);
+            Assert.Equal(ExternalCatalogSnapshotStatus.Staging, snapshot.Status);
+            Assert.Equal(1, snapshot.ProviderCount);
+            Assert.Equal(2, snapshot.IndependentModelCount);
+            Assert.Equal(2, snapshot.ProviderModelCount);
+        }
+
+        Assert.True(await snapshotStore.TryPublishAsync(lease!, runId.Value, stagedSnapshotId!.Value, default));
+
+        await using var verify = await database.CreateContextAsync();
+        var publishedSource = await verify.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+        var previous = await verify.ExternalCatalogSnapshots.SingleAsync(x => x.Id == previousSnapshotId);
+        var current = await verify.ExternalCatalogSnapshots.SingleAsync(x => x.Id == stagedSnapshotId.Value);
+        var completedRun = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == runId.Value);
+        Assert.Equal(stagedSnapshotId, publishedSource.ActiveSnapshotId);
+        Assert.Equal(ExternalCatalogSnapshotStatus.Published, previous.Status);
+        Assert.Equal(ExternalCatalogSnapshotStatus.Published, current.Status);
+        Assert.Equal(ExternalCatalogSyncRunStatus.Succeeded, completedRun.Status);
+        Assert.Equal(stagedSnapshotId, completedRun.PublishedSnapshotId);
+        Assert.Equal(previousSnapshotId, completedRun.PreservedSnapshotId);
+        Assert.Equal(1, await verify.ExternalCatalogProviders.CountAsync(x => x.SnapshotId == stagedSnapshotId));
+        Assert.Equal(2, await verify.ExternalCatalogIndependentModels.CountAsync(x => x.SnapshotId == stagedSnapshotId));
+        Assert.Equal(2, await verify.ExternalCatalogProviderModels.CountAsync(x => x.SnapshotId == stagedSnapshotId));
+        Assert.Null(publishedSource.LastError);
+    }
+
+    [PostgresFact]
+    public async Task Expired_executor_cannot_publish_staged_snapshot_after_lease_takeover()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var previousSnapshotId = await CreateActiveSnapshotAsync(database);
+        var leases = database.CreateLeaseStore();
+        var oldLease = await leases.TryAcquireAsync("models.dev", "worker-a", TimeSpan.FromMilliseconds(150), default);
+        Assert.NotNull(oldLease);
+        var runId = await database.CreateRunStore().TryStartAsync(oldLease!, default);
+        Assert.NotNull(runId);
+
+        var snapshots = database.CreateSnapshotStore();
+        var stagedId = await snapshots.TryStageAsync(oldLease!, runId!.Value, CreateValidImport(), default);
+        Assert.NotNull(stagedId);
+        await Task.Delay(350);
+
+        var replacement = await leases.TryAcquireAsync("models.dev", "worker-b", TimeSpan.FromMinutes(1), default);
+        Assert.NotNull(replacement);
+        Assert.False(await snapshots.TryPublishAsync(oldLease!, runId.Value, stagedId!.Value, default));
+
+        await using var verify = await database.CreateContextAsync();
+        var source = await verify.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+        var staged = await verify.ExternalCatalogSnapshots.SingleAsync(x => x.Id == stagedId.Value);
+        var run = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == runId.Value);
+        Assert.Equal(previousSnapshotId, source.ActiveSnapshotId);
+        Assert.Equal(ExternalCatalogSnapshotStatus.Staging, staged.Status);
+        Assert.Equal(ExternalCatalogSyncRunStatus.Running, run.Status);
+    }
+
+    [PostgresFact]
+    public async Task Snapshot_validation_rejects_duplicate_provider_model_identity_before_writing()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var lease = await database.CreateLeaseStore()
+            .TryAcquireAsync("models.dev", "worker-a", TimeSpan.FromMinutes(1), default);
+        Assert.NotNull(lease);
+        var runId = await database.CreateRunStore().TryStartAsync(lease!, default);
+        Assert.NotNull(runId);
+
+        var invalid = CreateValidImport() with
+        {
+            ProviderModels =
+            [
+                new ExternalCatalogProviderModelImport("provider-a", "model-a", "canonical-a"),
+                new ExternalCatalogProviderModelImport("provider-a", "model-a", "canonical-a")
+            ]
+        };
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            database.CreateSnapshotStore().TryStageAsync(lease!, runId!.Value, invalid, default));
+
+        await using var verify = await database.CreateContextAsync();
+        Assert.Empty(await verify.ExternalCatalogSnapshots.ToListAsync());
+        Assert.Empty(await verify.ExternalCatalogProviders.ToListAsync());
+    }
+
+    private static ExternalCatalogSnapshotImport CreateValidImport() => new(
+        "1.0.0",
+        "1.0.0",
+        DateTimeOffset.Parse("2026-11-27T14:56:15.094950+00:00"),
+        new string('a', 64),
+        new string('b', 64),
+        "{\"validation\":\"passed\"}",
+        [new ExternalCatalogProviderImport("provider-a", "Provider A", "{\"kind\":\"provider\"}")],
+        [
+            new ExternalCatalogIndependentModelImport("model-a", "Model A"),
+            new ExternalCatalogIndependentModelImport("model-unused", "Unused Model")
+        ],
+        [
+            new ExternalCatalogProviderModelImport("provider-a", "model-a", "canonical-a"),
+            new ExternalCatalogProviderModelImport("provider-a", "model-b", null)
+        ]);
+
+    private static async Task<Guid> CreateActiveSnapshotAsync(TestDatabase database)
+    {
+        var snapshotId = Guid.NewGuid();
+        await using var db = await database.CreateContextAsync();
+        db.ExternalCatalogSnapshots.Add(new ExternalCatalogSnapshot
+        {
+            Id = snapshotId,
+            SourceId = "models.dev",
+            Status = ExternalCatalogSnapshotStatus.Published,
+            ManifestVersion = "1.0.0",
+            SourceContractVersion = "1.0.0",
+            SourceRetrievedAtUtc = DateTimeOffset.UtcNow,
+            ImportedAtUtc = DateTimeOffset.UtcNow,
+            PublishedAtUtc = DateTimeOffset.UtcNow,
+            SourceSha256 = new string('c', 64),
+            PayloadSha256 = new string('d', 64)
+        });
+        await db.SaveChangesAsync();
+        var source = await db.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+        source.ActiveSnapshotId = snapshotId;
+        await db.SaveChangesAsync();
+        return snapshotId;
+    }
+
     private sealed class TestDatabase : IAsyncDisposable
     {
         private readonly string _adminConnectionString;
@@ -240,6 +383,10 @@ public sealed class ExternalCatalogPostgresIntegrationTests
 
         public IExternalCatalogSyncRunStore CreateRunStore() =>
             new PostgresExternalCatalogSyncRunStore(
+                _services.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>());
+
+        public IExternalCatalogSnapshotStore CreateSnapshotStore() =>
+            new PostgresExternalCatalogSnapshotStore(
                 _services.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>());
 
         public async ValueTask DisposeAsync()

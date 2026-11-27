@@ -772,3 +772,16 @@ A new Staging/Production installation must be able to initialize the external re
 - CI provisions PostgreSQL 17 and sets `AI_GATEWAY_TEST_POSTGRES` for integration tests.
 - Added isolated-schema integration tests that apply the real EF migrations and exercise lease takeover/fencing, concurrent run starts, stale completion rejection, interrupted-run recovery with and without a live lease, and preservation of the active snapshot after a failed run.
 - Each integration test creates and drops its own schema; no shared test data or production database is used.
+
+
+### 17.18 M4 fenced snapshot staging and atomic publication — 2026-11-27
+
+**Status:** Implemented on the PR branch; PostgreSQL integration validation pending.
+
+- Added an application contract separating staging from publication. Staging writes one immutable snapshot and its provider, independent-model and provider-model rows with status `Staging`; it does not modify the active pointer.
+- Staging validates source provenance hashes, contract versions, bounded metadata JSON projections, duplicate source identities and provider-model references before persistence. Canonical model references remain nullable/unresolved and are not required to match the independent-model list.
+- Both staging and publication require the current, unexpired lease owner and fencing token and the same token persisted on the Running synchronization run.
+- Publication is a single PostgreSQL transaction. It marks the staged snapshot Published, swaps the source active-snapshot pointer only if it still equals the run's preserved snapshot, updates source success/freshness state, and marks the run Succeeded with provenance and counts.
+- Any failed guard rolls the transaction back; the previous active snapshot remains unchanged. Staging failure also rolls back the new snapshot and its child rows.
+- The operation writes only `external_catalog_*` tables. It does not create or modify operational providers, discovered models, offers, credentials, pricing, availability or routing policy.
+- A staged snapshot abandoned after lease loss is not publishable by a replacement executor because its run and fencing token do not match. Retention/cleanup of abandoned staging snapshots is a separate recovery concern.

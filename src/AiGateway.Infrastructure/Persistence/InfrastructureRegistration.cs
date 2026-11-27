@@ -27,6 +27,7 @@ public static class InfrastructureRegistration
 
         services.AddSingleton<IExternalCatalogLeaseStore, PostgresExternalCatalogLeaseStore>();
         services.AddSingleton<IExternalCatalogSyncRunStore, PostgresExternalCatalogSyncRunStore>();
+        services.AddSingleton<IExternalCatalogSnapshotStore, PostgresExternalCatalogSnapshotStore>();
         services.AddSingleton<IDatabaseReadiness, PostgresDatabaseReadiness>();
         services.AddSingleton<IGatewayApiKeyValidator, GatewayApiKeyValidator>();
         return services;
