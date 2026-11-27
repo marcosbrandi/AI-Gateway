@@ -1,4 +1,6 @@
 using AiGateway.Application.Catalog;
+using System.Security.Cryptography;
+using System.Text.Json;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Persistence;
@@ -20,6 +22,108 @@ public sealed class PostgresFactAttribute : FactAttribute
 
 public sealed class ExternalCatalogPostgresIntegrationTests
 {
+    [PostgresFact]
+    public async Task Synchronization_service_parses_stages_and_publishes_one_valid_snapshot()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var payload = File.ReadAllBytes(Path.Combine(
+            AppContext.BaseDirectory,
+            "Fixtures/ModelsDev/catalog-v1/catalog.json"));
+        var manifest = CreateSourceManifest(payload);
+        var service = new ExternalCatalogSynchronizationService(
+            database.CreateLeaseStore(),
+            database.CreateRunStore(),
+            database.CreateSnapshotStore(),
+            [new ModelsDevCatalogParser()]);
+
+        var result = await service.SynchronizeAsync(
+            "models.dev",
+            "integration-worker",
+            _ => Task.FromResult(new ExternalCatalogSourceDocument(payload, manifest)),
+            default);
+
+        Assert.Equal(ExternalCatalogSynchronizationStatus.Succeeded, result.Status);
+        Assert.NotNull(result.RunId);
+        Assert.NotNull(result.SnapshotId);
+
+        await using var verify = await database.CreateContextAsync();
+        var source = await verify.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+        var run = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == result.RunId);
+        var snapshot = await verify.ExternalCatalogSnapshots.SingleAsync(x => x.Id == result.SnapshotId);
+        Assert.Equal(result.SnapshotId, source.ActiveSnapshotId);
+        Assert.Equal(ExternalCatalogSyncRunStatus.Succeeded, run.Status);
+        Assert.Equal(result.SnapshotId, run.PublishedSnapshotId);
+        Assert.Equal(1, snapshot.ProviderCount);
+        Assert.Equal(2, snapshot.IndependentModelCount);
+        Assert.Equal(9, snapshot.ProviderModelCount);
+        Assert.Null(source.LastError);
+    }
+
+    [PostgresFact]
+    public async Task Invalid_source_payload_fails_run_and_preserves_last_known_good_snapshot()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var previousSnapshotId = await CreateActiveSnapshotAsync(database);
+        var payload = File.ReadAllBytes(Path.Combine(
+            AppContext.BaseDirectory,
+            "Fixtures/ModelsDev/catalog-v1/catalog.json"));
+        var invalidManifest = CreateSourceManifest(payload, new string('0', 64));
+        var service = new ExternalCatalogSynchronizationService(
+            database.CreateLeaseStore(),
+            database.CreateRunStore(),
+            database.CreateSnapshotStore(),
+            [new ModelsDevCatalogParser()]);
+
+        var result = await service.SynchronizeAsync(
+            "models.dev",
+            "integration-worker",
+            _ => Task.FromResult(new ExternalCatalogSourceDocument(payload, invalidManifest)),
+            default);
+
+        Assert.Equal(ExternalCatalogSynchronizationStatus.Failed, result.Status);
+        Assert.Equal("InvalidSourcePayload", result.FailureCode);
+        Assert.NotNull(result.RunId);
+
+        await using var verify = await database.CreateContextAsync();
+        var source = await verify.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+        var run = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == result.RunId);
+        Assert.Equal(previousSnapshotId, source.ActiveSnapshotId);
+        Assert.Equal(ExternalCatalogSyncRunStatus.Failed, run.Status);
+        Assert.Equal("InvalidSourcePayload", run.FailureCode);
+        Assert.NotNull(source.LastError);
+        Assert.Single(await verify.ExternalCatalogSnapshots.ToListAsync());
+    }
+
+    [PostgresFact]
+    public async Task Synchronization_service_does_not_fetch_when_another_executor_holds_the_lease()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var lease = await database.CreateLeaseStore()
+            .TryAcquireAsync("models.dev", "existing-worker", TimeSpan.FromMinutes(1), default);
+        Assert.NotNull(lease);
+
+        var service = new ExternalCatalogSynchronizationService(
+            database.CreateLeaseStore(),
+            database.CreateRunStore(),
+            database.CreateSnapshotStore(),
+            [new ModelsDevCatalogParser()]);
+        var loadCalled = false;
+
+        var result = await service.SynchronizeAsync(
+            "models.dev",
+            "second-worker",
+            _ =>
+            {
+                loadCalled = true;
+                throw new InvalidOperationException("Source loader must not run while another lease is active.");
+            },
+            default);
+
+        Assert.Equal(ExternalCatalogSynchronizationStatus.AlreadyRunning, result.Status);
+        Assert.False(loadCalled);
+        await database.CreateLeaseStore().TryReleaseAsync(lease!, default);
+    }
+
     [PostgresFact]
     public async Task Migration_applies_to_real_postgres_without_changing_operational_tables()
     {
@@ -419,6 +523,29 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         await using var verify = await database.CreateContextAsync();
         Assert.Empty(await verify.ExternalCatalogSnapshots.ToListAsync());
         Assert.Empty(await verify.ExternalCatalogProviders.ToListAsync());
+    }
+
+    private static byte[] CreateSourceManifest(byte[] payload, string? sourceSha256 = null)
+    {
+        var sha256 = sourceSha256 ??
+            Convert.ToHexString(SHA256.HashData(payload)).ToLowerInvariant();
+        return JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            manifestVersion = ModelsDevCatalogParser.SupportedManifestVersion,
+            sourceContractVersion = ModelsDevCatalogParser.SupportedSourceContractVersion,
+            status = "complete",
+            source = new
+            {
+                id = ModelsDevCatalogParser.SourceId,
+                requestedUrl = "https://models.dev/catalog.json?type=all",
+                finalUrl = "https://models.dev/catalog.json?type=all",
+                retrievedAtUtc = "2026-11-27T14:56:15.094950+00:00",
+                httpStatus = 200,
+                contentType = "application/json",
+                byteCount = payload.Length,
+                sha256
+            }
+        });
     }
 
     private static ExternalCatalogSnapshotImport CreateValidImport() => new(
