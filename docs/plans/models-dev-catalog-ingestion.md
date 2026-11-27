@@ -238,6 +238,7 @@ This log records a plan-validation pass, not an implementation authorization.
 ### M1 — current domain/data-flow audit (partial; not closed)
 
 Files inspected on the above branch include:
+
 - `src/AiGateway.Domain/Models/DiscoveredModel.cs`
 - `src/AiGateway.Domain/Providers/Provider.cs`
 - `src/AiGateway.Domain/Providers/ProviderOffer.cs`
@@ -476,7 +477,8 @@ For each response:
 - Parse/schema/identity validation errors: do not retry blindly as if transient; fail the run, preserve last-known-good state, record a useful diagnostic and require fixture/contract review.
 - Database transient/serialization/unique conflicts: retry only the idempotent transaction boundary; do not rerun external fetch unnecessarily if the validated snapshot is already available.
 - Cancellation or process termination before commit: no partial catalog changes. If the current persistence model cannot guarantee this, implement staging/transactional reconciliation before declaring acceptance.
-- First-ever bootstrap with no valid snapshot: report failed/degraded initialization and do not report success. Choose startup blocking versus degraded API startup only after the existing deployment/readiness contract is inspected and documented; default to fail readiness rather than serve a falsely initialized catalog.- Successful source fetch with zero records, unexpected large record-count collapse, missing required root sections, or a changed schema fingerprint: treat as suspicious/invalid, not as an instruction to delete all existing records.
+- First-ever bootstrap with no valid snapshot: report failed/degraded initialization and do not report success. Choose startup blocking versus degraded API startup only after the existing deployment/readiness contract is inspected and documented; default to fail readiness rather than serve a falsely initialized catalog.
+- Successful source fetch with zero records, unexpected large record-count collapse, missing required root sections, or a changed schema fingerprint: treat as suspicious/invalid, not as an instruction to delete all existing records.
 - Any unresolved canonical identity, provider collision, or unexpected economics change stops destructive reconciliation and goes to the unmapped/conflict report.
 - Never delete or mark provider-discovered availability unavailable solely because an external catalog record disappeared. Source membership and runtime availability are separate state machines.
 
