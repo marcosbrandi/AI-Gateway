@@ -1,6 +1,8 @@
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using AiGateway.Api;
+using AiGateway.Application.Catalog;
+using AiGateway.Infrastructure.Catalog;
 using AiGateway.Infrastructure.Execution;
 using AiGateway.Infrastructure.Health;
 using AiGateway.Infrastructure.Models;
@@ -178,6 +180,11 @@ builder.Services.AddAuthorizationBuilder()
         policy.RequireAuthenticatedUser().RequireRole("Admin"));
 
 builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddHttpClient<IExternalCatalogSourceFetcher, ModelsDevCatalogHttpFetcher>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("AI-Gateway");
+});
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
 builder.Services.AddSingleton<AdminAuthenticationService>();
