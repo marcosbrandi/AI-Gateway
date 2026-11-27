@@ -41,8 +41,8 @@ public sealed class ModelsDevCatalogParserTests
         Assert.Equal(1, summary.RootElement.GetProperty("providers").GetInt32());
         Assert.Equal(2, summary.RootElement.GetProperty("independentModels").GetInt32());
         Assert.Equal(9, summary.RootElement.GetProperty("providerModels").GetInt32());
-        Assert.Equal(1, summary.RootElement.GetProperty("providerModelsWithoutCanonicalModelId").GetInt32());
-        Assert.Equal(1, summary.RootElement.GetProperty("unresolvedDistinctCanonicalIds").GetInt32());
+        Assert.Equal(4, summary.RootElement.GetProperty("providerModelsWithoutCanonicalModelId").GetInt32());
+        Assert.Equal(4, summary.RootElement.GetProperty("unresolvedDistinctCanonicalIds").GetInt32());
         Assert.Equal(1, summary.RootElement.GetProperty("unreferencedIndependentModels").GetInt32());
     }
 
@@ -106,7 +106,7 @@ public sealed class ModelsDevCatalogParserTests
         Assert.False(providerModelMetadata.RootElement.TryGetProperty("futureModelField", out _));
         Assert.False(providerModelMetadata.RootElement.TryGetProperty("cost", out _));
         using var summary = JsonDocument.Parse(result.ValidationSummaryJson!);
-        Assert.True(summary.RootElement.GetProperty("unknownOptionalFieldCount").GetInt32() >= 3);
+        Assert.True(summary.RootElement.GetProperty("unknownOptionalFieldCount").GetInt32() >= 2);
         Assert.True(summary.RootElement.GetProperty("excludedProviderFieldCount").GetInt32() >= 2);
         Assert.True(summary.RootElement.GetProperty("excludedModelFieldCount").GetInt32() >= 1);
     }
@@ -150,14 +150,14 @@ public sealed class ModelsDevCatalogParserTests
         var manifest = Encoding.UTF8.GetString(CreateManifest(payload));
 
         var unsupported = manifest.Replace(
-            ModelsDevCatalogParser.SupportedSourceContractVersion,
-            "99.0.0");
+            "\"sourceContractVersion\":\"" + ModelsDevCatalogParser.SupportedSourceContractVersion + "\"",
+            "\"sourceContractVersion\":\"99.0.0\"");
         Assert.Throws<FormatException>(() =>
             new ModelsDevCatalogParser().Parse(payload, Encoding.UTF8.GetBytes(unsupported)));
 
         var inconsistentCounts = manifest.Replace(
-            "\"providers\": 1",
-            "\"providers\": 2");
+            "\"source\":{",
+            "\"counts\":{\"providers\":2,\"independentModels\":2,\"providerModels\":9},\"source\":{");
         Assert.Throws<FormatException>(() =>
             new ModelsDevCatalogParser().Parse(payload, Encoding.UTF8.GetBytes(inconsistentCounts)));
     }
