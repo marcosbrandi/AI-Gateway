@@ -128,6 +128,21 @@ The development and production foundation uses versioned EF Core migrations. The
 
 Model discovery runs as a background cycle with a configurable interval and can also be triggered explicitly through the internal synchronization endpoint.
 
+## External reference catalog — approved target, not yet implemented
+
+The models.dev ingestion workstream introduces a separate reference-data catalog. It is not the operational provider/model/offer catalog used for execution or routing.
+
+- External source records are stored as source-scoped, immutable/versioned snapshots with provenance and run history. They do not create or update operational Provider, DiscoveredModel, ProviderOffer, credentials, health, quota, economics, protocol compatibility, free classification or AUTO eligibility.
+- Manual provider registration and provider-specific model/offer discovery remain independent. A provider absent from models.dev remains manually registerable and discoverable through its own configured adapter.
+- API startup and readiness do not wait for models.dev. The external catalog has independent availability/staleness state; a source outage or failed refresh preserves the last-known-good snapshot and does not make the API unready.
+- A separate one-shot catalog bootstrap job runs after database migrations. It and Admin manual refresh invoke the same application-level synchronization service and share PostgreSQL source lease/fencing and atomic publication. Bootstrap is not an API hosted service and must not execute once per API replica.
+- A reviewed offline models.dev snapshot is intended to be packaged with the deployment artifact. If PostgreSQL has no active snapshot for the source, bootstrap validates and imports the packaged seed, preserving its original source-capture timestamp, then attempts an online refresh. A valid online snapshot may replace it through the normal publication transaction.
+- If an active snapshot already exists, bootstrap never imports the packaged seed over it. It attempts online refresh only; any failed, unavailable, malformed, partial or suspicious response preserves the active last-known-good snapshot.
+- Freshness is based on the source snapshot's original capture/publication time, not its later import time. An old offline seed may therefore be immediately Stale while remaining available. Initial staleness threshold is seven days, configurable per source.
+- The repository artifact, Docker/image packaging, bootstrap executable, CI service-container tests, deployment job and Admin/API integration are planned work, not current implementation. Their delivery requires the models.dev plan's gates and explicit implementation authorization.
+
+See [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), particularly §§17.2–17.12, for the authoritative domain, validation, retention, offline-seed and bootstrap contract.
+
 
 ## Multi-user product architecture — approved target, not yet implemented
 
