@@ -29,13 +29,13 @@ public sealed class ModelsDevCatalogSeedLoader(
         if (string.IsNullOrWhiteSpace(seedPath))
             seedPath = Path.Combine(defaultDirectory, "catalog.json.gz");
 
-        var manifestPath = configuration[ManifestPathConfigurationKey];
-        if (string.IsNullOrWhiteSpace(manifestPath))
-            manifestPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(seedPath))!, "manifest.json");
-
         if (!Path.IsPathRooted(seedPath))
             seedPath = Path.Combine(AppContext.BaseDirectory, seedPath);
-        if (!Path.IsPathRooted(manifestPath))
+
+        var manifestPath = configuration[ManifestPathConfigurationKey];
+        if (string.IsNullOrWhiteSpace(manifestPath))
+            manifestPath = Path.Combine(Path.GetDirectoryName(seedPath)!, "manifest.json");
+        else if (!Path.IsPathRooted(manifestPath))
             manifestPath = Path.Combine(AppContext.BaseDirectory, manifestPath);
 
         var seedInfo = new FileInfo(seedPath);

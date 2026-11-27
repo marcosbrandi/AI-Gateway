@@ -13,8 +13,6 @@ public sealed class ModelsDevCatalogSeedLoaderTests
             {
                 [ModelsDevCatalogSeedLoader.SeedPathConfigurationKey] =
                     "Fixtures/ModelsDev/Seed/catalog.json.gz",
-                [ModelsDevCatalogSeedLoader.ManifestPathConfigurationKey] =
-                    "Fixtures/ModelsDev/Seed/manifest.json"
             })
             .Build();
         var loader = new ModelsDevCatalogSeedLoader(configuration, new ModelsDevCatalogParser());
