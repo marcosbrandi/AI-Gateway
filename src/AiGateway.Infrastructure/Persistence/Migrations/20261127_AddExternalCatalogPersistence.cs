@@ -67,12 +67,6 @@ public partial class AddExternalCatalogPersistence : Migration
             });
 
         migrationBuilder.CreateTable(
-        migrationBuilder.CreateIndex(
-            name: "IX_external_catalog_snapshots_SyncRunId",
-            table: "external_catalog_snapshots",
-            column: "SyncRunId",
-            unique: true);
-
             name: "external_catalog_sync_runs",
             columns: table => new
             {
@@ -203,6 +197,12 @@ public partial class AddExternalCatalogPersistence : Migration
                     principalColumns: new[] { "SnapshotId", "ExternalProviderId" },
                     onDelete: ReferentialAction.Restrict);
             });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_external_catalog_snapshots_SyncRunId",
+            table: "external_catalog_snapshots",
+            column: "SyncRunId",
+            unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_external_catalog_snapshots_SourceId_PublishedAtUtc",
