@@ -1,6 +1,6 @@
 # models.dev Catalog Ingestion Plan
 
-**Status:** Architecture decisions consolidated; M6 manual-discovery isolation test and M3 additive persistence model/migration are implemented on dedicated feature branches. M4 synchronization lifecycle, M5 PostgreSQL recovery/preservation validation, importer, Admin API/UI, bootstrap and deployment remain in progress/not yet implemented.
+**Status:** M6 manual-discovery isolation test and M3 additive persistence model/migration are implemented on dedicated feature branches. M4 has an initial PostgreSQL distributed-lease implementation on `feature/models-dev-catalog-persistence`; durable synchronization orchestration, fenced publication, importer, M5 PostgreSQL recovery/preservation validation, Admin API/UI, bootstrap and deployment remain incomplete.
 **Owner branch for current planning changes:** `integration/consolidated`
 **Planning date:** 2026-10-12
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
@@ -733,3 +733,17 @@ A new Staging/Production installation must be able to initialize the external re
 **Implementation boundary:** this increment establishes persistence structure only. It does not yet implement source parsing, source adapters, snapshot staging/publication, distributed lease operations, Admin endpoints, bootstrap, retention or recovery.
 
 **Validation gate:** exact-commit CI must pass. PostgreSQL integration tests for additive migration and operational-data preservation remain a later M5 gate. Production migration and deployment are explicitly not performed here.
+
+
+### 17.15 M4 distributed lease foundation — 2026-11-27
+
+**Status:** Initial implementation committed to `feature/models-dev-catalog-persistence`; exact-commit CI and PostgreSQL concurrency validation pending.
+
+- Added the application contract `IExternalCatalogLeaseStore` and immutable `ExternalCatalogLease` capability.
+- Added a PostgreSQL implementation using a single atomic `INSERT ... ON CONFLICT ... WHERE ... RETURNING` statement. Only one executor can acquire an unexpired source lease; expired leases can be taken over.
+- The fencing token increments on every successful acquisition. Renewal requires matching source, owner, token and a lease that has not already expired.
+- Release expires the row instead of deleting it, preserving the fencing-token sequence and preventing token reuse after reacquisition.
+- Lease operations use the shared `IDbContextFactory<AiGatewayDbContext>` registration and database time is not assumed to be synchronized between application replicas; the current implementation uses the injected application `TimeProvider` to produce UTC timestamps. PostgreSQL compares those timestamps consistently, but production clock synchronization remains an operational prerequisite.
+- The lease store does not yet publish snapshots or write sync-run state. Every later publication transaction must verify the current owner and fencing token in PostgreSQL in the same transaction as the active-snapshot pointer swap; merely holding an in-memory lease object is not sufficient.
+- No source adapter, retry policy, parser/importer, snapshot staging, Admin API, worker, bootstrap executable, or recurring scheduler is included in this increment.
+- Validation required before relying on this implementation: exact-commit CI; PostgreSQL tests with independent connections proving exclusive acquisition, expiry/takeover, monotonically increasing fencing tokens, renewal rejection after expiry/takeover, and stale-owner release rejection.

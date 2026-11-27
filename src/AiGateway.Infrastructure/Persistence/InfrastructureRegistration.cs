@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using AiGateway.Application.Catalog;
 using AiGateway.Application.Health;
 using AiGateway.Application.Security;
+using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using AiGateway.Infrastructure.Security;
 
 namespace AiGateway.Infrastructure.Persistence;
@@ -27,6 +29,8 @@ public static class InfrastructureRegistration
         services.AddPooledDbContextFactory<AiGatewayDbContext>(options =>
             options.UseNpgsql(connectionString));
 
+        services.AddSingleton<TimeProvider>(TimeProvider.System);
+        services.AddSingleton<IExternalCatalogLeaseStore, PostgresExternalCatalogLeaseStore>();
         services.AddSingleton<IDatabaseReadiness, PostgresDatabaseReadiness>();
         services.AddSingleton<IGatewayApiKeyValidator, GatewayApiKeyValidator>();
 
