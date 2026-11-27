@@ -863,14 +863,13 @@ A new Staging/Production installation must be able to initialize the external re
 - **Validation:** exact-commit CI [#1219](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46075283790) completed successfully. Build, all tests (including PostgreSQL integration tests), research scripts, production Compose validation, API image build and Admin web image build all passed. This validates the packaged bootstrap artifact and deployment configuration; it does not represent a deployment or production migration.
 
 
-### 17.25 Durable Pending-run queue foundation — 2026-11-27
+### 17.25 Durable Pending-run queue — status correction — 2026-11-27
 
-**Status:** Queue persistence and atomic claim primitives implemented; worker execution and Admin API remain pending CI and subsequent implementation.
+**Status:** Not implemented. The previous draft of this section incorrectly described queue persistence and claim primitives as implemented. A review of the exact PR head (d7ef64908c0beacacb2630884393420a86a589ff) found that the current IExternalCatalogSyncRunStore exposes only immediate start, completion and interrupted-run recovery. The PostgreSQL store creates runs directly as Running; there are no enqueue/claim methods, no queued timestamp, and no SKIP LOCKED claim path.
 
-- Synchronization runs now distinguish `CreatedAtUtc` (request enqueued) from nullable `StartedAtUtc` (worker claim). A Pending run has no start timestamp and no fencing token; the token is assigned only when a worker claims it under a valid lease.
-- `TryEnqueueAsync` serializes requests per source with the same PostgreSQL transaction-scoped advisory lock used by lease acquisition and run start. It inserts one Pending run only when the source exists, is enabled, and has no Pending/Running run.
-- `TryClaimNextAsync` requires a current, unexpired lease capability, locks the lease row, selects the oldest Pending run with `FOR UPDATE SKIP LOCKED`, and atomically changes it to Running with the current fencing token, start timestamp and preserved active-snapshot pointer.
-- Immediate one-shot synchronization remains supported through the existing `TryStartAsync` path; it now writes both creation and start timestamps. The active-run guard prevents it from bypassing an already queued request.
-- Interrupted-run recovery now targets only stale Running runs. Pending requests are not mistaken for interrupted executions and remain claimable after worker restarts.
-- Added PostgreSQL integration coverage for duplicate enqueue rejection, Pending timestamp semantics, fenced claim, and single-claim behavior. Updated EF model metadata and the not-yet-applied initial external-catalog migration.
-- **Not yet implemented:** hosted queue worker, pre-claimed-run execution path, Admin enqueue/status/history endpoints, and queue concurrency/recovery tests. No production migration, merge or deployment executed.
+- The Pending enum value exists in the persistence model, but its presence alone does not constitute a durable queue.
+- The current one-shot bootstrap uses the immediate synchronization path and is not a queue worker.
+- No Admin external-catalog status/history/enqueue endpoints are implemented.
+- The next implementation must add durable enqueue and atomic claim operations, distinguish queued and started timestamps, preserve per-source serialization and fencing, then add a hosted worker that executes a pre-claimed run through the shared parse/stage/publish pipeline.
+- PostgreSQL integration tests must cover duplicate enqueue, disabled/missing sources, competing workers, fencing-token assignment, worker interruption and recovery.
+- No production migration, merge or deployment executed.
