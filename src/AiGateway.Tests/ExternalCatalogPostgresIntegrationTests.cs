@@ -61,7 +61,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             runs.TryStartAsync(lease!, default),
             runs.TryStartAsync(lease!, default));
 
-        Assert.Single(results.Where(result => result.HasValue));
+        Assert.Single(results, result => result.HasValue);
         await using var db = await database.CreateContextAsync();
         Assert.Equal(1, await db.ExternalCatalogSyncRuns.CountAsync());
     }
@@ -108,7 +108,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
 
         await using (var db = await database.CreateContextAsync())
         {
-            await db.Database.ExecuteSqlInterpolatedAsync(
+            await db.Database.ExecuteSqlAsync(
                 $"UPDATE external_catalog_sync_runs SET \"StartedAtUtc\" = clock_timestamp() - interval '10 minutes' WHERE \"Id\" = {runId!.Value}");
         }
 
@@ -121,7 +121,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         Assert.Equal(ExternalCatalogSyncRunStatus.Failed, recovered.Status);
         Assert.Equal("Interrupted", recovered.FailureCode);
         var source = await verify.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
-        Assert.Contains("Execution ended", source.LastError);
+        Assert.Contains("Execution ended", source.LastError ?? string.Empty);
     }
 
     [PostgresFact]
@@ -192,7 +192,13 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             await using var adminProvider = adminServices.BuildServiceProvider();
             var adminFactory = adminProvider.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>();
             await using (var admin = await adminFactory.CreateDbContextAsync())
-                await admin.Database.ExecuteSqlRawAsync($"CREATE SCHEMA \"{schema}\"");
+                await admin.Database.OpenConnectionAsync();
+            await using (var createSchema = admin.Database.GetDbConnection().CreateCommand())
+            {
+                // Schema is generated from a fixed prefix and a GUID, so it is a safe SQL identifier.
+                createSchema.CommandText = $"CREATE SCHEMA \"{schema}\"";
+                await createSchema.ExecuteNonQueryAsync();
+            }
 
             var isolatedConnection = connectionString + $";Search Path={schema}";
             var services = new ServiceCollection();
@@ -244,7 +250,11 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             await using var cleanupProvider = cleanupServices.BuildServiceProvider();
             var factory = cleanupProvider.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>();
             await using var db = await factory.CreateDbContextAsync();
-            await db.Database.ExecuteSqlRawAsync($"DROP SCHEMA IF EXISTS \"{_schema}\" CASCADE");
+            await db.Database.OpenConnectionAsync();
+            await using var dropSchema = db.Database.GetDbConnection().CreateCommand();
+            // Schema is generated from a fixed prefix and a GUID, so it is a safe SQL identifier.
+            dropSchema.CommandText = $"DROP SCHEMA IF EXISTS \"{_schema}\" CASCADE";
+            await dropSchema.ExecuteNonQueryAsync()
         }
     }
 }
