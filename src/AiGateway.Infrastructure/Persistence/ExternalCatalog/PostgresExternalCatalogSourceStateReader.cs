@@ -79,15 +79,15 @@ public sealed class PostgresExternalCatalogSourceStateReader(
             Nullable<int>(reader, 7),
             Nullable<DateTimeOffset>(reader, 8),
             Nullable<DateTimeOffset>(reader, 9),
-            Nullable<string>(reader, 10),
+            Nullable(reader, 10),
             Nullable<Guid>(reader, 11),
-            Nullable<string>(reader, 12),
+            Nullable(reader, 12),
             Nullable<DateTimeOffset>(reader, 13),
             Nullable<DateTimeOffset>(reader, 14),
             Nullable<Guid>(reader, 15),
             Nullable<Guid>(reader, 16),
-            Nullable<string>(reader, 17),
-            Nullable<string>(reader, 18));
+            Nullable(reader, 17),
+            Nullable(reader, 18));
     }
 
     private static T? Nullable<T>(System.Data.Common.DbDataReader reader, int ordinal)
