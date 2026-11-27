@@ -192,9 +192,9 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             await using var adminProvider = adminServices.BuildServiceProvider();
             var adminFactory = adminProvider.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>();
             await using (var admin = await adminFactory.CreateDbContextAsync())
-                await admin.Database.OpenConnectionAsync();
-            await using (var createSchema = admin.Database.GetDbConnection().CreateCommand())
             {
+                await admin.Database.OpenConnectionAsync();
+                await using var createSchema = admin.Database.GetDbConnection().CreateCommand();
                 // Schema is generated from a fixed prefix and a GUID, so it is a safe SQL identifier.
                 createSchema.CommandText = $"CREATE SCHEMA \"{schema}\"";
                 await createSchema.ExecuteNonQueryAsync();
@@ -254,7 +254,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             await using var dropSchema = db.Database.GetDbConnection().CreateCommand();
             // Schema is generated from a fixed prefix and a GUID, so it is a safe SQL identifier.
             dropSchema.CommandText = $"DROP SCHEMA IF EXISTS \"{_schema}\" CASCADE";
-            await dropSchema.ExecuteNonQueryAsync()
+            await dropSchema.ExecuteNonQueryAsync();
         }
     }
 }
