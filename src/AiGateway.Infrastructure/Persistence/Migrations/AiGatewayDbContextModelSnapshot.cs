@@ -511,11 +511,10 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.Property<int>("RetryCount").HasColumnType("integer");
                     b.Property<string>("SourceId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
                     b.Property<string>("SourceSha256").HasMaxLength(64).HasColumnType("character varying(64)");
-                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
-                    b.Property<DateTimeOffset?>("StartedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("StartedAtUtc").HasColumnType("timestamp with time zone");
                     b.Property<string>("Status").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
                     b.HasKey("Id");
-                    b.HasIndex("SourceId", "Status", "CreatedAtUtc");
+                    b.HasIndex("SourceId", "StartedAtUtc");
                     b.HasIndex("SourceId", "PublishedSnapshotId");
                     b.HasIndex("SourceId", "PreservedSnapshotId");
                     b.ToTable("external_catalog_sync_runs", (string)null);

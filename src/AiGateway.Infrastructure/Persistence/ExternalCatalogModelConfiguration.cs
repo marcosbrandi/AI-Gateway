@@ -58,11 +58,11 @@ internal static class ExternalCatalogModelConfiguration
             entity.Property(x => x.SourceId).HasMaxLength(100).IsRequired();
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(30).IsRequired();
             entity.Property(x => x.FencingToken).IsRequired();
-            entity.Property(x => x.CreatedAtUtc).IsRequired();
+            entity.Property(x => x.StartedAtUtc).IsRequired();
             entity.Property(x => x.SourceSha256).HasMaxLength(64);
-            entity.HasIndex(x => new { x.SourceId, x.Status, x.CreatedAtUtc });
             entity.Property(x => x.FailureCode).HasMaxLength(100);
             entity.Property(x => x.FailureMessage).HasMaxLength(2000);
+            entity.HasIndex(x => new { x.SourceId, x.StartedAtUtc });
             entity.HasIndex(x => new { x.SourceId, x.PublishedSnapshotId });
             entity.HasIndex(x => new { x.SourceId, x.PreservedSnapshotId });
             entity.HasOne<ExternalCatalogSource>()

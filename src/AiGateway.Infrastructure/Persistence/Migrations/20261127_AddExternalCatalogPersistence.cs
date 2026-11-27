@@ -74,8 +74,7 @@ public partial class AddExternalCatalogPersistence : Migration
                 SourceId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                 Status = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
                 FencingToken = table.Column<long>(type: "bigint", nullable: false),
-                CreatedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                StartedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                StartedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 CompletedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                 SourceSha256 = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
                 PublishedSnapshotId = table.Column<Guid>(type: "uuid", nullable: true),
@@ -211,9 +210,9 @@ public partial class AddExternalCatalogPersistence : Migration
             columns: new[] { "SourceId", "PublishedAtUtc" });
 
         migrationBuilder.CreateIndex(
-            name: "IX_external_catalog_sync_runs_SourceId_Status_CreatedAtUtc",
+            name: "IX_external_catalog_sync_runs_SourceId_StartedAtUtc",
             table: "external_catalog_sync_runs",
-            columns: new[] { "SourceId", "Status", "CreatedAtUtc" });
+            columns: new[] { "SourceId", "StartedAtUtc" });
 
         migrationBuilder.CreateIndex(
             name: "IX_external_catalog_sync_runs_SourceId_PublishedSnapshotId",
