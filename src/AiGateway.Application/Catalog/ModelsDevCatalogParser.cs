@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -83,6 +84,91 @@ public sealed class ModelsDevCatalogParser
         var projection = ProjectCatalog(catalog.RootElement, provenance, payloadSha256);
         ValidateDeclaredCounts(manifest.RootElement, projection);
         return projection;
+    }
+
+    /// <summary>
+    /// Validates and bounded-decompresses the repository's gzip seed artifact,
+    /// then sends the exact uncompressed source bytes through the normal parser.
+    /// </summary>
+    public ExternalCatalogSnapshotImport ParseGzipSeed(
+        ReadOnlyMemory<byte> compressedPayload,
+        ReadOnlyMemory<byte> manifestPayload)
+    {
+        const int maximumCompressedBytes = 16 * 1024 * 1024;
+        if (compressedPayload.IsEmpty || compressedPayload.Length > maximumCompressedBytes)
+            throw new FormatException($"Compressed seed must be between 1 and {maximumCompressedBytes} bytes.");
+        if (manifestPayload.IsEmpty || manifestPayload.Length > MaximumManifestBytes)
+            throw new FormatException($"Manifest must be between 1 and {MaximumManifestBytes} bytes.");
+
+        using var manifest = ParseJson(manifestPayload, "manifest");
+        EnsureNoDuplicateProperties(manifest.RootElement, "manifest");
+        var artifact = RequiredObject(
+            manifest.RootElement,
+            "artifact",
+            "A gzip seed manifest must contain an artifact object.");
+
+        var format = RequiredString(artifact, "format", "Artifact format is required.");
+        var compression = RequiredString(artifact, "compression", "Artifact compression is required.");
+        if (!string.Equals(format, "json", StringComparison.Ordinal) ||
+            !string.Equals(compression, "gzip", StringComparison.Ordinal))
+            throw new FormatException("The packaged models.dev artifact must be gzip-compressed JSON.");
+
+        var expectedCompressedLength = RequiredInt32(
+            artifact,
+            "byteCount",
+            "Compressed artifact byte count is required.");
+        if (expectedCompressedLength != compressedPayload.Length)
+            throw new FormatException("Compressed artifact byte count does not match the manifest.");
+
+        var expectedCompressedHash = RequiredString(
+            artifact,
+            "sha256",
+            "Compressed artifact SHA-256 is required.");
+        ValidateSha256(expectedCompressedHash);
+        if (!FixedTimeHashEquals(expectedCompressedHash, Sha256(compressedPayload.Span)))
+            throw new FormatException("Compressed artifact SHA-256 does not match the manifest.");
+
+        var expectedUncompressedLength = RequiredInt32(
+            artifact,
+            "uncompressedByteCount",
+            "Artifact uncompressed byte count is required.");
+        if (expectedUncompressedLength <= 0 || expectedUncompressedLength > MaximumPayloadBytes)
+            throw new FormatException("Declared uncompressed seed size exceeds the configured limit.");
+
+        var expectedUncompressedHash = RequiredString(
+            artifact,
+            "uncompressedSha256",
+            "Artifact uncompressed SHA-256 is required.");
+        ValidateSha256(expectedUncompressedHash);
+
+        try
+        {
+            using var input = new MemoryStream(compressedPayload.ToArray(), writable: false);
+            using var gzip = new GZipStream(input, CompressionMode.Decompress);
+            using var output = new MemoryStream(Math.Min(expectedUncompressedLength, MaximumPayloadBytes));
+            var buffer = new byte[81_920];
+            int read;
+            while ((read = gzip.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                if (output.Length + read > MaximumPayloadBytes ||
+                    output.Length + read > expectedUncompressedLength)
+                    throw new FormatException("Decompressed seed exceeds its declared or configured size limit.");
+                output.Write(buffer, 0, read);
+            }
+
+            if (output.Length != expectedUncompressedLength)
+                throw new FormatException("Decompressed seed byte count does not match the manifest.");
+
+            var uncompressed = output.ToArray();
+            if (!FixedTimeHashEquals(expectedUncompressedHash, Sha256(uncompressed)))
+                throw new FormatException("Decompressed seed SHA-256 does not match the manifest.");
+
+            return Parse(uncompressed, manifestPayload);
+        }
+        catch (InvalidDataException exception)
+        {
+            throw new FormatException("Seed artifact is not a valid gzip stream.", exception);
+        }
     }
 
     private static ExternalCatalogSnapshotImport ProjectCatalog(
