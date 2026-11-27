@@ -9,8 +9,12 @@ namespace AiGateway.Tests;
 public sealed class ModelsDevCatalogParserTests
 {
     private const string CatalogRelativePath = "Fixtures/ModelsDev/catalog-v1/catalog.json";
+    private const string SeedRelativePath = "Fixtures/ModelsDev/Seed/catalog.json.gz";
+    private const string SeedManifestRelativePath = "Fixtures/ModelsDev/Seed/manifest.json";
 
     private static string CatalogPath => Path.Combine(AppContext.BaseDirectory, CatalogRelativePath);
+    private static string SeedPath => Path.Combine(AppContext.BaseDirectory, SeedRelativePath);
+    private static string SeedManifestPath => Path.Combine(AppContext.BaseDirectory, SeedManifestRelativePath);
 
     [Fact]
     public void Parses_versioned_fixture_and_preserves_source_identity_cases()
@@ -45,6 +49,23 @@ public sealed class ModelsDevCatalogParserTests
         Assert.Equal(4, summary.RootElement.GetProperty("providerModelsWithoutCanonicalModelId").GetInt32());
         Assert.Equal(4, summary.RootElement.GetProperty("unresolvedDistinctCanonicalIds").GetInt32());
         Assert.Equal(1, summary.RootElement.GetProperty("unreferencedIndependentModels").GetInt32());
+    }
+
+    [Fact]
+    public void Parses_the_committed_full_gzip_seed_against_its_provenance_manifest()
+    {
+        var result = new ModelsDevCatalogParser().ParseGzipSeed(
+            File.ReadAllBytes(SeedPath),
+            File.ReadAllBytes(SeedManifestPath));
+
+        Assert.Equal(328, result.Providers.Count);
+        Assert.Equal(661, result.IndependentModels.Count);
+        Assert.Equal(10_162, result.ProviderModels.Count);
+
+        using var summary = JsonDocument.Parse(result.ValidationSummaryJson!);
+        Assert.Equal(8_830, summary.RootElement.GetProperty("providerModelsWithCanonicalModelId").GetInt32());
+        Assert.Equal(69, summary.RootElement.GetProperty("unresolvedDistinctCanonicalIds").GetInt32());
+        Assert.Equal(51, summary.RootElement.GetProperty("unreferencedIndependentModels").GetInt32());
     }
 
     [Fact]

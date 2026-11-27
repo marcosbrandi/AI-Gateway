@@ -38,5 +38,11 @@
     <Content Include="../../docs/plans/validation/fixtures/models-dev/catalog-v1/manifest.json"
              Link="Fixtures/ModelsDev/catalog-v1/manifest.json"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../data/external-catalog/models-dev/2026-11-27/catalog.json.gz"
+             Link="Fixtures/ModelsDev/Seed/catalog.json.gz"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../data/external-catalog/models-dev/2026-11-27/manifest.json"
+             Link="Fixtures/ModelsDev/Seed/manifest.json"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
