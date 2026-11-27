@@ -134,6 +134,7 @@ public sealed class ModelsDevCatalogParser
             "Artifact uncompressed byte count is required.");
         if (expectedUncompressedLength <= 0 || expectedUncompressedLength > MaximumPayloadBytes)
             throw new FormatException("Declared uncompressed seed size exceeds the configured limit.");
+        ReadManifest(manifest.RootElement, expectedUncompressedLength);
 
         var expectedUncompressedHash = RequiredString(
             artifact,

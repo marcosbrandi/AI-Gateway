@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -128,6 +129,30 @@ public sealed class ModelsDevCatalogParserTests
     }
 
     [Fact]
+    public void Gzip_seed_parser_verifies_compressed_artifact_and_bounds_decompression()
+    {
+        var payload = File.ReadAllBytes(CatalogPath);
+        using var compressedStream = new MemoryStream();
+        using (var gzip = new GZipStream(compressedStream, CompressionLevel.Optimal, leaveOpen: true))
+            gzip.Write(payload);
+        var compressed = compressedStream.ToArray();
+
+        var parser = new ModelsDevCatalogParser();
+        var parsed = parser.ParseGzipSeed(compressed, CreateGzipManifest(payload, compressed));
+        Assert.Equal(9, parsed.ProviderModels.Count);
+
+        var corrupted = compressed.ToArray();
+        corrupted[0] ^= 0x01;
+        Assert.Throws<FormatException>(() =>
+            parser.ParseGzipSeed(corrupted, CreateGzipManifest(payload, compressed)));
+
+        Assert.Throws<FormatException>(() =>
+            parser.ParseGzipSeed(
+                compressed,
+                CreateGzipManifest(payload, compressed, ModelsDevCatalogParser.MaximumPayloadBytes + 1)));
+    }
+
+    [Fact]
     public void Rejects_malformed_json_and_manifest_hash_mismatch()
     {
         var malformed = Encoding.UTF8.GetBytes("{");
@@ -160,6 +185,44 @@ public sealed class ModelsDevCatalogParserTests
             "\"counts\":{\"providers\":2,\"independentModels\":2,\"providerModels\":9},\"source\":{");
         Assert.Throws<FormatException>(() =>
             new ModelsDevCatalogParser().Parse(payload, Encoding.UTF8.GetBytes(inconsistentCounts)));
+    }
+
+    private static byte[] CreateGzipManifest(
+        byte[] uncompressed,
+        byte[] compressed,
+        int? declaredUncompressedLength = null)
+    {
+        var sourceSha256 = Convert.ToHexString(SHA256.HashData(uncompressed)).ToLowerInvariant();
+        var artifactSha256 = Convert.ToHexString(SHA256.HashData(compressed)).ToLowerInvariant();
+        var manifest = new
+        {
+            manifestVersion = ModelsDevCatalogParser.SupportedManifestVersion,
+            sourceContractVersion = ModelsDevCatalogParser.SupportedSourceContractVersion,
+            status = "complete",
+            source = new
+            {
+                id = ModelsDevCatalogParser.SourceId,
+                requestedUrl = "https://models.dev/catalog.json?type=all",
+                finalUrl = "https://models.dev/catalog.json?type=all",
+                retrievedAtUtc = "2026-11-27T14:56:15.094950+00:00",
+                httpStatus = 200,
+                contentType = "application/json",
+                byteCount = uncompressed.Length,
+                sha256 = sourceSha256
+            },
+            artifact = new
+            {
+                path = "catalog.json.gz",
+                format = "json",
+                compression = "gzip",
+                byteCount = compressed.Length,
+                sha256 = artifactSha256,
+                uncompressedByteCount = declaredUncompressedLength ?? uncompressed.Length,
+                uncompressedSha256 = sourceSha256
+            }
+        };
+
+        return JsonSerializer.SerializeToUtf8Bytes(manifest);
     }
 
     private static byte[] CreateManifest(byte[] payload)
