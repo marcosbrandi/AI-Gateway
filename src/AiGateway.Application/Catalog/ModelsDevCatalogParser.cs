@@ -388,6 +388,21 @@ public sealed class ModelsDevCatalogParser
         if (counts.TryGetProperty("providerModelsWithCanonicalModelId", out _))
             ValidateCount(counts, "providerModelsWithCanonicalModelId",
                 projection.ProviderModels.Count(model => model.CanonicalModelId is not null));
+        if (counts.TryGetProperty("providerModelsWithoutCanonicalModelId", out _))
+            ValidateCount(counts, "providerModelsWithoutCanonicalModelId",
+                projection.ProviderModels.Count(model => model.CanonicalModelId is null));
+
+        using var summary = JsonDocument.Parse(projection.ValidationSummaryJson!);
+        foreach (var name in new[]
+        {
+            "distinctCanonicalIds",
+            "unresolvedDistinctCanonicalIds",
+            "unreferencedIndependentModels"
+        })
+        {
+            if (counts.TryGetProperty(name, out _))
+                ValidateCount(counts, name, summary.RootElement.GetProperty(name).GetInt32());
+        }
     }
 
     private static void ValidateCount(JsonElement counts, string name, int actual)
