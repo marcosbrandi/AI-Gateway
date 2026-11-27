@@ -542,7 +542,7 @@ This section is the current authoritative decision addendum. Where earlier secti
 ### 17.3 Approved startup, readiness and bootstrap behavior
 
 - API startup must be non-blocking with respect to models.dev. Runtime providers and unrelated features continue operating when the source is unavailable.
-- `/health` remains a liveness endpoint. Overall application readiness is based on operational dependencies, not external catalog availability.
+- Preserve the implemented health contract: `/health/live` is process liveness; `/health/ready` checks operational readiness (including PostgreSQL); `/health` remains a backward-compatible readiness alias. External catalog availability does not affect these endpoints.
 - External catalog status/readiness is reported independently. `NeverSynchronized`, `Stale`, or a latest failed run does not remove the API from service. If no valid snapshot exists, the catalog itself is unavailable/not ready; if a previous valid snapshot exists, it remains available even when stale or when the latest refresh failed.
 - Initial staleness threshold is **7 days**, configurable per source in application settings/environment configuration. Staleness is calculated from the last successfully published snapshot; stale data remains available and is not automatically discarded.
 - Bootstrap is a **separate deployment job**, executed after database migrations. It invokes the same application synchronization service used by manual Admin refresh and must not run independently in every API replica. The API can start independently of the job.
