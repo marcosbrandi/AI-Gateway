@@ -52,6 +52,7 @@ public sealed class PostgresExternalCatalogSnapshotStore(
         }
 
         var snapshotId = Guid.NewGuid();
+        var importedAtUtc = await db.Database.SqlQueryRaw<DateTimeOffset>("SELECT clock_timestamp() AS \"Value\"").SingleAsync(cancellationToken);
         db.ExternalCatalogSnapshots.Add(new ExternalCatalogSnapshot
         {
             Id = snapshotId,
@@ -60,7 +61,7 @@ public sealed class PostgresExternalCatalogSnapshotStore(
             ManifestVersion = snapshot.ManifestVersion,
             SourceContractVersion = snapshot.SourceContractVersion,
             SourceRetrievedAtUtc = snapshot.SourceRetrievedAtUtc,
-            ImportedAtUtc = DateTimeOffset.UtcNow,
+            ImportedAtUtc = importedAtUtc,
             SourceSha256 = snapshot.SourceSha256.ToLowerInvariant(),
             PayloadSha256 = snapshot.PayloadSha256.ToLowerInvariant(),
             ProviderCount = snapshot.Providers.Count,
@@ -135,10 +136,10 @@ public sealed class PostgresExternalCatalogSnapshotStore(
             AddParameter(runCheck, "runId", runId);
             AddParameter(runCheck, "sourceId", lease.SourceId);
             AddParameter(runCheck, "fencingToken", lease.FencingToken);
-            var result = await runCheck.ExecuteScalarAsync(cancellationToken);
-            if (result is null)
+            await using var reader = await runCheck.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
                 return false;
-            preservedSnapshotId = result is DBNull ? null : (Guid)result;
+            preservedSnapshotId = reader.IsDBNull(0) ? null : reader.GetGuid(0);
         }
 
         await using (var publishSnapshot = connection.CreateCommand())
@@ -171,11 +172,20 @@ public sealed class PostgresExternalCatalogSnapshotStore(
                     "UpdatedAtUtc" = clock_timestamp()
                 WHERE "Id" = @sourceId
                   AND "Enabled" = TRUE
-                  AND "ActiveSnapshotId" IS NOT DISTINCT FROM @preservedSnapshotId;
+                  AND "ActiveSnapshotId" IS NOT DISTINCT FROM @preservedSnapshotId
+                  AND EXISTS (
+                      SELECT 1 FROM external_catalog_sync_leases AS lease
+                      WHERE lease."SourceId" = @sourceId
+                        AND lease."OwnerId" = @ownerId
+                        AND lease."FencingToken" = @fencingToken
+                        AND lease."ExpiresAtUtc" > clock_timestamp()
+                  );
                 """;
             AddParameter(updateSource, "snapshotId", snapshotId);
             AddParameter(updateSource, "sourceId", lease.SourceId);
             AddParameter(updateSource, "preservedSnapshotId", (object?)preservedSnapshotId ?? DBNull.Value);
+            AddParameter(updateSource, "ownerId", lease.OwnerId);
+            AddParameter(updateSource, "fencingToken", lease.FencingToken);
             if (await updateSource.ExecuteNonQueryAsync(cancellationToken) != 1)
                 return false;
         }
