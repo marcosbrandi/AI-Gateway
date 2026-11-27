@@ -1,3 +1,4 @@
+using System.Data;
 using System.Data.Common;
 using System.Text.Json;
 using AiGateway.Application.Catalog;
@@ -297,9 +298,9 @@ public sealed class PostgresExternalCatalogSnapshotStore(
         }
     }
 
-    private static void ValidateHash(string value, string name)
+    private static void ValidateHash(string? value, string name)
     {
-        if (value.Length != 64 || !value.All(Uri.IsHexDigit))
+        if (value is null || value.Length != 64 || !value.All(Uri.IsHexDigit))
             throw new ArgumentException("SHA-256 must contain exactly 64 hexadecimal characters.", name);
     }
 
@@ -335,6 +336,8 @@ public sealed class PostgresExternalCatalogSnapshotStore(
     {
         var parameter = command.CreateParameter();
         parameter.ParameterName = name;
+        if (name == "preservedSnapshotId")
+            parameter.DbType = DbType.Guid;
         parameter.Value = value;
         command.Parameters.Add(parameter);
     }
