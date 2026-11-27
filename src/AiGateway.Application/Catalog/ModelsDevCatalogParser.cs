@@ -80,7 +80,9 @@ public sealed class ModelsDevCatalogParser
 
         using var catalog = ParseJson(catalogPayload, "catalog");
         EnsureNoDuplicateProperties(catalog.RootElement, "catalog");
-        return ProjectCatalog(catalog.RootElement, provenance, payloadSha256);
+        var projection = ProjectCatalog(catalog.RootElement, provenance, payloadSha256);
+        ValidateDeclaredCounts(manifest.RootElement, projection);
+        return projection;
     }
 
     private static ExternalCatalogSnapshotImport ProjectCatalog(
@@ -281,6 +283,33 @@ public sealed class ModelsDevCatalogParser
             sourceSha256.ToLowerInvariant());
     }
 
+    private static void ValidateDeclaredCounts(
+        JsonElement manifest,
+        ExternalCatalogSnapshotImport projection)
+    {
+        if (!manifest.TryGetProperty("counts", out var counts))
+            return;
+        RequireKind(counts, JsonValueKind.Object, "Manifest counts must be an object.");
+
+        ValidateCount(counts, "providers", projection.Providers.Count);
+        ValidateCount(counts, "independentModels", projection.IndependentModels.Count);
+        ValidateCount(counts, "providerModels", projection.ProviderModels.Count);
+        if (counts.TryGetProperty("providersWithModels", out _))
+            ValidateCount(counts, "providersWithModels",
+                projection.Providers.Count(provider => projection.ProviderModels.Any(model =>
+                    string.Equals(model.ExternalProviderId, provider.ExternalProviderId, StringComparison.Ordinal))));
+        if (counts.TryGetProperty("providerModelsWithCanonicalModelId", out _))
+            ValidateCount(counts, "providerModelsWithCanonicalModelId",
+                projection.ProviderModels.Count(model => model.CanonicalModelId is not null));
+    }
+
+    private static void ValidateCount(JsonElement counts, string name, int actual)
+    {
+        var expected = RequiredInt32(counts, name, $"Manifest count '{name}' is required.");
+        if (expected != actual)
+            throw new FormatException($"Manifest count '{name}' ({expected}) does not match parsed count ({actual}).");
+    }
+
     private static void ValidateArtifact(JsonElement artifact, int payloadLength, string sourceSha256)
     {
         RequireKind(artifact, JsonValueKind.Object, "Manifest artifact must be an object.");
@@ -339,7 +368,8 @@ public sealed class ModelsDevCatalogParser
                 }
                 else if (BooleanFields.Contains(property.Name))
                 {
-                    RequireKind(property.Value, JsonValueKind.True, $"Field '{property.Name}' must be boolean.");
+                    if (property.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                        throw new FormatException($"Field '{property.Name}' must be boolean.");
                     writer.WritePropertyName(property.Name);
                     property.Value.WriteTo(writer);
                 }
