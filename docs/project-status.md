@@ -4,8 +4,8 @@
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
-**Current consolidated HEAD:** `68ffc48f061db8926c826004f8aca7ff80b491ec`  
-**Latest exact-HEAD CI:** [Build #1157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45861335994) — 222 tests passed; zero failed/skipped; build with zero warnings/errors; research, Compose and API/Admin image validation green.
+**Current consolidated HEAD:** `24f46fbf324deb94d91ff369cb8ffca199254eb2`  
+**Latest full CI evidence:** [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) passed on code HEAD `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` (222 tests and the build, research, Compose and API/Admin production-image checks). The two commits after that run (`9607cda` and `24f46fb`) change documentation only; the current exact HEAD has not yet had its own CI run.
 
 ### Environment and authentication policy
 
@@ -40,7 +40,7 @@ Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle
 
 Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
 
-Latest evidence and work-package status are maintained in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), especially §§17.10–17.12. The representative versioned fixture, provenance manifest and deterministic fixture-integrity tests are delivered; [the 2026-11-25 fixture/test contract](plans/validation/2026-11-25-models-dev-fixture-test-contract.md) distinguishes completed fixture coverage from deferred synthetic negative/parser tests. Exact-HEAD [Build #1157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45861335994) passed on `68ffc48f061db8926c826004f8aca7ff80b491ec` with 222 tests. Remote baseline and CI evidence are revalidated; local worktree cleanliness/synchronization is still unconfirmed and remains part of just-in-time M0. M3–M9 design/strategy has been analyzed, but importer, schema, PostgreSQL integration tests, Admin API/UI and deployment bootstrap are not implemented. M10 documentary handoff is aligned by this update. The approved offline-seed policy is: import the repository seed only when no active snapshot exists, then attempt online refresh; never overwrite an existing active snapshot with the packaged seed. The seed's original capture time controls freshness.
+Latest evidence and work-package status are maintained in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), especially §§17.10–17.12. The representative fixture and deterministic fixture-integrity tests are delivered. The committed production-candidate offline snapshot and provenance manifest are at `data/external-catalog/models-dev/2026-11-27/`; the capture is complete and records 328 providers, 661 independent models and 10,162 provider-model entries. The temporary capture workflow was removed after the artifact was committed. Build #1166 passed on code HEAD `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd`; the subsequent documentation-only commits `9607cda` and `24f46fb` have not yet had exact-HEAD CI. Remote baseline and CI evidence are revalidated; local worktree cleanliness/synchronization remains unconfirmed and is part of just-in-time M0. M3–M9 design/strategy has been analyzed, but importer, schema, PostgreSQL integration tests, Admin API/UI and deployment bootstrap are not implemented. The offline-seed policy is: import the repository seed only when no active snapshot exists, then attempt online refresh; never overwrite an existing active snapshot with the packaged seed. The seed's original capture time controls freshness.
 
 ## Current project status
 
@@ -52,7 +52,7 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 
 1. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
 2. Complete the local M0 branch/HEAD/worktree confirmation before any importer implementation.
-3. Keep models.dev importer implementation separately gated; its offline seed artifact, image packaging, bootstrap executable, PostgreSQL integration job and deployment wiring are not yet implemented.
+3. Keep models.dev importer implementation separately gated; the offline seed artifact is committed, but image packaging, bootstrap executable, PostgreSQL integration job and deployment wiring are not yet implemented.
 4. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
 5. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
 6. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
