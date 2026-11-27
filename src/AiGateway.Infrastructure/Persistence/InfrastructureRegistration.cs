@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using AiGateway.Application.Catalog;
 using AiGateway.Application.Health;
 using AiGateway.Application.Security;
+using AiGateway.Infrastructure.Catalog;
 using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using AiGateway.Infrastructure.Security;
 
