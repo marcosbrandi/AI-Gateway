@@ -60,8 +60,9 @@ public sealed class ModelsDevCatalogParserTests
         using var metadata = JsonDocument.Parse(mistral.MetadataJson!);
 
         Assert.Equal("mistral-nemo", metadata.RootElement.GetProperty("family").GetString());
-        Assert.True(metadata.RootElement.GetProperty("modalities").GetProperty("input").EnumerateArray()
-            .Any(value => value.GetString() == "text"));
+        Assert.Contains(
+            metadata.RootElement.GetProperty("modalities").GetProperty("input").EnumerateArray(),
+            value => value.GetString() == "text");
         Assert.False(metadata.RootElement.TryGetProperty("cost", out _));
         Assert.False(metadata.RootElement.TryGetProperty("id", out _));
         Assert.False(metadata.RootElement.TryGetProperty("name", out _));
