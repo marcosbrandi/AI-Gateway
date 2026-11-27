@@ -1,3 +1,4 @@
+using AiGateway.Application.Catalog;
 using AiGateway.Infrastructure.Catalog;
 using Microsoft.Extensions.Configuration;
 
