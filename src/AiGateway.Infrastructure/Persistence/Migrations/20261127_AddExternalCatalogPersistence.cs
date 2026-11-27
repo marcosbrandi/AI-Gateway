@@ -36,6 +36,7 @@ public partial class AddExternalCatalogPersistence : Migration
             {
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
                 SourceId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                SyncRunId = table.Column<Guid>(type: "uuid", nullable: true),
                 Status = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
                 ManifestVersion = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                 SourceContractVersion = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
@@ -66,6 +67,12 @@ public partial class AddExternalCatalogPersistence : Migration
             });
 
         migrationBuilder.CreateTable(
+        migrationBuilder.CreateIndex(
+            name: "IX_external_catalog_snapshots_SyncRunId",
+            table: "external_catalog_snapshots",
+            column: "SyncRunId",
+            unique: true);
+
             name: "external_catalog_sync_runs",
             columns: table => new
             {

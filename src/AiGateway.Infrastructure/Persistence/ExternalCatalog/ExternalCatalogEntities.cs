@@ -37,6 +37,7 @@ public sealed class ExternalCatalogSnapshot
 {
     public Guid Id { get; set; }
     public string SourceId { get; set; } = string.Empty;
+    public Guid? SyncRunId { get; set; }
     public ExternalCatalogSnapshotStatus Status { get; set; }
     public string ManifestVersion { get; set; } = string.Empty;
     public string SourceContractVersion { get; set; } = string.Empty;

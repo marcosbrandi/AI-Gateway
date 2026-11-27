@@ -184,6 +184,9 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         var stagedSnapshotId = await snapshotStore.TryStageAsync(
             lease!, runId!.Value, CreateValidImport(), default);
         Assert.NotNull(stagedSnapshotId);
+        var retriedSnapshotId = await snapshotStore.TryStageAsync(
+            lease!, runId.Value, CreateValidImport(), default);
+        Assert.Equal(stagedSnapshotId, retriedSnapshotId);
 
         await using (var staged = await database.CreateContextAsync())
         {
@@ -191,6 +194,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             var snapshot = await staged.ExternalCatalogSnapshots.SingleAsync(x => x.Id == stagedSnapshotId);
             Assert.Equal(previousSnapshotId, source.ActiveSnapshotId);
             Assert.Equal(ExternalCatalogSnapshotStatus.Staging, snapshot.Status);
+            Assert.Equal(runId, snapshot.SyncRunId);
             Assert.Equal(1, snapshot.ProviderCount);
             Assert.Equal(2, snapshot.IndependentModelCount);
             Assert.Equal(2, snapshot.ProviderModelCount);

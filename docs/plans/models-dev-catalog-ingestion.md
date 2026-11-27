@@ -779,7 +779,7 @@ A new Staging/Production installation must be able to initialize the external re
 **Status:** Implemented on the PR branch; PostgreSQL integration validation pending.
 
 - Added an application contract separating staging from publication. Staging writes one immutable snapshot and its provider, independent-model and provider-model rows with status `Staging`; it does not modify the active pointer.
-- Staging validates source provenance hashes, contract versions, bounded metadata JSON projections, duplicate source identities and provider-model references before persistence. Canonical model references remain nullable/unresolved and are not required to match the independent-model list.
+- Staging validates source provenance hashes, contract versions, bounded metadata JSON projections, duplicate source identities and provider-model references before persistence. Canonical model references remain nullable/unresolved and are not required to match the independent-model list. Each synchronization run owns at most one staged snapshot; retries with identical hashes return the existing staged snapshot rather than duplicating catalog rows.
 - Both staging and publication require the current, unexpired lease owner and fencing token and the same token persisted on the Running synchronization run.
 - Publication is a single PostgreSQL transaction. It marks the staged snapshot Published, swaps the source active-snapshot pointer only if it still equals the run's preserved snapshot, updates source success/freshness state, and marks the run Succeeded with provenance and counts.
 - Any failed guard rolls the transaction back; the previous active snapshot remains unchanged. Staging failure also rolls back the new snapshot and its child rows.

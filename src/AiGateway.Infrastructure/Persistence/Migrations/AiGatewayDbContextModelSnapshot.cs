@@ -482,6 +482,7 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("PublishedAtUtc").HasColumnType("timestamp with time zone");
                     b.Property<string>("SourceContractVersion").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
                     b.Property<string>("SourceId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<Guid?>("SyncRunId").HasColumnType("uuid");
                     b.Property<DateTimeOffset>("SourceRetrievedAtUtc").HasColumnType("timestamp with time zone");
                     b.Property<string>("SourceSha256").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)");
                     b.Property<string>("Status").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
@@ -491,6 +492,7 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
                     b.HasAlternateKey("SourceId", "Id");
                     b.HasIndex("SourceId", "PublishedAtUtc");
+                    b.HasIndex("SyncRunId").IsUnique();
                     b.ToTable("external_catalog_snapshots", (string)null);
                 });
 

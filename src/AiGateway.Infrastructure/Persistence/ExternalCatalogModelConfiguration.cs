@@ -31,6 +31,7 @@ internal static class ExternalCatalogModelConfiguration
             entity.ToTable("external_catalog_snapshots");
             entity.HasKey(x => x.Id);
             entity.Property(x => x.SourceId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.SyncRunId);
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(30).IsRequired();
             entity.Property(x => x.ManifestVersion).HasMaxLength(50).IsRequired();
             entity.Property(x => x.SourceContractVersion).HasMaxLength(50).IsRequired();
@@ -43,6 +44,7 @@ internal static class ExternalCatalogModelConfiguration
             entity.Property(x => x.FailureMessage).HasMaxLength(2000);
             entity.HasAlternateKey(x => new { x.SourceId, x.Id });
             entity.HasIndex(x => new { x.SourceId, x.PublishedAtUtc });
+            entity.HasIndex(x => x.SyncRunId).IsUnique();
             entity.HasOne<ExternalCatalogSource>()
                 .WithMany()
                 .HasForeignKey(x => x.SourceId)

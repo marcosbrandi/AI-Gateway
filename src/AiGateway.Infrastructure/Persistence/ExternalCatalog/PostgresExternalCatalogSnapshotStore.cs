@@ -52,12 +52,40 @@ public sealed class PostgresExternalCatalogSnapshotStore(
                 return null;
         }
 
+        // One run owns at most one staged snapshot. A retry with identical
+        // provenance returns the existing row instead of duplicating catalog data.
+        await using (var existingSnapshot = connection.CreateCommand())
+        {
+            existingSnapshot.Transaction = transaction.GetDbTransaction();
+            existingSnapshot.CommandText = """
+                SELECT "Id", "SourceSha256", "PayloadSha256", "Status"
+                FROM external_catalog_snapshots
+                WHERE "SyncRunId" = @runId
+                FOR UPDATE;
+                """;
+            AddParameter(existingSnapshot, "runId", runId);
+            await using var existingReader = await existingSnapshot.ExecuteReaderAsync(cancellationToken);
+            if (await existingReader.ReadAsync(cancellationToken))
+            {
+                var existingId = existingReader.GetGuid(0);
+                var sameContent = string.Equals(existingReader.GetString(1), snapshot.SourceSha256, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(existingReader.GetString(2), snapshot.PayloadSha256, StringComparison.OrdinalIgnoreCase)
+                    && existingReader.GetString(3) == "Staging";
+                await existingReader.DisposeAsync();
+                if (!sameContent)
+                    throw new InvalidOperationException("This synchronization run already owns a different or non-staging snapshot.");
+                await transaction.CommitAsync(cancellationToken);
+                return existingId;
+            }
+        }
+
         var snapshotId = Guid.NewGuid();
         var importedAtUtc = await db.Database.SqlQueryRaw<DateTimeOffset>("SELECT clock_timestamp() AS \"Value\"").SingleAsync(cancellationToken);
         db.ExternalCatalogSnapshots.Add(new ExternalCatalogSnapshot
         {
             Id = snapshotId,
             SourceId = lease.SourceId,
+            SyncRunId = runId,
             Status = ExternalCatalogSnapshotStatus.Staging,
             ManifestVersion = snapshot.ManifestVersion,
             SourceContractVersion = snapshot.SourceContractVersion,
@@ -154,10 +182,12 @@ public sealed class PostgresExternalCatalogSnapshotStore(
                     "FailureMessage" = NULL
                 WHERE "Id" = @snapshotId
                   AND "SourceId" = @sourceId
+                  AND "SyncRunId" = @runId
                   AND "Status" = 'Staging';
                 """;
             AddParameter(publishSnapshot, "snapshotId", snapshotId);
             AddParameter(publishSnapshot, "sourceId", lease.SourceId);
+            AddParameter(publishSnapshot, "runId", runId);
             if (await publishSnapshot.ExecuteNonQueryAsync(cancellationToken) != 1)
                 return false;
         }
