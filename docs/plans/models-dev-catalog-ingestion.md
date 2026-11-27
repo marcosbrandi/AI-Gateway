@@ -831,6 +831,7 @@ A new Staging/Production installation must be able to initialize the external re
 ### 17.22 Validation checkpoint — 2026-11-27
 
 - CI [#1203](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46066907330), [#1204](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46066994164), [#1205](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067165231), [#1206](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067226629), [#1207](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067462506), [#1208](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067521180) and [#1209](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067619865) completed successfully at their respective commits.
-- Runs #1210, #1211 and #1212 failed during Build because `InfrastructureRegistration.cs` did not import the namespace containing `ModelsDevCatalogSeedLoader`. No tests ran in those attempts.
-- Added the missing namespace import in commit `d76fd0f9bac1153d8727ac868270546f9f7c65ed`. Exact-commit CI [#1213](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067965674) is pending.
+- Runs #1210, #1211 and #1212 failed during Build because `InfrastructureRegistration.cs` did not import the namespace containing `ModelsDevCatalogSeedLoader`. No tests ran in those attempts; the import was added in commit `d76fd0f9bac1153d8727ac868270546f9f7c65ed`.
+- Run #1213 and documentation follow-up run #1214 then failed during Build because `ModelsDevCatalogSeedLoaderTests.cs` lacked the `AiGateway.Application.Catalog` import for `ModelsDevCatalogParser`. Fixed in commit `9bf5e69a6ead84cf251381c74ae519e3f9875e33`.
+- Exact-code CI [#1215](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46068211746) is pending. The documentation-only follow-up at current branch HEAD also requires its exact-commit CI.
 - No production migration, merge, deployment or operational provider/model/economics mutation has been performed.
