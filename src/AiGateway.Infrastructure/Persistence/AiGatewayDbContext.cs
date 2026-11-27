@@ -3,6 +3,7 @@ using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
 using AiGateway.Domain.Quota;
 using AiGateway.Domain.Security;
+using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using Microsoft.EntityFrameworkCore;
 
 namespace AiGateway.Infrastructure.Persistence;
@@ -18,6 +19,13 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     public DbSet<GatewayApiKey> GatewayApiKeys => Set<GatewayApiKey>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<ProviderCredential> ProviderCredentials => Set<ProviderCredential>();
+    public DbSet<ExternalCatalogSource> ExternalCatalogSources => Set<ExternalCatalogSource>();
+    public DbSet<ExternalCatalogSnapshot> ExternalCatalogSnapshots => Set<ExternalCatalogSnapshot>();
+    public DbSet<ExternalCatalogSyncRun> ExternalCatalogSyncRuns => Set<ExternalCatalogSyncRun>();
+    public DbSet<ExternalCatalogSyncLease> ExternalCatalogSyncLeases => Set<ExternalCatalogSyncLease>();
+    public DbSet<ExternalCatalogProvider> ExternalCatalogProviders => Set<ExternalCatalogProvider>();
+    public DbSet<ExternalCatalogIndependentModel> ExternalCatalogIndependentModels => Set<ExternalCatalogIndependentModel>();
+    public DbSet<ExternalCatalogProviderModel> ExternalCatalogProviderModels => Set<ExternalCatalogProviderModel>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -154,5 +162,6 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.HasExecutionProtocolMetadata).IsRequired();
             entity.Property(x => x.DiscoveredAt).IsRequired();
         });
+        ExternalCatalogModelConfiguration.Configure(modelBuilder);
     }
 }

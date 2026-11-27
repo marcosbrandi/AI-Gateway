@@ -707,3 +707,29 @@ A new Staging/Production installation must be able to initialize the external re
 - Repeated bootstrap is idempotent and does not reset freshness.
 - The packaged artifact is present in the exact Staging/Production deployment image or artifact consumed by the job.
 - Bootstrap failure does not block API liveness/readiness or operational provider functionality.
+
+
+### 17.14 M3 persistence model implementation — 2026-11-27
+
+**Status:** Initial additive EF Core persistence model and migration implemented on `feature/models-dev-catalog-persistence`; CI validation pending. No deployment or database migration has been executed.
+
+**Tables added (seven):**
+- `external_catalog_sources`: source configuration, freshness threshold, timestamps and nullable active-snapshot pointer.
+- `external_catalog_snapshots`: immutable snapshot provenance, contract versions, hashes, independent population counts, validation summary and publication/failure state.
+- `external_catalog_sync_runs`: durable execution history and published/preserved snapshot references.
+- `external_catalog_sync_leases`: source-scoped owner, expiry and monotonically increasing fencing token.
+- `external_catalog_providers`: provider records scoped by snapshot.
+- `external_catalog_independent_models`: provider-independent model records scoped by snapshot.
+- `external_catalog_provider_models`: provider-specific model records scoped by snapshot and provider.
+
+**Identity and safety properties:**
+- External records have no relationship to operational `Provider`, `DiscoveredModel` or `ProviderOffer`.
+- Provider-model rows require a provider record in the same snapshot.
+- Canonical IDs are nullable, indexed for lookup, and deliberately have no FK to independent-model rows; unresolved and absent canonical references remain representable.
+- JSONB metadata columns are intended only for explicit allowlisted projections, never raw source payload retention.
+- The source's active pointer is nullable during initialization and constrained to a snapshot belonging to that same source.
+- The schema change is additive; no operational table, existing row, provider credential, economic value or routing policy is modified.
+
+**Implementation boundary:** this increment establishes persistence structure only. It does not yet implement source parsing, source adapters, snapshot staging/publication, distributed lease operations, Admin endpoints, bootstrap, retention or recovery.
+
+**Validation gate:** exact-commit CI must pass. PostgreSQL integration tests for additive migration and operational-data preservation remain a later M5 gate. Production migration and deployment are explicitly not performed here.
