@@ -1,0 +1,220 @@
+name: Temporary models.dev snapshot capture
+
+on:
+  push:
+    branches:
+      - integration/consolidated
+    paths:
+      - .github/workflows/temp-models-dev-snapshot.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: temporary-models-dev-snapshot
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/integration/consolidated'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v5
+        with:
+          ref: integration/consolidated
+
+      - name: Download, validate and package official combined catalog
+        id: snapshot
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime as dt
+          import gzip
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import urllib.request
+
+          requested_url = "https://models.dev/catalog.json?type=all"
+          retrieved_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="microseconds")
+          request = urllib.request.Request(
+              requested_url,
+              headers={
+                  "Accept": "application/json",
+                  "Accept-Encoding": "identity",
+                  "User-Agent": "AI-Gateway-temporary-models-dev-snapshot/1.0",
+              },
+          )
+
+          with urllib.request.urlopen(request, timeout=180) as response:
+              status = response.status
+              final_url = response.geturl()
+              content_type = response.headers.get("Content-Type")
+              raw = response.read()
+
+          if status != 200:
+              raise SystemExit(f"Unexpected HTTP status: {status}")
+          if not content_type or "json" not in content_type.lower():
+              raise SystemExit(f"Unexpected Content-Type: {content_type!r}")
+
+          try:
+              catalog = json.loads(raw)
+          except Exception as exc:
+              raise SystemExit(f"Catalog is not valid JSON: {exc}")
+
+          if not isinstance(catalog, dict):
+              raise SystemExit("Catalog root must be a JSON object")
+
+          providers = catalog.get("providers")
+          models = catalog.get("models")
+          if not isinstance(providers, dict) or not isinstance(models, dict):
+              raise SystemExit("Catalog must contain object-valued 'providers' and 'models' maps")
+          if not providers or not models:
+              raise SystemExit("Refusing to publish an empty provider or independent-model map")
+
+          provider_model_count = 0
+          canonical_ids = set()
+          providers_with_models = 0
+
+          for provider_key, provider in providers.items():
+              if not isinstance(provider, dict):
+                  raise SystemExit(f"Provider {provider_key!r} is not an object")
+              if provider.get("id") != provider_key:
+                  raise SystemExit(f"Provider map key/record ID mismatch: {provider_key!r}")
+              provider_models = provider.get("models", {})
+              if provider_models is None:
+                  provider_models = {}
+              if not isinstance(provider_models, dict):
+                  raise SystemExit(f"Provider {provider_key!r} has a non-object models map")
+              if provider_models:
+                  providers_with_models += 1
+              provider_model_count += len(provider_models)
+              for model_key, model in provider_models.items():
+                  if not isinstance(model, dict):
+                      raise SystemExit(f"Provider model {provider_key}/{model_key} is not an object")
+                  if model.get("id") != model_key:
+                      raise SystemExit(f"Provider-model map key/record ID mismatch: {provider_key}/{model_key}")
+                  canonical_id = model.get("canonical_model_id")
+                  if isinstance(canonical_id, str) and canonical_id:
+                      canonical_ids.add(canonical_id)
+
+          for model_key, model in models.items():
+              if not isinstance(model, dict):
+                  raise SystemExit(f"Independent model {model_key!r} is not an object")
+              if model.get("id") != model_key:
+                  raise SystemExit(f"Independent-model map key/record ID mismatch: {model_key!r}")
+
+          unresolved_canonical_ids = canonical_ids.difference(models.keys())
+          source_sha = hashlib.sha256(raw).hexdigest()
+          compressed = gzip.compress(raw, compresslevel=9, mtime=0)
+          compressed_sha = hashlib.sha256(compressed).hexdigest()
+          date_directory = retrieved_at[:10]
+          snapshot_dir = pathlib.Path("data/external-catalog/models-dev") / date_directory
+          snapshot_dir.mkdir(parents=True, exist_ok=False)
+          artifact_path = snapshot_dir / "catalog.json.gz"
+          manifest_path = snapshot_dir / "manifest.json"
+          artifact_path.write_bytes(compressed)
+
+          manifest = {
+              "manifestVersion": "1.0.0",
+              "sourceContractVersion": "1.0.0",
+              "status": "complete",
+              "source": {
+                  "id": "models.dev",
+                  "requestedUrl": requested_url,
+                  "finalUrl": final_url,
+                  "retrievedAtUtc": retrieved_at,
+                  "httpStatus": status,
+                  "contentType": content_type,
+                  "byteCount": len(raw),
+                  "sha256": source_sha,
+              },
+              "artifact": {
+                  "path": artifact_path.as_posix(),
+                  "format": "json",
+                  "compression": "gzip",
+                  "byteCount": len(compressed),
+                  "sha256": compressed_sha,
+                  "uncompressedByteCount": len(raw),
+                  "uncompressedSha256": source_sha,
+              },
+              "counts": {
+                  "providers": len(providers),
+                  "providersWithModels": providers_with_models,
+                  "independentModels": len(models),
+                  "providerModels": provider_model_count,
+                  "providerModelsWithCanonicalModelId": sum(
+                      1
+                      for provider in providers.values()
+                      for model in (provider.get("models") or {}).values()
+                      if isinstance(model.get("canonical_model_id"), str)
+                      and model.get("canonical_model_id")
+                  ),
+                  "distinctCanonicalIds": len(canonical_ids),
+                  "unresolvedDistinctCanonicalIds": len(unresolved_canonical_ids),
+                  "unreferencedIndependentModels": len(set(models).difference(canonical_ids)),
+              },
+          }
+          manifest_path.write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+
+          # Re-open both artifacts and verify the exact bytes that will be committed.
+          restored = gzip.decompress(artifact_path.read_bytes())
+          if restored != raw:
+              raise SystemExit("Gzip round-trip verification failed")
+          loaded_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          if loaded_manifest["artifact"]["uncompressedSha256"] != hashlib.sha256(restored).hexdigest():
+              raise SystemExit("Manifest/source SHA-256 verification failed")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"snapshot_dir={snapshot_dir.as_posix()}\n")
+              output.write(f"artifact_path={artifact_path.as_posix()}\n")
+              output.write(f"manifest_path={manifest_path.as_posix()}\n")
+
+          print(json.dumps({
+              "snapshot_dir": snapshot_dir.as_posix(),
+              "artifact_bytes": len(compressed),
+              "source_bytes": len(raw),
+              "source_sha256": source_sha,
+              "compressed_sha256": compressed_sha,
+              "counts": manifest["counts"],
+          }, indent=2))
+          PY
+
+      - name: Verify repository artifacts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import gzip, hashlib, json, pathlib
+          root = pathlib.Path("data/external-catalog/models-dev")
+          manifests = sorted(root.glob("*/manifest.json"))
+          if len(manifests) != 1:
+              raise SystemExit(f"Expected exactly one newly captured manifest, found {len(manifests)}")
+          manifest_path = manifests[0]
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          artifact_path = pathlib.Path(manifest["artifact"]["path"])
+          compressed = artifact_path.read_bytes()
+          raw = gzip.decompress(compressed)
+          assert len(compressed) == manifest["artifact"]["byteCount"]
+          assert hashlib.sha256(compressed).hexdigest() == manifest["artifact"]["sha256"]
+          assert len(raw) == manifest["artifact"]["uncompressedByteCount"]
+          assert hashlib.sha256(raw).hexdigest() == manifest["artifact"]["uncompressedSha256"]
+          catalog = json.loads(raw)
+          assert len(catalog["providers"]) == manifest["counts"]["providers"]
+          assert len(catalog["models"]) == manifest["counts"]["independentModels"]
+          print(f"Verified {artifact_path} and {manifest_path}")
+          PY
+          git diff --check
+
+      - name: Commit snapshot and manifest
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/external-catalog/models-dev
+          git commit -m "chore(catalog): add current models.dev offline snapshot"
+          git push origin HEAD:integration/consolidated
