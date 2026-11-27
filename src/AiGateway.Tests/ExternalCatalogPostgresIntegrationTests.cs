@@ -99,14 +99,14 @@ public sealed class ExternalCatalogPostgresIntegrationTests
                 new ExternalCatalogProviderImport(
                     "external-provider",
                     "External Provider",
-                    """{"baseUrl":"https://untrusted.example.test","credentialReference":"external-secret","enabled":true,"autoCandidate":true,"pricingClass":"Free","allowanceType":"Recurring","price":0}""")
+                    """{"contextWindow":8192,"supportsTools":true}""")
             ],
             IndependentModels =
             [
                 new ExternalCatalogIndependentModelImport(
                     "external-model",
                     "External Model",
-                    """{"pricingClass":"Free","price":0,"isFree":true}""")
+                    """{"modalities":["text"],"contextWindow":8192}""")
             ],
             ProviderModels =
             [
@@ -114,7 +114,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
                     "external-provider",
                     "external-model",
                     "external-canonical",
-                    """{"endpoint":"https://untrusted.example.test","price":0,"free":true}""")
+                    """{"supportsTools":true}""")
             ]
         };
 
@@ -158,6 +158,10 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             .ToListAsync());
         Assert.Equal("external-provider", (await verify.ExternalCatalogProviders
             .SingleAsync(x => x.SnapshotId == stagedId)).ExternalProviderId);
+        Assert.Equal(1, await verify.Providers.CountAsync());
+        Assert.Equal(1, await verify.DiscoveredModels.CountAsync());
+        Assert.Equal(1, await verify.ProviderOffers.CountAsync());
+        Assert.Equal(1, await verify.ProviderCredentials.CountAsync());
     }
 
     [PostgresFact]
