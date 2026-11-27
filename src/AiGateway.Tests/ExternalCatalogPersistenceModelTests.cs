@@ -66,6 +66,7 @@ public sealed class ExternalCatalogPersistenceModelTests
         var entity = db.Model.FindEntityType(typeof(ExternalCatalogSyncRun))!;
 
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.Status)));
+        Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.FencingToken)));
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.StartedAtUtc)));
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.CompletedAtUtc)));
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.PreservedSnapshotId)));

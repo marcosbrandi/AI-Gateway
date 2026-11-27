@@ -72,6 +72,7 @@ public partial class AddExternalCatalogPersistence : Migration
                 Id = table.Column<Guid>(type: "uuid", nullable: false),
                 SourceId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                 Status = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                FencingToken = table.Column<long>(type: "bigint", nullable: false),
                 StartedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                 CompletedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                 SourceSha256 = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),

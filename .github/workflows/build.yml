@@ -17,6 +17,22 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ai_gateway_tests
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ai_gateway_tests"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      AI_GATEWAY_TEST_POSTGRES: Host=localhost;Port=5432;Database=ai_gateway_tests;Username=postgres;Password=postgres
 
     steps:
       - name: Checkout

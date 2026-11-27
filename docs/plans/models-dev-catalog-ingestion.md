@@ -743,7 +743,7 @@ A new Staging/Production installation must be able to initialize the external re
 - Added a PostgreSQL implementation using a single atomic `INSERT ... ON CONFLICT ... WHERE ... RETURNING` statement. Only one executor can acquire an unexpired source lease; expired leases can be taken over.
 - The fencing token increments on every successful acquisition. Renewal requires matching source, owner, token and a lease that has not already expired.
 - Release expires the row instead of deleting it, preserving the fencing-token sequence and preventing token reuse after reacquisition.
-- Lease operations use the shared `IDbContextFactory<AiGatewayDbContext>` registration and database time is not assumed to be synchronized between application replicas; the current implementation uses the injected application `TimeProvider` to produce UTC timestamps. PostgreSQL compares those timestamps consistently, but production clock synchronization remains an operational prerequisite.
+- Lease operations use the shared `IDbContextFactory<AiGatewayDbContext>` registration. Lease expiry, acquisition, renewal and release timestamps are generated and compared with PostgreSQL `clock_timestamp()`, avoiding replica-local clock skew.
 - The lease store does not yet publish snapshots or write sync-run state. Every later publication transaction must verify the current owner and fencing token in PostgreSQL in the same transaction as the active-snapshot pointer swap; merely holding an in-memory lease object is not sufficient.
 - No source adapter, retry policy, parser/importer, snapshot staging, Admin API, worker, bootstrap executable, or recurring scheduler is included in this increment.
 - Validation required before relying on this implementation: exact-commit CI; PostgreSQL tests with independent connections proving exclusive acquisition, expiry/takeover, monotonically increasing fencing tokens, renewal rejection after expiry/takeover, and stale-owner release rejection.
@@ -757,6 +757,18 @@ A new Staging/Production installation must be able to initialize the external re
 - Run creation requires an enabled source and the current, unexpired lease owner/fencing token. A PostgreSQL transaction-scoped advisory lock serializes duplicate start requests for the same source; an active `Pending`/`Running` run blocks another start.
 - The lease row is locked and revalidated with `clock_timestamp()` during start and completion. This prevents a lease takeover from racing a run-state transition. All lease timestamps and expiration checks now use PostgreSQL's clock, not replica-local clocks or transaction-start `CURRENT_TIMESTAMP`.
 - A run records the active snapshot present at start as `PreservedSnapshotId`. Failure/cancellation updates run history and source error state without changing the active snapshot pointer.
-- Recovery marks sufficiently old `Pending`/`Running` runs as `Failed/Interrupted` only when no unexpired lease exists for that source. It uses PostgreSQL time and preserves the active snapshot.
+- Recovery marks sufficiently old `Pending`/`Running` runs as `Failed/Interrupted` only when no unexpired lease exists for that source. Lease acquisition, run start and recovery serialize on a source-scoped PostgreSQL advisory transaction lock; recovery rechecks and locks the lease row before closing runs, then updates source error state. It uses PostgreSQL time and preserves the active snapshot.
 - The run store does not yet mark a snapshot as published or change `ActiveSnapshotId`; that operation must be implemented separately as a single fenced transaction with snapshot publication.
 - Required validation still includes PostgreSQL integration tests for simultaneous starts, lease takeover races, stale-owner completion rejection, interruption recovery with and without a live lease, and active-snapshot preservation. Existing CI tests exercise EF model shape and DI registration only.
+
+
+### 17.17 M4 fencing and PostgreSQL integration validation — 2026-11-27
+
+**Status:** Implemented on the PR branch; PostgreSQL integration tests and exact-commit CI pending.
+
+- Each durable run now stores the exact fencing token that created it. Completion requires both the currently valid lease and the same token persisted on that run; a replacement lease cannot complete an earlier run.
+- Lease acquisition, run start and interrupted-run recovery use the same source-scoped PostgreSQL advisory transaction lock. Recovery rechecks and locks any lease row before marking runs interrupted, including when no lease row existed when recovery began.
+- Recovery now updates the source last-error and update timestamps when it closes interrupted runs.
+- CI provisions PostgreSQL 17 and sets `AI_GATEWAY_TEST_POSTGRES` for integration tests.
+- Added isolated-schema integration tests that apply the real EF migrations and exercise lease takeover/fencing, concurrent run starts, stale completion rejection, interrupted-run recovery with and without a live lease, and preservation of the active snapshot after a failed run.
+- Each integration test creates and drops its own schema; no shared test data or production database is used.

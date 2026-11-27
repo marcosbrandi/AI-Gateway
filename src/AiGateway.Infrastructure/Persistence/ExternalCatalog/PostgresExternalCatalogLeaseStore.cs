@@ -2,6 +2,7 @@ using System.Data;
 using System.Data.Common;
 using AiGateway.Application.Catalog;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AiGateway.Infrastructure.Persistence.ExternalCatalog;
 
@@ -13,35 +14,46 @@ public sealed class PostgresExternalCatalogLeaseStore(
     {
         Validate(sourceId, ownerId, duration);
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var connection = db.Database.GetDbConnection();
-        var close = connection.State != ConnectionState.Open;
-        if (close) await db.Database.OpenConnectionAsync(cancellationToken);
-        try
+
+        // Coordinate lease acquisition with run start and interrupted-run recovery.
+        await using (var sourceLock = connection.CreateCommand())
         {
-            await using var command = connection.CreateCommand();
-            command.CommandText = """
-                INSERT INTO external_catalog_sync_leases
-                    ("SourceId", "OwnerId", "ExpiresAtUtc", "FencingToken", "AcquiredAtUtc", "RenewedAtUtc")
-                SELECT @sourceId, @ownerId, clock_timestamp() + @duration, 1, clock_timestamp(), clock_timestamp()
-                FROM external_catalog_sources
-                WHERE "Id" = @sourceId AND "Enabled" = TRUE
-                ON CONFLICT ("SourceId") DO UPDATE
-                SET "OwnerId" = EXCLUDED."OwnerId",
-                    "ExpiresAtUtc" = clock_timestamp() + @duration,
-                    "FencingToken" = external_catalog_sync_leases."FencingToken" + 1,
-                    "AcquiredAtUtc" = clock_timestamp(),
-                    "RenewedAtUtc" = clock_timestamp()
-                WHERE external_catalog_sync_leases."ExpiresAtUtc" <= clock_timestamp()
-                RETURNING "FencingToken", "ExpiresAtUtc";
-                """;
-            AddParameter(command, "sourceId", sourceId);
-            AddParameter(command, "ownerId", ownerId);
-            AddParameter(command, "duration", duration);
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-            if (!await reader.ReadAsync(cancellationToken)) return null;
-            return new ExternalCatalogLease(sourceId, ownerId, reader.GetInt64(0), reader.GetFieldValue<DateTimeOffset>(1));
+            sourceLock.Transaction = transaction.GetDbTransaction();
+            sourceLock.CommandText = "SELECT pg_advisory_xact_lock(hashtextextended(@sourceId, 0));";
+            AddParameter(sourceLock, "sourceId", sourceId);
+            await sourceLock.ExecuteNonQueryAsync(cancellationToken);
         }
-        finally { if (close) await db.Database.CloseConnectionAsync(); }
+
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction.GetDbTransaction();
+        command.CommandText = """
+            INSERT INTO external_catalog_sync_leases
+                ("SourceId", "OwnerId", "ExpiresAtUtc", "FencingToken", "AcquiredAtUtc", "RenewedAtUtc")
+            SELECT @sourceId, @ownerId, clock_timestamp() + @duration, 1, clock_timestamp(), clock_timestamp()
+            FROM external_catalog_sources
+            WHERE "Id" = @sourceId AND "Enabled" = TRUE
+            ON CONFLICT ("SourceId") DO UPDATE
+            SET "OwnerId" = EXCLUDED."OwnerId",
+                "ExpiresAtUtc" = clock_timestamp() + @duration,
+                "FencingToken" = external_catalog_sync_leases."FencingToken" + 1,
+                "AcquiredAtUtc" = clock_timestamp(),
+                "RenewedAtUtc" = clock_timestamp()
+            WHERE external_catalog_sync_leases."ExpiresAtUtc" <= clock_timestamp()
+            RETURNING "FencingToken", "ExpiresAtUtc";
+            """;
+        AddParameter(command, "sourceId", sourceId);
+        AddParameter(command, "ownerId", ownerId);
+        AddParameter(command, "duration", duration);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            return null;
+
+        var lease = new ExternalCatalogLease(sourceId, ownerId, reader.GetInt64(0), reader.GetFieldValue<DateTimeOffset>(1));
+        await reader.DisposeAsync();
+        await transaction.CommitAsync(cancellationToken);
+        return lease;
     }
 
     public async Task<bool> TryRenewAsync(ExternalCatalogLease lease, TimeSpan duration, CancellationToken cancellationToken)

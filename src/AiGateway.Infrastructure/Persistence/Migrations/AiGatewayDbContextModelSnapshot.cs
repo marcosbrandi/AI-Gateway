@@ -498,6 +498,7 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                 {
                     b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
                     b.Property<DateTimeOffset?>("CompletedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<long>("FencingToken").HasColumnType("bigint");
                     b.Property<string>("FailureCode").HasMaxLength(100).HasColumnType("character varying(100)");
                     b.Property<string>("FailureMessage").HasMaxLength(2000).HasColumnType("character varying(2000)");
                     b.Property<int>("IndependentModelCount").HasColumnType("integer");
