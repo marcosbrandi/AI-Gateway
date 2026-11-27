@@ -5,7 +5,7 @@
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
 **Current consolidated HEAD:** the tip of `integration/consolidated` (use the live branch ref for the exact SHA).  
-**Latest full CI evidence:** [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) passed on code HEAD `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` (222 tests and the build, research, Compose and API/Admin production-image checks). The two commits after that run (`9607cda` and `24f46fb`) change documentation only; the current exact HEAD has not yet had its own CI run.
+**Latest full CI evidence:** [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) passed on code HEAD `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` (222 tests and the build, research, Compose and API/Admin production-image checks). All commits after that run change documentation only; the current exact branch tip has not yet had its own CI run.
 
 ### Environment and authentication policy
 
