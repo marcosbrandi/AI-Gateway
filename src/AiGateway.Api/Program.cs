@@ -22,6 +22,12 @@ using Scalar.AspNetCore;
 using System.Net.Http.Json;
 using System.Text.Json;
 
+if (args.Length == 1 && args[0] == "--catalog-bootstrap")
+{
+    Environment.ExitCode = await CatalogBootstrapCommand.RunAsync();
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Development may use a local fallback or .NET User Secrets.
