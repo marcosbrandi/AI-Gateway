@@ -25,6 +25,42 @@ public sealed class PostgresFactAttribute : FactAttribute
 public sealed class ExternalCatalogPostgresIntegrationTests
 {
     [PostgresFact]
+    public async Task Pending_run_is_enqueued_once_and_claimed_under_the_current_lease()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var runStore = database.CreateRunStore();
+        var runId = await runStore.TryEnqueueAsync("models.dev", default);
+        Assert.NotNull(runId);
+        Assert.Null(await runStore.TryEnqueueAsync("models.dev", default));
+
+        await using (var queued = await database.CreateContextAsync())
+        {
+            var run = await queued.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == runId);
+            Assert.Equal(ExternalCatalogSyncRunStatus.Pending, run.Status);
+            Assert.Equal(0, run.FencingToken);
+            Assert.NotEqual(default, run.CreatedAtUtc);
+            Assert.Null(run.StartedAtUtc);
+        }
+
+        var lease = await database.CreateLeaseStore().TryAcquireAsync(
+            "models.dev", "queue-worker", TimeSpan.FromMinutes(1), default);
+        Assert.NotNull(lease);
+        var claimed = await runStore.TryClaimNextAsync(lease!, default);
+        Assert.NotNull(claimed);
+        Assert.Equal(runId, claimed!.RunId);
+        Assert.Equal(lease!.FencingToken, claimed.FencingToken);
+        Assert.NotEqual(default, claimed.StartedAtUtc);
+        Assert.Null(await runStore.TryClaimNextAsync(lease, default));
+
+        await using var verify = await database.CreateContextAsync();
+        var persisted = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == runId);
+        Assert.Equal(ExternalCatalogSyncRunStatus.Running, persisted.Status);
+        Assert.Equal(lease.FencingToken, persisted.FencingToken);
+        Assert.NotNull(persisted.StartedAtUtc);
+        await database.CreateLeaseStore().TryReleaseAsync(lease, default);
+    }
+
+    [PostgresFact]
     public async Task Synchronization_service_parses_stages_and_publishes_one_valid_snapshot()
     {
         await using var database = await TestDatabase.CreateAsync();

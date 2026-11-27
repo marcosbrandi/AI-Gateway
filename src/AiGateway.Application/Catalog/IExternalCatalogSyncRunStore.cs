@@ -3,6 +3,11 @@ namespace AiGateway.Application.Catalog;
 /// <summary>Durable lifecycle operations for external-catalog synchronization runs.</summary>
 public interface IExternalCatalogSyncRunStore
 {
+    Task<Guid?> TryEnqueueAsync(string sourceId, CancellationToken cancellationToken);
+
+    Task<ExternalCatalogClaimedRun?> TryClaimNextAsync(
+        ExternalCatalogLease lease,
+        CancellationToken cancellationToken);
     Task<Guid?> TryStartAsync(
         ExternalCatalogLease lease,
         CancellationToken cancellationToken);
@@ -31,3 +36,10 @@ public enum ExternalCatalogRunOutcome
     Failed,
     Cancelled
 }
+
+public sealed record ExternalCatalogClaimedRun(
+    Guid RunId,
+    string SourceId,
+    long FencingToken,
+    DateTimeOffset StartedAtUtc,
+    Guid? PreservedSnapshotId);

@@ -12,6 +12,135 @@ namespace AiGateway.Infrastructure.Persistence.ExternalCatalog;
 public sealed class PostgresExternalCatalogSyncRunStore(
     IDbContextFactory<AiGatewayDbContext> contextFactory) : IExternalCatalogSyncRunStore
 {
+
+    public async Task<Guid?> TryEnqueueAsync(string sourceId, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(sourceId) || sourceId.Length > 100)
+            throw new ArgumentException("Source ID must contain between 1 and 100 characters.", nameof(sourceId));
+
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Database.GetDbConnection();
+        await using (var sourceLock = connection.CreateCommand())
+        {
+            sourceLock.Transaction = transaction.GetDbTransaction();
+            sourceLock.CommandText = "SELECT pg_advisory_xact_lock(hashtextextended(@sourceId, 0));";
+            AddParameter(sourceLock, "sourceId", sourceId);
+            await sourceLock.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction.GetDbTransaction();
+        command.CommandText = """
+            INSERT INTO external_catalog_sync_runs
+                ("Id", "SourceId", "Status", "FencingToken", "CreatedAtUtc",
+                 "ProviderCount", "IndependentModelCount", "ProviderModelCount", "RetryCount")
+            SELECT @runId, source."Id", 'Pending', 0, clock_timestamp(), 0, 0, 0, 0
+            FROM external_catalog_sources AS source
+            WHERE source."Id" = @sourceId AND source."Enabled" = TRUE
+              AND NOT EXISTS (
+                  SELECT 1 FROM external_catalog_sync_runs AS active
+                  WHERE active."SourceId" = source."Id"
+                    AND active."Status" IN ('Pending', 'Running')
+              )
+            RETURNING "Id";
+            """;
+        AddParameter(command, "runId", Guid.NewGuid());
+        AddParameter(command, "sourceId", sourceId);
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        if (result is null or DBNull)
+            return null;
+
+        var runId = (Guid)result;
+        await transaction.CommitAsync(cancellationToken);
+        return runId;
+    }
+
+    public async Task<ExternalCatalogClaimedRun?> TryClaimNextAsync(
+        ExternalCatalogLease lease,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Database.GetDbConnection();
+
+        await using (var sourceLock = connection.CreateCommand())
+        {
+            sourceLock.Transaction = transaction.GetDbTransaction();
+            sourceLock.CommandText = "SELECT pg_advisory_xact_lock(hashtextextended(@sourceId, 0));";
+            AddParameter(sourceLock, "sourceId", lease.SourceId);
+            await sourceLock.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var leaseCheck = connection.CreateCommand())
+        {
+            leaseCheck.Transaction = transaction.GetDbTransaction();
+            leaseCheck.CommandText = """
+                SELECT 1 FROM external_catalog_sync_leases
+                WHERE "SourceId" = @sourceId AND "OwnerId" = @ownerId
+                  AND "FencingToken" = @fencingToken
+                  AND "ExpiresAtUtc" > clock_timestamp()
+                FOR UPDATE;
+                """;
+            AddParameter(leaseCheck, "sourceId", lease.SourceId);
+            AddParameter(leaseCheck, "ownerId", lease.OwnerId);
+            AddParameter(leaseCheck, "fencingToken", lease.FencingToken);
+            if (await leaseCheck.ExecuteScalarAsync(cancellationToken) is null)
+                return null;
+        }
+
+        await using var claim = connection.CreateCommand();
+        claim.Transaction = transaction.GetDbTransaction();
+        claim.CommandText = """
+            WITH candidate AS (
+                SELECT run."Id"
+                FROM external_catalog_sync_runs AS run
+                INNER JOIN external_catalog_sources AS source ON source."Id" = run."SourceId"
+                WHERE run."SourceId" = @sourceId
+                  AND run."Status" = 'Pending'
+                  AND source."Enabled" = TRUE
+                ORDER BY run."CreatedAtUtc", run."Id"
+                FOR UPDATE OF run SKIP LOCKED
+                LIMIT 1
+            )
+            UPDATE external_catalog_sync_runs AS run
+            SET "Status" = 'Running',
+                "FencingToken" = @fencingToken,
+                "StartedAtUtc" = clock_timestamp(),
+                "PreservedSnapshotId" = source."ActiveSnapshotId"
+            FROM candidate, external_catalog_sources AS source
+            WHERE run."Id" = candidate."Id" AND source."Id" = run."SourceId"
+            RETURNING run."Id", run."SourceId", run."FencingToken",
+                      run."StartedAtUtc", run."PreservedSnapshotId";
+            """;
+        AddParameter(claim, "sourceId", lease.SourceId);
+        AddParameter(claim, "fencingToken", lease.FencingToken);
+        await using var reader = await claim.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+            return null;
+
+        var claimed = new ExternalCatalogClaimedRun(
+            reader.GetGuid(0),
+            reader.GetString(1),
+            reader.GetInt64(2),
+            reader.GetFieldValue<DateTimeOffset>(3),
+            reader.IsDBNull(4) ? null : reader.GetGuid(4));
+        await reader.DisposeAsync();
+
+        await using var sourceUpdate = connection.CreateCommand();
+        sourceUpdate.Transaction = transaction.GetDbTransaction();
+        sourceUpdate.CommandText = """
+            UPDATE external_catalog_sources
+            SET "LastAttemptAtUtc" = clock_timestamp(), "UpdatedAtUtc" = clock_timestamp()
+            WHERE "Id" = @sourceId;
+            """;
+        AddParameter(sourceUpdate, "sourceId", lease.SourceId);
+        await sourceUpdate.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return claimed;
+    }
+
     public async Task<Guid?> TryStartAsync(
         ExternalCatalogLease lease,
         CancellationToken cancellationToken)
@@ -56,10 +185,10 @@ public sealed class PostgresExternalCatalogSyncRunStore(
         command.Transaction = transaction.GetDbTransaction();
         command.CommandText = """
             INSERT INTO external_catalog_sync_runs
-                ("Id", "SourceId", "Status", "FencingToken", "StartedAtUtc", "PreservedSnapshotId",
+                ("Id", "SourceId", "Status", "FencingToken", "CreatedAtUtc", "StartedAtUtc", "PreservedSnapshotId",
                  "ProviderCount", "IndependentModelCount", "ProviderModelCount", "RetryCount")
             SELECT
-                @runId, source."Id", 'Running', @fencingToken, clock_timestamp(), source."ActiveSnapshotId",
+                @runId, source."Id", 'Running', @fencingToken, clock_timestamp(), clock_timestamp(), source."ActiveSnapshotId",
                 0, 0, 0, 0
             FROM external_catalog_sources AS source
             WHERE source."Id" = @sourceId
@@ -226,7 +355,7 @@ public sealed class PostgresExternalCatalogSyncRunStore(
             candidates.CommandText = """
                 SELECT DISTINCT "SourceId"
                 FROM external_catalog_sync_runs
-                WHERE "Status" IN ('Pending', 'Running')
+                WHERE "Status" = 'Running'
                   AND "StartedAtUtc" <= clock_timestamp() - @minimumAge;
                 """;
             AddParameter(candidates, "minimumAge", minimumAge);
@@ -268,7 +397,7 @@ public sealed class PostgresExternalCatalogSyncRunStore(
                     "FailureCode" = 'Interrupted',
                     "FailureMessage" = 'Execution ended without a terminal state; no unexpired source lease remains.'
                 WHERE "SourceId" = @sourceId
-                  AND "Status" IN ('Pending', 'Running')
+                  AND "Status" = 'Running'
                   AND "StartedAtUtc" <= clock_timestamp() - @minimumAge;
                 """;
             AddParameter(recover, "sourceId", sourceId);
