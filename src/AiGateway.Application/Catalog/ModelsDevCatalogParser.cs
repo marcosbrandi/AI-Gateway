@@ -11,9 +11,10 @@ namespace AiGateway.Application.Catalog;
 /// source-scoped snapshot projection. Operational provider configuration and
 /// economics are intentionally excluded.
 /// </summary>
-public sealed class ModelsDevCatalogParser
+public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
 {
     public const string SourceId = "models.dev";
+    string IExternalCatalogSourceParser.SourceId => SourceId;
     public const string SupportedManifestVersion = "1.0.0";
     public const string SupportedSourceContractVersion = "1.0.0";
     public const int MaximumPayloadBytes = 32 * 1024 * 1024;
@@ -359,6 +360,8 @@ public sealed class ModelsDevCatalogParser
                 DateTimeStyles.RoundtripKind,
                 out var retrievedAtUtc))
             throw new FormatException("Source retrieval timestamp must be a valid ISO-8601 timestamp.");
+        if (retrievedAtUtc.Offset != TimeSpan.Zero)
+            throw new FormatException("Source retrieval timestamp must be expressed in UTC.");
 
         if (root.TryGetProperty("artifact", out var artifact))
             ValidateArtifact(artifact, payloadLength, sourceSha256);
