@@ -1,6 +1,8 @@
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace AiGateway.Tests;
 
@@ -12,6 +14,25 @@ public sealed class ExternalCatalogPersistenceModelTests
             .UseNpgsql("Host=unused;Database=unused;Username=unused;Password=unused")
             .Options;
         return new AiGatewayDbContext(options);
+    }
+
+    [Fact]
+    public void Persistence_registration_exposes_distributed_lease_and_run_stores()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:ai-gateway"] = "Host=localhost;Database=ai_gateway;Username=test;Password=test"
+            })
+            .Build();
+        var services = new ServiceCollection();
+
+        services.AddPersistence(configuration);
+
+        Assert.Contains(services, descriptor =>
+            descriptor.ServiceType == typeof(AiGateway.Application.Catalog.IExternalCatalogLeaseStore));
+        Assert.Contains(services, descriptor =>
+            descriptor.ServiceType == typeof(AiGateway.Application.Catalog.IExternalCatalogSyncRunStore));
     }
 
     [Fact]
@@ -36,6 +57,23 @@ public sealed class ExternalCatalogPersistenceModelTests
         Assert.Equal(
             new[] { nameof(ExternalCatalogProviderModel.SnapshotId), nameof(ExternalCatalogProviderModel.ExternalProviderId), nameof(ExternalCatalogProviderModel.ExternalModelId) },
             db.Model.FindEntityType(typeof(ExternalCatalogProviderModel))!.FindPrimaryKey()!.Properties.Select(x => x.Name));
+    }
+
+    [Fact]
+    public void Sync_run_lifecycle_has_durable_status_and_recovery_fields()
+    {
+        using var db = CreateContext();
+        var entity = db.Model.FindEntityType(typeof(ExternalCatalogSyncRun))!;
+
+        Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.Status)));
+        Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.StartedAtUtc)));
+        Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.CompletedAtUtc)));
+        Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.PreservedSnapshotId)));
+        Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.PublishedSnapshotId)));
+        Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.RetryCount)));
+        Assert.Contains(entity.GetIndexes(), index =>
+            index.Properties.Select(property => property.Name)
+                .SequenceEqual(new[] { nameof(ExternalCatalogSyncRun.SourceId), nameof(ExternalCatalogSyncRun.StartedAtUtc) }));
     }
 
     [Fact]

@@ -747,3 +747,16 @@ A new Staging/Production installation must be able to initialize the external re
 - The lease store does not yet publish snapshots or write sync-run state. Every later publication transaction must verify the current owner and fencing token in PostgreSQL in the same transaction as the active-snapshot pointer swap; merely holding an in-memory lease object is not sufficient.
 - No source adapter, retry policy, parser/importer, snapshot staging, Admin API, worker, bootstrap executable, or recurring scheduler is included in this increment.
 - Validation required before relying on this implementation: exact-commit CI; PostgreSQL tests with independent connections proving exclusive acquisition, expiry/takeover, monotonically increasing fencing tokens, renewal rejection after expiry/takeover, and stale-owner release rejection.
+
+
+### 17.16 M4 durable synchronization-run lifecycle — 2026-11-27
+
+**Status:** Persistence contracts and PostgreSQL implementation committed for CI validation. No importer, snapshot staging/publication, background worker, or Admin API is included.
+
+- Added `IExternalCatalogSyncRunStore` with fenced run creation/completion and interrupted-run recovery.
+- Run creation requires an enabled source and the current, unexpired lease owner/fencing token. A PostgreSQL transaction-scoped advisory lock serializes duplicate start requests for the same source; an active `Pending`/`Running` run blocks another start.
+- The lease row is locked and revalidated with `clock_timestamp()` during start and completion. This prevents a lease takeover from racing a run-state transition. All lease timestamps and expiration checks now use PostgreSQL's clock, not replica-local clocks or transaction-start `CURRENT_TIMESTAMP`.
+- A run records the active snapshot present at start as `PreservedSnapshotId`. Failure/cancellation updates run history and source error state without changing the active snapshot pointer.
+- Recovery marks sufficiently old `Pending`/`Running` runs as `Failed/Interrupted` only when no unexpired lease exists for that source. It uses PostgreSQL time and preserves the active snapshot.
+- The run store does not yet mark a snapshot as published or change `ActiveSnapshotId`; that operation must be implemented separately as a single fenced transaction with snapshot publication.
+- Required validation still includes PostgreSQL integration tests for simultaneous starts, lease takeover races, stale-owner completion rejection, interruption recovery with and without a live lease, and active-snapshot preservation. Existing CI tests exercise EF model shape and DI registration only.

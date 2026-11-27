@@ -16,24 +16,19 @@ public static class InfrastructureRegistration
         IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("ai-gateway");
-
         if (string.IsNullOrWhiteSpace(connectionString))
             return services;
 
-        // Only the pooled factory is registered. Registering AddDbContext alongside
-        // AddPooledDbContextFactory for the same context is invalid: AddDbContext binds
-        // DbContextOptions to the scoped lifetime while the pooled factory binds it to
-        // singleton, and the container's scope validation rejects the result at startup.
-        // All consumers inject IDbContextFactory<AiGatewayDbContext>, so the factory
-        // registration alone is sufficient.
+        // All persistence consumers use the pooled context factory. Registering
+        // AddDbContext alongside AddPooledDbContextFactory for the same context
+        // creates incompatible DbContextOptions lifetimes.
         services.AddPooledDbContextFactory<AiGatewayDbContext>(options =>
             options.UseNpgsql(connectionString));
 
-        services.AddSingleton<TimeProvider>(TimeProvider.System);
         services.AddSingleton<IExternalCatalogLeaseStore, PostgresExternalCatalogLeaseStore>();
+        services.AddSingleton<IExternalCatalogSyncRunStore, PostgresExternalCatalogSyncRunStore>();
         services.AddSingleton<IDatabaseReadiness, PostgresDatabaseReadiness>();
         services.AddSingleton<IGatewayApiKeyValidator, GatewayApiKeyValidator>();
-
         return services;
     }
 }

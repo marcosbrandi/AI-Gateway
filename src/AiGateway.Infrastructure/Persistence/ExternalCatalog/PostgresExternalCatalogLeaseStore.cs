@@ -1,151 +1,100 @@
 using System.Data;
+using System.Data.Common;
 using AiGateway.Application.Catalog;
 using Microsoft.EntityFrameworkCore;
 
 namespace AiGateway.Infrastructure.Persistence.ExternalCatalog;
 
-/// <summary>
-/// PostgreSQL-backed distributed lease. Acquisition is a single atomic
-/// INSERT .. ON CONFLICT .. WHERE statement; no process-local lock is used.
-/// </summary>
+/// <summary>PostgreSQL distributed lease using the database clock and fencing tokens.</summary>
 public sealed class PostgresExternalCatalogLeaseStore(
-    IDbContextFactory<AiGatewayDbContext> contextFactory,
-    TimeProvider timeProvider) : IExternalCatalogLeaseStore
+    IDbContextFactory<AiGatewayDbContext> contextFactory) : IExternalCatalogLeaseStore
 {
-    public async Task<ExternalCatalogLease?> TryAcquireAsync(
-        string sourceId,
-        string ownerId,
-        TimeSpan duration,
-        CancellationToken cancellationToken)
+    public async Task<ExternalCatalogLease?> TryAcquireAsync(string sourceId, string ownerId, TimeSpan duration, CancellationToken cancellationToken)
     {
         Validate(sourceId, ownerId, duration);
-
-        var now = timeProvider.GetUtcNow();
-        var expiresAt = now.Add(duration);
-
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var connection = db.Database.GetDbConnection();
-        var closeConnection = connection.State != ConnectionState.Open;
-        if (closeConnection)
-            await db.Database.OpenConnectionAsync(cancellationToken);
-
+        var close = connection.State != ConnectionState.Open;
+        if (close) await db.Database.OpenConnectionAsync(cancellationToken);
         try
         {
             await using var command = connection.CreateCommand();
             command.CommandText = """
                 INSERT INTO external_catalog_sync_leases
                     ("SourceId", "OwnerId", "ExpiresAtUtc", "FencingToken", "AcquiredAtUtc", "RenewedAtUtc")
-                VALUES
-                    (@sourceId, @ownerId, @expiresAt, 1, @now, @now)
+                SELECT @sourceId, @ownerId, clock_timestamp() + @duration, 1, clock_timestamp(), clock_timestamp()
+                FROM external_catalog_sources
+                WHERE "Id" = @sourceId AND "Enabled" = TRUE
                 ON CONFLICT ("SourceId") DO UPDATE
                 SET "OwnerId" = EXCLUDED."OwnerId",
-                    "ExpiresAtUtc" = EXCLUDED."ExpiresAtUtc",
+                    "ExpiresAtUtc" = clock_timestamp() + @duration,
                     "FencingToken" = external_catalog_sync_leases."FencingToken" + 1,
-                    "AcquiredAtUtc" = EXCLUDED."AcquiredAtUtc",
-                    "RenewedAtUtc" = EXCLUDED."RenewedAtUtc"
-                WHERE external_catalog_sync_leases."ExpiresAtUtc" <= @now
-                RETURNING "FencingToken";
+                    "AcquiredAtUtc" = clock_timestamp(),
+                    "RenewedAtUtc" = clock_timestamp()
+                WHERE external_catalog_sync_leases."ExpiresAtUtc" <= clock_timestamp()
+                RETURNING "FencingToken", "ExpiresAtUtc";
                 """;
             AddParameter(command, "sourceId", sourceId);
             AddParameter(command, "ownerId", ownerId);
-            AddParameter(command, "expiresAt", expiresAt);
-            AddParameter(command, "now", now);
-
-            var result = await command.ExecuteScalarAsync(cancellationToken);
-            if (result is null or DBNull)
-                return null;
-
-            return new ExternalCatalogLease(sourceId, ownerId, Convert.ToInt64(result), expiresAt);
+            AddParameter(command, "duration", duration);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken)) return null;
+            return new ExternalCatalogLease(sourceId, ownerId, reader.GetInt64(0), reader.GetFieldValue<DateTimeOffset>(1));
         }
-        finally
-        {
-            if (closeConnection)
-                await db.Database.CloseConnectionAsync();
-        }
+        finally { if (close) await db.Database.CloseConnectionAsync(); }
     }
 
-    public async Task<bool> TryRenewAsync(
-        ExternalCatalogLease lease,
-        TimeSpan duration,
-        CancellationToken cancellationToken)
+    public async Task<bool> TryRenewAsync(ExternalCatalogLease lease, TimeSpan duration, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
         Validate(lease.SourceId, lease.OwnerId, duration);
-
-        var now = timeProvider.GetUtcNow();
-        var expiresAt = now.Add(duration);
-
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var connection = db.Database.GetDbConnection();
-        var closeConnection = connection.State != ConnectionState.Open;
-        if (closeConnection)
-            await db.Database.OpenConnectionAsync(cancellationToken);
-
+        var close = connection.State != ConnectionState.Open;
+        if (close) await db.Database.OpenConnectionAsync(cancellationToken);
         try
         {
             await using var command = connection.CreateCommand();
             command.CommandText = """
                 UPDATE external_catalog_sync_leases
-                SET "ExpiresAtUtc" = @expiresAt,
-                    "RenewedAtUtc" = @now
-                WHERE "SourceId" = @sourceId
-                  AND "OwnerId" = @ownerId
+                SET "ExpiresAtUtc" = clock_timestamp() + @duration,
+                    "RenewedAtUtc" = clock_timestamp()
+                WHERE "SourceId" = @sourceId AND "OwnerId" = @ownerId
                   AND "FencingToken" = @fencingToken
-                  AND "ExpiresAtUtc" > @now;
+                  AND "ExpiresAtUtc" > clock_timestamp();
                 """;
-            AddParameter(command, "expiresAt", expiresAt);
-            AddParameter(command, "now", now);
+            AddParameter(command, "duration", duration);
             AddParameter(command, "sourceId", lease.SourceId);
             AddParameter(command, "ownerId", lease.OwnerId);
             AddParameter(command, "fencingToken", lease.FencingToken);
-
             return await command.ExecuteNonQueryAsync(cancellationToken) == 1;
         }
-        finally
-        {
-            if (closeConnection)
-                await db.Database.CloseConnectionAsync();
-        }
+        finally { if (close) await db.Database.CloseConnectionAsync(); }
     }
 
-    public async Task<bool> TryReleaseAsync(
-        ExternalCatalogLease lease,
-        CancellationToken cancellationToken)
+    public async Task<bool> TryReleaseAsync(ExternalCatalogLease lease, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
-        var now = timeProvider.GetUtcNow();
-
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var connection = db.Database.GetDbConnection();
-        var closeConnection = connection.State != ConnectionState.Open;
-        if (closeConnection)
-            await db.Database.OpenConnectionAsync(cancellationToken);
-
+        var close = connection.State != ConnectionState.Open;
+        if (close) await db.Database.OpenConnectionAsync(cancellationToken);
         try
         {
             await using var command = connection.CreateCommand();
-            // Keep the row and fencing token: deleting it would reset the token
-            // on the next insert and allow an old executor's token to be reused.
+            // Keep the row: deleting it would reset the fencing-token sequence.
             command.CommandText = """
                 UPDATE external_catalog_sync_leases
-                SET "ExpiresAtUtc" = @now,
-                    "RenewedAtUtc" = @now
-                WHERE "SourceId" = @sourceId
-                  AND "OwnerId" = @ownerId
+                SET "ExpiresAtUtc" = clock_timestamp(), "RenewedAtUtc" = clock_timestamp()
+                WHERE "SourceId" = @sourceId AND "OwnerId" = @ownerId
                   AND "FencingToken" = @fencingToken;
                 """;
-            AddParameter(command, "now", now);
             AddParameter(command, "sourceId", lease.SourceId);
             AddParameter(command, "ownerId", lease.OwnerId);
             AddParameter(command, "fencingToken", lease.FencingToken);
-
             return await command.ExecuteNonQueryAsync(cancellationToken) == 1;
         }
-        finally
-        {
-            if (closeConnection)
-                await db.Database.CloseConnectionAsync();
-        }
+        finally { if (close) await db.Database.CloseConnectionAsync(); }
     }
 
     private static void Validate(string sourceId, string ownerId, TimeSpan duration)
@@ -158,7 +107,7 @@ public sealed class PostgresExternalCatalogLeaseStore(
             throw new ArgumentOutOfRangeException(nameof(duration), "Lease duration must be greater than zero and at most one hour.");
     }
 
-    private static void AddParameter(System.Data.Common.DbCommand command, string name, object value)
+    private static void AddParameter(DbCommand command, string name, object value)
     {
         var parameter = command.CreateParameter();
         parameter.ParameterName = name;

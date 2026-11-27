@@ -1,0 +1,252 @@
+using System.Data.Common;
+using AiGateway.Application.Catalog;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+
+namespace AiGateway.Infrastructure.Persistence.ExternalCatalog;
+
+/// <summary>
+/// Persists synchronization run lifecycle using the database clock and the
+/// current lease capability. Every state transition is guarded by its fencing token.
+/// </summary>
+public sealed class PostgresExternalCatalogSyncRunStore(
+    IDbContextFactory<AiGatewayDbContext> contextFactory) : IExternalCatalogSyncRunStore
+{
+    public async Task<Guid?> TryStartAsync(
+        ExternalCatalogLease lease,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Database.GetDbConnection();
+
+        // Serialize starts per source even if the same lease capability is submitted twice.
+        await using (var sourceLock = connection.CreateCommand())
+        {
+            sourceLock.Transaction = transaction.GetDbTransaction();
+            sourceLock.CommandText = "SELECT pg_advisory_xact_lock(hashtextextended(@sourceId, 0));";
+            AddParameter(sourceLock, "sourceId", lease.SourceId);
+            await sourceLock.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        // Lock and validate the lease row for the whole state transition. A takeover
+        // cannot race this run creation; clock_timestamp avoids transaction-start time.
+        await using (var leaseCheck = connection.CreateCommand())
+        {
+            leaseCheck.Transaction = transaction.GetDbTransaction();
+            leaseCheck.CommandText = """
+                SELECT 1
+                FROM external_catalog_sync_leases
+                WHERE "SourceId" = @sourceId
+                  AND "OwnerId" = @ownerId
+                  AND "FencingToken" = @fencingToken
+                  AND "ExpiresAtUtc" > clock_timestamp()
+                FOR UPDATE;
+                """;
+            AddParameter(leaseCheck, "sourceId", lease.SourceId);
+            AddParameter(leaseCheck, "ownerId", lease.OwnerId);
+            AddParameter(leaseCheck, "fencingToken", lease.FencingToken);
+            if (await leaseCheck.ExecuteScalarAsync(cancellationToken) is null)
+                return null;
+        }
+
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction.GetDbTransaction();
+        command.CommandText = """
+            INSERT INTO external_catalog_sync_runs
+                ("Id", "SourceId", "Status", "StartedAtUtc", "PreservedSnapshotId",
+                 "ProviderCount", "IndependentModelCount", "ProviderModelCount", "RetryCount")
+            SELECT
+                @runId, source."Id", 'Running', clock_timestamp(), source."ActiveSnapshotId",
+                0, 0, 0, 0
+            FROM external_catalog_sources AS source
+            WHERE source."Id" = @sourceId
+              AND source."Enabled" = TRUE
+              AND NOT EXISTS (
+                  SELECT 1 FROM external_catalog_sync_runs AS active
+                  WHERE active."SourceId" = source."Id"
+                    AND active."Status" IN ('Pending', 'Running')
+              )
+            RETURNING "Id";
+            """;
+        AddParameter(command, "runId", Guid.NewGuid());
+        AddParameter(command, "sourceId", lease.SourceId);
+
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        if (result is null or DBNull)
+            return null;
+
+        var runId = (Guid)result;
+        await using var update = connection.CreateCommand();
+        update.Transaction = transaction.GetDbTransaction();
+        update.CommandText = """
+            UPDATE external_catalog_sources
+            SET "LastAttemptAtUtc" = clock_timestamp(),
+                "UpdatedAtUtc" = clock_timestamp()
+            WHERE "Id" = @sourceId;
+            """;
+        AddParameter(update, "sourceId", lease.SourceId);
+        await update.ExecuteNonQueryAsync(cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+        return runId;
+    }
+
+    public async Task<bool> TryCompleteAsync(
+        ExternalCatalogLease lease,
+        Guid runId,
+        ExternalCatalogRunOutcome outcome,
+        string? sourceSha256,
+        int providerCount,
+        int independentModelCount,
+        int providerModelCount,
+        int retryCount,
+        string? failureCode,
+        string? failureMessage,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        if (runId == Guid.Empty)
+            throw new ArgumentException("Run ID cannot be empty.", nameof(runId));
+        if (providerCount < 0 || independentModelCount < 0 || providerModelCount < 0 || retryCount < 0)
+            throw new ArgumentOutOfRangeException(nameof(providerCount), "Counts and retry count cannot be negative.");
+        if (sourceSha256 is not null && (sourceSha256.Length != 64 || !sourceSha256.All(Uri.IsHexDigit)))
+            throw new ArgumentException("Source SHA-256 must contain exactly 64 hexadecimal characters.", nameof(sourceSha256));
+        if (failureCode?.Length > 100 || failureMessage?.Length > 2000)
+            throw new ArgumentException("Failure details exceed their persistence limits.");
+
+        var status = outcome switch
+        {
+            ExternalCatalogRunOutcome.Succeeded => "Succeeded",
+            ExternalCatalogRunOutcome.Failed => "Failed",
+            ExternalCatalogRunOutcome.Cancelled => "Cancelled",
+            _ => throw new ArgumentOutOfRangeException(nameof(outcome))
+        };
+
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Database.GetDbConnection();
+
+        // Hold the lease row lock until the run and source status are committed.
+        // This prevents a new fencing token from being issued during completion.
+        await using (var leaseCheck = connection.CreateCommand())
+        {
+            leaseCheck.Transaction = transaction.GetDbTransaction();
+            leaseCheck.CommandText = """
+                SELECT 1
+                FROM external_catalog_sync_leases
+                WHERE "SourceId" = @sourceId
+                  AND "OwnerId" = @ownerId
+                  AND "FencingToken" = @fencingToken
+                  AND "ExpiresAtUtc" > clock_timestamp()
+                FOR UPDATE;
+                """;
+            AddParameter(leaseCheck, "sourceId", lease.SourceId);
+            AddParameter(leaseCheck, "ownerId", lease.OwnerId);
+            AddParameter(leaseCheck, "fencingToken", lease.FencingToken);
+            if (await leaseCheck.ExecuteScalarAsync(cancellationToken) is null)
+                return false;
+        }
+
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction.GetDbTransaction();
+        command.CommandText = """
+            UPDATE external_catalog_sync_runs
+            SET "Status" = @status,
+                "CompletedAtUtc" = clock_timestamp(),
+                "SourceSha256" = @sourceSha256,
+                "ProviderCount" = @providerCount,
+                "IndependentModelCount" = @independentModelCount,
+                "ProviderModelCount" = @providerModelCount,
+                "RetryCount" = @retryCount,
+                "FailureCode" = @failureCode,
+                "FailureMessage" = @failureMessage
+            WHERE "Id" = @runId
+              AND "SourceId" = @sourceId
+              AND "Status" = 'Running';
+            """;
+        AddParameter(command, "status", status);
+        AddParameter(command, "sourceSha256", (object?)sourceSha256 ?? DBNull.Value);
+        AddParameter(command, "providerCount", providerCount);
+        AddParameter(command, "independentModelCount", independentModelCount);
+        AddParameter(command, "providerModelCount", providerModelCount);
+        AddParameter(command, "retryCount", retryCount);
+        AddParameter(command, "failureCode", (object?)failureCode ?? DBNull.Value);
+        AddParameter(command, "failureMessage", (object?)failureMessage ?? DBNull.Value);
+        AddParameter(command, "runId", runId);
+        AddParameter(command, "sourceId", lease.SourceId);
+
+        if (await command.ExecuteNonQueryAsync(cancellationToken) != 1)
+            return false;
+
+        await using var sourceUpdate = connection.CreateCommand();
+        sourceUpdate.Transaction = transaction.GetDbTransaction();
+        sourceUpdate.CommandText = """
+            UPDATE external_catalog_sources
+            SET "LastSuccessAtUtc" = CASE WHEN @succeeded THEN clock_timestamp() ELSE "LastSuccessAtUtc" END,
+                "LastError" = @lastError,
+                "UpdatedAtUtc" = clock_timestamp()
+            WHERE "Id" = @sourceId;
+            """;
+        AddParameter(sourceUpdate, "succeeded", outcome == ExternalCatalogRunOutcome.Succeeded);
+        object lastError = outcome == ExternalCatalogRunOutcome.Succeeded
+            ? DBNull.Value
+            : (object?)failureMessage ?? failureCode ?? "Synchronization did not succeed.";
+        AddParameter(sourceUpdate, "lastError", lastError);
+        AddParameter(sourceUpdate, "sourceId", lease.SourceId);
+        await sourceUpdate.ExecuteNonQueryAsync(cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<int> RecoverInterruptedAsync(
+        TimeSpan minimumAge,
+        CancellationToken cancellationToken)
+    {
+        if (minimumAge <= TimeSpan.Zero || minimumAge > TimeSpan.FromDays(7))
+            throw new ArgumentOutOfRangeException(nameof(minimumAge), "Recovery age must be greater than zero and at most seven days.");
+
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        var connection = db.Database.GetDbConnection();
+        var closeConnection = connection.State != System.Data.ConnectionState.Open;
+        if (closeConnection)
+            await db.Database.OpenConnectionAsync(cancellationToken);
+
+        try
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = """
+                UPDATE external_catalog_sync_runs AS run
+                SET "Status" = 'Failed',
+                    "CompletedAtUtc" = clock_timestamp(),
+                    "FailureCode" = 'Interrupted',
+                    "FailureMessage" = 'Execution ended without a terminal state; no unexpired source lease remains.'
+                WHERE run."Status" IN ('Pending', 'Running')
+                  AND run."StartedAtUtc" <= clock_timestamp() - @minimumAge
+                  AND NOT EXISTS (
+                      SELECT 1 FROM external_catalog_sync_leases AS lease
+                      WHERE lease."SourceId" = run."SourceId"
+                        AND lease."ExpiresAtUtc" > clock_timestamp()
+                  );
+                """;
+            AddParameter(command, "minimumAge", minimumAge);
+            return await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        finally
+        {
+            if (closeConnection)
+                await db.Database.CloseConnectionAsync();
+        }
+    }
+
+    private static void AddParameter(DbCommand command, string name, object value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
+    }
+}
