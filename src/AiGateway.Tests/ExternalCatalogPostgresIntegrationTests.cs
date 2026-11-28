@@ -617,67 +617,6 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         Assert.Null(state.LatestRunPublishedSnapshotId);
     }
 
-
-    [PostgresFact]
-    public async Task Enqueue_is_idempotent_and_claim_sets_started_timestamp_and_fencing_token()
-    {
-        await using var database = await TestDatabase.CreateAsync();
-        var runs = database.CreateRunStore();
-        var first = await runs.EnqueueAsync("models.dev", default);
-        var duplicate = await runs.EnqueueAsync("models.dev", default);
-
-        Assert.NotNull(first);
-        Assert.Equal(first, duplicate);
-        await using (var queuedDb = await database.CreateContextAsync())
-        {
-            var queued = await queuedDb.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == first);
-            Assert.Equal(ExternalCatalogSyncRunStatus.Pending, queued.Status);
-            Assert.Null(queued.StartedAtUtc);
-            Assert.True(queued.QueuedAtUtc > DateTimeOffset.MinValue);
-        }
-
-        var lease = await database.CreateLeaseStore()
-            .TryAcquireAsync("models.dev", "queue-worker", TimeSpan.FromMinutes(1), default);
-        Assert.NotNull(lease);
-        var claimed = await runs.TryClaimPendingAsync(lease!, default);
-        Assert.Equal(first, claimed);
-        Assert.Null(await runs.TryClaimPendingAsync(lease!, default));
-
-        await using var verify = await database.CreateContextAsync();
-        var running = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == first);
-        Assert.Equal(ExternalCatalogSyncRunStatus.Running, running.Status);
-        Assert.NotNull(running.StartedAtUtc);
-        Assert.Equal(lease!.FencingToken, running.FencingToken);
-    }
-
-    [PostgresFact]
-    public async Task Enqueue_rejects_missing_or_disabled_sources_and_recovery_ignores_pending_runs()
-    {
-        await using var database = await TestDatabase.CreateAsync();
-        Assert.Null(await database.CreateRunStore().EnqueueAsync("missing-source", default));
-        await using (var db = await database.CreateContextAsync())
-        {
-            var source = await db.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
-            source.Enabled = false;
-            await db.SaveChangesAsync();
-        }
-        Assert.Null(await database.CreateRunStore().EnqueueAsync("models.dev", default));
-
-        await using (var db = await database.CreateContextAsync())
-        {
-            var source = await db.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
-            source.Enabled = true;
-            await db.SaveChangesAsync();
-        }
-        var pendingId = await database.CreateRunStore().EnqueueAsync("models.dev", default);
-        var recovered = await database.CreateRunStore().RecoverInterruptedAsync(
-            TimeSpan.FromSeconds(1), default);
-        Assert.Equal(0, recovered);
-        await using var verify = await database.CreateContextAsync();
-        var pending = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == pendingId);
-        Assert.Equal(ExternalCatalogSyncRunStatus.Pending, pending.Status);
-    }
-
     private static byte[] CreateSourceManifest(byte[] payload, string? sourceSha256 = null)
     {
         var sha256 = sourceSha256 ??

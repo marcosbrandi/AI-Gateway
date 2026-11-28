@@ -110,8 +110,8 @@ public sealed class PostgresExternalCatalogSyncRunStore(
                 WHERE run."SourceId" = @sourceId AND run."Status" = 'Pending'
                   AND source."Enabled" = TRUE
                 ORDER BY run."QueuedAtUtc", run."Id"
-                FOR UPDATE OF run SKIP LOCKED
                 LIMIT 1
+                FOR UPDATE OF run SKIP LOCKED
             )
             UPDATE external_catalog_sync_runs AS run
             SET "Status" = 'Running', "FencingToken" = @fencingToken,

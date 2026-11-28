@@ -61,8 +61,7 @@ public sealed class ExternalCatalogSyncRun
     public string SourceId { get; set; } = string.Empty;
     public ExternalCatalogSyncRunStatus Status { get; set; }
     public long FencingToken { get; set; }
-    public DateTimeOffset QueuedAtUtc { get; set; }
-    public DateTimeOffset? StartedAtUtc { get; set; }
+    public DateTimeOffset StartedAtUtc { get; set; }
     public DateTimeOffset? CompletedAtUtc { get; set; }
     public string? SourceSha256 { get; set; }
     public Guid? PublishedSnapshotId { get; set; }
