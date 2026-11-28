@@ -91,7 +91,6 @@ public sealed class ExternalCatalogSynchronizationService(
         CancellationToken cancellationToken)
     {
         ExternalCatalogSnapshotImport? import = null;
-        ExternalCatalogSnapshotImport? import = null;
         var retryCount = 0;
 
         try
@@ -104,7 +103,7 @@ public sealed class ExternalCatalogSynchronizationService(
             import = parser.Parse(sourceDocument.Payload, sourceDocument.Manifest);
             var snapshotId = await snapshotStore.TryStageAsync(
                 lease,
-                runId.Value,
+                runId,
                 import,
                 cancellationToken);
 
@@ -115,7 +114,7 @@ public sealed class ExternalCatalogSynchronizationService(
 
             if (!await snapshotStore.TryPublishAsync(
                     lease,
-                    runId.Value,
+                    runId,
                     snapshotId.Value,
                     cancellationToken))
                 throw new ExternalCatalogSynchronizationException(
