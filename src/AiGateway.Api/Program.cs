@@ -210,6 +210,7 @@ builder.Services.AddQuotaTracking();
 builder.Services.AddProviderHealth();
 builder.Services.AddRoutingFoundation();
 builder.Services.AddProviderExecution();
+builder.Services.AddExternalCatalogQueueWorker(builder.Configuration);
 
 // OpenAPI document generation plus the Scalar UI are developer tools: they
 // publish the full API surface, including the /internal management routes. Gate
