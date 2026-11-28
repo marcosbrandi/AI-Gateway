@@ -38,17 +38,64 @@ public sealed class ExternalCatalogSynchronizationService(
             return new ExternalCatalogSynchronizationResult(
                 ExternalCatalogSynchronizationStatus.AlreadyRunning);
 
-        Guid? runId = null;
+        try
+        {
+            var runId = await runStore.TryStartAsync(lease, cancellationToken);
+            if (runId is null)
+                return new ExternalCatalogSynchronizationResult(
+                    ExternalCatalogSynchronizationStatus.AlreadyRunning);
+
+            return await ExecuteClaimedAsync(lease, runId.Value, parser, loadSourceAsync, cancellationToken);
+        }
+        finally
+        {
+            await ReleaseLeaseAsync(lease);
+        }
+    }
+
+    /// <summary>
+    /// Executes a run that was already claimed from the durable queue. The
+    /// worker must acquire the source lease and claim the run before calling.
+    /// This method owns release of the supplied lease, just like
+    /// <see cref="SynchronizeAsync"/>.
+    /// </summary>
+    public async Task<ExternalCatalogSynchronizationResult> SynchronizeClaimedAsync(
+        ExternalCatalogLease lease,
+        Guid runId,
+        Func<CancellationToken, Task<ExternalCatalogSourceDocument>> loadSourceAsync,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lease);
+        if (runId == Guid.Empty)
+            throw new ArgumentException("Run ID cannot be empty.", nameof(runId));
+        ArgumentNullException.ThrowIfNull(loadSourceAsync);
+
+        if (!parsers.TryGetValue(lease.SourceId, out var parser))
+            throw new InvalidOperationException($"No external catalog parser is registered for source '{lease.SourceId}'.");
+
+        try
+        {
+            return await ExecuteClaimedAsync(lease, runId, parser, loadSourceAsync, cancellationToken);
+        }
+        finally
+        {
+            await ReleaseLeaseAsync(lease);
+        }
+    }
+
+    private async Task<ExternalCatalogSynchronizationResult> ExecuteClaimedAsync(
+        ExternalCatalogLease lease,
+        Guid runId,
+        IExternalCatalogSourceParser parser,
+        Func<CancellationToken, Task<ExternalCatalogSourceDocument>> loadSourceAsync,
+        CancellationToken cancellationToken)
+    {
+        ExternalCatalogSnapshotImport? import = null;
         ExternalCatalogSnapshotImport? import = null;
         var retryCount = 0;
 
         try
         {
-            runId = await runStore.TryStartAsync(lease, cancellationToken);
-            if (runId is null)
-                return new ExternalCatalogSynchronizationResult(
-                    ExternalCatalogSynchronizationStatus.AlreadyRunning);
-
             var sourceDocument = await loadSourceAsync(cancellationToken);
             if (sourceDocument.RetryCount < 0)
                 throw new FormatException("Source retry count cannot be negative.");
@@ -126,17 +173,18 @@ public sealed class ExternalCatalogSynchronizationService(
                 FailureMessage: LimitFailureMessage(exception.Message),
                 RetryCount: retryCount);
         }
-        finally
+    }
+
+    private async Task ReleaseLeaseAsync(ExternalCatalogLease lease)
+    {
+        try
         {
-            try
-            {
-                await leaseStore.TryReleaseAsync(lease, CancellationToken.None);
-            }
-            catch
-            {
-                // The lease has a database expiry; a release failure must not
-                // hide the durable run outcome or permit an unfenced publication.
-            }
+            await leaseStore.TryReleaseAsync(lease, CancellationToken.None);
+        }
+        catch
+        {
+            // The lease has a database expiry; a release failure must not
+            // hide the durable run outcome or permit an unfenced publication.
         }
     }
 

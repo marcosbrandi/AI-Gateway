@@ -12,6 +12,13 @@ public interface IExternalCatalogSynchronizationService
         string ownerId,
         Func<CancellationToken, Task<ExternalCatalogSourceDocument>> loadSourceAsync,
         CancellationToken cancellationToken);
+
+    Task<ExternalCatalogSynchronizationResult> SynchronizeClaimedAsync(
+        ExternalCatalogLease lease,
+        Guid runId,
+        Func<CancellationToken, Task<ExternalCatalogSourceDocument>> loadSourceAsync,
+        CancellationToken cancellationToken);
+
 }
 
 public sealed record ExternalCatalogSourceDocument(
