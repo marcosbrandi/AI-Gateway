@@ -23,6 +23,8 @@ public sealed class ExternalCatalogQueueWorkerTests
         Assert.Equal(0, fetcher.FetchCount);
         Assert.Equal(0, synchronization.ClaimedExecutionCount);
         Assert.Equal(0, runStore.StartCount);
+        Assert.Equal(1, runStore.RecoveryCount);
+        Assert.Equal(TimeSpan.FromMinutes(15), runStore.LastRecoveryMinimumAge);
         Assert.Equal(1, leaseStore.ReleaseCount);
     }
 
@@ -45,6 +47,8 @@ public sealed class ExternalCatalogQueueWorkerTests
         Assert.Equal(runId, synchronization.LastClaimedRunId);
         Assert.Equal(0, synchronization.StartCount);
         Assert.Equal(0, runStore.StartCount);
+        Assert.Equal(1, runStore.RecoveryCount);
+        Assert.Equal(TimeSpan.FromMinutes(15), runStore.LastRecoveryMinimumAge);
         Assert.Equal(1, leaseStore.ReleaseCount);
     }
 
@@ -112,6 +116,8 @@ public sealed class ExternalCatalogQueueWorkerTests
     private sealed class FakeRunStore(Guid? claimedRunId) : IExternalCatalogSyncRunStore
     {
         public int StartCount { get; private set; }
+        public int RecoveryCount { get; private set; }
+        public TimeSpan? LastRecoveryMinimumAge { get; private set; }
 
         public Task<Guid?> EnqueueAsync(string sourceId, CancellationToken cancellationToken) =>
             Task.FromResult<Guid?>(null);
@@ -145,8 +151,12 @@ public sealed class ExternalCatalogQueueWorkerTests
 
         public Task<int> RecoverInterruptedAsync(
             TimeSpan minimumAge,
-            CancellationToken cancellationToken) =>
-            Task.FromResult(0);
+            CancellationToken cancellationToken)
+        {
+            RecoveryCount++;
+            LastRecoveryMinimumAge = minimumAge;
+            return Task.FromResult(0);
+        }
     }
 
     private sealed class FakeSynchronizationService(FakeLeaseStore leaseStore)

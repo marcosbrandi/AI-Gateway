@@ -64,6 +64,16 @@ public sealed class ExternalCatalogQueueWorker(
     /// <summary>Processes at most one queued run per registered source.</summary>
     public async Task<int> ProcessPendingAsync(CancellationToken cancellationToken)
     {
+        var recoveredCount = await runStore.RecoverInterruptedAsync(
+            settings.RecoveryMinimumAge,
+            cancellationToken);
+        if (recoveredCount > 0)
+        {
+            logger.LogWarning(
+                "Recovered {RecoveredCount} interrupted external catalog runs with no live lease.",
+                recoveredCount);
+        }
+
         var claimedCount = 0;
         foreach (var fetcher in fetchers)
         {
@@ -231,6 +241,8 @@ public sealed class ExternalCatalogQueueWorker(
             throw new InvalidOperationException("External catalog worker lease duration must be greater than zero and at most one hour.");
         if (value.LeaseRenewalInterval <= TimeSpan.Zero || value.LeaseRenewalInterval >= value.LeaseDuration / 2)
             throw new InvalidOperationException("External catalog lease renewal interval must be less than half the lease duration.");
+        if (value.RecoveryMinimumAge <= value.LeaseDuration || value.RecoveryMinimumAge > TimeSpan.FromDays(7))
+            throw new InvalidOperationException("External catalog recovery age must exceed the lease duration and be at most seven days.");
         return value;
     }
 }
@@ -240,6 +252,7 @@ public sealed class ExternalCatalogQueueWorkerOptions
     public TimeSpan PollInterval { get; set; } = TimeSpan.FromSeconds(10);
     public TimeSpan LeaseDuration { get; set; } = TimeSpan.FromMinutes(10);
     public TimeSpan LeaseRenewalInterval { get; set; } = TimeSpan.FromMinutes(2);
+    public TimeSpan RecoveryMinimumAge { get; set; } = TimeSpan.FromMinutes(15);
 }
 
 public static class ExternalCatalogQueueWorkerRegistration
