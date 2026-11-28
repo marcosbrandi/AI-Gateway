@@ -1,8 +1,8 @@
 # models.dev Catalog Ingestion Plan
 
-**Status:** M6 manual-discovery isolation test and M3 additive persistence model/migration are implemented on dedicated feature branches. M4 has an initial PostgreSQL distributed-lease implementation on `feature/models-dev-catalog-persistence`; durable synchronization orchestration, fenced publication, importer, M5 PostgreSQL recovery/preservation validation, Admin API/UI, bootstrap and deployment remain incomplete.
-**Owner branch for current planning changes:** `integration/consolidated`
-**Planning date:** 2026-10-12
+**Status (2026-11-28):** The models.dev ingestion workstream is implemented on `feature/models-dev-catalog-persistence` through the authenticated Admin API and Admin UI. The implementation includes additive persistence, fenced durable runs and publication, parser/seed import, one-shot bootstrap, hosted queue worker and recovery. Exact-commit CI #1240 is green. The PR remains open and draft; final review and any additional hardening identified by review remain before merge. No production migration, merge or deployment has been performed.
+**Owner branch for current implementation:** `feature/models-dev-catalog-persistence`
+**Planning date:** 2026-11-28
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
 **Baseline rule:** all repository/codebase observations in this plan are provisional until revalidated immediately before implementation. The general architecture/consolidation work is actively changing the project, so do not treat the planning date, current branch snapshot, existing entity names, migrations, CI evidence, or assumptions in this document as the implementation baseline.
 
@@ -873,3 +873,29 @@ A new Staging/Production installation must be able to initialize the external re
 - The next implementation must add durable enqueue and atomic claim operations, distinguish queued and started timestamps, preserve per-source serialization and fencing, then add a hosted worker that executes a pre-claimed run through the shared parse/stage/publish pipeline.
 - PostgreSQL integration tests must cover duplicate enqueue, disabled/missing sources, competing workers, fencing-token assignment, worker interruption and recovery.
 - No production migration, merge or deployment executed.
+
+
+### 17.26 Authenticated external-catalog Admin API — 2026-11-28
+
+**Status:** Implemented and validated on the PR branch.
+
+- Added authenticated endpoints under `/internal/external-catalog`, all protected by the existing `Admin` authorization policy:
+  - `GET /internal/external-catalog` — source enablement, active snapshot, last attempt/success/error and latest-run summary.
+  - `GET /internal/external-catalog/runs` — paginated run history with optional source filter; page size is bounded to 100.
+  - `GET /internal/external-catalog/runs/{runId}` — run details, provenance, counts and failure information.
+  - `POST /internal/external-catalog/synchronize` — validates source existence, enablement and registered adapter, enqueues a durable run and returns `202 Accepted` with run ID and status URL.
+- Added the read-only PostgreSQL run reader. It uses no-tracking projections into application DTOs and stable ordering for pagination; it does not expose persistence entities.
+- Added endpoint tests for anonymous rejection, authenticated non-admin rejection, successful enqueue/202 response, missing/disabled/unsupported source rejection, pagination forwarding and invalid pagination.
+- Exact-commit CI [#1239](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46193207479) completed successfully: build, all tests, research-script validation, production Compose validation and both production images passed.
+
+### 17.27 External-catalog Admin UI — 2026-11-28
+
+**Status:** Implemented and validated on the PR branch.
+
+- Added the `/external-catalog` Blazor Admin page and a typed client contract for the source-state, run-history, run-detail and enqueue endpoints.
+- The page displays source enablement, active snapshot identity and counts, last attempt/success, last error, paginated synchronization history and selected run provenance/outcome details.
+- Administrators can enqueue a synchronization for an enabled source and manually refresh status/history. The UI does not introduce a recurring refresh timer or bypass the durable queue.
+- The existing provider catalog page links to the external-catalog page. The browser client uses the existing authenticated cookie-backed API client; authorization remains enforced by the API.
+- Updated Admin documentation to describe the new page and client methods.
+- Exact-commit CI [#1240](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46193606561) completed successfully: build, all tests, research-script validation, production Compose validation and both production images passed.
+- No production migration, merge or deployment has been performed.
