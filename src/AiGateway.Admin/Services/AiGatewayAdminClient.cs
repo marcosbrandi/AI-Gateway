@@ -68,4 +68,70 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
                ?? throw new InvalidOperationException(
                    "The offer synchronization returned no result.");
     }
+
+    public async Task<IReadOnlyList<ExternalCatalogSourceStatus>> GetExternalCatalogSourcesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await httpClient.GetFromJsonAsync<List<ExternalCatalogSourceStatus>>(
+                   "internal/external-catalog",
+                   cancellationToken)
+               ?? [];
+    }
+
+    public async Task<ExternalCatalogSyncRunPage> GetExternalCatalogRunsAsync(
+        string? sourceId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        var query = $"?page={page}&pageSize={pageSize}";
+        if (!string.IsNullOrWhiteSpace(sourceId))
+            query += $"&sourceId={Uri.EscapeDataString(sourceId)}";
+
+        return await httpClient.GetFromJsonAsync<ExternalCatalogSyncRunPage>(
+                   $"internal/external-catalog/runs{query}",
+                   cancellationToken)
+               ?? throw new InvalidOperationException(
+                   "The external catalog run history returned no result.");
+    }
+
+    public async Task<ExternalCatalogSyncRunDetails?> GetExternalCatalogRunAsync(
+        Guid runId,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.GetAsync(
+            $"internal/external-catalog/runs/{runId}",
+            cancellationToken);
+
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            return null;
+
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<ExternalCatalogSyncRunDetails>(
+            cancellationToken);
+    }
+
+    public async Task<ExternalCatalogEnqueueResponse> EnqueueExternalCatalogSynchronizationAsync(
+        string sourceId,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PostAsJsonAsync(
+            "internal/external-catalog/synchronize",
+            new { sourceId },
+            cancellationToken);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var detail = await response.Content.ReadAsStringAsync(cancellationToken);
+            throw new HttpRequestException(
+                $"External catalog synchronization could not be queued: {detail}",
+                null,
+                response.StatusCode);
+        }
+
+        return await response.Content.ReadFromJsonAsync<ExternalCatalogEnqueueResponse>(
+                   cancellationToken)
+               ?? throw new InvalidOperationException(
+                   "The external catalog enqueue endpoint returned no result.");
+    }
 }

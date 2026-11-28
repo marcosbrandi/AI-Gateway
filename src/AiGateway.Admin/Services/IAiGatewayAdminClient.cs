@@ -3,14 +3,19 @@ namespace AiGateway.Admin.Services;
 public interface IAiGatewayAdminClient
 {
     Task<CatalogSyncResult> SynchronizeCatalogAsync(CancellationToken cancellationToken = default);
-
     Task<OfferSyncResult> SynchronizeOffersAsync(CancellationToken cancellationToken = default);
-
     Task<IReadOnlyList<ProviderCredentialStatus>> GetProviderCredentialsAsync(CancellationToken cancellationToken = default);
-
     Task SetProviderCredentialAsync(string providerId, string apiKey, CancellationToken cancellationToken = default);
-
     Task RemoveProviderCredentialAsync(string providerId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ExternalCatalogSourceStatus>> GetExternalCatalogSourcesAsync(
+        CancellationToken cancellationToken = default);
+    Task<ExternalCatalogSyncRunPage> GetExternalCatalogRunsAsync(
+        string? sourceId, int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<ExternalCatalogSyncRunDetails?> GetExternalCatalogRunAsync(
+        Guid runId, CancellationToken cancellationToken = default);
+    Task<ExternalCatalogEnqueueResponse> EnqueueExternalCatalogSynchronizationAsync(
+        string sourceId, CancellationToken cancellationToken = default);
 }
 
 public sealed record ModelSyncResult(
@@ -35,3 +40,68 @@ public sealed record ProviderCredentialStatus(
     string Id,
     string Name,
     bool CredentialConfigured);
+
+public sealed record ExternalCatalogSourceStatus(
+    string SourceId,
+    bool Enabled,
+    Guid? ActiveSnapshotId,
+    DateTimeOffset? ActiveSnapshotRetrievedAtUtc,
+    DateTimeOffset? ActiveSnapshotImportedAtUtc,
+    int? ActiveProviderCount,
+    int? ActiveIndependentModelCount,
+    int? ActiveProviderModelCount,
+    DateTimeOffset? LastAttemptAtUtc,
+    DateTimeOffset? LastSuccessAtUtc,
+    string? LastError,
+    Guid? LatestRunId,
+    string? LatestRunStatus,
+    DateTimeOffset? LatestRunStartedAtUtc,
+    DateTimeOffset? LatestRunCompletedAtUtc,
+    Guid? LatestRunPreservedSnapshotId,
+    Guid? LatestRunPublishedSnapshotId,
+    string? LatestRunFailureCode,
+    string? LatestRunFailureMessage);
+
+public sealed record ExternalCatalogSyncRunSummary(
+    Guid Id,
+    string SourceId,
+    string Status,
+    long FencingToken,
+    DateTimeOffset QueuedAtUtc,
+    DateTimeOffset? StartedAtUtc,
+    DateTimeOffset? CompletedAtUtc,
+    Guid? PublishedSnapshotId,
+    int ProviderCount,
+    int IndependentModelCount,
+    int ProviderModelCount,
+    int RetryCount,
+    string? FailureCode);
+
+public sealed record ExternalCatalogSyncRunDetails(
+    Guid Id,
+    string SourceId,
+    string Status,
+    long FencingToken,
+    DateTimeOffset QueuedAtUtc,
+    DateTimeOffset? StartedAtUtc,
+    DateTimeOffset? CompletedAtUtc,
+    string? SourceSha256,
+    Guid? PublishedSnapshotId,
+    Guid? PreservedSnapshotId,
+    int ProviderCount,
+    int IndependentModelCount,
+    int ProviderModelCount,
+    int RetryCount,
+    string? FailureCode,
+    string? FailureMessage);
+
+public sealed record ExternalCatalogSyncRunPage(
+    IReadOnlyList<ExternalCatalogSyncRunSummary> Items,
+    int Page,
+    int PageSize,
+    int TotalCount);
+
+public sealed record ExternalCatalogEnqueueResponse(
+    Guid RunId,
+    string Status,
+    string StatusUrl);
