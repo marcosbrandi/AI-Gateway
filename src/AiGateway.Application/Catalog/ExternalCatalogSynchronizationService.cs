@@ -66,15 +66,16 @@ public sealed class ExternalCatalogSynchronizationService(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lease);
-        if (runId == Guid.Empty)
-            throw new ArgumentException("Run ID cannot be empty.", nameof(runId));
-        ArgumentNullException.ThrowIfNull(loadSourceAsync);
-
-        if (!parsers.TryGetValue(lease.SourceId, out var parser))
-            throw new InvalidOperationException($"No external catalog parser is registered for source '{lease.SourceId}'.");
 
         try
         {
+            if (runId == Guid.Empty)
+                throw new ArgumentException("Run ID cannot be empty.", nameof(runId));
+            ArgumentNullException.ThrowIfNull(loadSourceAsync);
+
+            if (!parsers.TryGetValue(lease.SourceId, out var parser))
+                throw new InvalidOperationException($"No external catalog parser is registered for source '{lease.SourceId}'.");
+
             return await ExecuteClaimedAsync(lease, runId, parser, loadSourceAsync, cancellationToken);
         }
         finally
