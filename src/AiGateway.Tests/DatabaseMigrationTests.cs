@@ -65,7 +65,7 @@ public sealed class DatabaseMigrationTests
         var migrations = db.Database.GetMigrations().ToArray();
 
         Assert.Equal(
-            "20261127_AddExternalCatalogPersistence",
+            "20261128_AddExternalCatalogRunQueue",
             migrations[^1]);
     }
 }

@@ -73,14 +73,15 @@ public sealed class ExternalCatalogPersistenceModelTests
 
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.Status)));
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.FencingToken)));
-        Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.StartedAtUtc)));
+        Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.QueuedAtUtc)));
+        Assert.True(entity.FindProperty(nameof(ExternalCatalogSyncRun.StartedAtUtc))!.IsNullable);
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.CompletedAtUtc)));
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.PreservedSnapshotId)));
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.PublishedSnapshotId)));
         Assert.NotNull(entity.FindProperty(nameof(ExternalCatalogSyncRun.RetryCount)));
         Assert.Contains(entity.GetIndexes(), index =>
             index.Properties.Select(property => property.Name)
-                .SequenceEqual(new[] { nameof(ExternalCatalogSyncRun.SourceId), nameof(ExternalCatalogSyncRun.StartedAtUtc) }));
+                .SequenceEqual(new[] { nameof(ExternalCatalogSyncRun.SourceId), nameof(ExternalCatalogSyncRun.QueuedAtUtc) }));
     }
 
     [Fact]
