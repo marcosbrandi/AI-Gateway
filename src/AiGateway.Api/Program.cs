@@ -236,6 +236,7 @@ app.MapHealthEndpoints();
 app.MapAdminAuthentication();
 app.MapPublicApi();
 app.MapManagementApi();
+app.MapExternalCatalogAdmin();
 
 if (app.Environment.IsDevelopment())
 {

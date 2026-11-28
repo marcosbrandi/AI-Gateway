@@ -1,13 +1,16 @@
 namespace AiGateway.Application.Catalog;
 
 /// <summary>
-/// Read-only view of one external source and the snapshot currently published
-/// for it. This is intended for bootstrap decisions and operational status queries.
+/// Read-only view of external source status and the snapshot currently published
+/// for it. Intended for bootstrap decisions and administrative status queries.
 /// </summary>
 public interface IExternalCatalogSourceStateReader
 {
     Task<ExternalCatalogSourceState?> GetAsync(
         string sourceId,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ExternalCatalogSourceState>> ListAsync(
         CancellationToken cancellationToken);
 }
 
