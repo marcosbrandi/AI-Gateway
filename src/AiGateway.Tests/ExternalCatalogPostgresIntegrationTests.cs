@@ -178,6 +178,70 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         await database.CreateLeaseStore().TryReleaseAsync(lease!, default);
     }
 
+
+    [PostgresFact]
+    public async Task Queue_enqueue_is_idempotent_and_claim_is_fenced_and_single_use()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var store = database.CreateRunStore();
+
+        var first = await store.EnqueueAsync("models.dev", default);
+        var duplicate = await store.EnqueueAsync("models.dev", default);
+
+        Assert.NotNull(first);
+        Assert.Equal(first, duplicate);
+        await using (var queuedDb = await database.CreateContextAsync())
+        {
+            var queued = await queuedDb.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == first);
+            Assert.Equal(ExternalCatalogSyncRunStatus.Pending, queued.Status);
+            Assert.Null(queued.StartedAtUtc);
+            Assert.True(queued.QueuedAtUtc > DateTimeOffset.MinValue);
+        }
+
+        var lease = await database.CreateLeaseStore()
+            .TryAcquireAsync("models.dev", "queue-worker", TimeSpan.FromMinutes(1), default);
+        Assert.NotNull(lease);
+        Assert.Equal(first, await store.TryClaimPendingAsync(lease!, default));
+        Assert.Null(await store.TryClaimPendingAsync(lease!, default));
+
+        await using var verify = await database.CreateContextAsync();
+        var running = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == first);
+        Assert.Equal(ExternalCatalogSyncRunStatus.Running, running.Status);
+        Assert.NotNull(running.StartedAtUtc);
+        Assert.Equal(lease!.FencingToken, running.FencingToken);
+    }
+
+    [PostgresFact]
+    public async Task Queue_rejects_missing_or_disabled_sources_and_recovery_preserves_pending_work()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var store = database.CreateRunStore();
+        Assert.Null(await store.EnqueueAsync("missing-source", default));
+
+        await using (var db = await database.CreateContextAsync())
+        {
+            var source = await db.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+            source.Enabled = false;
+            await db.SaveChangesAsync();
+        }
+        Assert.Null(await store.EnqueueAsync("models.dev", default));
+
+        await using (var db = await database.CreateContextAsync())
+        {
+            var source = await db.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+            source.Enabled = true;
+            await db.SaveChangesAsync();
+        }
+
+        var pendingId = await store.EnqueueAsync("models.dev", default);
+        Assert.NotNull(pendingId);
+        Assert.Equal(0, await store.RecoverInterruptedAsync(TimeSpan.FromSeconds(1), default));
+        await using var verify = await database.CreateContextAsync();
+        var pending = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == pendingId);
+        Assert.Equal(ExternalCatalogSyncRunStatus.Pending, pending.Status);
+        Assert.Null(pending.StartedAtUtc);
+    }
+
     [PostgresFact]
     public async Task Migration_applies_to_real_postgres_without_changing_operational_tables()
     {
@@ -186,6 +250,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
 
         var migrations = await db.Database.GetAppliedMigrationsAsync();
         Assert.Contains("20261127_AddExternalCatalogPersistence", migrations);
+        Assert.Contains("20261128_AddExternalCatalogRunQueue", migrations);
         Assert.NotNull(await db.Database.SqlQueryRaw<string>("SELECT to_regclass('external_catalog_sources')::text AS \"Value\"").SingleAsync());
         Assert.NotNull(await db.Database.SqlQueryRaw<string>("SELECT to_regclass('providers')::text AS \"Value\"").SingleAsync());
     }
