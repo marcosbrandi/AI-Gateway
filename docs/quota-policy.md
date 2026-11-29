@@ -25,6 +25,7 @@ public enum QuotaUnit
 ## Quota state
 
 A quota observation captures:
+- UserId (owner of the upstream credential)
 - Provider
 - Model
 - Scope
@@ -45,7 +46,7 @@ Quota is runtime state. Provider documentation and seed data may describe expect
 The gateway preserves observations in PostgreSQL rather than overwriting a single quota row:
 
 ```text
-Provider / Model
+User / Provider / Model
        ↓
 Upstream response
        ↓
@@ -103,7 +104,7 @@ The foundation exposes:
 
 `GET /internal/quota?providerId={providerId}&modelId={modelId}`
 
-The endpoint returns the latest operational quota state for the selected provider/model.
+The endpoint returns the latest operational quota state for the authenticated Admin user's upstream account and selected provider/model.
 
 ## Policy dimensions
 
@@ -147,4 +148,4 @@ Quota observations now carry the authenticated user ID that supplied the upstrea
 
 The additive migration assigns legacy observations to the oldest existing Admin account when one exists, matching the ownership assigned to legacy global provider credentials. It does not invent an owner when no Admin exists. New observations require a non-empty user ID.
 
-This is upstream-account quota scoping, not a Gateway-imposed per-user quota or billing system. Provider-wide infrastructure health remains a separate shared signal.
+This is upstream-account quota scoping, not a Gateway-imposed per-user quota or billing system. Provider-wide infrastructure health remains a separate shared signal. HTTP 429 updates account-specific quota state and remains retryable for the current request; it must not mark shared provider health as failed.
