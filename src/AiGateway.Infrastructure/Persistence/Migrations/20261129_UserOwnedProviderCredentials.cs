@@ -13,28 +13,43 @@ public partial class UserOwnedProviderCredentials : Migration
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.AddColumn<Guid>(
-            name: "UserId",
-            table: "provider_credentials",
-            type: "uuid",
-            nullable: true);
+            name: "UserId", table: "provider_credentials", type: "uuid", nullable: true);
         migrationBuilder.AddColumn<string>(
-            name: "ValidationStatus",
-            table: "provider_credentials",
-            type: "character varying(30)",
-            maxLength: 30,
-            nullable: false,
-            defaultValue: "Unknown");
+            name: "ValidationStatus", table: "provider_credentials",
+            type: "character varying(30)", maxLength: 30, nullable: false, defaultValue: "Unknown");
         migrationBuilder.AddColumn<string>(
-            name: "ValidationMessage",
-            table: "provider_credentials",
-            type: "character varying(500)",
-            maxLength: 500,
-            nullable: true);
+            name: "ValidationMessage", table: "provider_credentials",
+            type: "character varying(500)", maxLength: 500, nullable: true);
         migrationBuilder.AddColumn<DateTimeOffset>(
-            name: "LastValidatedAt",
-            table: "provider_credentials",
-            type: "timestamp with time zone",
-            nullable: true);
+            name: "LastValidatedAt", table: "provider_credentials",
+            type: "timestamp with time zone", nullable: true);
+
+        migrationBuilder.CreateTable(
+            name: "user_provider_configurations",
+            columns: table => new
+            {
+                UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                ProviderId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                IsEnabled = table.Column<bool>(type: "boolean", nullable: false),
+                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_user_provider_configurations", x => new { x.UserId, x.ProviderId });
+                table.ForeignKey(
+                    name: "FK_user_provider_configurations_admin_users_UserId",
+                    column: x => x.UserId,
+                    principalTable: "admin_users",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+                table.ForeignKey(
+                    name: "FK_user_provider_configurations_providers_ProviderId",
+                    column: x => x.ProviderId,
+                    principalTable: "providers",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
 
         migrationBuilder.Sql(
             """
@@ -65,17 +80,11 @@ public partial class UserOwnedProviderCredentials : Migration
             """);
 
         migrationBuilder.AlterColumn<Guid>(
-            name: "UserId",
-            table: "provider_credentials",
-            type: "uuid",
-            nullable: false,
-            oldClrType: typeof(Guid),
-            oldType: "uuid",
-            oldNullable: true);
+            name: "UserId", table: "provider_credentials",
+            type: "uuid", nullable: false,
+            oldClrType: typeof(Guid), oldType: "uuid", oldNullable: true);
 
-        migrationBuilder.DropPrimaryKey(
-            name: "PK_provider_credentials",
-            table: "provider_credentials");
+        migrationBuilder.DropPrimaryKey(name: "PK_provider_credentials", table: "provider_credentials");
         migrationBuilder.AddPrimaryKey(
             name: "PK_provider_credentials",
             table: "provider_credentials",
@@ -93,38 +102,10 @@ public partial class UserOwnedProviderCredentials : Migration
             principalTable: "admin_users",
             principalColumn: "Id",
             onDelete: ReferentialAction.Restrict);
-
-        migrationBuilder.CreateTable(
-            name: "user_provider_configurations",
-            columns: table => new
-            {
-                UserId = table.Column<Guid>(type: "uuid", nullable: false),
-                ProviderId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                IsEnabled = table.Column<bool>(type: "boolean", nullable: false),
-                CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
-            },
-            constraints: table =>
-            {
-                table.PrimaryKey("PK_user_provider_configurations", x => new { x.UserId, x.ProviderId });
-                table.ForeignKey(
-                    name: "FK_user_provider_configurations_admin_users_UserId",
-                    column: x => x.UserId,
-                    principalTable: "admin_users",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-                table.ForeignKey(
-                    name: "FK_user_provider_configurations_providers_ProviderId",
-                    column: x => x.ProviderId,
-                    principalTable: "providers",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
-            });
     }
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropTable(name: "user_provider_configurations");
         migrationBuilder.DropForeignKey(
             name: "FK_provider_credentials_admin_users_UserId",
             table: "provider_credentials");
@@ -138,6 +119,7 @@ public partial class UserOwnedProviderCredentials : Migration
             name: "PK_provider_credentials",
             table: "provider_credentials",
             column: "ProviderId");
+        migrationBuilder.DropTable(name: "user_provider_configurations");
         migrationBuilder.DropColumn(name: "UserId", table: "provider_credentials");
         migrationBuilder.DropColumn(name: "ValidationStatus", table: "provider_credentials");
         migrationBuilder.DropColumn(name: "ValidationMessage", table: "provider_credentials");
