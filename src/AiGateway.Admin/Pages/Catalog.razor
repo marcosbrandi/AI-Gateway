@@ -1,11 +1,10 @@
-@page "/"
 @page "/catalog"
 @using System.Net
 @inject IAiGatewayAdminClient GatewayClient
 @inject AdminSession Session
 @inject IConfiguration Configuration
 
-<PageTitle>Catalog</PageTitle>
+<PageTitle>Provider configuration</PageTitle>
 
 @if (_user is null)
 {
@@ -13,7 +12,7 @@
         <MudPaper Class="pa-6">
             <MudText Typo="Typo.h4" GutterBottom="true">AI-Gateway Admin</MudText>
             <MudText Class="mb-6">
-                Sign in with an authorized administrator account.
+                Sign in to manage your AI-Gateway account.
             </MudText>
 
             <MudStack Spacing="2">
@@ -49,17 +48,25 @@ else
 {
     <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
         <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
-            <MudText Typo="Typo.h4">Catalog synchronization</MudText>
+            <MudText Typo="Typo.h4">My provider configuration</MudText>
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                 <MudText Typo="Typo.body2">@_user.Email</MudText>
-                <MudButton Variant="Variant.Outlined" Href="/external-catalog">External catalog</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/">Dashboard</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/account/api-keys">Gateway API keys</MudButton>
+                @if (_user.Role == "Admin")
+                {
+                    <MudButton Variant="Variant.Outlined" Href="/external-catalog">External catalog</MudButton>
+                }
                 <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
             </MudStack>
         </MudStack>
 
-        <MudText Typo="Typo.body1" Class="mb-4">
-            Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
-        </MudText>
+        @if (_user.Role == "Admin")
+        {
+            <MudText Typo="Typo.body1" Class="mb-4">
+                Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
+            </MudText>
+        }
 
         <MudPaper Class="pa-4 mb-4">
             <MudText Typo="Typo.h6" GutterBottom="true">Provider credentials</MudText>
@@ -102,7 +109,7 @@ else
                         <a href="@provider.WebsiteUrl" target="_blank" rel="noopener noreferrer">Visit website</a>
                     }
                     <MudText Typo="Typo.body2">
-                        @(provider.CredentialConfigured ? "Configured" : "Not configured")
+                        @(provider.CredentialConfigured ? $"Configured · {provider.CredentialStatus}" : "Not configured")
                     </MudText>
                     <MudTextField @bind-Value="_apiKeys[provider.Id]"
                                   Label="API key"
@@ -134,28 +141,31 @@ else
             <MudButton Variant="Variant.Outlined" Href="/models">Browse models.dev models</MudButton>
         </MudStack>
 
-        <MudStack Row="true" Spacing="2" Class="mb-4">
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Primary"
-                       Disabled="@_running"
-                       OnClick="SynchronizeAllAsync">
-                @(_running ? "Synchronizing..." : "Synchronize all")
-            </MudButton>
+        @if (_user.Role == "Admin")
+        {
+            <MudStack Row="true" Spacing="2" Class="mb-4">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Disabled="@_running"
+                           OnClick="SynchronizeAllAsync">
+                    @(_running ? "Synchronizing..." : "Synchronize all")
+                </MudButton>
 
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Secondary"
-                       Disabled="@_running"
-                       OnClick="SynchronizeOffersAsync">
-                @(_running ? "Synchronizing..." : "Synchronize offers")
-            </MudButton>
-        </MudStack>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Secondary"
+                           Disabled="@_running"
+                           OnClick="SynchronizeOffersAsync">
+                    @(_running ? "Synchronizing..." : "Synchronize offers")
+                </MudButton>
+            </MudStack>
+        }
 
         @if (!string.IsNullOrWhiteSpace(_message))
         {
             <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
         }
 
-        @if (_result is not null)
+        @if (_user.Role == "Admin" && _result is not null)
         {
             <MudPaper Class="pa-4">
                 <MudText Typo="Typo.h6" GutterBottom="true">Last synchronization</MudText>
@@ -166,7 +176,7 @@ else
             </MudPaper>
         }
 
-        @if (_offerResult is not null)
+        @if (_user.Role == "Admin" && _offerResult is not null)
         {
             <MudPaper Class="pa-4 mt-4">
                 <MudText Typo="Typo.h6" GutterBottom="true">Last offer synchronization</MudText>
@@ -375,7 +385,7 @@ else
         _result = null;
         _offerResult = null;
         _severity = Severity.Warning;
-        _message = "Your admin session expired. Sign in again to continue.";
+        _message = "Your session expired. Sign in again to continue.";
         return true;
     }
 }
