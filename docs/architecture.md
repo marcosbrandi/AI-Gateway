@@ -128,26 +128,25 @@ The development and production foundation uses versioned EF Core migrations. The
 
 Model discovery runs as a background cycle with a configurable interval and can also be triggered explicitly through the internal synchronization endpoint.
 
-## External reference catalog — approved target, not yet implemented
+## External reference catalog — implemented in PR #15
 
-The models.dev ingestion workstream introduces a separate reference-data catalog. It is not the operational provider/model/offer catalog used for execution or routing.
+The models.dev ingestion workstream is implemented as a separate reference-data catalog. It is not the operational provider/model/offer catalog used for execution or routing.
 
 - External source records are stored as source-scoped, immutable/versioned snapshots with provenance and run history. They do not create or update operational Provider, DiscoveredModel, ProviderOffer, credentials, health, quota, economics, protocol compatibility, free classification or AUTO eligibility.
 - Manual provider registration and provider-specific model/offer discovery remain independent. A provider absent from models.dev remains manually registerable and discoverable through its own configured adapter.
 - API startup and readiness do not wait for models.dev. The external catalog has independent availability/staleness state; a source outage or failed refresh preserves the last-known-good snapshot and does not make the API unready.
-- A separate one-shot catalog bootstrap job runs after database migrations. It and Admin manual refresh invoke the same application-level synchronization service and share PostgreSQL source lease/fencing and atomic publication. Bootstrap is not an API hosted service and must not execute once per API replica.
-- A reviewed offline models.dev snapshot is intended to be packaged with the deployment artifact. If PostgreSQL has no active snapshot for the source, bootstrap validates and imports the packaged seed, preserving its original source-capture timestamp, then attempts an online refresh. A valid online snapshot may replace it through the normal publication transaction.
-- If an active snapshot already exists, bootstrap never imports the packaged seed over it. It attempts online refresh only; any failed, unavailable, malformed, partial or suspicious response preserves the active last-known-good snapshot.
-- Freshness is based on the source snapshot's original capture/publication time, not its later import time. An old offline seed may therefore be immediately Stale while remaining available. Initial staleness threshold is seven days, configurable per source.
-- The reviewed offline snapshot and provenance manifest are committed under `data/external-catalog/models-dev/2026-11-27/`. The temporary capture workflow has been removed. The artifact is not yet packaged into the API/deployment image and is not consumed by any bootstrap job.
-- Docker/image packaging, the bootstrap executable, PostgreSQL service-container tests, deployment job and Admin/API integration remain planned work, not current implementation. Their delivery requires the models.dev plan's gates and explicit implementation authorization.
+- A one-shot catalog bootstrap job runs after database migrations. It and Admin manual refresh invoke the same synchronization service and share PostgreSQL source lease/fencing and atomic publication.
+- The reviewed offline models.dev snapshot and provenance manifest are packaged with the API release artifact. Bootstrap imports the seed only when no active snapshot exists; it never overwrites an existing active snapshot with the packaged seed.
+- Freshness is based on the source snapshot's original capture/publication time, not its later import time.
+- Durable Pending-run enqueue/claim, the hosted worker, authenticated Admin API and Admin UI are implemented. Failed staging/publication preserves the last-known-good active snapshot.
 
-See [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), particularly §§17.2–17.12, for the authoritative domain, validation, retention, offline-seed and bootstrap contract.
+See [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for the authoritative design history, validation evidence and acceptance criteria.
 
 
-## Multi-user provider access, inference and Dashboard — implementation in progress in PR #15
 
-The implementation is being delivered in feature/models-dev-catalog-persistence, PR #15 (open Draft, not merged). The following behaviors are present in code; exact-HEAD CI and remaining automated regression validation are still pending.
+## Multi-user provider access, inference and Dashboard — implemented in PR #15
+
+The implementation is delivered in feature/models-dev-catalog-persistence, PR #15 (open Draft, not merged). Exact-HEAD CI #1314 passed on commit `d8dc9fa6becb9f3f3311e8ca63cf4d84c40c4c41`, including restore, build, all automated tests, research scripts, production Compose validation and both production image builds. Real OAuth, upstream credentials and production operations remain unvalidated and deferred.
 
 ### Product and identity
 
