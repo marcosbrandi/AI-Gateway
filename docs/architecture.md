@@ -152,7 +152,7 @@ The implementation is delivered in feature/models-dev-catalog-persistence, PR #1
 
 - Public external sign-in creates an ordinary active user. The configured master email receives Admin privileges; ordinary users do not.
 - External identities are linked by stable (provider, subject) values and require a verified email claim.
-- The Admin cookie is validated against persisted active-user and Admin state.
+- The Admin cookie is validated against persisted active-user and Admin state. State-changing cookie-authenticated browser requests also pass an Origin/Referer allowlist guard; Staging/Production cookies always use the Secure attribute.
 - No billing, subscriptions, per-user quotas or entitlements are introduced.
 - An Admin user-management/promotion UI is not part of the current implementation.
 
@@ -179,7 +179,7 @@ The same application-level IRoutingEligibilityService is used by the public data
 
 - Browser Playground derives UserId from the authenticated session.
 - External API requests derive UserId from the validated Gateway API key.
-- GET /v1/models, Chat Completions, Responses, Playground model listing, direct model IDs, AUTO routing, fallback and provider credential resolution all carry the user identity.
+- GET /v1/models and `/account/playground/models` collapse duplicate public model IDs consistently even when the same ID is discovered through multiple providers. Chat Completions, Responses, direct model IDs, AUTO routing, fallback and provider credential resolution all carry the user identity.
 - Provider credential resolution requires UserId; there is no global credential fallback.
 - Account-specific quota observations are keyed to the same UserId; provider-wide infrastructure health remains a separate shared signal.
 - The browser Playground is available at /playground; it currently supports non-streaming Chat Completions. Streaming remains available through the external API path.

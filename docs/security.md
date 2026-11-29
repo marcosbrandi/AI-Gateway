@@ -47,7 +47,7 @@ The Admin/Account UI uses a secure cookie. It is separate from both Gateway API 
 
 ## Browser request integrity
 
-- State-changing requests authenticated by the browser session must carry an Origin matching the API origin or a configured `AiGateway:AdminOrigins` entry.
+- State-changing requests authenticated by the browser session must carry an Origin matching the API origin or a configured `AiGateway:AdminOrigins` entry. The public `/v1` Bearer API is not subject to this browser-cookie check.
 - When Origin is absent, a valid Referer is required and checked using its origin.
 - This guard is applied after cookie authentication and before authorization. It does not affect bearer-authenticated public inference requests or anonymous OAuth callbacks.
 - CORS and SameSite cookies remain useful controls, but are not treated as the only CSRF defense.
