@@ -312,9 +312,23 @@ public sealed class PublicApiEndpointsTests
                 vendorId: "test-provider");
             model.MarkAvailable();
 
+            var secondProvider = new Provider(
+                "second-test-provider",
+                "Second Test Provider",
+                ProviderCategory.Direct,
+                ProviderProtocol.OpenAiCompatible,
+                new Uri("https://second.example.test"));
+            secondProvider.Enable();
+            var samePublicModelId = new DiscoveredModel(
+                "second-test-provider",
+                "test-model",
+                vendorId: "second-test-provider");
+            samePublicModelId.MarkAvailable();
+
             IReadOnlyCollection<RoutingCandidateEvaluation> evaluations =
             [
-                new(new RoutingCandidate(model, provider), RoutingEligibilityStatus.Eligible)
+                new(new RoutingCandidate(model, provider), RoutingEligibilityStatus.Eligible),
+                new(new RoutingCandidate(samePublicModelId, secondProvider), RoutingEligibilityStatus.Eligible)
             ];
             return Task.FromResult(evaluations);
         }

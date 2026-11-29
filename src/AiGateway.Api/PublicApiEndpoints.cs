@@ -67,7 +67,11 @@ public static class PublicApiEndpoints
             var eligibleModels = evaluations
                 .Where(evaluation => evaluation.IsEligible)
                 .Select(evaluation => evaluation.Candidate.Model)
-                .GroupBy(model => $"{model.ProviderId}\\u001f{model.ModelId}", StringComparer.OrdinalIgnoreCase)
+                // The OpenAI-compatible model ID is the public identifier. A model
+                // discovered from multiple providers must appear once, matching the
+                // browser Playground list; execution can still route across all eligible
+                // provider candidates for that identifier.
+                .GroupBy(model => model.ModelId, StringComparer.OrdinalIgnoreCase)
                 .Select(group => group.First());
 
             return Results.Ok(new
