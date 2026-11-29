@@ -23,7 +23,7 @@ public sealed class AdminAuthenticationContractTests
     }
 
     [Fact]
-    public async Task Admin_me_rejects_authenticated_non_admin()
+    public async Task Admin_me_returns_authenticated_ordinary_user()
     {
         await using var app = CreateApp();
         var client = app.GetTestClient();
@@ -32,7 +32,9 @@ public sealed class AdminAuthenticationContractTests
 
         var response = await client.GetAsync("/admin/auth/me");
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("\"role\":\"User\"", body, StringComparison.Ordinal);
     }
 
     [Fact]
