@@ -24,7 +24,7 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
         CancellationToken cancellationToken = default)
     {
         return await httpClient.GetFromJsonAsync<List<ProviderCredentialStatus>>(
-                   "internal/providers/credentials",
+                   "account/providers",
                    cancellationToken)
                ?? [];
     }
@@ -59,7 +59,7 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
         CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.PutAsJsonAsync(
-            $"internal/providers/{Uri.EscapeDataString(providerId)}/enabled",
+            $"account/providers/{Uri.EscapeDataString(providerId)}/enabled",
             new { enabled },
             cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -70,7 +70,7 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
         CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.PutAsJsonAsync(
-            "internal/providers/enabled",
+            "account/providers/enabled",
             new { enabled },
             cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -82,7 +82,7 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
         CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.PutAsJsonAsync(
-            $"internal/providers/{Uri.EscapeDataString(providerId)}/credential",
+            $"account/providers/{Uri.EscapeDataString(providerId)}/credential",
             new { apiKey },
             cancellationToken);
 
@@ -94,7 +94,7 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
         CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.DeleteAsync(
-            $"internal/providers/{Uri.EscapeDataString(providerId)}/credential",
+            $"account/providers/{Uri.EscapeDataString(providerId)}/credential",
             cancellationToken);
 
         response.EnsureSuccessStatusCode();

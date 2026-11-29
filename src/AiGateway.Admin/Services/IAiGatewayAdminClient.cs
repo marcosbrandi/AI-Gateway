@@ -54,7 +54,10 @@ public sealed record ProviderCredentialStatus(
     string Name,
     string? WebsiteUrl,
     bool Enabled,
-    bool CredentialConfigured);
+    bool CredentialConfigured,
+    string CredentialStatus = "Missing",
+    string? ValidationMessage = null,
+    DateTimeOffset? LastValidatedAt = null);
 
 public sealed record ExternalCatalogSourceStatus(
     string SourceId,
