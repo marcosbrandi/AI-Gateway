@@ -33,6 +33,7 @@ public sealed class RoutingEligibilityService(
                 StringComparer.OrdinalIgnoreCase);
 
         var results = new List<RoutingCandidateEvaluation>();
+        var providerCredentials = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var model in models)
         {
@@ -41,8 +42,14 @@ public sealed class RoutingEligibilityService(
             if (provider is null || !provider.Enabled)
                 continue;
 
-            var credential = await credentialStore.GetAsync(provider.Id, cancellationToken);
-            if (string.IsNullOrWhiteSpace(credential))
+            if (!providerCredentials.TryGetValue(provider.Id, out var hasCredential))
+            {
+                var credential = await credentialStore.GetAsync(provider.Id, cancellationToken);
+                hasCredential = !string.IsNullOrWhiteSpace(credential);
+                providerCredentials.Add(provider.Id, hasCredential);
+            }
+
+            if (!hasCredential)
                 continue;
 
             var healthEligible = await healthTracker.IsEligibleAsync(provider.Id, cancellationToken);
@@ -62,7 +69,7 @@ public sealed class RoutingEligibilityService(
                         new RoutingCandidate(model, provider, offer),
                         requirements,
                         healthEligible,
-                        !string.IsNullOrWhiteSpace(credential),
+                        hasCredential
                         quotaExhausted));
                 }
 
@@ -76,7 +83,7 @@ public sealed class RoutingEligibilityService(
                 new RoutingCandidate(model, provider),
                 requirements,
                 healthEligible,
-                !string.IsNullOrWhiteSpace(credential),
+                hasCredential
                 quotaExhausted));
         }
 
