@@ -1,6 +1,6 @@
 # models.dev Catalog Ingestion Plan
 
-**Status (2026-11-28):** The models.dev ingestion workstream is implemented on `feature/models-dev-catalog-persistence` through the authenticated Admin API and Admin UI. The implementation includes additive persistence, fenced durable runs and publication, parser/seed import, one-shot bootstrap, hosted queue worker and recovery. Exact-commit CI #1240 is green. The PR remains open and draft; final review and any additional hardening identified by review remain before merge. No production migration, merge or deployment has been performed.
+**Status (2026-11-29):** The models.dev ingestion workstream is implemented on `feature/models-dev-catalog-persistence` through the authenticated Admin API and Admin UI. The implementation includes additive persistence, fenced durable runs and publication, parser/seed import, one-shot bootstrap, hosted queue worker and recovery. Review hardening for run-history pagination overflow and HTTP 408 transient retries is included. Exact-commit CI #1242 is green on `419544d878dde354853475af5318e9c780422ca7`. The PR remains open and draft; final review remains before merge. No production migration, merge or deployment has been performed.
 **Owner branch for current implementation:** `feature/models-dev-catalog-persistence`
 **Planning date:** 2026-11-28
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
@@ -898,4 +898,16 @@ A new Staging/Production installation must be able to initialize the external re
 - The existing provider catalog page links to the external-catalog page. The browser client uses the existing authenticated cookie-backed API client; authorization remains enforced by the API.
 - Updated Admin documentation to describe the new page and client methods.
 - Exact-commit CI [#1240](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46193606561) completed successfully: build, all tests, research-script validation, production Compose validation and both production images passed.
+- No production migration, merge or deployment has been performed.
+
+
+### 17.28 Review hardening — pagination bounds and HTTP 408 retry — 2026-11-29
+
+**Status:** Implemented and validated on the PR branch.
+
+- Run-history pagination now rejects offsets that exceed the supported Int32 range. The API validates the calculated offset using a wider integer before querying; the PostgreSQL reader independently enforces the same boundary so direct callers cannot bypass it.
+- The Admin API test matrix now covers page zero, page size zero, page size above the maximum, and an overflowing offset (`page=2147483647&pageSize=100`).
+- The models.dev HTTP fetcher now treats HTTP 408 Request Timeout as transient alongside HTTP 429 and 5xx responses, retaining the existing bounded retry policy and Retry-After/backoff behavior.
+- Added a deterministic test proving that HTTP 408 is retried and that the retry count is recorded.
+- Exact-commit CI [#1242](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46216912795) completed successfully on 419544d878dde354853475af5318e9c780422ca7: restore, build, all tests, research-script validation, production Compose validation, API image build and Admin Web image build passed.
 - No production migration, merge or deployment has been performed.
