@@ -69,7 +69,7 @@ public sealed class RoutingEligibilityService(
                         new RoutingCandidate(model, provider, offer),
                         requirements,
                         healthEligible,
-                        hasCredential
+                        hasCredential,
                         quotaExhausted));
                 }
 
@@ -83,7 +83,7 @@ public sealed class RoutingEligibilityService(
                 new RoutingCandidate(model, provider),
                 requirements,
                 healthEligible,
-                hasCredential
+                hasCredential,
                 quotaExhausted));
         }
 
