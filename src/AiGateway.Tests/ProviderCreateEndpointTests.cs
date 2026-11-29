@@ -72,6 +72,10 @@ public sealed class ProviderCreateEndpointTests
         // immediately visible to discovery and routing.
         var registry = app.Services.GetRequiredService<IProviderRegistry>();
         Assert.NotNull(registry.Get("acme-ai"));
+
+        var listed = await app.GetTestClient().GetFromJsonAsync<JsonElement[]>("/internal/providers");
+        Assert.NotNull(listed);
+        Assert.Equal("https://acme.test/", listed.Single().GetProperty("websiteUrl").GetString());
     }
 
     [Fact]

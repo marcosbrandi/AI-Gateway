@@ -139,6 +139,7 @@ public static class ManagementApiEndpoints
                 provider.Category,
                 provider.Protocol,
                 provider.BaseUrl,
+                provider.WebsiteUrl,
                 provider.Enabled,
                 provider.DiscoveryEnabled
             });

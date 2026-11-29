@@ -493,7 +493,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Hosted catalog and provider waterfall/fallback were observed. Current API base URL and runtime contract are not verified; disabled until verified."
+      "notes": "Research candidate. Hosted catalog and provider waterfall/fallback were observed. Current API base URL and runtime contract are not verified; disabled until verified.",
+      "websiteUrl": "https://platform.experientiallabs.ai/"
     },
     {
       "id": "codecraft",
@@ -524,7 +525,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. OpenAI-compatible upstream with a small dynamic catalog was observed. Endpoint and current commercial terms require verification."
+      "notes": "Research candidate. OpenAI-compatible upstream with a small dynamic catalog was observed. Endpoint and current commercial terms require verification.",
+      "websiteUrl": "https://codecraftapi.com/"
     },
     {
       "id": "token-harbor",
@@ -555,7 +557,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Hosted unified gateway with free routes and failover was reported. Current endpoint and terms are not verified."
+      "notes": "Research candidate. Hosted unified gateway with free routes and failover was reported. Current endpoint and terms are not verified.",
+      "websiteUrl": "https://tokenharbor.ai/"
     },
     {
       "id": "kira-ai",
@@ -586,7 +589,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Hosted OpenAI-compatible provider/gateway with dynamic catalog was observed. Current API contract requires verification."
+      "notes": "Research candidate. Hosted OpenAI-compatible provider/gateway with dynamic catalog was observed. Current API contract requires verification.",
+      "websiteUrl": "https://kiraai.vn/developer/"
     },
     {
       "id": "orcarouter",
@@ -649,7 +653,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Small hosted multi-provider gateway with free and low-cost routes. Current API endpoint requires verification."
+      "notes": "Research candidate. Small hosted multi-provider gateway with free and low-cost routes. Current API endpoint requires verification.",
+      "websiteUrl": "https://apinex.homes/"
     },
     {
       "id": "cheaper-inference",
@@ -680,7 +685,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Low-cost marketplace/gateway with price-aware routing and fallback. Primarily cheap rather than free; endpoint requires verification."
+      "notes": "Research candidate. Low-cost marketplace/gateway with price-aware routing and fallback. Primarily cheap rather than free; endpoint requires verification.",
+      "websiteUrl": "https://www.cheaperinference.com/"
     },
     {
       "id": "tokenforge",
@@ -742,7 +748,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Hosted OpenAI-compatible API with model discovery, tools and image input was observed. Current endpoint requires verification."
+      "notes": "Research candidate. Hosted OpenAI-compatible API with model discovery, tools and image input was observed. Current endpoint requires verification.",
+      "websiteUrl": "https://api.pgsgrove.com/"
     },
     {
       "id": "pollinations",
@@ -837,7 +844,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate mentioned as a hosted OpenAI-compatible routing source. Current public endpoint and terms require verification."
+      "notes": "Research candidate mentioned as a hosted OpenAI-compatible routing source. Current public endpoint and terms require verification.",
+      "websiteUrl": "https://yingsuan.top/"
     },
     {
       "id": "vercel-ai-gateway",
