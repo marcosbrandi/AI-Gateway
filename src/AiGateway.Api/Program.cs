@@ -240,6 +240,7 @@ app.UseForwardedHeaders();
 app.UseCors("Admin");
 
 app.UseAuthentication();
+app.UseBrowserRequestOriginGuard(builder.Configuration);
 app.UseAuthorization();
 
 app.MapHealthEndpoints();

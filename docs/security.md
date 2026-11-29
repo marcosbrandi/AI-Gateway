@@ -45,6 +45,13 @@ The Admin/Account UI uses a secure cookie. It is separate from both Gateway API 
 - An Admin user's browser privileges do not grant access to another user's provider keys or inference availability.
 - A user-management/promotion UI is not part of this implementation.
 
+## Browser request integrity
+
+- State-changing requests authenticated by the browser session must carry an Origin matching the API origin or a configured `AiGateway:AdminOrigins` entry.
+- When Origin is absent, a valid Referer is required and checked using its origin.
+- This guard is applied after cookie authentication and before authorization. It does not affect bearer-authenticated public inference requests or anonymous OAuth callbacks.
+- CORS and SameSite cookies remain useful controls, but are not treated as the only CSRF defense.
+
 ## User-scoped authorization
 
 - /account/api-keys, /account/providers, /account/dashboard and /account/playground are scoped to the authenticated browser user.
