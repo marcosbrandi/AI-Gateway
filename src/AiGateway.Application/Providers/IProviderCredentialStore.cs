@@ -10,4 +10,13 @@ public interface IProviderCredentialStore
         Guid userId,
         CancellationToken cancellationToken) =>
         Task.FromResult<string?>(null);
+    Task MarkValidAsync(string providerId, Guid userId, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
+    Task MarkInvalidAsync(
+        string providerId,
+        Guid userId,
+        string safeMessage,
+        CancellationToken cancellationToken) =>
+        Task.CompletedTask;
 }

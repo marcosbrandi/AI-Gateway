@@ -86,6 +86,11 @@ public sealed class OpenAiCompatibleProviderExecutor(
             if ((int)response.StatusCode is >= 200 and < 400)
             {
                 await healthTracker.RecordSuccessAsync(provider.Id, cancellationToken);
+                await RecordCredentialOutcomeAsync(provider.Id, request.UserId, true, cancellationToken);
+            }
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                await RecordCredentialOutcomeAsync(provider.Id, request.UserId, false, cancellationToken);
             }
             else if (IsRetryable((int)response.StatusCode))
             {
@@ -137,6 +142,32 @@ public sealed class OpenAiCompatibleProviderExecutor(
         {
             if (!responseOwnershipTransferred)
                 response?.Dispose();
+        }
+    }
+
+    private async Task RecordCredentialOutcomeAsync(
+        string providerId,
+        Guid? userId,
+        bool isValid,
+        CancellationToken cancellationToken)
+    {
+        if (userId is not Guid ownerId || ownerId == Guid.Empty)
+            return;
+
+        try
+        {
+            if (isValid)
+                await credentials.MarkValidAsync(providerId, ownerId, cancellationToken);
+            else
+                await credentials.MarkInvalidAsync(
+                    providerId, ownerId, "Provider rejected the API key (HTTP 401).", cancellationToken);
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(
+                "Provider credential status update failed for '{ProviderId}' ({ExceptionType}).",
+                providerId,
+                exception.GetType().Name);
         }
     }
 

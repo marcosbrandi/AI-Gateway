@@ -32,4 +32,33 @@ public sealed class PostgresProviderCredentialStore(
 
         return credential is null ? null : encryption.Decrypt(credential.EncryptedSecret);
     }
+
+    public async Task MarkValidAsync(
+        string providerId,
+        Guid userId,
+        CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var credential = await db.ProviderCredentials.SingleOrDefaultAsync(
+            item => item.UserId == userId && item.ProviderId == providerId && item.IsActive,
+            cancellationToken);
+        credential?.MarkValid(DateTimeOffset.UtcNow);
+        if (credential is not null)
+            await db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task MarkInvalidAsync(
+        string providerId,
+        Guid userId,
+        string safeMessage,
+        CancellationToken cancellationToken)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var credential = await db.ProviderCredentials.SingleOrDefaultAsync(
+            item => item.UserId == userId && item.ProviderId == providerId && item.IsActive,
+            cancellationToken);
+        credential?.MarkInvalid(safeMessage, DateTimeOffset.UtcNow);
+        if (credential is not null)
+            await db.SaveChangesAsync(cancellationToken);
+    }
 }
