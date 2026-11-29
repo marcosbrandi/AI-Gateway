@@ -108,3 +108,35 @@ Provider-wide health and account-specific authentication/rate-limit/quota state 
 ### Secret handling and operational controls
 
 Continue to keep upstream provider credentials server-side, encrypted at rest, excluded from exports and logs, and unavailable through public Gateway endpoints. The encryption master key remains deployment configuration, not database content. Key rotation requires an explicit re-encryption/migration procedure.
+
+
+## User-scoped provider enablement, inference and credential status — approved target
+
+### Per-user provider settings
+
+- The provider catalog/homologation is global and Admin-managed; a user's `Enabled` choice is stored against `(UserId, ProviderId)`.
+- The configured/missing API-key filter and enabled flag in the Providers area are evaluated for the signed-in user only.
+- One user's provider enablement, credential presence, credential status or API-key replacement must not mutate or reveal another user's configuration.
+- Enforce a unique active upstream credential per `(UserId, ProviderId)`. Replacement rotates only that user's credential.
+
+### Gateway API key inference identity
+
+- Every Gateway API key belongs to exactly one user.
+- Validation returns the key owner identity, not only a boolean. The owner is the security context for all inference work.
+- `GET /v1/models`, Chat Completions, Responses, Playground, direct model selection and AUTO all use the same user-scoped eligibility service.
+- Playground derives its user from the authenticated browser session; external clients derive it from the presented Gateway API key. Both call the same policy.
+- A request cannot bypass eligibility by supplying a model ID omitted from that user's model list.
+- Gateway API keys never grant Admin privileges. Admin browser cookies never substitute for an external Gateway API key.
+
+### Credential validity state
+
+Use explicit states such as `Unknown`, `Valid` and `Invalid` for each user-owned provider credential. Saving/replacing a credential sets it to `Unknown`; do not infer validity from non-empty ciphertext or successful persistence. Only definitive upstream authentication evidence (for example, a provider response that specifically identifies an invalid/unauthorized credential) may mark it `Invalid`. Missing credentials are not invalid credentials. A 403 caused by account policy or insufficient scope must not automatically be interpreted as an invalid key.
+
+The Dashboard's invalid-provider count and popup are scoped to the current user and include only explicitly Invalid credentials. Real validation calls and provider-specific behavior remain deferred to the dedicated real-provider validation phase.
+
+### Migration safety
+
+- Assign pre-existing Gateway API keys and global provider credentials to the configured master account without changing existing key hashes, prefixes, identifiers, active/revoked state, timestamps or encrypted secret bytes.
+- Inventory persisted legacy credentials before migration. Preserve encryption and metadata; do not guess provenance.
+- Fresh installations must not create usable unowned keys. If bootstrap runs before the master identity exists, defer key ownership/activation until the master account can be resolved.
+- No migration is to be applied to production during this implementation phase.

@@ -187,3 +187,30 @@ Provider-wide infrastructure health must remain distinct from account-specific a
 - `/admin` remains the administrative application. Admin status is derived from the configured master identity or the simple `IsAdmin` flag; do not introduce complex RBAC without a separate decision.
 
 These are approved target decisions. Implementations, migrations, tests and public documentation of completed behavior must follow only after the corresponding work is actually delivered and validated.
+
+
+## User-scoped provider availability and Dashboard — approved target
+
+The public reference catalog and each user's operational configuration are separate domains.
+
+- The published `models.dev` snapshot remains a global, read-only source for the public provider/model inventory. It does not imply that a provider is configured, enabled, authenticated or executable for any user.
+- Provider definitions and homologation remain global Admin-managed metadata. A user's operational enablement is stored separately for the pair `(UserId, ProviderId)`; do not use the global `Provider.Enabled` property as a user's preference.
+- Upstream provider credentials are owned by the same user and stored encrypted. A credential for one user must never be used to execute another user's request.
+- An operational provider is eligible only when it is homologated, enabled by the requesting user, and has that user's active configured credential. Model visibility and execution use this exact rule.
+- The Playground (Admin browser session) and external OpenAI-compatible clients (Gateway API key) must invoke the same user-scoped eligibility and routing pipeline. There must not be a privileged Playground-only route or a second eligibility implementation.
+- A Gateway API key resolves to its owner. That owner context must flow through `/v1/models`, Chat Completions, Responses, candidate generation, credential resolution, routing and usage/audit records. Supplying a hidden model ID directly must not bypass the eligible-model filter.
+- Admin privilege is orthogonal to inference access. Admin users receive no automatic access to another user's credentials or models.
+
+### Dashboard contract
+
+The home Dashboard is user-scoped except for the public catalog totals:
+
+1. **Public providers available** — provider count in the active published `models.dev` snapshot.
+2. **Public models available** — unique model identities in that same snapshot, including independent models.
+3. **User operational providers** — providers enabled by the current user and with that user's credential configured.
+4. **User operational models** — discovered models offered by those operational providers.
+5. **Providers with invalid API keys** — only this user's credentials whose status is explicitly Invalid after a definitive upstream authentication rejection.
+
+Every indicator opens a detail popup whose records and total use the same query and snapshot as its displayed count. Catalog details remain global; operational and invalid-credential details are always filtered by the signed-in user. Missing, Unknown or unverified credentials are not counted as Invalid. Saving a key resets its validation state to Unknown; a successful save is not a real upstream validation.
+
+No billing, per-user quotas, or commercial entitlements are introduced by these counters. Real provider-key validation remains a separate validation phase; CI and a configured key do not establish validity.

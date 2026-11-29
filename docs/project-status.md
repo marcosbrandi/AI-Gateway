@@ -1,6 +1,6 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-27
+**Last updated:** 2026-11-29
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
@@ -99,3 +99,14 @@ The multi-user product architecture has been approved but is not implemented yet
 - Treat promotional credits/offers separately from recurring free quota.
 - Do not mark runtime validation complete without an actual runtime test.
 - Do not mark CI green without a successful workflow for the current code state.
+
+
+## Active workstream — multi-user provider access and Dashboard
+
+**Status:** Approved target; implementation not yet validated. See [Multi-user Provider Access and Dashboard Plan](plans/multi-user-provider-access.md) for the authoritative scope, sequence, migration safety, and acceptance criteria.
+
+The current PR #15 baseline still stores provider enablement and upstream credentials globally, and Gateway API-key validation currently returns only a boolean. Those are not sufficient for multi-user isolation. The next implementation must introduce user-owned Gateway API keys, user-scoped provider enablement and credentials, and a shared eligibility policy used by both Playground and external clients such as VS Code.
+
+The Dashboard must distinguish the global public models.dev provider/model inventory from the current user's operational provider/model inventory and invalid provider credentials. Every indicator must have a detail popup backed by the same scoped query as its count. A configured key is Unknown until a real upstream authentication check establishes its status; real provider validation remains deferred.
+
+Do not report this workstream as implemented until the schema migration, request identity propagation, user-scoped credential resolution, shared Playground/API policy, Dashboard details, automated isolation tests and exact-HEAD CI are complete. Do not apply production migrations, merge PR #15 or deploy without explicit authorization.
