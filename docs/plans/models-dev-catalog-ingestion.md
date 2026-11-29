@@ -1,6 +1,6 @@
 # models.dev Catalog Ingestion Plan
 
-**Status (2026-11-29):** The models.dev ingestion workstream is implemented on `feature/models-dev-catalog-persistence` through the authenticated Admin API and Admin UI. The implementation includes additive persistence, fenced durable runs and publication, parser/seed import, one-shot bootstrap, hosted queue worker and recovery. Review hardening for run-history pagination overflow and HTTP 408 transient retries is included. Exact-commit CI #1242 is green on `419544d878dde354853475af5318e9c780422ca7`. The PR remains open and draft; final review remains before merge. No production migration, merge or deployment has been performed.
+**Status (2026-11-29):** The models.dev ingestion workstream is implemented on `feature/models-dev-catalog-persistence` through the authenticated Admin API and Admin UI. The implementation includes additive persistence, fenced durable runs and publication, parser/seed import, one-shot bootstrap, hosted queue worker and recovery. Review hardening for run-history pagination overflow and HTTP 408 transient retries is included. Long-lived catalog HTTP client connection recycling is validated by exact-commit CI #1245 on `0da4b412bc68d8969a390576e26a6a0b0e2053f9`; CI #1244 exposed an incorrect handler namespace, corrected in that commit. The PR remains open and draft; final review remains before merge. No production migration, merge or deployment has been performed.
 **Owner branch for current implementation:** `feature/models-dev-catalog-persistence`
 **Planning date:** 2026-11-28
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
@@ -915,9 +915,11 @@ A new Staging/Production installation must be able to initialize the external re
 
 ### 17.29 Long-lived catalog HTTP client connection rotation — 2026-11-29
 
-**Status:** Implemented; CI validation pending.
+**Status:** Implemented and validated by exact-commit CI [#1245](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46261082524) on `0da4b412bc68d8969a390576e26a6a0b0e2053f9`.
 
 - The queue worker is a singleton and retains its registered source fetchers, including the typed models.dev HttpClient. This is a long-lived client by design, so relying only on IHttpClientFactory handler rotation would not refresh the handler while the worker keeps the same client instance.
 - Configured the primary SocketsHttpHandler with a five-minute PooledConnectionLifetime. This periodically retires pooled connections and allows DNS changes to be observed without introducing per-poll scopes or repeatedly constructing fetchers.
 - The change is limited to the external catalog HTTP client; request timeout and retry behavior remain unchanged.
+- CI #1244 initially failed at Build because the handler namespace was incorrect. The reference was corrected to `System.Net.Http.SocketsHttpHandler` in commit `0da4b412bc68d8969a390576e26a6a0b0e2053f9`.
+- Exact-commit CI [#1245](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46261082524) completed successfully: restore, build, all tests, research-script validation, production Compose validation, API image build and Admin Web image build passed.
 - No production migration, merge or deployment has been performed.
