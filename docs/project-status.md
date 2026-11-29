@@ -2,10 +2,25 @@
 
 **Last updated:** 2026-11-29
 
-Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
-**Active work branch:** `integration/consolidated`  
-**Current consolidated HEAD:** the tip of `integration/consolidated` (use the live branch ref for the exact SHA).  
-**Latest full CI evidence:** [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) passed on code HEAD `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` (222 tests and the build, research, Compose and API/Admin production-image checks). All commits after that run change documentation only; the current exact branch tip has not yet had its own CI run.
+The consolidated foundation is implemented on `integration/consolidated` (latest previously recorded full baseline CI: Build #1166). The active multi-user feature work is being delivered separately in **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
+
+**Active feature branch:** `feature/models-dev-catalog-persistence`  
+**Current code HEAD:** `770bd69d1791ff3e6cca02899080dd2b8f3d5592`  
+**Current CI:** [Build #463123](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46312318144) — build and all 292 automated tests have passed; research-script and production Compose checks have passed; API and Admin production image builds are still running at the time of this update.  
+**Previous CI failure:** Build #462722 had 3 failures (migration-order expectation and two tests still targeting removed global provider-enable routes). The migration expectation and tests were corrected in commit `770bd69`; the current CI run has passed those stages.
+
+### Multi-user provider access, external API and Dashboard
+
+The current feature work implements the multi-user model described in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md):
+
+- Each user owns independent upstream provider credentials and per-provider Enabled settings.
+- Each user may create Gateway API keys for VS Code and other external clients. A Gateway key identifies its owner; it is not an upstream provider key and does not grant Admin access.
+- Playground and external inference share the same user-scoped eligibility rules: globally enabled provider, enabled by that user, and that user's own configured credential.
+- `/v1/models`, Chat Completions and Responses derive the user from the validated Gateway API key; Playground derives the user from the browser session.
+- Dashboard public provider/model totals are based on the active models.dev snapshot; operational totals and invalid-key details are scoped to the signed-in user. Each of the five indicators has a detail popup.
+- Provider credential validity is observed during normal upstream execution; saving a key sets its status to Unknown and does not trigger a live validation request.
+
+**Validation boundary:** the current CI is deterministic automated validation. Real Google/GitHub OAuth, real upstream credential checks, production migration, deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
 
 ### Environment and authentication policy
 
@@ -34,11 +49,11 @@ Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle
 - [x] Automatic research issue updates based on semantic deltas
 
 
-## Planned workstream — models.dev catalog ingestion
+## Completed workstream — models.dev catalog ingestion
 
-**Execution phase:** after the current architecture/consolidation work and before the consolidated real-world validation phase.
+**Status:** implementation delivered in PR #15. The public models.dev catalog is separate from per-user operational provider configuration and inference eligibility.
 
-Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
+Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. The standalone plan remains the authority for design history and acceptance criteria. The catalog is implemented; real-provider and production validation remain deferred.
 
 Latest evidence and work-package status are maintained in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), especially §§17.10–17.12. The representative fixture and deterministic fixture-integrity tests are delivered. The committed production-candidate offline snapshot and provenance manifest are at `data/external-catalog/models-dev/2026-11-27/`; the capture is complete and records 328 providers, 661 independent models and 10,162 provider-model entries. The temporary capture workflow was removed after the artifact was committed. Build #1166 passed on code HEAD `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd`; the subsequent documentation-only commits `9607cda` and `24f46fb` have not yet had exact-HEAD CI. Remote baseline and CI evidence are revalidated; local worktree cleanliness/synchronization remains unconfirmed and is part of just-in-time M0. M3–M9 design/strategy has been analyzed, but importer, schema, PostgreSQL integration tests, Admin API/UI and deployment bootstrap are not implemented. The offline-seed policy is: import the repository seed only when no active snapshot exists, then attempt online refresh; never overwrite an existing active snapshot with the packaged seed. The seed's original capture time controls freshness.
 
