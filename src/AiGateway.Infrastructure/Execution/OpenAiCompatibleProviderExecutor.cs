@@ -40,9 +40,9 @@ public sealed class OpenAiCompatibleProviderExecutor(
         if (request.UserId is not Guid userId || userId == Guid.Empty)
             throw new InvalidOperationException("Authenticated user context is required for provider execution.");
 
-        var credential = await credentials.GetAsync(provider.Id, userId, cancellationToken);
+        var credential = await credentials.GetCredentialAsync(provider.Id, userId, cancellationToken);
 
-        if (string.IsNullOrWhiteSpace(credential))
+        if (credential is null || string.IsNullOrWhiteSpace(credential.Secret))
             throw new InvalidOperationException($"Credential for provider '{provider.Id}' is not configured.");
 
         var path = request.Protocol switch
@@ -64,7 +64,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
         using var message = new HttpRequestMessage(HttpMethod.Post, endpoint);
         message.Content = new ByteArrayContent(BuildRequestBody(request.Body, decision.ActualModel));
         message.Content.Headers.ContentType = new MediaTypeHeaderValue(request.ContentType);
-        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential.Secret);
 
         HttpResponseMessage? response = null;
         var responseOwnershipTransferred = false;
@@ -87,11 +87,11 @@ public sealed class OpenAiCompatibleProviderExecutor(
             if ((int)response.StatusCode is >= 200 and < 400)
             {
                 await healthTracker.RecordSuccessAsync(provider.Id, cancellationToken);
-                await RecordCredentialOutcomeAsync(provider.Id, request.UserId, true, cancellationToken);
+                await RecordCredentialOutcomeAsync(provider.Id, request.UserId, credential.Version, true, cancellationToken);
             }
             else if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
-                await RecordCredentialOutcomeAsync(provider.Id, request.UserId, false, cancellationToken);
+                await RecordCredentialOutcomeAsync(provider.Id, request.UserId, credential.Version, false, cancellationToken);
             }
             else if (IsProviderHealthFailure((int)response.StatusCode))
             {
@@ -149,6 +149,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
     private async Task RecordCredentialOutcomeAsync(
         string providerId,
         Guid? userId,
+        DateTimeOffset expectedCredentialVersion,
         bool isValid,
         CancellationToken cancellationToken)
     {
@@ -158,10 +159,10 @@ public sealed class OpenAiCompatibleProviderExecutor(
         try
         {
             if (isValid)
-                await credentials.MarkValidAsync(providerId, ownerId, cancellationToken);
+                await credentials.MarkValidAsync(providerId, ownerId, expectedCredentialVersion, cancellationToken);
             else
                 await credentials.MarkInvalidAsync(
-                    providerId, ownerId, "Provider rejected the API key (HTTP 401).", cancellationToken);
+                    providerId, ownerId, expectedCredentialVersion, "Provider rejected the API key (HTTP 401).", cancellationToken);
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
