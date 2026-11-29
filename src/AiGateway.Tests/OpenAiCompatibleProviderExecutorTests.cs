@@ -19,6 +19,7 @@ namespace AiGateway.Tests;
 
 public sealed class OpenAiCompatibleProviderExecutorTests
 {
+    private static readonly Guid TestUserId = Guid.NewGuid();
     [Fact]
     public async Task ResponsesProtocol_UsesConfiguredResponsesEndpoint()
     {
@@ -34,7 +35,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
             new ProviderExecutionRequest(
                 Encoding.UTF8.GetBytes("""{"model":"auto","input":"hello"}"""),
-                Protocol: ExecutionProtocol.OpenAiResponses),
+                Protocol: ExecutionProtocol.OpenAiResponses, UserId: TestUserId),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
@@ -70,7 +71,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         await using var result = await executor.ExecuteAsync(
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
             new ProviderExecutionRequest(
-                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
@@ -98,7 +99,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         await using var result = await executor.ExecuteAsync(
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
             new ProviderExecutionRequest(
-                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
@@ -126,7 +127,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             executor.ExecuteAsync(
                 new RouteDecision("auto", provider.Id, "test-model", "auto", false),
                 new ProviderExecutionRequest(
-                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
                 CancellationToken.None));
 
         const string safeMessage = "Provider request failed due to a transport error.";
@@ -146,7 +147,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         var result = await executor.ExecuteAsync(
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
             new ProviderExecutionRequest(
-                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
             CancellationToken.None);
 
         var content = Assert.IsType<TrackingContent>(handler.Response!.Content);
@@ -176,7 +177,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             executor.ExecuteAsync(
                 new RouteDecision("auto", provider.Id, "test-model", "auto", false),
                 new ProviderExecutionRequest(
-                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
                 cancellation.Token));
 
         Assert.True(Assert.IsType<TrackingContent>(handler.Response!.Content).IsDisposed);
@@ -195,7 +196,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
                 new RouteDecision("auto", provider.Id, "test-model", "auto", false),
                 new ProviderExecutionRequest(
                     Encoding.UTF8.GetBytes("""{"model":"auto","input":"hello"}"""),
-                    Protocol: ExecutionProtocol.OpenAiResponses),
+                    Protocol: ExecutionProtocol.OpenAiResponses, UserId: TestUserId),
                 CancellationToken.None));
     }
 
@@ -251,6 +252,12 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     {
         public Task<string?> GetAsync(
             string providerId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<string?>("test-key");
+
+        public Task<string?> GetAsync(
+            string providerId,
+            Guid userId,
             CancellationToken cancellationToken) =>
             Task.FromResult<string?>("test-key");
     }
