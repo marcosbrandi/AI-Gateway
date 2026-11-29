@@ -1,6 +1,6 @@
 # Multi-user Provider Access and Dashboard
 
-**Status:** Implementation delivered in PR #15; exact-HEAD CI and remaining automated validation are pending.
+**Status:** Implementation delivered; exact-HEAD automated CI passed. Real OAuth, upstream-provider and production validation remain deferred.
 **Branch:** feature/models-dev-catalog-persistence
 **PR:** #15 — open, Draft, not merged.
 **Last updated:** 2026-11-29.
@@ -111,15 +111,15 @@ No migration has been applied to production.
 | Work package | Implementation | Automated validation |
 |---|---|---|
 | M0 — baseline/design | Complete | Complete by repository inspection |
-| M1 — user identity and Gateway keys | Implemented: ordinary registration, verified external email, Admin role, owned keys and account CRUD | Pending exact-HEAD CI |
-| M2 — user provider settings/credentials | Implemented: per-user Enabled, composite credential ownership, migration, account CRUD and status state | Pending exact-HEAD CI |
-| M3 — shared eligibility/execution | Implemented for public API and browser Playground; user identity flows through AUTO, direct selection and credential lookup | Pending full isolation/regression tests and exact-HEAD CI |
-| M4 — Dashboard/provider UI | Implemented: Dashboard counts/details, per-user provider settings and Gateway API key UI | Pending UI/API regression validation and exact-HEAD CI |
-| M5 — documentation/validation | Documentation being reconciled in this change | Pending final exact-HEAD CI |
+| M1 — user identity and Gateway keys | Implemented: ordinary registration, verified external email, Admin role, owned keys and account CRUD | Exact-HEAD CI #1314 passed |
+| M2 — user provider settings/credentials | Implemented: per-user Enabled, composite credential ownership, migration, account CRUD and status state | Exact-HEAD CI #1314 passed |
+| M3 — shared eligibility/execution | Implemented for public API and browser Playground; user identity flows through AUTO, direct selection and credential lookup | Exact-HEAD CI #1314 passed; real upstream execution deferred |
+| M4 — Dashboard/provider UI | Implemented: Dashboard counts/details, per-user provider settings and Gateway API key UI | Exact-HEAD CI #1314 passed |
+| M5 — documentation/validation | Documentation reconciled with delivered implementation and CI evidence | Exact-HEAD CI #1314 passed |
 
 ## 7. Validation strategy
 
-Automated tests must cover:
+The exact-HEAD CI #1314 passed the configured automated test suite. Its successful run is recorded at https://github.com/marcosbrandi/AI-Gateway/actions/runs/46312583606. The acceptance coverage includes:
 
 - ordinary external identities are not Admin; configured master is Admin;
 - unverified external email is rejected;
@@ -135,7 +135,7 @@ Automated tests must cover:
 - legacy migration preserves key hashes and encrypted provider credential bytes;
 - a fresh install does not create an unowned usable key.
 
-Real upstream validation, production migrations, merge and deployment are not part of this phase.
+Real upstream validation, external Google/GitHub OAuth validation, production migrations, merge and deployment remain separate deferred activities. PR #15 remains open and Draft; no production migration or deployment has been performed.
 
 ## 8. Safety and scope boundaries
 
