@@ -53,6 +53,59 @@ public static class ManagementApiEndpoints
                 provider.DiscoveryEnabled
             })));
 
+        admin.MapPut("/providers/{providerId}/enabled", async (
+            string providerId,
+            ProviderEnabledRequest request,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            [FromServices] PostgresProviderRegistry registry,
+            CancellationToken cancellationToken) =>
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var provider = await db.Providers.SingleOrDefaultAsync(
+                item => item.Id == providerId,
+                cancellationToken);
+
+            if (provider is null)
+                return Results.NotFound(new { error = $"Provider '{providerId}' was not found." });
+
+            if (request.Enabled)
+                provider.Enable();
+            else
+                provider.Disable();
+
+            await db.SaveChangesAsync(cancellationToken);
+            await registry.RefreshAsync(cancellationToken);
+
+            return Results.Ok(new { provider.Id, provider.Enabled });
+        });
+
+        admin.MapPut("/providers/enabled", async (
+            ProviderEnabledRequest request,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            [FromServices] PostgresProviderRegistry registry,
+            CancellationToken cancellationToken) =>
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var providers = await db.Providers.ToListAsync(cancellationToken);
+
+            foreach (var provider in providers)
+            {
+                if (request.Enabled)
+                    provider.Enable();
+                else
+                    provider.Disable();
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+            await registry.RefreshAsync(cancellationToken);
+
+            return Results.Ok(new
+            {
+                enabled = request.Enabled,
+                providersUpdated = providers.Count
+            });
+        });
+
         admin.MapPost("/providers", async (
             CreateProviderRequest request,
             IDbContextFactory<AiGatewayDbContext> dbContextFactory,
@@ -164,6 +217,7 @@ public static class ManagementApiEndpoints
                     provider.Id,
                     provider.Name,
                     provider.WebsiteUrl,
+                    provider.Enabled,
                     CredentialConfigured = configured.Contains(provider.Id)
                 })
                 .ToListAsync(cancellationToken);
@@ -416,6 +470,7 @@ public static class ManagementApiEndpoints
     }
 
     private sealed record ProviderCredentialRequest(string ApiKey);
+    private sealed record ProviderEnabledRequest(bool Enabled);
 
     private sealed record CreateProviderRequest(
         string? Id,

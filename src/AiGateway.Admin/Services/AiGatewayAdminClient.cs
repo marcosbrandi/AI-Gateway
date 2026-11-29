@@ -29,6 +29,29 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
                ?? [];
     }
 
+    public async Task SetProviderEnabledAsync(
+        string providerId,
+        bool enabled,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PutAsJsonAsync(
+            $"internal/providers/{Uri.EscapeDataString(providerId)}/enabled",
+            new { enabled },
+            cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task SetAllProvidersEnabledAsync(
+        bool enabled,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PutAsJsonAsync(
+            "internal/providers/enabled",
+            new { enabled },
+            cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
     public async Task SetProviderCredentialAsync(
         string providerId,
         string apiKey,

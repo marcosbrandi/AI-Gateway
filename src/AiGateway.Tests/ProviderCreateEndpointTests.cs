@@ -79,6 +79,58 @@ public sealed class ProviderCreateEndpointTests
     }
 
     [Fact]
+    public async Task PutProviderEnabled_updates_provider_and_refreshes_registry()
+    {
+        await using var app = CreateApp();
+        await app.GetTestClient().PostAsJsonAsync(
+            "/internal/providers",
+            new { id = "toggle-me", name = "Toggle Me", enabled = false });
+
+        var response = await app.GetTestClient().PutAsJsonAsync(
+            "/internal/providers/toggle-me/enabled",
+            new { enabled = true });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var listed = await app.GetTestClient().GetFromJsonAsync<JsonElement[]>(
+            "/internal/providers/credentials");
+        Assert.NotNull(listed);
+        Assert.True(listed.Single().GetProperty("enabled").GetBoolean());
+        Assert.True(app.Services.GetRequiredService<IProviderRegistry>().Get("toggle-me")!.Enabled);
+    }
+
+    [Fact]
+    public async Task PutAllProvidersEnabled_updates_every_provider_in_one_operation()
+    {
+        await using var app = CreateApp();
+        var client = app.GetTestClient();
+        await client.PostAsJsonAsync("/internal/providers", new { id = "provider-a", name = "Provider A" });
+        await client.PostAsJsonAsync("/internal/providers", new { id = "provider-b", name = "Provider B" });
+
+        var response = await client.PutAsJsonAsync(
+            "/internal/providers/enabled",
+            new { enabled = true });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var listed = await client.GetFromJsonAsync<JsonElement[]>("/internal/providers/credentials");
+        Assert.NotNull(listed);
+        Assert.Equal(2, listed.Length);
+        Assert.All(listed, provider => Assert.True(provider.GetProperty("enabled").GetBoolean()));
+        Assert.All(
+            app.Services.GetRequiredService<IProviderRegistry>().GetAll(),
+            provider => Assert.True(provider.Enabled));
+    }
+
+    [Fact]
+    public async Task PutProviderEnabled_returns_not_found_for_unknown_provider()
+    {
+        await using var app = CreateApp();
+        var response = await app.GetTestClient().PutAsJsonAsync(
+            "/internal/providers/missing/enabled",
+            new { enabled = true });
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task PostProvider_applies_defaults_for_a_minimal_body()
     {
         await using var app = CreateApp();

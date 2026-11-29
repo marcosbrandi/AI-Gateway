@@ -67,10 +67,36 @@ else
                 Credentials are encrypted before they are stored. The API key is never returned after it is saved.
             </MudText>
 
-            @foreach (var provider in _providers)
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Class="mb-4">
+                <MudSwitch T="bool"
+                           Value="@AllProvidersEnabled"
+                           ValueChanged="SetAllProvidersEnabledAsync"
+                           Color="Color.Success"
+                           Disabled="@_running">
+                    Enable all providers
+                </MudSwitch>
+                <MudSelect T="string"
+                           Label="API key filter"
+                           Value="@_credentialFilter"
+                           ValueChanged="value => _credentialFilter = value"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           Style="max-width: 220px">
+                    <MudSelectItem T="string" Value="@("all")">All providers</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("configured")">API key configured</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("missing")">API key missing</MudSelectItem>
+                </MudSelect>
+            </MudStack>
+
+            @foreach (var provider in FilteredProviders)
             {
                 <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
                     <MudText Style="min-width: 180px">@provider.Name</MudText>
+                    <MudSwitch T="bool"
+                               Value="@provider.Enabled"
+                               ValueChanged="enabled => SetProviderEnabledAsync(provider.Id, enabled)"
+                               Color="Color.Success"
+                               Disabled="@_running" />
                     @if (!string.IsNullOrWhiteSpace(provider.WebsiteUrl))
                     {
                         <a href="@provider.WebsiteUrl" target="_blank" rel="noopener noreferrer">Visit website</a>
@@ -156,6 +182,14 @@ else
     private OfferSyncResult? _offerResult;
     private AdminUserInfo? _user;
     private IReadOnlyList<ProviderCredentialStatus> _providers = [];
+    private string _credentialFilter = "all";
+    private bool AllProvidersEnabled => _providers.Count > 0 && _providers.All(provider => provider.Enabled);
+    private IEnumerable<ProviderCredentialStatus> FilteredProviders => _credentialFilter switch
+    {
+        "configured" => _providers.Where(provider => provider.CredentialConfigured),
+        "missing" => _providers.Where(provider => !provider.CredentialConfigured),
+        _ => _providers
+    };
     private readonly Dictionary<string, string?> _apiKeys = new(StringComparer.OrdinalIgnoreCase);
 
     protected override async Task OnInitializedAsync()
@@ -203,6 +237,28 @@ else
 
         foreach (var provider in _providers)
             _apiKeys.TryAdd(provider.Id, null);
+    }
+
+    private async Task SetProviderEnabledAsync(string providerId, bool enabled)
+    {
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.SetProviderEnabledAsync(providerId, enabled);
+            await LoadProvidersAsync();
+            _message = $"Provider {providerId} {(enabled ? "enabled" : "disabled")}.";
+        });
+    }
+
+    private async Task SetAllProvidersEnabledAsync(bool enabled)
+    {
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.SetAllProvidersEnabledAsync(enabled);
+            await LoadProvidersAsync();
+            _message = enabled
+                ? "All providers enabled."
+                : "All providers disabled.";
+        });
     }
 
     private bool IsCredentialSaveDisabled(string providerId) =>

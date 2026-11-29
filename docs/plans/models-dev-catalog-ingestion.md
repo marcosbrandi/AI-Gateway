@@ -940,3 +940,15 @@ A new Staging/Production installation must be able to initialize the external re
 - Automated CI validation is pending for this follow-up commit.
 
 - The provider seed now supplies a website/account destination for all 36 registered providers; the seed-loader test asserts that every provider has one.
+
+
+## Provider enablement and credential filtering — follow-up
+
+- The Admin provider list filters providers by API-key state: all, configured, or missing. Filtering does not change provider configuration.
+- Each provider row exposes an enable/disable switch backed by the existing `Provider.Enabled` flag.
+- A top-level switch bulk-enables or bulk-disables all providers in one database save operation.
+- Both individual and bulk changes refresh the shared provider registry immediately.
+- Provider credential status includes the current enabled state.
+- Routing eligibility excludes disabled providers, even when previously discovered models, offers, and credentials remain stored. Model and offer discovery already restrict their work to enabled and discovery-enabled providers.
+- No new database column or migration is required for these controls.
+- CI validation for this follow-up is pending.

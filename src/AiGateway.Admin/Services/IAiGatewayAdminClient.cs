@@ -5,6 +5,8 @@ public interface IAiGatewayAdminClient
     Task<CatalogSyncResult> SynchronizeCatalogAsync(CancellationToken cancellationToken = default);
     Task<OfferSyncResult> SynchronizeOffersAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ProviderCredentialStatus>> GetProviderCredentialsAsync(CancellationToken cancellationToken = default);
+    Task SetProviderEnabledAsync(string providerId, bool enabled, CancellationToken cancellationToken = default);
+    Task SetAllProvidersEnabledAsync(bool enabled, CancellationToken cancellationToken = default);
     Task SetProviderCredentialAsync(string providerId, string apiKey, CancellationToken cancellationToken = default);
     Task RemoveProviderCredentialAsync(string providerId, CancellationToken cancellationToken = default);
 
@@ -40,6 +42,7 @@ public sealed record ProviderCredentialStatus(
     string Id,
     string Name,
     string? WebsiteUrl,
+    bool Enabled,
     bool CredentialConfigured);
 
 public sealed record ExternalCatalogSourceStatus(

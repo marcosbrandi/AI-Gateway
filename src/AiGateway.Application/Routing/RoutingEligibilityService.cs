@@ -38,7 +38,7 @@ public sealed class RoutingEligibilityService(
         {
             var provider = providerRegistry.Get(model.ProviderId);
 
-            if (provider is null)
+            if (provider is null || !provider.Enabled)
                 continue;
 
             var credential = await credentialStore.GetAsync(provider.Id, cancellationToken);
