@@ -5,8 +5,8 @@
 The consolidated foundation is implemented on `integration/consolidated`. The active multi-user and catalog work is delivered on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
 
 **Active feature branch:** `feature/models-dev-catalog-persistence`  
-**Latest implementation/test commit:** `f882f7df920a6b2e1396cff2e4577f8311667e2e`  
-**Implementation CI:** [Build #1325](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46318349949) — completed successfully: Build, 296 tests, research-script validation, production Compose validation, API image and Admin Web image all passed. The run validates user-scoped quota observations, HTTP 429/shared-health separation, Gateway API-key ownership and Dashboard detail isolation.
+**Latest implementation/test commit:** `0fcc01f408f4e9e100bdc98b62ec29a54ebb51fc`  
+**Implementation CI:** [Build #1331](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46322394068) — completed successfully: Build, 301 tests, research-script validation, production Compose validation, API image and Admin Web image all passed. The run validates user-scoped quota observations, HTTP 429/shared-health separation, Gateway API-key ownership, Dashboard detail isolation, model-list consistency and browser request-origin protection.
 
 ### Multi-user provider access, external API and Dashboard
 
@@ -19,6 +19,8 @@ The current feature work implements the multi-user model described in [Multi-use
 - `/v1/models`, Chat Completions and Responses derive the user from the validated Gateway API key; Playground derives the user from the browser session.
 - Dashboard public provider/model totals are based on the active models.dev snapshot; operational totals and invalid-key details are scoped to the signed-in user. Each of the five indicators has a detail popup.
 - Provider credential validity is observed during normal upstream execution; saving a key sets its status to Unknown and does not trigger a live validation request.
+- Cookie-authenticated state-changing browser requests are restricted to the API origin or configured Admin origins; production/staging cookies always use the Secure attribute.
+- Public `/v1/models` and browser Playground model lists deduplicate by the same public model ID when multiple providers expose it.
 
 **Validation boundary:** the current CI is deterministic automated validation. Real Google/GitHub OAuth, real upstream credential checks, production migration, deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
 
@@ -55,7 +57,7 @@ The models.dev catalog ingestion lifecycle and multi-user provider access/Dashbo
 
 - The models.dev ingestion workstream includes the committed offline seed, parser, source-scoped persistence, durable synchronization queue, PostgreSQL leases/fencing, atomic publication, one-shot bootstrap packaging, Admin API and Admin UI. The authoritative design and implementation history remain in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md).
 - The multi-user workstream includes user-owned Gateway API keys and upstream credentials, per-user provider enablement, shared Playground/external inference eligibility, account management and five Dashboard metrics with detail dialogs. See [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md).
-- Implementation CI #1325 passed on `f882f7df920a6b2e1396cff2e4577f8311667e2e`: 296 tests, research scripts, production Compose validation and both production image builds.
+- Implementation CI #1331 passed on `0fcc01f408f4e9e100bdc98b62ec29a54ebb51fc`: 301 tests, research scripts, production Compose validation and both production image builds.
 
 ## Current project status
 
@@ -103,10 +105,10 @@ The multi-user architecture described in [Architecture](architecture.md) and [Se
 
 ## Active workstream — multi-user provider access and Dashboard
 
-**Status:** Implemented in PR #15; implementation CI #1325 passed. See [Multi-user Provider Access and Dashboard Plan](plans/multi-user-provider-access.md) for the authoritative scope, sequence, migration safety and acceptance criteria.
+**Status:** Implemented in PR #15; implementation CI #1331 passed. See [Multi-user Provider Access and Dashboard Plan](plans/multi-user-provider-access.md) for the authoritative scope, sequence, migration safety and acceptance criteria.
 
 The implementation includes user-owned Gateway API keys, encrypted upstream credentials owned by `(UserId, ProviderId)`, per-user provider enablement, shared Playground/external inference eligibility, user-scoped quota observations, Dashboard metrics/details and account management. No global or cross-user credential/quota fallback exists. HTTP 429 remains request-retryable but does not change shared provider health; provider-wide infrastructure failures remain a separate signal.
 
 Legacy Gateway keys, provider credentials and quota observations are assigned to the oldest existing Admin where their former instance-wide ownership can be preserved. Historical quota observations remain unowned if no Admin exists and are excluded from routing. New quota observations require an authenticated user ID.
 
-The configured CI passed 296 automated tests, research scripts, production Compose validation and both production image builds. Real Google/GitHub OAuth browser validation, real upstream credential/inference validation, production migrations, deployment, HTTPS, backup/restore and rollback remain deferred. Do not apply production migrations, merge PR #15 or deploy without explicit authorization.
+The configured CI passed 301 automated tests, research scripts, production Compose validation and both production image builds. Real Google/GitHub OAuth browser validation, real upstream credential/inference validation, production migrations, deployment, HTTPS, backup/restore and rollback remain deferred. Do not apply production migrations, merge PR #15 or deploy without explicit authorization.

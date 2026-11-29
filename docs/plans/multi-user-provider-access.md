@@ -121,7 +121,7 @@ No migration has been applied to production.
 | Work package | Implementation | Automated validation |
 |---|---|---|
 | M0 — baseline/design | Complete | Complete by repository inspection |
-| M1 — user identity and Gateway keys | Implemented: ordinary registration, verified external email, Admin role, owned keys and account CRUD | Implementation CI #1325 passed |
+| M1 — user identity and Gateway keys | Implemented: ordinary registration, verified external email, Admin role, owned keys and account CRUD | Implementation CI #1331 passed |
 | M2 — user provider settings/credentials | Implemented: per-user Enabled, composite credential ownership, migration, account CRUD and status state | Implementation CI #1325 passed |
 | M3 — shared eligibility/execution | Implemented for public API and browser Playground; user identity flows through AUTO, direct selection, credential lookup and account-scoped quota state | Implementation CI #1325 passed; real upstream execution deferred |
 | M4 — Dashboard/provider UI | Implemented: Dashboard counts/details, per-user provider settings and Gateway API key UI | Implementation CI #1325 passed |
