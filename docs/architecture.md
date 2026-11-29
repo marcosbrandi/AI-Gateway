@@ -145,72 +145,50 @@ The models.dev ingestion workstream introduces a separate reference-data catalog
 See [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), particularly §§17.2–17.12, for the authoritative domain, validation, retention, offline-seed and bootstrap contract.
 
 
-## Multi-user product architecture — approved target, not yet implemented
+## Multi-user provider access, inference and Dashboard — implementation in progress in PR #15
 
-This section records approved architectural decisions. It must not be read as a description of the current code, which still has an Admin-oriented identity model and globally scoped provider credentials.
+The implementation is being delivered in feature/models-dev-catalog-persistence, PR #15 (open Draft, not merged). The following behaviors are present in code; exact-HEAD CI and remaining automated regression validation are still pending.
 
 ### Product and identity
 
-- The product is free and publicly accessible for now. Ordinary users may register. No subscriptions, billing, per-user quotas, or per-user entitlements are part of the current product direction.
-- Configure the master administrator through `AdminUser:Email`. Public registration always creates an ordinary active user. The master remains an administrator and cannot be demoted or deactivated through the UI; the master may promote ordinary users using `IsAdmin`.
-- Resolve effective Admin status from the configured master email or the persisted `IsAdmin` flag, using normalized case-insensitive email comparison and a verified email claim.
-- Link external identities using stable `(provider, subject)` values. Never link accounts solely because their email strings match.
-- New internal UUID identifiers use UUIDv7 where appropriate (`Guid.CreateVersion7()`, PostgreSQL `uuid`). Do not migrate existing identifiers solely to change UUID version; do not replace existing provider slugs/external IDs or monotonic fencing counters with UUIDs.
+- Public external sign-in creates an ordinary active user. The configured master email receives Admin privileges; ordinary users do not.
+- External identities are linked by stable (provider, subject) values and require a verified email claim.
+- The Admin cookie is validated against persisted active-user and Admin state.
+- No billing, subscriptions, per-user quotas or entitlements are introduced.
+- An Admin user-management/promotion UI is not part of the current implementation.
 
-### Gateway API key ownership
+### Gateway API keys
 
-Every Gateway API key belongs to one user. Existing keys are assigned to the master in a migration while preserving their IDs, hashes, prefixes, status and timestamps. A validated Gateway API key establishes the inference caller's user context; it does not confer Admin privileges or authenticate the Admin browser session.
+- Every newly created Gateway API key is owned by the current user.
+- Validation returns the key owner identity, not merely a boolean. Unowned, revoked and inactive-user keys fail closed.
+- The full key is shown only once; only a hash is stored.
+- Legacy keys are backfilled to the oldest existing Admin account while preserving their IDs and hashes.
+- Gateway API keys identify inference callers; they do not grant Admin privileges or authenticate the browser session.
 
-### Provider governance and credentials
+### Provider configuration and credentials
 
-- Provider registration and homologation are Admin-only.
-- Ordinary users can add credentials only for existing homologated providers.
-- Provider credentials are owned by users. Permit one active credential per `(UserId, ProviderId)`; replacing it rotates the secret for that same owner/provider pair.
-- Inventory existing persisted global credentials and verify provenance before migrating them to the master user. Do not assume the database contains only expected rows.
-- Homologation state is separate from operational enablement and AUTO candidacy. The target review states are `NotReviewed`, `Approved`, and `Rejected`; seeded providers begin `NotReviewed`. Approval does not automatically enable a provider.
-- Credential registration grants that user model visibility immediately, without a prior validation gate. Credential readiness, provider health, quota and execution success remain separate states.
+- Provider.Enabled remains a global Admin-controlled availability gate.
+- User enablement is stored independently in user_provider_configurations by (UserId, ProviderId).
+- Upstream credentials are encrypted and unique by (UserId, ProviderId).
+- The configured/missing filter and enabled toggles in /catalog use the current user's records.
+- Existing global credentials and global enabled flags are migrated to the oldest existing Admin account; encrypted credential bytes are preserved.
+- Credential state is Unknown, Valid or Invalid. Saving resets to Unknown. Observed 2xx/3xx responses mark Valid; observed HTTP 401 marks Invalid; HTTP 403 does not automatically mark Invalid. No dedicated live validation is performed on save.
 
-### User-scoped inference pipeline
+### Shared user-scoped eligibility
 
-The authenticated user context must flow end-to-end:
+The same application-level IRoutingEligibilityService is used by the public data plane and browser Playground.
 
-`Gateway API key validation → model catalog filtering → candidate generation → credential resolution → routing → execution → audit/usage records`.
+- Browser Playground derives UserId from the authenticated session.
+- External API requests derive UserId from the validated Gateway API key.
+- GET /v1/models, Chat Completions, Responses, Playground model listing, direct model IDs, AUTO routing, fallback and provider credential resolution all carry the user identity.
+- Provider credential resolution requires UserId; there is no global credential fallback.
+- The browser Playground is available at /playground; it currently supports non-streaming Chat Completions. Streaming remains available through the external API path.
 
-The same user-scoped availability policy must be used by `/v1/models`, Playground and AUTO. A model is visible to an ordinary user only when it is offered by a homologated and enabled provider for which that user has registered their own provider credential. Operational readiness is evaluated separately. Never resolve or expose another user's credentials or model access.
+### Dashboard and catalog
 
-Provider-wide infrastructure health must remain distinct from account-specific authentication failures, rate limits and quotas. Scope quota observations to the provider account/credential where appropriate; they are not user quotas. Per-user usage may be retained for audit and diagnostics, but it must not become a quota or access block.
+The home Dashboard (/) shows five metrics: public providers, public models, this user's operational providers, this user's operational models, and this user's Invalid provider keys. Every metric has a detail dialog backed by the corresponding scoped data.
 
-### User-facing applications
+The /providers and /models pages read the global active models.dev snapshot for authenticated users. Catalog synchronization/source administration remains Admin-only. The /catalog page manages the current user's provider enablement and upstream keys. /account/api-keys manages Gateway keys.
 
-- `/playground` is available to ordinary users and Admins and uses the same public Gateway inference pipeline, model policy and user-owned API-key context. It must not call upstream providers or internal AUTO services directly. Admin status does not imply paid usage or special inference entitlements.
-- `/developer` is the user-facing portal for managing owned AI-Gateway API keys and client setup guides. Show a newly created key's full secret once and store only a secure hash.
-- `/admin` remains the administrative application. Admin status is derived from the configured master identity or the simple `IsAdmin` flag; do not introduce complex RBAC without a separate decision.
+See [Multi-user Provider Access and Dashboard Plan](plans/multi-user-provider-access.md) for migration details, API contracts, work-package status, and acceptance criteria.
 
-These are approved target decisions. Implementations, migrations, tests and public documentation of completed behavior must follow only after the corresponding work is actually delivered and validated.
-
-
-## User-scoped provider availability and Dashboard — approved target
-
-The public reference catalog and each user's operational configuration are separate domains.
-
-- The published `models.dev` snapshot remains a global, read-only source for the public provider/model inventory. It does not imply that a provider is configured, enabled, authenticated or executable for any user.
-- Provider definitions and homologation remain global Admin-managed metadata. A user's operational enablement is stored separately for the pair `(UserId, ProviderId)`; do not use the global `Provider.Enabled` property as a user's preference.
-- Upstream provider credentials are owned by the same user and stored encrypted. A credential for one user must never be used to execute another user's request.
-- An operational provider is eligible only when it is homologated, enabled by the requesting user, and has that user's active configured credential. Model visibility and execution use this exact rule.
-- The Playground (Admin browser session) and external OpenAI-compatible clients (Gateway API key) must invoke the same user-scoped eligibility and routing pipeline. There must not be a privileged Playground-only route or a second eligibility implementation.
-- A Gateway API key resolves to its owner. That owner context must flow through `/v1/models`, Chat Completions, Responses, candidate generation, credential resolution, routing and usage/audit records. Supplying a hidden model ID directly must not bypass the eligible-model filter.
-- Admin privilege is orthogonal to inference access. Admin users receive no automatic access to another user's credentials or models.
-
-### Dashboard contract
-
-The home Dashboard is user-scoped except for the public catalog totals:
-
-1. **Public providers available** — provider count in the active published `models.dev` snapshot.
-2. **Public models available** — unique model identities in that same snapshot, including independent models.
-3. **User operational providers** — providers enabled by the current user and with that user's credential configured.
-4. **User operational models** — discovered models offered by those operational providers.
-5. **Providers with invalid API keys** — only this user's credentials whose status is explicitly Invalid after a definitive upstream authentication rejection.
-
-Every indicator opens a detail popup whose records and total use the same query and snapshot as its displayed count. Catalog details remain global; operational and invalid-credential details are always filtered by the signed-in user. Missing, Unknown or unverified credentials are not counted as Invalid. Saving a key resets its validation state to Unknown; a successful save is not a real upstream validation.
-
-No billing, per-user quotas, or commercial entitlements are introduced by these counters. Real provider-key validation remains a separate validation phase; CI and a configured key do not establish validity.
