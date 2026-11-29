@@ -55,7 +55,7 @@ The models.dev catalog ingestion lifecycle and multi-user provider access/Dashbo
 
 - The models.dev ingestion workstream includes the committed offline seed, parser, source-scoped persistence, durable synchronization queue, PostgreSQL leases/fencing, atomic publication, one-shot bootstrap packaging, Admin API and Admin UI. The authoritative design and implementation history remain in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md).
 - The multi-user workstream includes user-owned Gateway API keys and upstream credentials, per-user provider enablement, shared Playground/external inference eligibility, account management and five Dashboard metrics with detail dialogs. See [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md).
-- Implementation CI #1325 passed on `e79adab0a18833076f1b520e4fe38616df0c9d84`: 294 tests, research scripts, production Compose validation and both production image builds.
+- Implementation CI #1325 passed on `f882f7df920a6b2e1396cff2e4577f8311667e2e`: 296 tests, research scripts, production Compose validation and both production image builds.
 
 ## Current project status
 
@@ -103,7 +103,7 @@ The multi-user architecture described in [Architecture](architecture.md) and [Se
 
 ## Active workstream — multi-user provider access and Dashboard
 
-**Status:** Implemented in PR #15; implementation CI #1320 passed. See [Multi-user Provider Access and Dashboard Plan](plans/multi-user-provider-access.md) for the authoritative scope, sequence, migration safety and acceptance criteria.
+**Status:** Implemented in PR #15; implementation CI #1325 passed. See [Multi-user Provider Access and Dashboard Plan](plans/multi-user-provider-access.md) for the authoritative scope, sequence, migration safety and acceptance criteria.
 
 The implementation includes user-owned Gateway API keys, encrypted upstream credentials owned by `(UserId, ProviderId)`, per-user provider enablement, shared Playground/external inference eligibility, user-scoped quota observations, Dashboard metrics/details and account management. No global or cross-user credential/quota fallback exists. HTTP 429 remains request-retryable but does not change shared provider health; provider-wide infrastructure failures remain a separate signal.
 
