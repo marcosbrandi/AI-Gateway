@@ -50,7 +50,7 @@ public sealed class AutoExecutionService(
                 {
                     var result = await executor.ExecuteAsync(
                         route,
-                        executionRequest,
+                        scopedExecutionRequest,
                         cancellationToken);
 
                     if (!ProviderHealthPolicy.IsRetryableFailure(

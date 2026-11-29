@@ -37,7 +37,10 @@ public sealed class OpenAiCompatibleProviderExecutor(
         if (provider.BaseUrl is null)
             throw new InvalidOperationException($"Provider '{provider.Id}' has no base URL.");
 
-        var credential = await credentials.GetAsync(provider.Id, cancellationToken);
+        if (request.UserId is not Guid userId || userId == Guid.Empty)
+            throw new InvalidOperationException("Authenticated user context is required for provider execution.");
+
+        var credential = await credentials.GetAsync(provider.Id, userId, cancellationToken);
 
         if (string.IsNullOrWhiteSpace(credential))
             throw new InvalidOperationException($"Credential for provider '{provider.Id}' is not configured.");
