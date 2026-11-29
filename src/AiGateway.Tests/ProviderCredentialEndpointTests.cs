@@ -158,6 +158,38 @@ public sealed class ProviderCredentialEndpointTests
 
     private static readonly Guid TestUserId = Guid.Parse("018e7c6a-2d4a-7b51-8d7c-6a2d4a7b51aa");
 
+    [Fact]
+    public async Task Provider_settings_and_credentials_are_isolated_between_users()
+    {
+        await using var app = CreateApp();
+        await SeedProviderAsync(app, "provider-a", "Provider A");
+
+        var userA = app.GetTestClient();
+        userA.DefaultRequestHeaders.Add("X-Test-UserId", TestUserId.ToString());
+        await userA.PutAsJsonAsync("/account/providers/provider-a/enabled", new { enabled = true });
+        var save = await userA.PutAsJsonAsync(
+            "/account/providers/provider-a/credential",
+            new { apiKey = "user-a-secret" });
+        Assert.Equal(HttpStatusCode.OK, save.StatusCode);
+
+        var userBId = Guid.NewGuid();
+        var userB = app.GetTestClient();
+        userB.DefaultRequestHeaders.Add("X-Test-UserId", userBId.ToString());
+        var userBResponse = await userB.GetAsync("/account/providers");
+        Assert.Equal(HttpStatusCode.OK, userBResponse.StatusCode);
+        using var userBDocument = JsonDocument.Parse(await userBResponse.Content.ReadAsStringAsync());
+        var userBProvider = Assert.Single(userBDocument.RootElement.EnumerateArray());
+        Assert.False(userBProvider.GetProperty("enabled").GetBoolean());
+        Assert.False(userBProvider.GetProperty("credentialConfigured").GetBoolean());
+
+        var userAResponse = await userA.GetAsync("/account/providers");
+        Assert.Equal(HttpStatusCode.OK, userAResponse.StatusCode);
+        using var userADocument = JsonDocument.Parse(await userAResponse.Content.ReadAsStringAsync());
+        var userAProvider = Assert.Single(userADocument.RootElement.EnumerateArray());
+        Assert.True(userAProvider.GetProperty("enabled").GetBoolean());
+        Assert.True(userAProvider.GetProperty("credentialConfigured").GetBoolean());
+    }
+
     private static WebApplication CreateApp()
     {
         var builder = WebApplication.CreateBuilder();

@@ -317,9 +317,6 @@ public static class ManagementApiEndpoints
         return endpoints;
     }
 
-    private sealed record ProviderCredentialRequest(string ApiKey);
-    private sealed record ProviderEnabledRequest(bool Enabled);
-
     private sealed record CreateProviderRequest(
         string? Id,
         string? Name,

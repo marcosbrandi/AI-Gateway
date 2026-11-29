@@ -38,6 +38,30 @@ public sealed class ProviderCredentialStoreTests
     }
 
     [Fact]
+    public async Task GetAsync_returns_only_the_authenticated_users_credential()
+    {
+        var options = CreateOptions();
+        var userA = Guid.NewGuid();
+        var userB = Guid.NewGuid();
+        var encryption = new AesGcmCredentialEncryption(BuildConfiguration("store-master-key"));
+        var factory = new PooledDbContextFactory<AiGatewayDbContext>(options);
+
+        await using (var db = await factory.CreateDbContextAsync())
+        {
+            var now = DateTimeOffset.UtcNow;
+            db.ProviderCredentials.Add(new AiGateway.Domain.Providers.ProviderCredential(
+                userA, "provider-a", encryption.Encrypt("user-a-secret"), now, now));
+            db.ProviderCredentials.Add(new AiGateway.Domain.Providers.ProviderCredential(
+                userB, "provider-a", encryption.Encrypt("user-b-secret"), now, now));
+            await db.SaveChangesAsync();
+        }
+
+        var store = new PostgresProviderCredentialStore(factory, encryption);
+        Assert.Equal("user-a-secret", await store.GetAsync("provider-a", userA, CancellationToken.None));
+        Assert.Equal("user-b-secret", await store.GetAsync("provider-a", userB, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task GetAsync_returns_null_for_missing_credential()
     {
         var options = CreateOptions();
