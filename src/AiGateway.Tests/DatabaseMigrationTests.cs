@@ -65,7 +65,7 @@ public sealed class DatabaseMigrationTests
         var migrations = db.Database.GetMigrations().ToArray();
 
         Assert.Equal(
-            "20261128_AddExternalCatalogRunQueue",
+            "20261129_AddProviderWebsiteUrl",
             migrations[^1]);
     }
 }
