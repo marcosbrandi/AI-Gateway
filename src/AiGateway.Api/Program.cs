@@ -98,6 +98,7 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
         options.ClientId = googleClientId;
         options.ClientSecret = googleClientSecret;
         options.CallbackPath = "/admin/auth/external-callback/google";
+        options.ClaimActions.MapJsonKey("ai_gateway_email_verified", "email_verified");
     });
 }
 
@@ -149,9 +150,6 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
 
             context.RunClaimActions(userDocument.RootElement);
 
-            if (!string.IsNullOrWhiteSpace(context.Identity.FindFirst(ClaimTypes.Email)?.Value))
-                return;
-
             using var emailRequest = new HttpRequestMessage(
                 HttpMethod.Get,
                 "https://api.github.com/user/emails");
@@ -176,7 +174,12 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
                 .FirstOrDefault();
 
             if (!string.IsNullOrWhiteSpace(email))
+            {
+                foreach (var existingEmail in context.Identity.FindAll(ClaimTypes.Email).ToArray())
+                    context.Identity.RemoveClaim(existingEmail);
                 context.Identity.AddClaim(new Claim(ClaimTypes.Email, email));
+                context.Identity.AddClaim(new Claim("ai_gateway_email_verified", "true"));
+            }
         };
     });
 }
