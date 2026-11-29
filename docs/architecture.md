@@ -146,7 +146,7 @@ See [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) f
 
 ## Multi-user provider access, inference and Dashboard — implemented in PR #15
 
-The implementation is delivered in feature/models-dev-catalog-persistence, PR #15 (open Draft, not merged). Implementation CI #1320 passed on commit `e79adab0a18833076f1b520e4fe38616df0c9d84`, including restore, build, 294 automated tests, research scripts, production Compose validation and both production image builds. Real OAuth, upstream credentials and production operations remain unvalidated and deferred.
+The implementation is delivered in feature/models-dev-catalog-persistence, PR #15 (open Draft, not merged). Implementation CI #1325 passed on commit `f882f7df920a6b2e1396cff2e4577f8311667e2e`, including restore, build, 296 automated tests, research scripts, production Compose validation and both production image builds. Real OAuth, upstream credentials and production operations remain unvalidated and deferred.
 
 ### Product and identity
 

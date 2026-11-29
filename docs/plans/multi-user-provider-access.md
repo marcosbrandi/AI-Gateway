@@ -121,15 +121,15 @@ No migration has been applied to production.
 | Work package | Implementation | Automated validation |
 |---|---|---|
 | M0 — baseline/design | Complete | Complete by repository inspection |
-| M1 — user identity and Gateway keys | Implemented: ordinary registration, verified external email, Admin role, owned keys and account CRUD | Implementation CI #1320 passed |
-| M2 — user provider settings/credentials | Implemented: per-user Enabled, composite credential ownership, migration, account CRUD and status state | Implementation CI #1320 passed |
-| M3 — shared eligibility/execution | Implemented for public API and browser Playground; user identity flows through AUTO, direct selection, credential lookup and account-scoped quota state | Implementation CI #1320 passed; real upstream execution deferred |
-| M4 — Dashboard/provider UI | Implemented: Dashboard counts/details, per-user provider settings and Gateway API key UI | Implementation CI #1320 passed |
-| M5 — documentation/validation | Documentation reconciled with delivered implementation and CI evidence | Implementation CI #1320 passed |
+| M1 — user identity and Gateway keys | Implemented: ordinary registration, verified external email, Admin role, owned keys and account CRUD | Implementation CI #1325 passed |
+| M2 — user provider settings/credentials | Implemented: per-user Enabled, composite credential ownership, migration, account CRUD and status state | Implementation CI #1325 passed |
+| M3 — shared eligibility/execution | Implemented for public API and browser Playground; user identity flows through AUTO, direct selection, credential lookup and account-scoped quota state | Implementation CI #1325 passed; real upstream execution deferred |
+| M4 — Dashboard/provider UI | Implemented: Dashboard counts/details, per-user provider settings and Gateway API key UI | Implementation CI #1325 passed |
+| M5 — documentation/validation | Documentation reconciled with delivered implementation and CI evidence | Implementation CI #1325 passed |
 
 ## 7. Validation strategy
 
-Implementation CI #1320 passed the configured automated test suite (294 tests), research scripts, production Compose validation and both production image builds. Its successful run is recorded at https://github.com/marcosbrandi/AI-Gateway/actions/runs/46317655243. The acceptance coverage includes:
+Implementation CI #1325 passed the configured automated test suite (296 tests), research scripts, production Compose validation and both production image builds. Its successful run is recorded at https://github.com/marcosbrandi/AI-Gateway/actions/runs/46318349949. The acceptance coverage includes:
 
 - ordinary external identities are not Admin; configured master is Admin;
 - unverified external email is rejected;

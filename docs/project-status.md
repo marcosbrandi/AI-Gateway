@@ -5,8 +5,8 @@
 The consolidated foundation is implemented on `integration/consolidated`. The active multi-user and catalog work is delivered on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
 
 **Active feature branch:** `feature/models-dev-catalog-persistence`  
-**Latest implementation code commit:** `e79adab0a18833076f1b520e4fe38616df0c9d84`  
-**Implementation CI:** [Build #1320](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46317655243) — completed successfully: Build, 294 tests, research-script validation, production Compose validation, API image and Admin Web image all passed. The run validates user-scoped quota observations and the separation of HTTP 429 account limits from shared provider health.
+**Latest implementation/test commit:** `f882f7df920a6b2e1396cff2e4577f8311667e2e`  
+**Implementation CI:** [Build #1325](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46318349949) — completed successfully: Build, 296 tests, research-script validation, production Compose validation, API image and Admin Web image all passed. The run validates user-scoped quota observations, HTTP 429/shared-health separation, Gateway API-key ownership and Dashboard detail isolation.
 
 ### Multi-user provider access, external API and Dashboard
 
@@ -55,7 +55,7 @@ The models.dev catalog ingestion lifecycle and multi-user provider access/Dashbo
 
 - The models.dev ingestion workstream includes the committed offline seed, parser, source-scoped persistence, durable synchronization queue, PostgreSQL leases/fencing, atomic publication, one-shot bootstrap packaging, Admin API and Admin UI. The authoritative design and implementation history remain in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md).
 - The multi-user workstream includes user-owned Gateway API keys and upstream credentials, per-user provider enablement, shared Playground/external inference eligibility, account management and five Dashboard metrics with detail dialogs. See [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md).
-- Implementation CI #1320 passed on `e79adab0a18833076f1b520e4fe38616df0c9d84`: 294 tests, research scripts, production Compose validation and both production image builds.
+- Implementation CI #1325 passed on `e79adab0a18833076f1b520e4fe38616df0c9d84`: 294 tests, research scripts, production Compose validation and both production image builds.
 
 ## Current project status
 
@@ -109,4 +109,4 @@ The implementation includes user-owned Gateway API keys, encrypted upstream cred
 
 Legacy Gateway keys, provider credentials and quota observations are assigned to the oldest existing Admin where their former instance-wide ownership can be preserved. Historical quota observations remain unowned if no Admin exists and are excluded from routing. New quota observations require an authenticated user ID.
 
-The configured CI passed 294 automated tests, research scripts, production Compose validation and both production image builds. Real Google/GitHub OAuth browser validation, real upstream credential/inference validation, production migrations, deployment, HTTPS, backup/restore and rollback remain deferred. Do not apply production migrations, merge PR #15 or deploy without explicit authorization.
+The configured CI passed 296 automated tests, research scripts, production Compose validation and both production image builds. Real Google/GitHub OAuth browser validation, real upstream credential/inference validation, production migrations, deployment, HTTPS, backup/restore and rollback remain deferred. Do not apply production migrations, merge PR #15 or deploy without explicit authorization.
