@@ -28,11 +28,11 @@ The previously completed foundation and models.dev catalog work is preserved. Th
 | User-owned provider credentials and Enabled settings | ✅ Implemented in code |
 | Shared eligibility for Playground and external API | ✅ Implemented in code |
 | Home Dashboard and detail popups | ✅ Implemented in code |
-| Automated validation for the current exact HEAD | ⏸️ Pending |
+| Automated validation for the current exact HEAD | ✅ Build #1314 passed on `d8dc9fa` (all tests, research scripts, Compose and both production images) |
 | Dedicated real-provider validation | ⏸️ Deferred |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
-CI and automated tests must be checked against the exact current branch HEAD before calling this implementation validated. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
+Exact-HEAD CI #1314 passed on `d8dc9fa6becb9f3f3311e8ca63cf4d84c40c4c41`, including restore, build, all automated tests, research-script validation, production Compose validation and both production image builds. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
 
 ## Product, identity and inference architecture
 
