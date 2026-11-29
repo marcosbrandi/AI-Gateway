@@ -52,6 +52,7 @@ else
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                 <MudText Typo="Typo.body2">@_user.Email</MudText>
                 <MudButton Variant="Variant.Outlined" Href="/">Dashboard</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/playground">Playground</MudButton>
                 <MudButton Variant="Variant.Outlined" Href="/account/api-keys">Gateway API keys</MudButton>
                 @if (_user.Role == "Admin")
                 {
