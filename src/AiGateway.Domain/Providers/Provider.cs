@@ -91,6 +91,15 @@ public sealed class Provider
         AllowPaidFallback = allowPaidFallback;
     }
 
+    public bool SetWebsiteUrlIfMissing(Uri? websiteUrl)
+    {
+        if (WebsiteUrl is not null || websiteUrl is null)
+            return false;
+
+        WebsiteUrl = websiteUrl;
+        return true;
+    }
+
     public void Enable() => Enabled = true;
     public void Disable() => Enabled = false;
     public void EnableDiscovery() => DiscoveryEnabled = true;
