@@ -3,6 +3,7 @@ using AiGateway.Application.Execution;
 using AiGateway.Application.Models;
 using AiGateway.Application.Routing;
 using AiGateway.Application.Security;
+using AiGateway.Application.Providers;
 
 namespace AiGateway.Api;
 
@@ -50,14 +51,17 @@ public static class PublicApiEndpoints
 
         group.MapGet("/models", async (
             IModelCatalog catalog,
+            IProviderRegistry providerRegistry,
             CancellationToken cancellationToken) =>
         {
             var models = await catalog.GetAvailableAsync(cancellationToken);
+            var enabledModels = models.Where(model =>
+                providerRegistry.Get(model.ProviderId)?.Enabled == true);
 
             return Results.Ok(new
             {
                 @object = "list",
-                data = models.Select(model => new
+                data = enabledModels.Select(model => new
                 {
                     id = model.ModelId,
                     @object = "model",

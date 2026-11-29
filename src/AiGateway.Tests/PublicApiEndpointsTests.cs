@@ -7,6 +7,8 @@ using AiGateway.Application.Execution;
 using AiGateway.Application.Models;
 using AiGateway.Application.Security;
 using AiGateway.Domain.Models;
+using AiGateway.Domain.Providers;
+using AiGateway.Application.Providers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
@@ -48,6 +50,21 @@ public sealed class PublicApiEndpointsTests
         Assert.Equal("test-model", model.GetProperty("id").GetString());
         Assert.Equal("model", model.GetProperty("object").GetString());
         Assert.Equal("test-provider", model.GetProperty("owned_by").GetString());
+    }
+
+    [Fact]
+    public async Task Models_ExcludesModelsFromDisabledProviders()
+    {
+        await using var app = CreateApp();
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Authorization = new("Bearer", "test-gateway-key");
+
+        var response = await client.GetAsync("/v1/models");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var models = document.RootElement.GetProperty("data").EnumerateArray().ToArray();
+        var model = Assert.Single(models);
+        Assert.Equal("test-model", model.GetProperty("id").GetString());
     }
 
     [Fact]
@@ -220,6 +237,7 @@ public sealed class PublicApiEndpointsTests
             maxRequestBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         builder.Services.AddSingleton<IModelCatalog, TestModelCatalog>();
+        builder.Services.AddSingleton<IProviderRegistry, TestProviderRegistry>();
         builder.Services.AddSingleton<IAutoExecutionService, TestExecutionService>();
         builder.Services.AddSingleton<IGatewayApiKeyValidator>(
             new TestGatewayApiKeyValidator(gatewayKey));
@@ -274,10 +292,40 @@ public sealed class PublicApiEndpointsTests
                 new DiscoveredModel(
                     "test-provider",
                     "test-model",
-                    vendorId: "test-provider")
+                    vendorId: "test-provider"),
+                new DiscoveredModel(
+                    "disabled-provider",
+                    "disabled-model",
+                    vendorId: "disabled-provider")
             };
 
             return Task.FromResult(models);
+        }
+    }
+
+    private sealed class TestProviderRegistry : IProviderRegistry
+    {
+        private readonly IReadOnlyDictionary<string, Provider> _providers = new Dictionary<string, Provider>(
+            StringComparer.OrdinalIgnoreCase)
+        {
+            ["test-provider"] = CreateProvider("test-provider", enabled: true),
+            ["disabled-provider"] = CreateProvider("disabled-provider", enabled: false)
+        };
+
+        public IReadOnlyCollection<Provider> GetAll() => _providers.Values.ToArray();
+        public Provider? Get(string providerId) => _providers.GetValueOrDefault(providerId);
+
+        private static Provider CreateProvider(string id, bool enabled)
+        {
+            var provider = new Provider(
+                id,
+                id,
+                ProviderCategory.Direct,
+                ProviderProtocol.OpenAiCompatible,
+                new Uri("https://example.test"));
+            if (enabled)
+                provider.Enable();
+            return provider;
         }
     }
 
