@@ -20,7 +20,8 @@ public sealed class AutoRouter(
             new RoutingRequirements(
                 routing.RequiredCapabilities,
                 routing.FreeOnly,
-                request.ExecutionProtocol),
+                request.ExecutionProtocol,
+                request.UserId),
             cancellationToken);
 
         var eligible = evaluations
