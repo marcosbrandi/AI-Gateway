@@ -2,7 +2,6 @@
 @using System.Net
 @inject IAiGatewayAdminClient GatewayClient
 @inject AdminSession Session
-@inject IDialogService DialogService
 <PageTitle>Models.dev providers</PageTitle>
 @if (_user is null)
 {
@@ -34,19 +33,26 @@ else
         else
         {
             <MudTable Items="@(_page?.Items ?? Array.Empty<ModelsDevProviderSummary>())" Dense="true" Hover="true" Striped="true">
-                <HeaderContent><MudTh>Provider</MudTh><MudTh>Provider ID</MudTh><MudTh Align="Align.Right">Models</MudTh><MudTh></MudTh></HeaderContent>
+                <HeaderContent><MudTh>Provider</MudTh><MudTh>Provider ID</MudTh><MudTh><MudText Align="Align.Right">Models</MudText></MudTh><MudTh></MudTh></HeaderContent>
                 <RowTemplate>
                     <MudTd DataLabel="Provider">@context.Name</MudTd>
                     <MudTd DataLabel="Provider ID"><MudText Typo="Typo.body2">@context.ProviderId</MudText></MudTd>
-                    <MudTd DataLabel="Models" Align="Align.Right">@context.ModelCount</MudTd>
-                    <MudTd><MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(context.ModelCount == 0 || _busy)" OnClick="() => ShowModelsAsync(context)">View models</MudButton></MudTd>
+                    <MudTd DataLabel="Models"><MudText Align="Align.Right">@context.ModelCount</MudText></MudTd>
+                    <MudTd>
+                        <MudMenu Label="View models" Variant="Variant.Outlined" Dense="true" Disabled="@(context.ModelCount == 0)">
+                            @foreach (var model in context.Models)
+                            {
+                                <MudMenuItem Disabled="true">@model.ModelId</MudMenuItem>
+                            }
+                        </MudMenu>
+                    </MudTd>
                 </RowTemplate>
             </MudTable>
             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-3">
                 <MudText Typo="Typo.caption">Page @_page!.Page · @_page.TotalCount providers</MudText>
                 <MudStack Row="true" Spacing="1">
-                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(_busy || _page.Page <= 1)" OnClick="() => LoadAsync(_page.Page - 1)">Previous</MudButton>
-                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(_busy || _page.Page * _page.PageSize >= _page.TotalCount)" OnClick="() => LoadAsync(_page.Page + 1)">Next</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(_busy || _page!.Page <= 1)" OnClick="() => LoadAsync(_page!.Page - 1)">Previous</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(_busy || _page!.Page * _page!.PageSize >= _page!.TotalCount)" OnClick="() => LoadAsync(_page!.Page + 1)">Next</MudButton>
                 </MudStack>
             </MudStack>
         }
@@ -69,15 +75,6 @@ else
         _busy = true;
         try { _page = await GatewayClient.GetModelsDevProvidersAsync(_query, page, 50); }
         catch (Exception ex) { HandleError(ex); } finally { _busy = false; _loading = false; }
-    }
-    private async Task ShowModelsAsync(ModelsDevProviderSummary provider) {
-        _busy = true;
-        try {
-            var models = await GatewayClient.GetModelsDevProviderModelsAsync(provider.ProviderId);
-            var body = models.Count == 0 ? "No models are associated with this provider in the active snapshot."
-                : string.Join("  •  ", models.Select(x => x.Name == x.ModelId ? x.ModelId : $"{x.Name} ({x.ModelId})"));
-            await DialogService.ShowMessageBox($"{provider.Name} · {models.Count} models", body, "Close");
-        } catch (Exception ex) { HandleError(ex); } finally { _busy = false; }
     }
     private async Task LogoutAsync() {
         try { await Session.LogoutAsync(); } catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized) { }

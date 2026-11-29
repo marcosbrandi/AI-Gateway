@@ -2,6 +2,7 @@ using AiGateway.Application.Catalog;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AiGateway.Api;
 
@@ -35,10 +36,27 @@ public static class ExternalCatalogAdminEndpoints
                     (x.Name?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false))
                 .OrderBy(x => x.Name ?? x.ExternalProviderId, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(x => x.ExternalProviderId, StringComparer.Ordinal).ToArray();
-            var items = filtered.Skip((page - 1) * pageSize).Take(pageSize).Select(x => new
+            var pageProviders = filtered.Skip((page - 1) * pageSize).Take(pageSize).ToArray();
+            var providerIds = pageProviders.Select(x => x.ExternalProviderId).ToArray();
+            var providerModels = await db.ExternalCatalogProviderModels.AsNoTracking()
+                .Where(x => x.SnapshotId == snapshotId && providerIds.Contains(x.ExternalProviderId))
+                .Select(x => new { x.ExternalProviderId, x.ExternalModelId, x.CanonicalModelId }).ToListAsync(ct);
+            var modelNames = await db.ExternalCatalogIndependentModels.AsNoTracking()
+                .Where(x => x.SnapshotId == snapshotId).Select(x => new { x.ExternalModelId, x.Name })
+                .ToDictionaryAsync(x => x.ExternalModelId, ct);
+            var modelsByProvider = providerModels.GroupBy(x => x.ExternalProviderId)
+                .ToDictionary(g => g.Key, g => g.Select(x =>
+                {
+                    var id = x.CanonicalModelId ?? x.ExternalModelId;
+                    var name = modelNames.TryGetValue(id, out var model) ? model.Name ?? id : id;
+                    return new { modelId = id, name };
+                }).DistinctBy(x => x.modelId, StringComparer.Ordinal).OrderBy(x => x.name, StringComparer.OrdinalIgnoreCase).ToArray());
+            var items = pageProviders.Select(x => new
             {
-                providerId = x.ExternalProviderId, name = x.Name ?? x.ExternalProviderId,
-                modelCount = counts.GetValueOrDefault(x.ExternalProviderId)
+                providerId = x.ExternalProviderId,
+                name = x.Name ?? x.ExternalProviderId,
+                modelCount = modelsByProvider.GetValueOrDefault(x.ExternalProviderId)?.Length ?? 0,
+                models = modelsByProvider.GetValueOrDefault(x.ExternalProviderId) ?? []
             });
             return Results.Ok(new { items, page, pageSize, totalCount = filtered.Length });
         }).WithName("ListModelsDevProviders");
@@ -76,12 +94,24 @@ public static class ExternalCatalogAdminEndpoints
             var providerModels = await db.ExternalCatalogProviderModels.AsNoTracking().Where(x => x.SnapshotId == snapshotId)
                 .Select(x => new { x.ExternalProviderId, x.ExternalModelId, x.CanonicalModelId }).ToListAsync(ct);
             var names = independent.ToDictionary(x => x.ExternalModelId, x => x.Name ?? x.ExternalModelId, StringComparer.Ordinal);
+            var providerNames = await db.ExternalCatalogProviders.AsNoTracking().Where(x => x.SnapshotId == snapshotId)
+                .Select(x => new { x.ExternalProviderId, x.Name })
+                .ToDictionaryAsync(x => x.ExternalProviderId, x => x.Name ?? x.ExternalProviderId, ct);
             var associations = providerModels.GroupBy(x => x.CanonicalModelId ?? x.ExternalModelId, StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => g.Select(x => x.ExternalProviderId).Distinct(StringComparer.Ordinal).Count(), StringComparer.Ordinal);
+                .ToDictionary(g => g.Key, g => g.Select(x => x.ExternalProviderId).Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray(), StringComparer.Ordinal);
             var rows = names.Keys.Concat(associations.Keys).Distinct(StringComparer.Ordinal)
                 .Where(id => string.IsNullOrWhiteSpace(q) || id.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                     (names.TryGetValue(id, out var name) && name.Contains(q, StringComparison.OrdinalIgnoreCase)))
-                .Select(id => new { modelId = id, name = names.GetValueOrDefault(id, id), providerCount = associations.GetValueOrDefault(id) })
+                .Select(id =>
+                {
+                    var providerIds = associations.GetValueOrDefault(id) ?? [];
+                    var providers = providerIds.Select(providerId => new
+                    {
+                        providerId,
+                        name = providerNames.GetValueOrDefault(providerId, providerId)
+                    }).ToArray();
+                    return new { modelId = id, name = names.GetValueOrDefault(id, id), providerCount = providers.Length, providers };
+                })
                 .OrderBy(x => x.name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.modelId, StringComparer.Ordinal).ToArray();
             return Results.Ok(new { items = rows.Skip((page - 1) * pageSize).Take(pageSize), page, pageSize, totalCount = rows.Length });
         }).WithName("ListModelsDevModels");

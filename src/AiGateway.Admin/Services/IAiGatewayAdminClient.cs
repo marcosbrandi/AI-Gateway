@@ -43,10 +43,10 @@ public sealed record OfferSyncResult(
     int OffersMarkedUnavailable);
 
 public sealed record ModelsDevProviderPage(IReadOnlyList<ModelsDevProviderSummary> Items, int Page, int PageSize, int TotalCount);
-public sealed record ModelsDevProviderSummary(string ProviderId, string Name, int ModelCount);
+public sealed record ModelsDevProviderSummary(string ProviderId, string Name, int ModelCount, IReadOnlyList<ModelsDevProviderModel> Models);
 public sealed record ModelsDevProviderModel(string ModelId, string Name);
 public sealed record ModelsDevModelPage(IReadOnlyList<ModelsDevModelSummary> Items, int Page, int PageSize, int TotalCount);
-public sealed record ModelsDevModelSummary(string ModelId, string Name, int ProviderCount);
+public sealed record ModelsDevModelSummary(string ModelId, string Name, int ProviderCount, IReadOnlyList<ModelsDevProviderReference> Providers);
 public sealed record ModelsDevProviderReference(string ProviderId, string Name);
 
 public sealed record ProviderCredentialStatus(
