@@ -300,7 +300,7 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        admin.MapPost("/routing/execute", (
+        admin.MapPost("/routing/execute", async (
             HttpRequest request,
             ClaimsPrincipal principal,
             [FromServices] IAutoExecutionService executionService,
@@ -308,11 +308,11 @@ public static class ManagementApiEndpoints
         {
             if (!TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
-            return ExecuteInternalAsync(
+            return await ExecuteInternalAsync(
                 request, executionService, ExecutionProtocol.OpenAiChatCompletions, userId, cancellationToken);
         });
 
-        admin.MapPost("/routing/responses", (
+        admin.MapPost("/routing/responses", async (
             HttpRequest request,
             ClaimsPrincipal principal,
             [FromServices] IAutoExecutionService executionService,
@@ -320,7 +320,7 @@ public static class ManagementApiEndpoints
         {
             if (!TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
-            return ExecuteInternalAsync(
+            return await ExecuteInternalAsync(
                 request, executionService, ExecutionProtocol.OpenAiResponses, userId, cancellationToken);
         });
 
