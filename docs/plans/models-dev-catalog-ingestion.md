@@ -938,3 +938,5 @@ A new Staging/Production installation must be able to initialize the external re
 - Website URLs are restricted to absolute HTTP(S) URIs; providers without a verified site remain without a link rather than receiving a guessed destination.
 - A nullable database migration is included; it has not been applied to any environment.
 - Automated CI validation is pending for this follow-up commit.
+
+- The provider seed now supplies a website/account destination for all 36 registered providers; the seed-loader test asserts that every provider has one.

@@ -43,6 +43,7 @@ public sealed class JsonProviderSeedLoaderTests
 
         Assert.NotEmpty(providers);
         Assert.Equal(new Uri("https://platform.minimax.io/"), providers.Single(provider => provider.Id == "minimax").WebsiteUrl);
+        Assert.All(providers, provider => Assert.NotNull(provider.WebsiteUrl));
     }
 
     [Fact]
