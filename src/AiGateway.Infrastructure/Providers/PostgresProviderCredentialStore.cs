@@ -10,20 +10,26 @@ public sealed class PostgresProviderCredentialStore(
     ICredentialEncryption encryption)
     : IProviderCredentialStore
 {
+    // Never fall back to an instance-wide provider credential.
+    public Task<string?> GetAsync(string providerId, CancellationToken cancellationToken) =>
+        Task.FromResult<string?>(null);
+
     public async Task<string?> GetAsync(
         string providerId,
+        Guid userId,
         CancellationToken cancellationToken)
     {
-        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        if (userId == Guid.Empty)
+            return null;
 
-        var credential = await db.ProviderCredentials
-            .AsNoTracking()
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var credential = await db.ProviderCredentials.AsNoTracking()
             .SingleOrDefaultAsync(
-                item => item.ProviderId == providerId && item.IsActive,
+                item => item.UserId == userId &&
+                        item.ProviderId == providerId &&
+                        item.IsActive,
                 cancellationToken);
 
-        return credential is null
-            ? null
-            : encryption.Decrypt(credential.EncryptedSecret);
+        return credential is null ? null : encryption.Decrypt(credential.EncryptedSecret);
     }
 }

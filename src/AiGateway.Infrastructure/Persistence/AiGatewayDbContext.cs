@@ -19,6 +19,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     public DbSet<GatewayApiKey> GatewayApiKeys => Set<GatewayApiKey>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<ProviderCredential> ProviderCredentials => Set<ProviderCredential>();
+    public DbSet<UserProviderConfiguration> UserProviderConfigurations => Set<UserProviderConfiguration>();
     public DbSet<ExternalCatalogSource> ExternalCatalogSources => Set<ExternalCatalogSource>();
     public DbSet<ExternalCatalogSnapshot> ExternalCatalogSnapshots => Set<ExternalCatalogSnapshot>();
     public DbSet<ExternalCatalogSyncRun> ExternalCatalogSyncRuns => Set<ExternalCatalogSyncRun>();
@@ -125,13 +126,41 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
         modelBuilder.Entity<ProviderCredential>(entity =>
         {
             entity.ToTable("provider_credentials");
-            entity.HasKey(x => x.ProviderId);
-            entity.Property(x => x.ProviderId).HasMaxLength(100);
+            entity.HasKey(x => new { x.UserId, x.ProviderId });
+            entity.Property(x => x.UserId).IsRequired();
+            entity.Property(x => x.ProviderId).HasMaxLength(100).IsRequired();
             entity.Property(x => x.EncryptedSecret).IsRequired();
             entity.Property(x => x.EncryptedSecret).HasMaxLength(4096);
             entity.Property(x => x.IsActive).IsRequired();
+            entity.Property(x => x.ValidationStatus).HasConversion<string>().HasMaxLength(30).IsRequired();
+            entity.Property(x => x.ValidationMessage).HasMaxLength(500);
+            entity.Property(x => x.LastValidatedAt);
             entity.Property(x => x.CreatedAt).IsRequired();
             entity.Property(x => x.UpdatedAt).IsRequired();
+            entity.HasIndex(x => x.ProviderId);
+            entity.HasOne<AdminUser>()
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Provider>()
+                .WithMany()
+                .HasForeignKey(x => x.ProviderId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<UserProviderConfiguration>(entity =>
+        {
+            entity.ToTable("user_provider_configurations");
+            entity.HasKey(x => new { x.UserId, x.ProviderId });
+            entity.Property(x => x.UserId).IsRequired();
+            entity.Property(x => x.ProviderId).HasMaxLength(100).IsRequired();
+            entity.Property(x => x.IsEnabled).IsRequired();
+            entity.Property(x => x.CreatedAt).IsRequired();
+            entity.Property(x => x.UpdatedAt).IsRequired();
+            entity.HasOne<AdminUser>()
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<Provider>()
                 .WithMany()
                 .HasForeignKey(x => x.ProviderId)
