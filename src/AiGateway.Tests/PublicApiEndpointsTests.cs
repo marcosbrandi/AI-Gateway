@@ -243,7 +243,8 @@ public sealed class PublicApiEndpointsTests
         builder.Services.AddSingleton<IModelCatalog, TestModelCatalog>();
         builder.Services.AddSingleton<IProviderRegistry, TestProviderRegistry>();
         builder.Services.AddSingleton<IProviderCredentialStore, TestProviderCredentialStore>();
-        builder.Services.AddSingleton<IAutoExecutionService, TestExecutionService>();
+        builder.Services.AddSingleton<TestExecutionService>();
+        builder.Services.AddSingleton<IAutoExecutionService>(sp => sp.GetRequiredService<TestExecutionService>());
         builder.Services.AddSingleton<IRoutingEligibilityService, TestRoutingEligibilityService>();
         builder.Services.AddSingleton<IGatewayApiKeyValidator>(
             new TestGatewayApiKeyValidator(gatewayKey));
