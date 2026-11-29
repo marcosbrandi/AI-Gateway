@@ -203,6 +203,9 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("AiGateway.Domain.Providers.ProviderCredential", b =>
                 {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("ProviderId")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -218,12 +221,49 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTimeOffset?>("LastValidatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ValidationMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ValidationStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("ProviderId");
+                    b.HasKey("UserId", "ProviderId");
+
+                    b.HasIndex("ProviderId");
 
                     b.ToTable("provider_credentials", (string)null);
+                });
+
+            modelBuilder.Entity("AiGateway.Domain.Providers.UserProviderConfiguration", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProviderId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "ProviderId");
+
+                    b.ToTable("user_provider_configurations", (string)null);
                 });
 
             modelBuilder.Entity("AiGateway.Domain.Providers.ProviderOffer", b =>
@@ -466,6 +506,27 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("AiGateway.Domain.Providers.ProviderCredential", b =>
                 {
+                    b.HasOne("AiGateway.Domain.Security.AdminUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AiGateway.Domain.Providers.Provider", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AiGateway.Domain.Providers.UserProviderConfiguration", b =>
+                {
+                    b.HasOne("AiGateway.Domain.Security.AdminUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("AiGateway.Domain.Providers.Provider", null)
                         .WithMany()
                         .HasForeignKey("ProviderId")
