@@ -25,6 +25,7 @@ public sealed class AutoExecutionService(
                 {
                     ExcludedProviders = excludedProviders
                 };
+                var scopedExecutionRequest = executionRequest with { UserId = request.UserId };
 
                 RouteDecision route;
 
