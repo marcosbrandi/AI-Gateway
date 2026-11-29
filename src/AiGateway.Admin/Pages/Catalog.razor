@@ -129,6 +129,37 @@ else
             }
         </MudPaper>
 
+        <MudPaper Class="pa-4 mb-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+                <MudText Typo="Typo.h6">Available models</MudText>
+                <MudText Typo="Typo.body2">@_models.Count models</MudText>
+            </MudStack>
+            <MudText Typo="Typo.body2" Class="mb-3">
+                This administrative catalog shows every discovered available model, regardless of provider enablement or API-key configuration. Runtime eligibility is evaluated separately.
+            </MudText>
+            @if (_models.Count == 0)
+            {
+                <MudText Typo="Typo.body2">No available models have been discovered yet.</MudText>
+            }
+            else
+            {
+                <MudTable Items="@_models" Dense="true" Hover="true" Bordered="true" Striped="true">
+                    <HeaderContent>
+                        <MudTh>Provider</MudTh>
+                        <MudTh>Model</MudTh>
+                        <MudTh>Discovered</MudTh>
+                        <MudTh>Catalog state</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Provider">@context.ProviderId</MudTd>
+                        <MudTd DataLabel="Model">@context.ModelId</MudTd>
+                        <MudTd DataLabel="Discovered">@context.DiscoveredAt.ToString("u")</MudTd>
+                        <MudTd DataLabel="Catalog state">@context.State</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+        </MudPaper>
+
         <MudStack Row="true" Spacing="2" Class="mb-4">
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
@@ -180,6 +211,7 @@ else
     private Severity _severity = Severity.Info;
     private ModelSyncResult? _result;
     private OfferSyncResult? _offerResult;
+    private IReadOnlyList<DiscoveredModelStatus> _models = [];
     private AdminUserInfo? _user;
     private IReadOnlyList<ProviderCredentialStatus> _providers = [];
     private string _credentialFilter = "all";
@@ -199,7 +231,10 @@ else
             _user = await Session.GetCurrentUserAsync();
 
             if (_user is not null)
+            {
                 await LoadProvidersAsync();
+                await LoadModelsAsync();
+            }
         }
         catch (Exception exception)
         {
@@ -230,6 +265,11 @@ else
         return $"{apiBaseUrl.TrimEnd('/')}/admin/auth/login/{provider}";
     }
 
+
+    private async Task LoadModelsAsync()
+    {
+        _models = await GatewayClient.GetDiscoveredModelsAsync();
+    }
 
     private async Task LoadProvidersAsync()
     {
@@ -308,6 +348,7 @@ else
         _providers = [];
         _result = null;
         _offerResult = null;
+        _models = [];
         _message = null;
     }
 
@@ -318,6 +359,7 @@ else
             var result = await GatewayClient.SynchronizeCatalogAsync();
             _result = result.Models;
             _offerResult = result.Offers;
+            await LoadModelsAsync();
             _message = "Catalog synchronization completed.";
         });
     }
@@ -367,6 +409,7 @@ else
         _providers = [];
         _result = null;
         _offerResult = null;
+        _models = [];
         _severity = Severity.Warning;
         _message = "Your admin session expired. Sign in again to continue.";
         return true;

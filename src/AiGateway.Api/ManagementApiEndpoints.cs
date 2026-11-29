@@ -360,7 +360,7 @@ public static class ManagementApiEndpoints
                 model.ProviderId,
                 model.ModelId,
                 model.DiscoveredAt,
-                model.State
+                State = model.State.ToString()
             }));
         });
 

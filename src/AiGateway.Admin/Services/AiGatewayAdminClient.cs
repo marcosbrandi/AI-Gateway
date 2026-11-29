@@ -29,6 +29,15 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
                ?? [];
     }
 
+    public async Task<IReadOnlyList<DiscoveredModelStatus>> GetDiscoveredModelsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await httpClient.GetFromJsonAsync<List<DiscoveredModelStatus>>(
+                   "internal/models",
+                   cancellationToken)
+               ?? [];
+    }
+
     public async Task SetProviderEnabledAsync(
         string providerId,
         bool enabled,
