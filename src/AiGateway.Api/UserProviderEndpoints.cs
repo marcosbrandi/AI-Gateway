@@ -42,8 +42,8 @@ public static class UserProviderEndpoints
                     Enabled = setting?.IsEnabled ?? false,
                     CredentialConfigured = credential?.IsActive ?? false,
                     CredentialStatus = credential?.ValidationStatus.ToString() ?? "Missing",
-                    credential?.ValidationMessage,
-                    credential?.LastValidatedAt
+                    ValidationMessage = credential?.ValidationMessage,
+                    LastValidatedAt = credential?.LastValidatedAt
                 };
             }));
         });

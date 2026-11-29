@@ -74,6 +74,7 @@ public sealed class ProviderCredentialEndpointTests
 
         var stored = await db.ProviderCredentials.SingleAsync(x => x.ProviderId == "provider-a");
         Assert.True(stored.IsActive);
+        Assert.Equal(AiGateway.Domain.Providers.ProviderCredentialValidationStatus.Unknown, stored.ValidationStatus);
         Assert.NotEqual("super-secret", stored.EncryptedSecret);
         Assert.Equal("super-secret", app.Services.GetRequiredService<AesGcmCredentialEncryption>()
             .Decrypt(stored.EncryptedSecret));
