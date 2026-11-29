@@ -4,6 +4,24 @@ namespace AiGateway.Admin.Services;
 
 public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdminClient
 {
+    public async Task<IReadOnlyList<PlaygroundModel>> GetPlaygroundModelsAsync(CancellationToken cancellationToken = default) =>
+        await httpClient.GetFromJsonAsync<List<PlaygroundModel>>("account/playground/models", cancellationToken) ?? [];
+
+    public async Task<string> ExecutePlaygroundAsync(string model, string prompt, CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PostAsJsonAsync(
+            "account/playground/chat/completions",
+            new
+            {
+                model,
+                messages = new[] { new { role = "user", content = prompt } },
+                stream = false
+            },
+            cancellationToken);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadAsStringAsync(cancellationToken);
+    }
+
     public async Task<DashboardMetrics> GetDashboardMetricsAsync(CancellationToken cancellationToken = default) =>
         await httpClient.GetFromJsonAsync<DashboardMetrics>("account/dashboard", cancellationToken)
         ?? throw new InvalidOperationException("The Dashboard endpoint returned no result.");

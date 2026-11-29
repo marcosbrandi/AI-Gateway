@@ -8,6 +8,8 @@ public interface IAiGatewayAdminClient
     Task<GatewayApiKeyCreated> CreateGatewayApiKeyAsync(string name, CancellationToken cancellationToken = default);
     Task RenameGatewayApiKeyAsync(Guid keyId, string name, CancellationToken cancellationToken = default);
     Task RevokeGatewayApiKeyAsync(Guid keyId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<PlaygroundModel>> GetPlaygroundModelsAsync(CancellationToken cancellationToken = default);
+    Task<string> ExecutePlaygroundAsync(string model, string prompt, CancellationToken cancellationToken = default);
     Task<CatalogSyncResult> SynchronizeCatalogAsync(CancellationToken cancellationToken = default);
     Task<OfferSyncResult> SynchronizeOffersAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ProviderCredentialStatus>> GetProviderCredentialsAsync(CancellationToken cancellationToken = default);
@@ -162,3 +164,5 @@ public sealed record GatewayApiKeyCreated(
     string KeyPrefix,
     string ApiKey,
     DateTimeOffset CreatedAt);
+
+public sealed record PlaygroundModel(string Id, string OwnedBy);
