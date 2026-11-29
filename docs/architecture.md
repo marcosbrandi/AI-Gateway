@@ -181,6 +181,7 @@ The same application-level IRoutingEligibilityService is used by the public data
 - External API requests derive UserId from the validated Gateway API key.
 - GET /v1/models, Chat Completions, Responses, Playground model listing, direct model IDs, AUTO routing, fallback and provider credential resolution all carry the user identity.
 - Provider credential resolution requires UserId; there is no global credential fallback.
+- Account-specific quota observations are keyed to the same UserId; provider-wide infrastructure health remains a separate shared signal.
 - The browser Playground is available at /playground; it currently supports non-streaming Chat Completions. Streaming remains available through the external API path.
 
 ### Dashboard and catalog

@@ -64,6 +64,7 @@ public sealed class RoutingEligibilityService(
             var observations = await quotaTracker.GetAsync(
                 provider.Id,
                 model.ModelId,
+                userId,
                 cancellationToken);
 
             var quotaExhausted = IsQuotaExhausted(observations);

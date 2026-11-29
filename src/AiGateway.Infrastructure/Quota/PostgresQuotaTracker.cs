@@ -12,13 +12,17 @@ public sealed class PostgresQuotaTracker(
     public async Task<IReadOnlyCollection<QuotaObservation>> GetAsync(
         string providerId,
         string? modelId,
+        Guid userId,
         CancellationToken cancellationToken)
     {
+        if (userId == Guid.Empty)
+            return Array.Empty<QuotaObservation>();
+
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
         var query = db.QuotaObservations
             .AsNoTracking()
-            .Where(x => x.ProviderId == providerId);
+            .Where(x => x.UserId == userId && x.ProviderId == providerId);
 
         if (modelId is not null)
             query = query.Where(x => x.ModelId == modelId);

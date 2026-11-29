@@ -14,6 +14,7 @@ The consolidated foundation is implemented on `integration/consolidated`. The ac
 The current feature work implements the multi-user model described in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md):
 
 - Each user owns independent upstream provider credentials and per-provider Enabled settings.
+- Upstream quota observations are scoped to the user/credential that produced them; provider-wide health remains a separate shared signal.
 - Each user may create Gateway API keys for VS Code and other external clients. A Gateway key identifies its owner; it is not an upstream provider key and does not grant Admin access.
 - Playground and external inference share the same user-scoped eligibility rules: globally enabled provider, enabled by that user, and that user's own configured credential.
 - `/v1/models`, Chat Completions and Responses derive the user from the validated Gateway API key; Playground derives the user from the browser session.
@@ -59,7 +60,7 @@ The models.dev catalog ingestion lifecycle and multi-user provider access/Dashbo
 
 ## Current project status
 
-The feature branch has passed its configured deterministic CI checks. This confirms the code/build/test/configuration/image-build gates executed by that workflow; it does not prove real Google/GitHub OAuth, real upstream provider authentication, production PostgreSQL migration, production deployment, HTTPS, backup/restore or rollback.
+The feature branch has passed its configured deterministic CI checks. Upstream quota observations are also scoped to the credential owner in routing and internal quota diagnostics; historical unowned observations remain stored but are excluded from user routing. This confirms the code/build/test/configuration/image-build gates executed by that workflow; it does not prove real Google/GitHub OAuth, real upstream provider authentication, production PostgreSQL migration, production deployment, HTTPS, backup/restore or rollback.
 
 No production migration, merge or deployment has been performed. PR #15 remains open and Draft. The real-provider, external OAuth and production operations validation activities remain deferred.
 

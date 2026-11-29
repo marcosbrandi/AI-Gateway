@@ -39,6 +39,8 @@ Playground and external inference use the same IRoutingEligibilityService and us
 - GET /v1/models, Chat Completions, Responses, Playground model listing, direct model selection, AUTO candidate generation, credential resolution and fallback carry that UserId.
 - Supplying a model ID directly cannot bypass the same eligibility check.
 - No execution path may fall back to a global or another user's provider credential.
+- Account-specific quota observations are scoped to the same user/upstream credential; one user's rate limits or exhausted quota cannot affect another user's routing. Provider-wide infrastructure health remains a separate shared signal.
+- The Gateway does not impose per-user usage quotas, billing or entitlement-based blocking.
 
 ### 2.4 Per-user provider settings
 
@@ -57,6 +59,14 @@ Each user-owned provider credential has Unknown, Valid or Invalid state.
 - HTTP 403 is not automatically classified as an invalid key.
 - Missing and Unknown credentials are not counted as Invalid.
 - There is no separate live credential-validation workflow in this phase. No provider is called merely because a key was saved.
+
+## 2.6 Upstream-account quota isolation
+
+- Quota headers observed during execution are persisted with the authenticated user ID that owns the upstream credential.
+- Routing eligibility and internal quota diagnostics read only observations for that user/provider/model.
+- Historical observations are assigned to the oldest existing Admin when one exists, because legacy execution used the instance-wide credential migrated to that account. If no Admin exists, historical rows remain unowned and are excluded from routing.
+- Provider-wide infrastructure health remains shared; account-specific authentication failures and quota state are not shared.
+- This does not add Gateway per-user quotas, billing, subscriptions or entitlements.
 
 ## 3. Dashboard contract
 
@@ -132,6 +142,7 @@ The exact-HEAD CI #1314 passed the configured automated test suite. Its successf
 - invalid-key counts and details include only the current user's Invalid credentials;
 - Unknown and missing credentials are not counted Invalid;
 - public catalog counts/details are global and match the active snapshot;
+- quota observations and routing eligibility are scoped to the upstream credential owner;
 - legacy migration preserves key hashes and encrypted provider credential bytes;
 - a fresh install does not create an unowned usable key.
 

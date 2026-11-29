@@ -137,10 +137,14 @@ The exact ordering is configurable.
 A free-only policy must never silently become a paid request.
 
 
-## Account scope and multi-user policy — approved target, not yet implemented
+## Account scope and multi-user policy — implemented
 
 Quota observations must be scoped to the upstream account or credential that produced them when the provider exposes account-specific limits. A provider-wide infrastructure outage/health signal is separate from account-specific authentication failures, rate limits and quota exhaustion.
 
 In the approved multi-user architecture, the Gateway does not impose per-user quotas, subscriptions, billing entitlements or usage-based blocking. Per-user usage records may be retained for audit and diagnostics only. A user's quota state must be derived from that user's own upstream credential/account; never use another user's quota observation or credential as a substitute.
 
-The current quota observation model does not yet establish the required user/credential ownership scope. Add that scope as part of the user-owned provider credential implementation, while preserving historical observations and avoiding false assumptions about their provenance.
+Quota observations now carry the authenticated user ID that supplied the upstream credential. Routing eligibility and internal quota diagnostics query only that user's observations. UserId remains nullable solely for historical rows where no existing administrator account was available during migration; unowned historical observations are retained but never used for any user's routing decision.
+
+The additive migration assigns legacy observations to the oldest existing Admin account when one exists, matching the ownership assigned to legacy global provider credentials. It does not invent an owner when no Admin exists. New observations require a non-empty user ID.
+
+This is upstream-account quota scoping, not a Gateway-imposed per-user quota or billing system. Provider-wide infrastructure health remains a separate shared signal.

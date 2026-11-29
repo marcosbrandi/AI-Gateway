@@ -272,15 +272,20 @@ public static class ManagementApiEndpoints
         admin.MapGet("/quota", async (
             string providerId,
             string? modelId,
+            ClaimsPrincipal principal,
             [FromServices] IQuotaTracker tracker,
             CancellationToken cancellationToken) =>
         {
+            if (!TryGetUserId(principal, out var userId))
+                return Results.Unauthorized();
+
             if (string.IsNullOrWhiteSpace(providerId))
                 return Results.BadRequest(new { error = "providerId is required" });
 
             var observations = await tracker.GetAsync(
                 providerId,
                 modelId,
+                userId,
                 cancellationToken);
 
             return Results.Ok(observations.Select(observation => new

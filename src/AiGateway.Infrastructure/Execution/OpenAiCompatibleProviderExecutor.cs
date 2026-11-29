@@ -80,6 +80,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
             await ObserveQuotaAsync(
                 provider.Id,
                 decision.ActualModel,
+                userId,
                 response,
                 cancellationToken);
 
@@ -174,6 +175,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
     private async Task ObserveQuotaAsync(
         string providerId,
         string modelId,
+        Guid userId,
         HttpResponseMessage response,
         CancellationToken cancellationToken)
     {
@@ -182,6 +184,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
             await quotaObserver.ObserveAsync(
                 providerId,
                 modelId,
+                userId,
                 response,
                 cancellationToken);
         }

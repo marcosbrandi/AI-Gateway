@@ -52,6 +52,7 @@ The Admin/Account UI uses a secure cookie. It is separate from both Gateway API 
 - Playground and external inference use the same application-level eligibility policy.
 - A provider is eligible only when the global Admin-controlled Provider.Enabled gate is on, the requesting user has enabled that provider, and that user has an active provider credential.
 - Direct model IDs, AUTO routing and fallback cannot bypass that policy.
+- Upstream account quota observations are scoped to the Gateway API key owner's user context; one user's quota state is never used for another user's routing.
 - Read-only models.dev catalog data is global and available to authenticated users; catalog synchronization and administrative source controls remain Admin-only.
 
 ## Credential status

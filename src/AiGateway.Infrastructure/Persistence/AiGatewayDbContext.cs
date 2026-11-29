@@ -65,6 +65,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
         {
             entity.ToTable("quota_observations");
             entity.HasKey(x => x.Id);
+            entity.Property(x => x.UserId);
             entity.Property(x => x.ProviderId).HasMaxLength(100).IsRequired();
             entity.Property(x => x.ModelId).HasMaxLength(300);
             entity.Property(x => x.Scope).HasConversion<string>().HasMaxLength(50);
@@ -81,6 +82,17 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
                 x.Unit,
                 x.ObservedAt
             });
+            entity.HasIndex(x => new
+            {
+                x.UserId,
+                x.ProviderId,
+                x.ModelId,
+                x.ObservedAt
+            });
+            entity.HasOne<AdminUser>()
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<ProviderOffer>(entity =>

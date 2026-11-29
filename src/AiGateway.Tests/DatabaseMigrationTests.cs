@@ -65,7 +65,7 @@ public sealed class DatabaseMigrationTests
         var migrations = db.Database.GetMigrations().ToArray();
 
         Assert.Equal(
-            "20261129_UserOwnedProviderCredentials",
+            "20261129_UserScopedQuotaObservations",
             migrations[^1]);
     }
 }

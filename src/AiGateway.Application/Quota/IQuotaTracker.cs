@@ -7,6 +7,7 @@ public interface IQuotaTracker
     Task<IReadOnlyCollection<QuotaObservation>> GetAsync(
         string providerId,
         string? modelId,
+        Guid userId,
         CancellationToken cancellationToken);
 
     Task RecordAsync(

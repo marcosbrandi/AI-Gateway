@@ -373,6 +373,9 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
                     b.Property<long?>("Remaining")
                         .HasColumnType("bigint");
 
@@ -404,6 +407,13 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ProviderId", "ModelId", "Scope", "Unit", "ObservedAt");
+
+                    b.HasIndex("UserId", "ProviderId", "ModelId", "ObservedAt");
+
+                    b.HasOne("AiGateway.Domain.Security.AdminUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.ToTable("quota_observations", (string)null);
                 });

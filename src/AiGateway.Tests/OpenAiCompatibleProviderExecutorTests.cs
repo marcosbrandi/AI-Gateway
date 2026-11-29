@@ -52,6 +52,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             StringComparison.Ordinal);
         Assert.Equal(provider.Id, quotaObserver.ProviderId);
         Assert.Equal("test-model", quotaObserver.ModelId);
+        Assert.Equal(TestUserId, quotaObserver.UserId);
     }
 
     [Fact]
@@ -340,6 +341,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         public bool Observed { get; private set; }
         public string? ProviderId { get; private set; }
         public string? ModelId { get; private set; }
+        public Guid? UserId { get; private set; }
         public HttpStatusCode StatusCode { get; private set; }
         public Exception? Exception { get; init; }
         public Action? BeforeThrow { get; init; }
@@ -347,12 +349,14 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         public Task ObserveAsync(
             string providerId,
             string? modelId,
+            Guid userId,
             HttpResponseMessage response,
             CancellationToken cancellationToken)
         {
             Observed = true;
             ProviderId = providerId;
             ModelId = modelId;
+            UserId = userId;
             StatusCode = response.StatusCode;
 
             if (Exception is not null)

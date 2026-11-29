@@ -46,6 +46,7 @@ The product remains free and publicly accessible for now. Ordinary users may reg
 - Provider enablement is per user. The global `Provider.Enabled` flag remains an Admin-controlled platform gate; a provider is operational for a user only when that gate is enabled, the user enabled it, and the user has an active credential.
 - The public models.dev catalog remains global and informational. It does not depend on API keys or operational enablement.
 - Playground and external inference use the same user-scoped eligibility service. The browser session identifies the Playground user; the validated Gateway API key identifies the external caller. Direct model IDs, AUTO routing and fallback cannot bypass eligibility.
+- Upstream quota observations are scoped to the user-owned provider credential; provider-wide infrastructure health remains shared. The Gateway does not impose per-user quotas or billing.
 - The home Dashboard separates public catalog totals from the current user's operational providers/models and invalid provider keys. Each metric has a detail popup.
 - Saving an upstream key sets its state to Unknown. Observed successful upstream responses mark it Valid; HTTP 401 marks it Invalid; HTTP 403 is not automatically treated as an invalid key. No dedicated live validation occurs on save.
 - Provider homologation and Admin user-promotion UI are not part of the current implementation.
