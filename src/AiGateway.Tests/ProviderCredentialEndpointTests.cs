@@ -33,6 +33,7 @@ public sealed class ProviderCredentialEndpointTests
         {
             var encryption = app.Services.GetRequiredService<AesGcmCredentialEncryption>();
             db.ProviderCredentials.Add(new AiGateway.Domain.Providers.ProviderCredential(
+                TestUserId,
                 "provider-a",
                 encryption.Encrypt("super-secret"),
                 DateTimeOffset.UtcNow,
@@ -40,7 +41,7 @@ public sealed class ProviderCredentialEndpointTests
             await db.SaveChangesAsync();
         }
 
-        var response = await app.GetTestClient().GetAsync("/internal/providers/credentials");
+        var response = await app.GetTestClient().GetAsync("/account/providers");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
@@ -60,7 +61,7 @@ public sealed class ProviderCredentialEndpointTests
 
         var client = app.GetTestClient();
         var response = await client.PutAsJsonAsync(
-            "/internal/providers/provider-a/credential",
+            "/account/providers/provider-a/credential",
             new { apiKey = "super-secret" });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -86,11 +87,11 @@ public sealed class ProviderCredentialEndpointTests
 
         var client = app.GetTestClient();
         await client.PutAsJsonAsync(
-            "/internal/providers/provider-a/credential",
+            "/account/providers/provider-a/credential",
             new { apiKey = "first-secret" });
 
         var second = await client.PutAsJsonAsync(
-            "/internal/providers/provider-a/credential",
+            "/account/providers/provider-a/credential",
             new { apiKey = "second-secret" });
 
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
@@ -115,11 +116,11 @@ public sealed class ProviderCredentialEndpointTests
 
         var client = app.GetTestClient();
         await client.PutAsJsonAsync(
-            "/internal/providers/provider-a/credential",
+            "/account/providers/provider-a/credential",
             new { apiKey = "secret" });
 
         var response = await client.DeleteAsync(
-            "/internal/providers/provider-a/credential");
+            "/account/providers/provider-a/credential");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
@@ -136,7 +137,7 @@ public sealed class ProviderCredentialEndpointTests
         await using var app = CreateApp();
 
         var response = await app.GetTestClient().PutAsJsonAsync(
-            "/internal/providers/missing/credential",
+            "/account/providers/missing/credential",
             new { apiKey = "secret" });
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -149,11 +150,13 @@ public sealed class ProviderCredentialEndpointTests
         await SeedProviderAsync(app, "provider-a", "Provider A");
 
         var response = await app.GetTestClient().PutAsJsonAsync(
-            "/internal/providers/provider-a/credential",
+            "/account/providers/provider-a/credential",
             new { apiKey = " " });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    private static readonly Guid TestUserId = Guid.Parse("018e7c6a-2d4a-7b51-8d7c-6a2d4a7b51aa");
 
     private static WebApplication CreateApp()
     {
@@ -181,7 +184,7 @@ public sealed class ProviderCredentialEndpointTests
 
         app.UseAuthentication();
         app.UseAuthorization();
-        app.MapManagementApi();
+        app.MapUserProviderEndpoints();
 
         app.Start();
         return app;
@@ -225,7 +228,8 @@ public sealed class ProviderCredentialEndpointTests
             var identity = new ClaimsIdentity(
                 new[]
                 {
-                    new Claim(ClaimTypes.NameIdentifier, "test-admin"),
+                    new Claim(ClaimTypes.NameIdentifier,
+                        Context.Request.Headers["X-Test-UserId"].FirstOrDefault() ?? TestUserId.ToString()),
                     new Claim(ClaimTypes.Name, "Test Admin"),
                     new Claim(ClaimTypes.Role, "Admin")
                 },

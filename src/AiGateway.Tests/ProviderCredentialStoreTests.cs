@@ -12,6 +12,7 @@ public sealed class ProviderCredentialStoreTests
     public async Task GetAsync_returns_decrypted_active_credential()
     {
         var options = CreateOptions();
+        var userId = Guid.NewGuid();
         var configuration = BuildConfiguration("store-master-key");
         var encryption = new AesGcmCredentialEncryption(configuration);
         var factory = new PooledDbContextFactory<AiGatewayDbContext>(options);
@@ -20,6 +21,7 @@ public sealed class ProviderCredentialStoreTests
         {
             db.ProviderCredentials.Add(
                 new AiGateway.Domain.Providers.ProviderCredential(
+                    userId,
                     "provider-a",
                     encryption.Encrypt("secret-a"),
                     DateTimeOffset.UtcNow,
@@ -32,7 +34,7 @@ public sealed class ProviderCredentialStoreTests
 
         Assert.Equal(
             "secret-a",
-            await store.GetAsync("provider-a", CancellationToken.None));
+            await store.GetAsync("provider-a", userId, CancellationToken.None));
     }
 
     [Fact]
@@ -43,13 +45,14 @@ public sealed class ProviderCredentialStoreTests
         var factory = new PooledDbContextFactory<AiGatewayDbContext>(options);
         var store = new PostgresProviderCredentialStore(factory, encryption);
 
-        Assert.Null(await store.GetAsync("missing-provider", CancellationToken.None));
+        Assert.Null(await store.GetAsync("missing-provider", Guid.NewGuid(), CancellationToken.None));
     }
 
     [Fact]
     public async Task GetAsync_returns_null_for_inactive_credential()
     {
         var options = CreateOptions();
+        var userId = Guid.NewGuid();
         var encryption = new AesGcmCredentialEncryption(BuildConfiguration("store-master-key"));
         var factory = new PooledDbContextFactory<AiGatewayDbContext>(options);
         var now = DateTimeOffset.UtcNow;
@@ -57,6 +60,7 @@ public sealed class ProviderCredentialStoreTests
         await using (var db = await factory.CreateDbContextAsync())
         {
             var credential = new AiGateway.Domain.Providers.ProviderCredential(
+                userId,
                 "provider-a",
                 encryption.Encrypt("secret-a"),
                 now,
@@ -70,13 +74,14 @@ public sealed class ProviderCredentialStoreTests
 
         var store = new PostgresProviderCredentialStore(factory, encryption);
 
-        Assert.Null(await store.GetAsync("provider-a", CancellationToken.None));
+        Assert.Null(await store.GetAsync("provider-a", userId, CancellationToken.None));
     }
 
     [Fact]
     public async Task GetAsync_uses_current_encryption_key()
     {
         var options = CreateOptions();
+        var userId = Guid.NewGuid();
         var writeEncryption = new AesGcmCredentialEncryption(BuildConfiguration("key-a"));
         var readEncryption = new AesGcmCredentialEncryption(BuildConfiguration("key-b"));
         var factory = new PooledDbContextFactory<AiGatewayDbContext>(options);
@@ -85,6 +90,7 @@ public sealed class ProviderCredentialStoreTests
         {
             db.ProviderCredentials.Add(
                 new AiGateway.Domain.Providers.ProviderCredential(
+                    userId,
                     "provider-a",
                     writeEncryption.Encrypt("secret-a"),
                     DateTimeOffset.UtcNow,
@@ -96,7 +102,7 @@ public sealed class ProviderCredentialStoreTests
         var store = new PostgresProviderCredentialStore(factory, readEncryption);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
-            () => store.GetAsync("provider-a", CancellationToken.None));
+            () => store.GetAsync("provider-a", userId, CancellationToken.None));
     }
 
     private static DbContextOptions<AiGatewayDbContext> CreateOptions() =>
