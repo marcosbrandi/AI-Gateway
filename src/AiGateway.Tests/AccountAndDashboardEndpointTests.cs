@@ -39,7 +39,7 @@ public sealed class AccountAndDashboardEndpointTests
         using var created = JsonDocument.Parse(await create.Content.ReadAsStringAsync());
         var keyId = created.RootElement.GetProperty("id").GetGuid();
         var secret = created.RootElement.GetProperty("apiKey").GetString();
-        Assert.StartsWith("agw_", secret, StringComparison.Ordinal);
+        Assert.StartsWith("agw_", secret!, StringComparison.Ordinal);
         Assert.False(created.RootElement.TryGetProperty("keyHash", out _));
 
         var validator = app.Services.GetRequiredService<GatewayApiKeyValidator>();
