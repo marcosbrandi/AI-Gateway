@@ -64,7 +64,7 @@ public sealed class AccountAndDashboardEndpointTests
 
         var crossUserRevoke = await userB.DeleteAsync($"/account/api-keys/{keyId}");
         Assert.Equal(HttpStatusCode.NotFound, crossUserRevoke.StatusCode);
-        Assert.Equal(UserAId, await validator.ValidateAsync(secret!, CancellationToken.None));
+        Assert.Equal<Guid?>(userAId, await validator.ValidateAsync(secret!, CancellationToken.None));
 
         var rename = await userA.PutAsJsonAsync(
             $"/account/api-keys/{keyId}/name",
