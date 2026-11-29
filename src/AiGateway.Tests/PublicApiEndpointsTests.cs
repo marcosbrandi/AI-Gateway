@@ -274,12 +274,14 @@ public sealed class PublicApiEndpointsTests
 
     private sealed class TestGatewayApiKeyValidator(string? validKey) : IGatewayApiKeyValidator
     {
-        public Task<bool> ValidateAsync(
+        public Task<Guid?> ValidateAsync(
             string presentedKey,
             CancellationToken cancellationToken) =>
-            Task.FromResult(
+            Task.FromResult<Guid?>(
                 validKey is not null &&
-                string.Equals(presentedKey, validKey, StringComparison.Ordinal));
+                string.Equals(presentedKey, validKey, StringComparison.Ordinal)
+                    ? Guid.Parse("018e7c6a-2d4a-7b51-8d7c-6a2d4a7b51aa")
+                    : null);
     }
 
     private sealed class TestModelCatalog : IModelCatalog
