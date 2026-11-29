@@ -25,17 +25,14 @@ namespace AiGateway.Tests;
 
 public sealed class AccountAndDashboardEndpointTests
 {
-    private static readonly Guid UserAId = Guid.Parse("11111111-1111-1111-1111-111111111111");
-    private static readonly Guid UserBId = Guid.Parse("22222222-2222-2222-2222-222222222222");
-
     [Fact]
     public async Task GatewayApiKeys_are_owned_and_mutations_cannot_cross_user_boundaries()
     {
         await using var app = CreateApp();
-        await SeedUsersAsync(app);
+        var (userAId, userBId) = await SeedUsersAsync(app);
 
-        var userA = CreateClient(app, UserAId);
-        var userB = CreateClient(app, UserBId);
+        var userA = CreateClient(app, userAId);
+        var userB = CreateClient(app, userBId);
 
         var create = await userA.PostAsJsonAsync("/account/api-keys", new { name = "VS Code" });
         Assert.Equal(HttpStatusCode.Created, create.StatusCode);
@@ -46,7 +43,7 @@ public sealed class AccountAndDashboardEndpointTests
         Assert.False(created.RootElement.TryGetProperty("keyHash", out _));
 
         var validator = app.Services.GetRequiredService<GatewayApiKeyValidator>();
-        Assert.Equal(UserAId, await validator.ValidateAsync(secret!, CancellationToken.None));
+        Assert.Equal<Guid?>(userAId, await validator.ValidateAsync(secret!, CancellationToken.None));
 
         var userAList = await userA.GetAsync("/account/api-keys");
         Assert.Equal(HttpStatusCode.OK, userAList.StatusCode);
@@ -83,10 +80,10 @@ public sealed class AccountAndDashboardEndpointTests
     public async Task Dashboard_metrics_and_details_are_scoped_to_the_authenticated_user()
     {
         await using var app = CreateApp();
-        await SeedDashboardDataAsync(app);
+        var (userAId, userBId) = await SeedDashboardDataAsync(app);
 
-        var userA = CreateClient(app, UserAId);
-        var userB = CreateClient(app, UserBId);
+        var userA = CreateClient(app, userAId);
+        var userB = CreateClient(app, userBId);
 
         var userAMetricsResponse = await userA.GetAsync("/account/dashboard");
         Assert.Equal(HttpStatusCode.OK, userAMetricsResponse.StatusCode);
@@ -157,27 +154,25 @@ public sealed class AccountAndDashboardEndpointTests
         return client;
     }
 
-    private static async Task SeedUsersAsync(WebApplication app)
-    {
-        await using var db = await app.Services
-            .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
-            .CreateDbContextAsync();
-        db.AdminUsers.AddRange(
-            new AdminUser("a@example.test", "User A", "test", "subject-a", isAdmin: false),
-            new AdminUser("b@example.test", "User B", "test", "subject-b", isAdmin: false));
-        // Use stable IDs matching the test authentication identities.
-        SetUserIds(db.AdminUsers.Local.ToArray(), UserAId, UserBId);
-        await db.SaveChangesAsync();
-    }
-
-    private static async Task SeedDashboardDataAsync(WebApplication app)
+    private static async Task<(Guid UserAId, Guid UserBId)> SeedUsersAsync(WebApplication app)
     {
         await using var db = await app.Services
             .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
             .CreateDbContextAsync();
         var userA = new AdminUser("a@example.test", "User A", "test", "subject-a", isAdmin: false);
         var userB = new AdminUser("b@example.test", "User B", "test", "subject-b", isAdmin: false);
-        SetUserIds([userA, userB], UserAId, UserBId);
+        db.AdminUsers.AddRange(userA, userB);
+        await db.SaveChangesAsync();
+        return (userA.Id, userB.Id);
+    }
+
+    private static async Task<(Guid UserAId, Guid UserBId)> SeedDashboardDataAsync(WebApplication app)
+    {
+        await using var db = await app.Services
+            .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
+            .CreateDbContextAsync();
+        var userA = new AdminUser("a@example.test", "User A", "test", "subject-a", isAdmin: false);
+        var userB = new AdminUser("b@example.test", "User B", "test", "subject-b", isAdmin: false);
 
         var provider = new Provider(
             "provider-a", "Provider A", ProviderCategory.Direct,
@@ -185,24 +180,19 @@ public sealed class AccountAndDashboardEndpointTests
         provider.ConfigureInitialPolicy(enabled: true, autoCandidate: true, allowPaidFallback: false);
 
         var now = DateTimeOffset.UtcNow;
-        var credentialA = new ProviderCredential(UserAId, provider.Id, "encrypted-a", now, now);
+        var credentialA = new ProviderCredential(userA.Id, provider.Id, "encrypted-a", now, now);
         credentialA.MarkInvalid("Provider rejected the API key (HTTP 401).", now);
-        var credentialB = new ProviderCredential(UserBId, provider.Id, "encrypted-b", now, now);
+        var credentialB = new ProviderCredential(userB.Id, provider.Id, "encrypted-b", now, now);
         credentialB.MarkValid(now);
 
         db.AdminUsers.AddRange(userA, userB);
         db.Providers.Add(provider);
         db.UserProviderConfigurations.AddRange(
-            new UserProviderConfiguration(UserAId, provider.Id, true, now, now),
-            new UserProviderConfiguration(UserBId, provider.Id, false, now, now));
+            new UserProviderConfiguration(userA.Id, provider.Id, true, now, now),
+            new UserProviderConfiguration(userB.Id, provider.Id, false, now, now));
         db.ProviderCredentials.AddRange(credentialA, credentialB);
         await db.SaveChangesAsync();
-    }
-
-    private static void SetUserIds(AdminUser[] users, Guid userAId, Guid userBId)
-    {
-        // AdminUser deliberately keeps its identifier immutable. The test handler
-        // uses the persisted IDs returned by the helper instead of forcing IDs.
+        return (userA.Id, userB.Id);
     }
 
     private sealed class TestModelCatalog : IModelCatalog
