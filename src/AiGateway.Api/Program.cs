@@ -246,6 +246,7 @@ app.MapHealthEndpoints();
 
 app.MapAdminAuthentication();
 app.MapGatewayApiKeyEndpoints();
+app.MapUserProviderEndpoints();
 app.MapPublicApi();
 app.MapManagementApi();
 app.MapExternalCatalogAdmin();
