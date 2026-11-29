@@ -1,6 +1,6 @@
 # Multi-user Provider Access and Dashboard
 
-**Status:** Implementation delivered; exact-HEAD automated CI passed. Real OAuth, upstream-provider and production validation remain deferred.
+**Status:** Implementation/test commit `9b91357` passed CI #1336 (303 tests and both production images). The latest documentation-only changes are undergoing CI separately. Real OAuth, upstream-provider and production validation remain deferred.
 **Branch:** feature/models-dev-catalog-persistence
 **PR:** #15 — open, Draft, not merged.
 **Last updated:** 2026-11-29.
