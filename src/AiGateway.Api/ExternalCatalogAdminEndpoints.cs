@@ -12,6 +12,8 @@ public static class ExternalCatalogAdminEndpoints
     public static IEndpointRouteBuilder MapExternalCatalogAdmin(
         this IEndpointRouteBuilder endpoints)
     {
+        var catalog = endpoints.MapGroup("/internal/external-catalog")
+            .RequireAuthorization();
         var admin = endpoints.MapGroup("/internal/external-catalog")
             .RequireAuthorization("Admin");
 
@@ -20,7 +22,7 @@ public static class ExternalCatalogAdminEndpoints
             CancellationToken cancellationToken) =>
             Results.Ok(await reader.ListAsync(cancellationToken)));
 
-        admin.MapGet("/providers", async (string? q, [FromServices] IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct, int page = 1, int pageSize = 50) =>
+        catalog.MapGet("/providers", async (string? q, [FromServices] IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct, int page = 1, int pageSize = 50) =>
         {
             if (!ValidPage(page, pageSize)) return Results.BadRequest(new { error = "Invalid pagination." });
             await using var db = await factory.CreateDbContextAsync(ct);
@@ -61,7 +63,7 @@ public static class ExternalCatalogAdminEndpoints
             return Results.Ok(new { items, page, pageSize, totalCount = filtered.Length });
         }).WithName("ListModelsDevProviders");
 
-        admin.MapGet("/providers/{providerId}/models", async (string providerId, [FromServices] IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct) =>
+        catalog.MapGet("/providers/{providerId}/models", async (string providerId, [FromServices] IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct) =>
         {
             await using var db = await factory.CreateDbContextAsync(ct);
             var snapshotId = await ActiveSnapshotAsync(db, ct);
@@ -83,7 +85,7 @@ public static class ExternalCatalogAdminEndpoints
             return Results.Ok(items);
         }).WithName("ListModelsDevProviderModels");
 
-        admin.MapGet("/models", async (string? q, [FromServices] IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct, int page = 1, int pageSize = 50) =>
+        catalog.MapGet("/models", async (string? q, [FromServices] IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct, int page = 1, int pageSize = 50) =>
         {
             if (!ValidPage(page, pageSize)) return Results.BadRequest(new { error = "Invalid pagination." });
             await using var db = await factory.CreateDbContextAsync(ct);
@@ -116,7 +118,7 @@ public static class ExternalCatalogAdminEndpoints
             return Results.Ok(new { items = rows.Skip((page - 1) * pageSize).Take(pageSize), page, pageSize, totalCount = rows.Length });
         }).WithName("ListModelsDevModels");
 
-        admin.MapGet("/models/{modelId}/providers", async (string modelId, [FromServices] IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct) =>
+        catalog.MapGet("/models/{modelId}/providers", async (string modelId, [FromServices] IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct) =>
         {
             await using var db = await factory.CreateDbContextAsync(ct);
             var snapshotId = await ActiveSnapshotAsync(db, ct);
