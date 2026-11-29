@@ -52,11 +52,39 @@ public sealed class ExternalCatalogQueueWorkerTests
         Assert.Equal(1, leaseStore.ReleaseCount);
     }
 
+    [Fact]
+    public async Task ProcessPendingAsync_WhenLeaseRenewalIsRejected_CancelsClaimedExecution()
+    {
+        var lease = CreateLease();
+        var leaseStore = new FakeLeaseStore(lease, renewalsSucceed: false);
+        var runStore = new FakeRunStore(Guid.NewGuid());
+        var fetcher = new FakeFetcher(waitForCancellation: true);
+        var synchronization = new FakeSynchronizationService(leaseStore);
+        var worker = CreateWorker(
+            fetcher,
+            leaseStore,
+            runStore,
+            synchronization,
+            leaseDuration: TimeSpan.FromMinutes(1),
+            renewalInterval: TimeSpan.FromMilliseconds(10),
+            recoveryMinimumAge: TimeSpan.FromMinutes(2));
+
+        var processed = await worker.ProcessPendingAsync(CancellationToken.None);
+
+        Assert.Equal(1, processed);
+        Assert.True(leaseStore.RenewalCount >= 1);
+        Assert.True(synchronization.ExecutionCancelled);
+        Assert.Equal(1, leaseStore.ReleaseCount);
+    }
+
     private static ExternalCatalogQueueWorker CreateWorker(
         FakeFetcher fetcher,
         FakeLeaseStore leaseStore,
         FakeRunStore runStore,
-        FakeSynchronizationService synchronization) =>
+        FakeSynchronizationService synchronization,
+        TimeSpan? leaseDuration = null,
+        TimeSpan? renewalInterval = null,
+        TimeSpan? recoveryMinimumAge = null) =>
         new(
             [fetcher],
             leaseStore,
@@ -65,31 +93,38 @@ public sealed class ExternalCatalogQueueWorkerTests
             Options.Create(new ExternalCatalogQueueWorkerOptions
             {
                 PollInterval = TimeSpan.FromSeconds(10),
-                LeaseDuration = TimeSpan.FromMinutes(10),
-                LeaseRenewalInterval = TimeSpan.FromMinutes(2)
+                LeaseDuration = leaseDuration ?? TimeSpan.FromMinutes(10),
+                LeaseRenewalInterval = renewalInterval ?? TimeSpan.FromMinutes(2),
+                RecoveryMinimumAge = recoveryMinimumAge ?? TimeSpan.FromMinutes(15)
             }),
             NullLogger<ExternalCatalogQueueWorker>.Instance);
 
     private static ExternalCatalogLease CreateLease() =>
         new("models.dev", "test-worker", 7, DateTimeOffset.UtcNow.AddMinutes(10));
 
-    private sealed class FakeFetcher : IExternalCatalogSourceFetcher
+    private sealed class FakeFetcher(bool waitForCancellation = false) : IExternalCatalogSourceFetcher
     {
         public string SourceId => "models.dev";
         public int FetchCount { get; private set; }
 
-        public Task<ExternalCatalogSourceDocument> FetchAsync(CancellationToken cancellationToken)
+        public async Task<ExternalCatalogSourceDocument> FetchAsync(CancellationToken cancellationToken)
         {
             FetchCount++;
-            return Task.FromResult(new ExternalCatalogSourceDocument(
+            if (waitForCancellation)
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+
+            return new ExternalCatalogSourceDocument(
                 ReadOnlyMemory<byte>.Empty,
-                ReadOnlyMemory<byte>.Empty));
+                ReadOnlyMemory<byte>.Empty);
         }
     }
 
-    private sealed class FakeLeaseStore(ExternalCatalogLease lease) : IExternalCatalogLeaseStore
+    private sealed class FakeLeaseStore(
+        ExternalCatalogLease lease,
+        bool renewalsSucceed = true) : IExternalCatalogLeaseStore
     {
         public int ReleaseCount { get; private set; }
+        public int RenewalCount { get; private set; }
 
         public Task<ExternalCatalogLease?> TryAcquireAsync(
             string sourceId,
@@ -101,8 +136,11 @@ public sealed class ExternalCatalogQueueWorkerTests
         public Task<bool> TryRenewAsync(
             ExternalCatalogLease currentLease,
             TimeSpan duration,
-            CancellationToken cancellationToken) =>
-            Task.FromResult(true);
+            CancellationToken cancellationToken)
+        {
+            RenewalCount++;
+            return Task.FromResult(renewalsSucceed);
+        }
 
         public Task<bool> TryReleaseAsync(
             ExternalCatalogLease currentLease,
@@ -165,6 +203,7 @@ public sealed class ExternalCatalogQueueWorkerTests
         public int ClaimedExecutionCount { get; private set; }
         public int StartCount { get; private set; }
         public Guid? LastClaimedRunId { get; private set; }
+        public bool ExecutionCancelled { get; private set; }
 
         public Task<ExternalCatalogSynchronizationResult> SynchronizeAsync(
             string sourceId,
@@ -184,11 +223,24 @@ public sealed class ExternalCatalogQueueWorkerTests
         {
             ClaimedExecutionCount++;
             LastClaimedRunId = runId;
-            await loadSourceAsync(cancellationToken);
-            await leaseStore.TryReleaseAsync(lease, CancellationToken.None);
-            return new ExternalCatalogSynchronizationResult(
-                ExternalCatalogSynchronizationStatus.Succeeded,
-                runId);
+            try
+            {
+                await loadSourceAsync(cancellationToken);
+                return new ExternalCatalogSynchronizationResult(
+                    ExternalCatalogSynchronizationStatus.Succeeded,
+                    runId);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                ExecutionCancelled = true;
+                return new ExternalCatalogSynchronizationResult(
+                    ExternalCatalogSynchronizationStatus.Cancelled,
+                    runId);
+            }
+            finally
+            {
+                await leaseStore.TryReleaseAsync(lease, CancellationToken.None);
+            }
         }
     }
 }
