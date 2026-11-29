@@ -3,6 +3,7 @@ using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Quota;
 using Microsoft.EntityFrameworkCore;
+using Xunit;
 
 namespace AiGateway.Tests;
 
@@ -40,7 +41,7 @@ public sealed class QuotaTrackerTests
         var observationsA = await tracker.GetAsync("provider-a", "model-a", userA.Id, CancellationToken.None);
         var observationsB = await tracker.GetAsync("provider-a", "model-a", userB.Id, CancellationToken.None);
 
-        Assert.Equal(0, Assert.Single(observationsA).Remaining);
-        Assert.Equal(80, Assert.Single(observationsB).Remaining);
+        Assert.Equal<long?>(0L, Assert.Single(observationsA).Remaining);
+        Assert.Equal<long?>(80L, Assert.Single(observationsB).Remaining);
     }
 }
