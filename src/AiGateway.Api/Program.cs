@@ -195,7 +195,7 @@ builder.Services.AddHttpClient<IExternalCatalogSourceFetcher, ModelsDevCatalogHt
     client.Timeout = TimeSpan.FromSeconds(30);
     client.DefaultRequestHeaders.UserAgent.ParseAdd("AI-Gateway");
 })
-.ConfigurePrimaryHttpMessageHandler(() => new System.Net.SocketsHttpHandler
+.ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler
 {
     PooledConnectionLifetime = TimeSpan.FromMinutes(5)
 });
