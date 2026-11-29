@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
+using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using Microsoft.EntityFrameworkCore;
@@ -303,7 +304,15 @@ public sealed class ExternalCatalogPostgresIntegrationTests
                 inputPrice: 2.5m,
                 outputPrice: 7.5m));
             seed.ProviderOffers.Add(new ProviderOffer(providerId, "manual-unknown-price"));
+            var credentialOwner = new AdminUser(
+                "integration-admin@example.com",
+                "Integration Admin",
+                "test",
+                "integration-admin-subject",
+                isAdmin: true);
+            seed.AdminUsers.Add(credentialOwner);
             seed.ProviderCredentials.Add(new ProviderCredential(
+                credentialOwner.Id,
                 providerId,
                 encryptedSecret,
                 DateTimeOffset.UtcNow,
