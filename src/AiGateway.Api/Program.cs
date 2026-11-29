@@ -248,6 +248,7 @@ app.MapAdminAuthentication();
 app.MapGatewayApiKeyEndpoints();
 app.MapUserProviderEndpoints();
 app.MapDashboardEndpoints();
+app.MapPlaygroundEndpoints();
 app.MapPublicApi();
 app.MapManagementApi();
 app.MapExternalCatalogAdmin();
