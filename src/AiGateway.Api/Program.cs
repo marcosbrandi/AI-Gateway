@@ -56,6 +56,10 @@ builder.Services.AddCors(options =>
     });
 });
 
+var cookieSecurePolicy = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest
+    : CookieSecurePolicy.Always;
+
 builder.Services
     .AddAuthentication(options =>
     {
@@ -68,7 +72,7 @@ builder.Services
         options.Cookie.Name = "ai-gateway-admin";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.Cookie.SecurePolicy = cookieSecurePolicy;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
         options.EventsType = typeof(AdminCookieEvents);
@@ -78,6 +82,7 @@ builder.Services
         options.Cookie.Name = "ai-gateway-external";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = cookieSecurePolicy;
         options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
     });
 
