@@ -29,14 +29,29 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
                ?? [];
     }
 
-    public async Task<IReadOnlyList<DiscoveredModelStatus>> GetDiscoveredModelsAsync(
-        CancellationToken cancellationToken = default)
+    public async Task<ModelsDevProviderPage> GetModelsDevProvidersAsync(string? query, int page, int pageSize, CancellationToken cancellationToken = default)
     {
-        return await httpClient.GetFromJsonAsync<List<DiscoveredModelStatus>>(
-                   "internal/models",
-                   cancellationToken)
-               ?? [];
+        var url = $"internal/external-catalog/providers?page={page}&pageSize={pageSize}";
+        if (!string.IsNullOrWhiteSpace(query)) url += $"&q={Uri.EscapeDataString(query)}";
+        return await httpClient.GetFromJsonAsync<ModelsDevProviderPage>(url, cancellationToken)
+            ?? throw new InvalidOperationException("The models.dev provider catalog returned no result.");
     }
+
+    public async Task<IReadOnlyList<ModelsDevProviderModel>> GetModelsDevProviderModelsAsync(string providerId, CancellationToken cancellationToken = default) =>
+        await httpClient.GetFromJsonAsync<List<ModelsDevProviderModel>>(
+            $"internal/external-catalog/providers/{Uri.EscapeDataString(providerId)}/models", cancellationToken) ?? [];
+
+    public async Task<ModelsDevModelPage> GetModelsDevModelsAsync(string? query, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var url = $"internal/external-catalog/models?page={page}&pageSize={pageSize}";
+        if (!string.IsNullOrWhiteSpace(query)) url += $"&q={Uri.EscapeDataString(query)}";
+        return await httpClient.GetFromJsonAsync<ModelsDevModelPage>(url, cancellationToken)
+            ?? throw new InvalidOperationException("The models.dev model catalog returned no result.");
+    }
+
+    public async Task<IReadOnlyList<ModelsDevProviderReference>> GetModelsDevModelProvidersAsync(string modelId, CancellationToken cancellationToken = default) =>
+        await httpClient.GetFromJsonAsync<List<ModelsDevProviderReference>>(
+            $"internal/external-catalog/models/{Uri.EscapeDataString(modelId)}/providers", cancellationToken) ?? [];
 
     public async Task SetProviderEnabledAsync(
         string providerId,

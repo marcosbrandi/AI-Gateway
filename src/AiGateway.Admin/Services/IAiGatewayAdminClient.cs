@@ -5,7 +5,10 @@ public interface IAiGatewayAdminClient
     Task<CatalogSyncResult> SynchronizeCatalogAsync(CancellationToken cancellationToken = default);
     Task<OfferSyncResult> SynchronizeOffersAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ProviderCredentialStatus>> GetProviderCredentialsAsync(CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<DiscoveredModelStatus>> GetDiscoveredModelsAsync(CancellationToken cancellationToken = default);
+    Task<ModelsDevProviderPage> GetModelsDevProvidersAsync(string? query, int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ModelsDevProviderModel>> GetModelsDevProviderModelsAsync(string providerId, CancellationToken cancellationToken = default);
+    Task<ModelsDevModelPage> GetModelsDevModelsAsync(string? query, int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ModelsDevProviderReference>> GetModelsDevModelProvidersAsync(string modelId, CancellationToken cancellationToken = default);
     Task SetProviderEnabledAsync(string providerId, bool enabled, CancellationToken cancellationToken = default);
     Task SetAllProvidersEnabledAsync(bool enabled, CancellationToken cancellationToken = default);
     Task SetProviderCredentialAsync(string providerId, string apiKey, CancellationToken cancellationToken = default);
@@ -39,11 +42,12 @@ public sealed record OfferSyncResult(
     int OffersUpdated,
     int OffersMarkedUnavailable);
 
-public sealed record DiscoveredModelStatus(
-    string ProviderId,
-    string ModelId,
-    DateTimeOffset DiscoveredAt,
-    string State);
+public sealed record ModelsDevProviderPage(IReadOnlyList<ModelsDevProviderSummary> Items, int Page, int PageSize, int TotalCount);
+public sealed record ModelsDevProviderSummary(string ProviderId, string Name, int ModelCount);
+public sealed record ModelsDevProviderModel(string ModelId, string Name);
+public sealed record ModelsDevModelPage(IReadOnlyList<ModelsDevModelSummary> Items, int Page, int PageSize, int TotalCount);
+public sealed record ModelsDevModelSummary(string ModelId, string Name, int ProviderCount);
+public sealed record ModelsDevProviderReference(string ProviderId, string Name);
 
 public sealed record ProviderCredentialStatus(
     string Id,

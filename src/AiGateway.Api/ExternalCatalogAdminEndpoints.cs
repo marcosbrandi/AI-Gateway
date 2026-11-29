@@ -1,4 +1,6 @@
 using AiGateway.Application.Catalog;
+using AiGateway.Infrastructure.Persistence;
+using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AiGateway.Api;
@@ -16,6 +18,89 @@ public static class ExternalCatalogAdminEndpoints
             [FromServices] IExternalCatalogSourceStateReader reader,
             CancellationToken cancellationToken) =>
             Results.Ok(await reader.ListAsync(cancellationToken)));
+
+        admin.MapGet("/providers", async (string? q, IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct, int page = 1, int pageSize = 50) =>
+        {
+            if (!ValidPage(page, pageSize)) return Results.BadRequest(new { error = "Invalid pagination." });
+            await using var db = await factory.CreateDbContextAsync(ct);
+            var snapshotId = await ActiveSnapshotAsync(db, ct);
+            if (snapshotId is null) return Results.Ok(new { items = Array.Empty<object>(), page, pageSize, totalCount = 0 });
+            var providers = await db.ExternalCatalogProviders.AsNoTracking().Where(x => x.SnapshotId == snapshotId)
+                .Select(x => new { x.ExternalProviderId, x.Name }).ToListAsync(ct);
+            var counts = await db.ExternalCatalogProviderModels.AsNoTracking().Where(x => x.SnapshotId == snapshotId)
+                .GroupBy(x => x.ExternalProviderId).Select(g => new { Id = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.Id, x => x.Count, ct);
+            var filtered = providers.Where(x => string.IsNullOrWhiteSpace(q) ||
+                    x.ExternalProviderId.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    (x.Name?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false))
+                .OrderBy(x => x.Name ?? x.ExternalProviderId, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(x => x.ExternalProviderId, StringComparer.Ordinal).ToArray();
+            var items = filtered.Skip((page - 1) * pageSize).Take(pageSize).Select(x => new
+            {
+                providerId = x.ExternalProviderId, name = x.Name ?? x.ExternalProviderId,
+                modelCount = counts.GetValueOrDefault(x.ExternalProviderId)
+            });
+            return Results.Ok(new { items, page, pageSize, totalCount = filtered.Length });
+        }).WithName("ListModelsDevProviders");
+
+        admin.MapGet("/providers/{providerId}/models", async (string providerId, IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct) =>
+        {
+            await using var db = await factory.CreateDbContextAsync(ct);
+            var snapshotId = await ActiveSnapshotAsync(db, ct);
+            if (snapshotId is null) return Results.Ok(Array.Empty<object>());
+            if (!await db.ExternalCatalogProviders.AsNoTracking().AnyAsync(x => x.SnapshotId == snapshotId && x.ExternalProviderId == providerId, ct))
+                return Results.NotFound(new { error = $"Provider '{providerId}' was not found in the active models.dev snapshot." });
+            var rows = await db.ExternalCatalogProviderModels.AsNoTracking()
+                .Where(x => x.SnapshotId == snapshotId && x.ExternalProviderId == providerId)
+                .Select(x => new { x.ExternalModelId, x.CanonicalModelId }).ToListAsync(ct);
+            var names = await db.ExternalCatalogIndependentModels.AsNoTracking().Where(x => x.SnapshotId == snapshotId)
+                .Select(x => new { x.ExternalModelId, x.Name }).ToDictionaryAsync(x => x.ExternalModelId, ct);
+            var items = rows.Select(x =>
+                {
+                    var id = x.CanonicalModelId ?? x.ExternalModelId;
+                    var name = names.TryGetValue(id, out var model) ? model.Name ?? id : id;
+                    return new { modelId = id, name };
+                }).DistinctBy(x => x.modelId, StringComparer.Ordinal)
+                .OrderBy(x => x.name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.modelId, StringComparer.Ordinal).ToArray();
+            return Results.Ok(items);
+        }).WithName("ListModelsDevProviderModels");
+
+        admin.MapGet("/models", async (string? q, IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct, int page = 1, int pageSize = 50) =>
+        {
+            if (!ValidPage(page, pageSize)) return Results.BadRequest(new { error = "Invalid pagination." });
+            await using var db = await factory.CreateDbContextAsync(ct);
+            var snapshotId = await ActiveSnapshotAsync(db, ct);
+            if (snapshotId is null) return Results.Ok(new { items = Array.Empty<object>(), page, pageSize, totalCount = 0 });
+            var independent = await db.ExternalCatalogIndependentModels.AsNoTracking().Where(x => x.SnapshotId == snapshotId)
+                .Select(x => new { x.ExternalModelId, x.Name }).ToListAsync(ct);
+            var providerModels = await db.ExternalCatalogProviderModels.AsNoTracking().Where(x => x.SnapshotId == snapshotId)
+                .Select(x => new { x.ExternalProviderId, x.ExternalModelId, x.CanonicalModelId }).ToListAsync(ct);
+            var names = independent.ToDictionary(x => x.ExternalModelId, x => x.Name ?? x.ExternalModelId, StringComparer.Ordinal);
+            var associations = providerModels.GroupBy(x => x.CanonicalModelId ?? x.ExternalModelId, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.ExternalProviderId).Distinct(StringComparer.Ordinal).Count(), StringComparer.Ordinal);
+            var rows = names.Keys.Concat(associations.Keys).Distinct(StringComparer.Ordinal)
+                .Where(id => string.IsNullOrWhiteSpace(q) || id.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                    (names.TryGetValue(id, out var name) && name.Contains(q, StringComparison.OrdinalIgnoreCase)))
+                .Select(id => new { modelId = id, name = names.GetValueOrDefault(id, id), providerCount = associations.GetValueOrDefault(id) })
+                .OrderBy(x => x.name, StringComparer.OrdinalIgnoreCase).ThenBy(x => x.modelId, StringComparer.Ordinal).ToArray();
+            return Results.Ok(new { items = rows.Skip((page - 1) * pageSize).Take(pageSize), page, pageSize, totalCount = rows.Length });
+        }).WithName("ListModelsDevModels");
+
+        admin.MapGet("/models/{modelId}/providers", async (string modelId, IDbContextFactory<AiGatewayDbContext> factory, CancellationToken ct) =>
+        {
+            await using var db = await factory.CreateDbContextAsync(ct);
+            var snapshotId = await ActiveSnapshotAsync(db, ct);
+            if (snapshotId is null) return Results.Ok(Array.Empty<object>());
+            var rows = await (from model in db.ExternalCatalogProviderModels.AsNoTracking()
+                join provider in db.ExternalCatalogProviders.AsNoTracking()
+                    on new { model.SnapshotId, model.ExternalProviderId } equals new { provider.SnapshotId, provider.ExternalProviderId }
+                where model.SnapshotId == snapshotId &&
+                    (model.CanonicalModelId == modelId || (model.CanonicalModelId == null && model.ExternalModelId == modelId))
+                orderby provider.Name, provider.ExternalProviderId
+                select new { providerId = provider.ExternalProviderId, name = provider.Name ?? provider.ExternalProviderId })
+                .ToListAsync(ct);
+            return Results.Ok(rows.DistinctBy(x => x.providerId, StringComparer.Ordinal));
+        }).WithName("ListModelsDevModelProviders");
 
         admin.MapGet("/runs", async (
             [FromServices] IExternalCatalogSyncRunReader reader,
@@ -92,6 +177,18 @@ public static class ExternalCatalogAdminEndpoints
         });
 
         return endpoints;
+    }
+
+    private static bool ValidPage(int page, int pageSize) => page >= 1 && pageSize is >= 1 and <= 100;
+
+    private static async Task<Guid?> ActiveSnapshotAsync(AiGatewayDbContext db, CancellationToken ct)
+    {
+        var source = await db.ExternalCatalogSources.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == ModelsDevCatalogParser.SourceId, ct);
+        if (source?.ActiveSnapshotId is not Guid id) return null;
+        return await db.ExternalCatalogSnapshots.AsNoTracking()
+            .AnyAsync(x => x.Id == id && x.SourceId == ModelsDevCatalogParser.SourceId &&
+                           x.Status == ExternalCatalogSnapshotStatus.Published, ct) ? id : null;
     }
 
     public sealed record EnqueueExternalCatalogSynchronizationRequest(string? SourceId);
