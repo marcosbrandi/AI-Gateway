@@ -26,10 +26,14 @@ public static class PublicApiEndpoints
             var validator = context.HttpContext.RequestServices
                 .GetRequiredService<IGatewayApiKeyValidator>();
 
-            if (!await validator.ValidateAsync(
-                    presentedKey,
-                    context.HttpContext.RequestAborted))
+            var userId = await validator.ValidateAsync(
+                presentedKey,
+                context.HttpContext.RequestAborted);
+
+            if (!userId.HasValue)
                 return Results.Unauthorized();
+
+            context.HttpContext.Items[GatewayApiKeyEndpoints.GatewayUserIdItemKey] = userId.Value;
 
             var configuration = context.HttpContext.RequestServices
                 .GetRequiredService<IConfiguration>();
