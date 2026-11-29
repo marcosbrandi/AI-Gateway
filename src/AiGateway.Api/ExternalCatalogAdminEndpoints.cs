@@ -24,10 +24,11 @@ public static class ExternalCatalogAdminEndpoints
             int page = 1,
             int pageSize = 20) =>
         {
-            if (page < 1 || pageSize is < 1 or > 100)
+            if (page < 1 || pageSize is < 1 or > 100 ||
+                (long)(page - 1) * pageSize > int.MaxValue)
                 return Results.BadRequest(new
                 {
-                    error = "page must be >= 1 and pageSize must be between 1 and 100."
+                    error = "page must be >= 1, pageSize must be between 1 and 100, and the resulting offset must fit the supported range."
                 });
 
             return Results.Ok(await reader.ListAsync(

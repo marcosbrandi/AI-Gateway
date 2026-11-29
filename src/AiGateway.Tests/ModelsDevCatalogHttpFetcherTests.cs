@@ -46,6 +46,22 @@ public sealed class ModelsDevCatalogHttpFetcherTests
     }
 
     [Fact]
+    public async Task Retries_request_timeout_response_and_records_retry_count()
+    {
+        var timedOut = new HttpResponseMessage(HttpStatusCode.RequestTimeout);
+        timedOut.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.Zero);
+        var payload = File.ReadAllBytes(CatalogPath);
+        using var handler = new SequenceHandler(timedOut, CreateSuccessResponse(payload));
+        using var client = new HttpClient(handler);
+        var fetcher = new ModelsDevCatalogHttpFetcher(client);
+
+        var document = await fetcher.FetchAsync(default);
+
+        Assert.Equal(1, document.RetryCount);
+        Assert.Equal(2, handler.RequestUris.Count);
+    }
+
+    [Fact]
     public async Task Does_not_retry_permanent_http_errors()
     {
         using var handler = new SequenceHandler(new HttpResponseMessage(HttpStatusCode.NotFound));

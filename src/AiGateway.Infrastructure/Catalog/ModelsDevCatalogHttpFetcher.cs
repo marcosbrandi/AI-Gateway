@@ -34,8 +34,7 @@ public sealed class ModelsDevCatalogHttpFetcher(HttpClient httpClient)
                     HttpCompletionOption.ResponseHeadersRead,
                     cancellationToken);
 
-                if (response.StatusCode == HttpStatusCode.TooManyRequests ||
-                    (int)response.StatusCode >= 500)
+                if (IsTransientStatusCode(response.StatusCode))
                 {
                     var statusCode = response.StatusCode;
                     var delay = GetRetryAfter(response) ?? GetBackoff(attempt);
@@ -129,6 +128,10 @@ public sealed class ModelsDevCatalogHttpFetcher(HttpClient httpClient)
 
         return JsonSerializer.SerializeToUtf8Bytes(manifest);
     }
+
+    private static bool IsTransientStatusCode(HttpStatusCode statusCode) =>
+        statusCode is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests ||
+        (int)statusCode >= 500;
 
     private static TimeSpan? GetRetryAfter(HttpResponseMessage response)
     {

@@ -17,6 +17,8 @@ public sealed class PostgresExternalCatalogSyncRunReader(
             throw new ArgumentOutOfRangeException(nameof(page));
         if (pageSize is < 1 or > 100)
             throw new ArgumentOutOfRangeException(nameof(pageSize));
+        if ((long)(page - 1) * pageSize > int.MaxValue)
+            throw new ArgumentOutOfRangeException(nameof(page), "The requested page offset exceeds the supported range.");
 
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var query = db.ExternalCatalogSyncRuns.AsNoTracking();

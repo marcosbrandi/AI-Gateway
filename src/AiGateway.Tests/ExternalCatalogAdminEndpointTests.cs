@@ -125,13 +125,17 @@ public sealed class ExternalCatalogAdminEndpointTests
             .GetProperty("status").GetString());
     }
 
-    [Fact]
-    public async Task Run_history_rejects_invalid_pagination()
+    [Theory]
+    [InlineData("page=0&pageSize=20")]
+    [InlineData("page=1&pageSize=0")]
+    [InlineData("page=1&pageSize=101")]
+    [InlineData("page=2147483647&pageSize=100")]
+    public async Task Run_history_rejects_invalid_or_overflowing_pagination(string query)
     {
         await using var app = CreateApp();
         using var client = app.GetTestClient();
         using var request = AdminRequest(
-            HttpMethod.Get, "/internal/external-catalog/runs?page=0&pageSize=20", "Admin");
+            HttpMethod.Get, $"/internal/external-catalog/runs?{query}", "Admin");
         using var response = await client.SendAsync(request);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
