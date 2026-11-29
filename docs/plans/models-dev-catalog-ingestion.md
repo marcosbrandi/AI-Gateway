@@ -911,3 +911,13 @@ A new Staging/Production installation must be able to initialize the external re
 - Added a deterministic test proving that HTTP 408 is retried and that the retry count is recorded.
 - Exact-commit CI [#1242](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46216912795) completed successfully on 419544d878dde354853475af5318e9c780422ca7: restore, build, all tests, research-script validation, production Compose validation, API image build and Admin Web image build passed.
 - No production migration, merge or deployment has been performed.
+
+
+### 17.29 Long-lived catalog HTTP client connection rotation — 2026-11-29
+
+**Status:** Implemented; CI validation pending.
+
+- The queue worker is a singleton and retains its registered source fetchers, including the typed models.dev HttpClient. This is a long-lived client by design, so relying only on IHttpClientFactory handler rotation would not refresh the handler while the worker keeps the same client instance.
+- Configured the primary SocketsHttpHandler with a five-minute PooledConnectionLifetime. This periodically retires pooled connections and allows DNS changes to be observed without introducing per-poll scopes or repeatedly constructing fetchers.
+- The change is limited to the external catalog HTTP client; request timeout and retry behavior remain unchanged.
+- No production migration, merge or deployment has been performed.

@@ -186,10 +186,18 @@ builder.Services.AddAuthorizationBuilder()
         policy.RequireAuthenticatedUser().RequireRole("Admin"));
 
 builder.Services.AddPersistence(builder.Configuration);
+// The queue worker is a singleton and retains its registered fetcher. Keep the
+// long-lived typed HttpClient safe for DNS changes by recycling pooled
+// connections periodically instead of relying on IHttpClientFactory handler
+// rotation (which requires creating a new HttpClient instance).
 builder.Services.AddHttpClient<IExternalCatalogSourceFetcher, ModelsDevCatalogHttpFetcher>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
     client.DefaultRequestHeaders.UserAgent.ParseAdd("AI-Gateway");
+})
+.ConfigurePrimaryHttpMessageHandler(() => new System.Net.SocketsHttpHandler
+{
+    PooledConnectionLifetime = TimeSpan.FromMinutes(5)
 });
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
