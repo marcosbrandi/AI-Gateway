@@ -3,7 +3,7 @@ using AiGateway.Application.Execution;
 using AiGateway.Application.Models;
 using AiGateway.Application.Routing;
 using AiGateway.Application.Security;
-using AiGateway.Application.Providers;
+using AiGateway.Application.Routing;
 
 namespace AiGateway.Api;
 
@@ -54,26 +54,22 @@ public static class PublicApiEndpoints
         });
 
         group.MapGet("/models", async (
-            IModelCatalog catalog,
-            IProviderRegistry providerRegistry,
-            IProviderCredentialStore credentialStore,
+            HttpContext httpContext,
+            IRoutingEligibilityService eligibilityService,
             CancellationToken cancellationToken) =>
         {
-            var models = await catalog.GetAvailableAsync(cancellationToken);
-            var eligibleProviderIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (!TryGetGatewayUserId(httpContext, out var userId))
+                return Results.Unauthorized();
 
-            foreach (var provider in providerRegistry.GetAll())
-            {
-                if (!provider.Enabled)
-                    continue;
+            var evaluations = await eligibilityService.EvaluateAsync(
+                new RoutingRequirements(ModelCapabilities.Chat, UserId: userId),
+                cancellationToken);
 
-                var credential = await credentialStore.GetAsync(provider.Id, cancellationToken);
-                if (!string.IsNullOrWhiteSpace(credential))
-                    eligibleProviderIds.Add(provider.Id);
-            }
-
-            var eligibleModels = models.Where(model =>
-                eligibleProviderIds.Contains(model.ProviderId));
+            var eligibleModels = evaluations
+                .Where(evaluation => evaluation.IsEligible)
+                .Select(evaluation => evaluation.Candidate.Model)
+                .GroupBy(model => $"{model.ProviderId}\\u001f{model.ModelId}", StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First());
 
             return Results.Ok(new
             {
@@ -160,6 +156,9 @@ public static class PublicApiEndpoints
             return Results.BadRequest(new { error = new { message = "model is required", type = "invalid_request_error" } });
         }
 
+        if (!TryGetGatewayUserId(request.HttpContext, out var userId))
+            return Results.Unauthorized();
+
         var requestedModel = modelElement.GetString()!;
         var body = JsonSerializer.SerializeToUtf8Bytes(ownedDocument.RootElement);
 
@@ -167,7 +166,8 @@ public static class PublicApiEndpoints
             new AutoRoutingRequest(
                 requestedModel,
                 RoutingProfile: requestedModel,
-                ExecutionProtocol: protocol),
+                ExecutionProtocol: protocol,
+                UserId: userId),
             new ProviderExecutionRequest(
                 body,
                 request.ContentType ?? "application/json",
@@ -175,6 +175,20 @@ public static class PublicApiEndpoints
             cancellationToken);
 
         return new ProviderProxyResult(result);
+    }
+
+    private static bool TryGetGatewayUserId(HttpContext httpContext, out Guid userId)
+    {
+        if (httpContext.Items.TryGetValue(
+                GatewayApiKeyEndpoints.GatewayUserIdItemKey,
+                out var value) && value is Guid id && id != Guid.Empty)
+        {
+            userId = id;
+            return true;
+        }
+
+        userId = Guid.Empty;
+        return false;
     }
 
     private sealed class ProviderProxyResult(
