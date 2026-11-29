@@ -13,6 +13,7 @@ public sealed class RoutingEligibilityService(
     IOfferCatalog offerCatalog,
     IProviderRegistry providerRegistry,
     IProviderCredentialStore credentialStore,
+    IUserProviderConfigurationStore userProviderConfigurationStore,
     IProviderHealthTracker healthTracker,
     IQuotaTracker quotaTracker,
     RoutingEligibilityPolicy policy)
@@ -22,6 +23,9 @@ public sealed class RoutingEligibilityService(
         RoutingRequirements requirements,
         CancellationToken cancellationToken)
     {
+        if (requirements.UserId is not Guid userId || userId == Guid.Empty)
+            return Array.Empty<RoutingCandidateEvaluation>();
+
         var models = await modelCatalog.GetAvailableAsync(cancellationToken);
         var offers = await offerCatalog.GetAvailableAsync(cancellationToken);
 
@@ -42,9 +46,13 @@ public sealed class RoutingEligibilityService(
             if (provider is null || !provider.Enabled)
                 continue;
 
+            if (!await userProviderConfigurationStore.IsEnabledAsync(
+                    userId, provider.Id, cancellationToken))
+                continue;
+
             if (!providerCredentials.TryGetValue(provider.Id, out var hasCredential))
             {
-                var credential = await credentialStore.GetAsync(provider.Id, cancellationToken);
+                var credential = await credentialStore.GetAsync(provider.Id, userId, cancellationToken);
                 hasCredential = !string.IsNullOrWhiteSpace(credential);
                 providerCredentials.Add(provider.Id, hasCredential);
             }
