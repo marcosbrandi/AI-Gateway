@@ -193,6 +193,14 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.ToTable("providers", (string)null);
                 });
 
+            modelBuilder.Entity("AiGateway.Domain.Security.GatewayApiKey", b =>
+                {
+                    b.HasOne("AiGateway.Domain.Security.AdminUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("AiGateway.Domain.Providers.ProviderCredential", b =>
                 {
                     b.Property<string>("ProviderId")
@@ -414,6 +422,9 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -447,6 +458,8 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("KeyPrefix");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("gateway_api_keys", (string)null);
                 });
