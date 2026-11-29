@@ -24,14 +24,12 @@ public static class DashboardEndpoints
                 return Results.Unauthorized();
 
             var data = await BuildDataAsync(userId, factory, modelCatalog, cancellationToken);
-            return Results.Ok(new
-            {
-                publicProvidersCount = data.PublicProviders.Count,
-                publicModelsCount = data.PublicModels.Count,
-                operationalProvidersCount = data.OperationalProviders.Count,
-                operationalModelsCount = data.OperationalModels.Count,
-                invalidProviderKeysCount = data.InvalidCredentials.Count
-            });
+            return Results.Ok(new DashboardMetricsResponse(
+                data.PublicProviders.Count,
+                data.PublicModels.Count,
+                data.OperationalProviders.Count,
+                data.OperationalModels.Count,
+                data.InvalidCredentials.Count));
         });
 
         group.MapGet("/details/{metric}", async (
@@ -47,7 +45,7 @@ public static class DashboardEndpoints
             var data = await BuildDataAsync(userId, factory, modelCatalog, cancellationToken);
             var items = metric.ToLowerInvariant() switch
             {
-                "public-providers" => (object)data.PublicProviders,
+                "public-providers" => data.PublicProviders,
                 "public-models" => data.PublicModels,
                 "operational-providers" => data.OperationalProviders,
                 "operational-models" => data.OperationalModels,
@@ -57,7 +55,7 @@ public static class DashboardEndpoints
 
             return items is null
                 ? Results.NotFound(new { error = "Unknown dashboard metric." })
-                : Results.Ok(new { items, totalCount = GetCount(data, metric) });
+                : Results.Ok(new DashboardDetailsResponse(items, items.Count));
         });
 
         return endpoints;
@@ -82,8 +80,8 @@ public static class DashboardEndpoints
                 cancellationToken))
             snapshotId = null;
 
-        var publicProviders = new List<object>();
-        var publicModels = new List<object>();
+        var publicProviders = new List<DashboardDetailItem>();
+        var publicModels = new List<DashboardDetailItem>();
 
         if (snapshotId is Guid publishedId)
         {
@@ -122,7 +120,6 @@ public static class DashboardEndpoints
                         .OrderBy(id => id, StringComparer.Ordinal)
                         .ToArray(),
                     StringComparer.Ordinal);
-
             var modelsByProvider = providerModelRows
                 .GroupBy(item => item.ExternalProviderId, StringComparer.Ordinal)
                 .ToDictionary(
@@ -134,12 +131,11 @@ public static class DashboardEndpoints
 
             publicProviders = providerRows
                 .OrderBy(item => item.Name ?? item.ExternalProviderId, StringComparer.OrdinalIgnoreCase)
-                .Select(item => (object)new
-                {
-                    providerId = item.ExternalProviderId,
-                    name = item.Name ?? item.ExternalProviderId,
-                    modelCount = modelsByProvider.GetValueOrDefault(item.ExternalProviderId)?.Length ?? 0
-                })
+                .Select(item => new DashboardDetailItem(
+                    item.Name ?? item.ExternalProviderId,
+                    item.ExternalProviderId,
+                    "Public catalog",
+                    $"{modelsByProvider.GetValueOrDefault(item.ExternalProviderId)?.Length ?? 0} model identities"))
                 .ToList();
 
             publicModels = independentNames.Keys
@@ -148,19 +144,16 @@ public static class DashboardEndpoints
                 .Select(modelId =>
                 {
                     var providerIds = providerAssociations.GetValueOrDefault(modelId) ?? [];
-                    return (object)new
-                    {
+                    var providerLabels = providerIds.Select(providerId =>
+                        providerNames.GetValueOrDefault(providerId, providerId)).ToArray();
+                    return new DashboardDetailItem(
+                        independentNames.GetValueOrDefault(modelId, modelId),
                         modelId,
-                        name = independentNames.GetValueOrDefault(modelId, modelId),
-                        providerCount = providerIds.Length,
-                        providers = providerIds.Select(providerId => new
-                        {
-                            providerId,
-                            name = providerNames.GetValueOrDefault(providerId, providerId)
-                        }).ToArray()
-                    };
+                        $"{providerIds.Length} providers",
+                        providerLabels.Length == 0 ? "No provider association in the active snapshot." : string.Join(", ", providerLabels));
                 })
-                .OrderBy(item => item.ToString(), StringComparer.OrdinalIgnoreCase)
+                .OrderBy(item => item.Title, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(item => item.Subtitle, StringComparer.Ordinal)
                 .ToList();
         }
 
@@ -173,11 +166,12 @@ public static class DashboardEndpoints
             .Select(item => item.ProviderId)
             .ToListAsync(cancellationToken);
         var eligibleProviderIds = enabledProviderIds.Intersect(
-            configuredProviderIds, StringComparer.OrdinalIgnoreCase).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            configuredProviderIds, StringComparer.OrdinalIgnoreCase)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var operationalProviderRows = await db.Providers.AsNoTracking()
             .Where(provider => provider.Enabled && eligibleProviderIds.Contains(provider.Id))
-            .Select(provider => new { provider.Id, provider.Name, provider.WebsiteUrl })
+            .Select(provider => new { provider.Id, provider.Name })
             .OrderBy(provider => provider.Name)
             .ToListAsync(cancellationToken);
         var activeCredentials = await db.ProviderCredentials.AsNoTracking()
@@ -187,14 +181,12 @@ public static class DashboardEndpoints
         var operationalProviders = operationalProviderRows.Select(provider =>
         {
             activeCredentials.TryGetValue(provider.Id, out var credential);
-            return (object)new
-            {
-                providerId = provider.Id,
-                name = provider.Name,
-                enabled = true,
-                credentialConfigured = credential is not null,
-                credentialStatus = credential?.ValidationStatus.ToString() ?? "Missing"
-            };
+            var status = credential?.ValidationStatus.ToString() ?? "Missing";
+            return new DashboardDetailItem(
+                provider.Name,
+                provider.Id,
+                status,
+                "Enabled for this user and has this user's own configured API key.");
         }).ToList();
 
         var providerNameLookup = operationalProviderRows.ToDictionary(
@@ -202,7 +194,7 @@ public static class DashboardEndpoints
             provider => provider.Name,
             StringComparer.OrdinalIgnoreCase);
         var availableModels = await modelCatalog.GetAvailableAsync(cancellationToken);
-        var operationalModelRows = availableModels
+        var operationalModels = availableModels
             .Where(model => eligibleProviderIds.Contains(model.ProviderId) &&
                             providerNameLookup.ContainsKey(model.ProviderId))
             .GroupBy(model => string.IsNullOrWhiteSpace(model.CanonicalModelId)
@@ -213,21 +205,16 @@ public static class DashboardEndpoints
                 var providers = group.Select(model => model.ProviderId)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(providerId => providerId, StringComparer.OrdinalIgnoreCase)
-                    .Select(providerId => new
-                    {
-                        providerId,
-                        name = providerNameLookup.GetValueOrDefault(providerId, providerId)
-                    }).ToArray();
-                return new
-                {
-                    modelId = group.Key,
-                    providerCount = providers.Length,
-                    providers
-                };
+                    .Select(providerId => providerNameLookup.GetValueOrDefault(providerId, providerId))
+                    .ToArray();
+                return new DashboardDetailItem(
+                    group.Key,
+                    $"{providers.Length} providers",
+                    "Operational",
+                    string.Join(", ", providers));
             })
-            .OrderBy(item => item.modelId, StringComparer.OrdinalIgnoreCase)
+            .OrderBy(item => item.Title, StringComparer.OrdinalIgnoreCase)
             .ToList();
-        var operationalModels = operationalModelRows.Cast<object>().ToList();
 
         var invalidCredentialRows = await db.ProviderCredentials.AsNoTracking()
             .Where(item => item.UserId == userId &&
@@ -246,7 +233,12 @@ public static class DashboardEndpoints
                 })
             .OrderBy(item => item.providerName)
             .ToListAsync(cancellationToken);
-        var invalidCredentials = invalidCredentialRows.Cast<object>().ToList();
+        var invalidCredentials = invalidCredentialRows.Select(item => new DashboardDetailItem(
+            item.providerName,
+            item.providerId,
+            "Invalid",
+            item.ValidationMessage ?? $"Last rejected at {item.LastValidatedAt:O}"))
+            .ToList();
 
         return new DashboardData(
             publicProviders,
@@ -256,24 +248,30 @@ public static class DashboardEndpoints
             invalidCredentials);
     }
 
-    private static int GetCount(DashboardData data, string metric) =>
-        metric.ToLowerInvariant() switch
-        {
-            "public-providers" => data.PublicProviders.Count,
-            "public-models" => data.PublicModels.Count,
-            "operational-providers" => data.OperationalProviders.Count,
-            "operational-models" => data.OperationalModels.Count,
-            "invalid-credentials" => data.InvalidCredentials.Count,
-            _ => 0
-        };
-
     private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
         Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
 
     private sealed record DashboardData(
-        IReadOnlyList<object> PublicProviders,
-        IReadOnlyList<object> PublicModels,
-        IReadOnlyList<object> OperationalProviders,
-        IReadOnlyList<object> OperationalModels,
-        IReadOnlyList<object> InvalidCredentials);
+        IReadOnlyList<DashboardDetailItem> PublicProviders,
+        IReadOnlyList<DashboardDetailItem> PublicModels,
+        IReadOnlyList<DashboardDetailItem> OperationalProviders,
+        IReadOnlyList<DashboardDetailItem> OperationalModels,
+        IReadOnlyList<DashboardDetailItem> InvalidCredentials);
 }
+
+public sealed record DashboardMetricsResponse(
+    int PublicProvidersCount,
+    int PublicModelsCount,
+    int OperationalProvidersCount,
+    int OperationalModelsCount,
+    int InvalidProviderKeysCount);
+
+public sealed record DashboardDetailItem(
+    string Title,
+    string? Subtitle,
+    string? Status,
+    string? Description);
+
+public sealed record DashboardDetailsResponse(
+    IReadOnlyList<DashboardDetailItem> Items,
+    int TotalCount);
