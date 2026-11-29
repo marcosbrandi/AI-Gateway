@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using AiGateway.Application.Catalog;
 using AiGateway.Application.Models;
 using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Persistence;
