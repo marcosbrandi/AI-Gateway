@@ -77,6 +77,28 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     }
 
     [Fact]
+    public async Task RateLimitedResponse_DoesNotMarkSharedProviderHealthUnhealthy()
+    {
+        var provider = CreateProvider();
+        var healthTracker = new StubHealthTracker();
+        var quotaObserver = new StubQuotaResponseObserver();
+        var handler = new CapturingHandler(responseStatusCode: HttpStatusCode.TooManyRequests);
+        var executor = CreateExecutor(provider, handler, quotaObserver, healthTracker);
+
+        await using var result = await executor.ExecuteAsync(
+            new RouteDecision("auto", provider.Id, "test-model", "auto", false),
+            new ProviderExecutionRequest(
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""),
+                UserId: TestUserId),
+            CancellationToken.None);
+
+        Assert.Equal((int)HttpStatusCode.TooManyRequests, result.StatusCode);
+        Assert.True(quotaObserver.Observed);
+        Assert.Equal(TestUserId, quotaObserver.UserId);
+        Assert.Null(healthTracker.LastError);
+    }
+
+    [Fact]
     public async Task ProviderResponse_RecordsQuotaHeaders()
     {
         var provider = CreateProvider();

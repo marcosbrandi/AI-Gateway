@@ -93,7 +93,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
             {
                 await RecordCredentialOutcomeAsync(provider.Id, request.UserId, false, cancellationToken);
             }
-            else if (IsRetryable((int)response.StatusCode))
+            else if (IsProviderHealthFailure((int)response.StatusCode))
             {
                 await healthTracker.RecordFailureAsync(
                     provider.Id,
@@ -218,6 +218,6 @@ public sealed class OpenAiCompatibleProviderExecutor(
         return body.ToArray();
     }
 
-    private static bool IsRetryable(int statusCode) =>
-        statusCode is 408 or 429 or >= 500;
+    private static bool IsProviderHealthFailure(int statusCode) =>
+        statusCode is 408 or >= 500;
 }
