@@ -65,7 +65,7 @@ public sealed class DatabaseMigrationTests
         var migrations = db.Database.GetMigrations().ToArray();
 
         Assert.Equal(
-            "20261129_AddProviderWebsiteUrl",
+            "20261129_UserOwnedProviderCredentials",
             migrations[^1]);
     }
 }

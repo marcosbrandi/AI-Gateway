@@ -79,7 +79,7 @@ public sealed class ProviderCreateEndpointTests
     }
 
     [Fact]
-    public async Task PutProviderEnabled_updates_provider_and_refreshes_registry()
+    public async Task PutProviderEnabled_updates_only_the_authenticated_users_configuration()
     {
         await using var app = CreateApp();
         await app.GetTestClient().PostAsJsonAsync(
@@ -87,19 +87,28 @@ public sealed class ProviderCreateEndpointTests
             new { id = "toggle-me", name = "Toggle Me", enabled = false });
 
         var response = await app.GetTestClient().PutAsJsonAsync(
-            "/internal/providers/toggle-me/enabled",
+            "/account/providers/toggle-me/enabled",
             new { enabled = true });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var listed = await app.GetTestClient().GetFromJsonAsync<JsonElement[]>(
-            "/internal/providers/credentials");
+        var listed = await app.GetTestClient().GetFromJsonAsync<JsonElement[]>("/account/providers");
         Assert.NotNull(listed);
         Assert.True(listed.Single().GetProperty("enabled").GetBoolean());
-        Assert.True(app.Services.GetRequiredService<IProviderRegistry>().Get("toggle-me")!.Enabled);
+
+        await using var db = await app.Services
+            .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
+            .CreateDbContextAsync();
+        var setting = await db.UserProviderConfigurations.SingleAsync();
+        Assert.Equal(Guid.Parse("11111111-1111-1111-1111-111111111111"), setting.UserId);
+        Assert.Equal("toggle-me", setting.ProviderId);
+        Assert.True(setting.IsEnabled);
+
+        // Per-user enablement must not mutate the global provider definition/cache.
+        Assert.False(app.Services.GetRequiredService<IProviderRegistry>().Get("toggle-me")!.Enabled);
     }
 
     [Fact]
-    public async Task PutAllProvidersEnabled_updates_every_provider_in_one_operation()
+    public async Task PutAllProvidersEnabled_updates_every_provider_for_the_authenticated_user_only()
     {
         await using var app = CreateApp();
         var client = app.GetTestClient();
@@ -107,17 +116,28 @@ public sealed class ProviderCreateEndpointTests
         await client.PostAsJsonAsync("/internal/providers", new { id = "provider-b", name = "Provider B" });
 
         var response = await client.PutAsJsonAsync(
-            "/internal/providers/enabled",
+            "/account/providers/enabled",
             new { enabled = true });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var listed = await client.GetFromJsonAsync<JsonElement[]>("/internal/providers/credentials");
+        var listed = await client.GetFromJsonAsync<JsonElement[]>("/account/providers");
         Assert.NotNull(listed);
         Assert.Equal(2, listed.Length);
         Assert.All(listed, provider => Assert.True(provider.GetProperty("enabled").GetBoolean()));
+
+        await using var db = await app.Services
+            .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
+            .CreateDbContextAsync();
+        var settings = await db.UserProviderConfigurations.ToListAsync();
+        Assert.Equal(2, settings.Count);
+        Assert.All(settings, setting =>
+        {
+            Assert.Equal(Guid.Parse("11111111-1111-1111-1111-111111111111"), setting.UserId);
+            Assert.True(setting.IsEnabled);
+        });
         Assert.All(
             app.Services.GetRequiredService<IProviderRegistry>().GetAll(),
-            provider => Assert.True(provider.Enabled));
+            provider => Assert.False(provider.Enabled));
     }
 
     [Fact]
@@ -270,6 +290,7 @@ public sealed class ProviderCreateEndpointTests
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapManagementApi();
+        app.MapUserProviderEndpoints();
 
         app.Start();
         return app;
@@ -286,7 +307,7 @@ public sealed class ProviderCreateEndpointTests
             var identity = new ClaimsIdentity(
                 new[]
                 {
-                    new Claim(ClaimTypes.NameIdentifier, "test-admin"),
+                    new Claim(ClaimTypes.NameIdentifier, "11111111-1111-1111-1111-111111111111"),
                     new Claim(ClaimTypes.Name, "Test Admin"),
                     new Claim(ClaimTypes.Role, "Admin")
                 },
