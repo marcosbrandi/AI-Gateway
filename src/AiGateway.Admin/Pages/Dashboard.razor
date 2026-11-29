@@ -1,0 +1,161 @@
+@page "/"
+@using System.Net
+@inject IAiGatewayAdminClient GatewayClient
+@inject AdminSession Session
+@inject IDialogService DialogService
+
+<PageTitle>Dashboard</PageTitle>
+
+@if (_user is null)
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6">
+        <MudPaper Class="pa-6">
+            <MudText Typo="Typo.h4" GutterBottom="true">AI-Gateway</MudText>
+            <MudText Class="mb-4">Sign in to view your provider availability and account usage.</MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/catalog">Sign in</MudButton>
+            @if (!string.IsNullOrWhiteSpace(_message))
+            {
+                <MudAlert Severity="@_severity" Class="mt-4">@_message</MudAlert>
+            }
+        </MudPaper>
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-5">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h4">Dashboard</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@_user.Email · @_user.Role</MudText>
+            </MudStack>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudButton Variant="Variant.Outlined" Href="/providers">Providers</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/models">Models</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/catalog">My provider settings</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/account/api-keys">Gateway API keys</MudButton>
+                <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
+            </MudStack>
+        </MudStack>
+
+        @if (!string.IsNullOrWhiteSpace(_message))
+        {
+            <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
+        }
+
+        @if (_loading)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else if (_metrics is not null)
+        {
+            <MudGrid Spacing="3">
+                <MudItem xs="12" sm="6" md="4">
+                    @MetricCard("Public providers available", _metrics.PublicProvidersCount, "public-providers")
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    @MetricCard("Public models available", _metrics.PublicModelsCount, "public-models")
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    @MetricCard("Your operational providers", _metrics.OperationalProvidersCount, "operational-providers")
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    @MetricCard("Your operational models", _metrics.OperationalModelsCount, "operational-models")
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4">
+                    @MetricCard("Providers with invalid API keys", _metrics.InvalidProviderKeysCount, "invalid-credentials")
+                </MudItem>
+            </MudGrid>
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-4">
+                Public totals come from the active models.dev snapshot. Operational and invalid-key totals are scoped to your account.
+                A saved key remains Unknown until an upstream request confirms its status.
+            </MudText>
+        }
+    </MudContainer>
+}
+
+@code {
+    private AdminUserInfo? _user;
+    private DashboardMetrics? _metrics;
+    private bool _loading = true;
+    private string? _message;
+    private Severity _severity = Severity.Info;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _user = await Session.GetCurrentUserAsync();
+            if (_user is not null)
+                await LoadMetricsAsync();
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private RenderFragment MetricCard(string title, int count, string metric) => @<MudCard Elevation="1" Class="h-100">
+        <MudCardContent>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@title</MudText>
+            <MudText Typo="Typo.h3" Class="mt-2">@count</MudText>
+        </MudCardContent>
+        <MudCardActions>
+            <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="() => ShowDetailsAsync(title, metric)">
+                View details
+            </MudButton>
+        </MudCardActions>
+    </MudCard>;
+
+    private async Task LoadMetricsAsync()
+    {
+        _metrics = await GatewayClient.GetDashboardMetricsAsync();
+    }
+
+    private async Task ShowDetailsAsync(string title, string metric)
+    {
+        try
+        {
+            var details = await GatewayClient.GetDashboardDetailsAsync(metric);
+            var parameters = new DialogParameters
+            {
+                [nameof(DashboardDetailsDialog.Title)] = title,
+                [nameof(DashboardDetailsDialog.Items)] = details.Items
+            };
+            await DialogService.ShowAsync<DashboardDetailsDialog>(
+                title,
+                parameters,
+                new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true });
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+    }
+
+    private async Task LogoutAsync()
+    {
+        try { await Session.LogoutAsync(); }
+        catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized) { }
+        _user = null;
+        _metrics = null;
+    }
+
+    private void HandleError(Exception exception)
+    {
+        if (exception is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized })
+        {
+            _user = null;
+            _metrics = null;
+            _severity = Severity.Warning;
+            _message = "Your session expired. Sign in again to continue.";
+            return;
+        }
+
+        _severity = Severity.Error;
+        _message = exception.Message;
+    }
+}
