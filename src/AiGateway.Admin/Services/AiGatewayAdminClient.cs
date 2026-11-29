@@ -4,6 +4,37 @@ namespace AiGateway.Admin.Services;
 
 public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdminClient
 {
+    public async Task<DashboardMetrics> GetDashboardMetricsAsync(CancellationToken cancellationToken = default) =>
+        await httpClient.GetFromJsonAsync<DashboardMetrics>("account/dashboard", cancellationToken)
+        ?? throw new InvalidOperationException("The Dashboard endpoint returned no result.");
+
+    public async Task<DashboardDetailsResponse> GetDashboardDetailsAsync(string metric, CancellationToken cancellationToken = default) =>
+        await httpClient.GetFromJsonAsync<DashboardDetailsResponse>(
+            $"account/dashboard/details/{Uri.EscapeDataString(metric)}", cancellationToken)
+        ?? throw new InvalidOperationException("The Dashboard detail endpoint returned no result.");
+
+    public async Task<IReadOnlyList<GatewayApiKeySummary>> GetGatewayApiKeysAsync(CancellationToken cancellationToken = default) =>
+        await httpClient.GetFromJsonAsync<List<GatewayApiKeySummary>>("account/api-keys", cancellationToken) ?? [];
+
+    public async Task<GatewayApiKeyCreated> CreateGatewayApiKeyAsync(string name, CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PostAsJsonAsync("account/api-keys", new { name }, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<GatewayApiKeyCreated>(cancellationToken)
+            ?? throw new InvalidOperationException("The Gateway API key endpoint returned no result.");
+    }
+
+    public async Task RenameGatewayApiKeyAsync(Guid keyId, string name, CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PutAsJsonAsync($"account/api-keys/{keyId}/name", new { name }, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task RevokeGatewayApiKeyAsync(Guid keyId, CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.DeleteAsync($"account/api-keys/{keyId}", cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
     public async Task<CatalogSyncResult> SynchronizeCatalogAsync(
         CancellationToken cancellationToken = default)
     {

@@ -2,6 +2,12 @@ namespace AiGateway.Admin.Services;
 
 public interface IAiGatewayAdminClient
 {
+    Task<DashboardMetrics> GetDashboardMetricsAsync(CancellationToken cancellationToken = default);
+    Task<DashboardDetailsResponse> GetDashboardDetailsAsync(string metric, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<GatewayApiKeySummary>> GetGatewayApiKeysAsync(CancellationToken cancellationToken = default);
+    Task<GatewayApiKeyCreated> CreateGatewayApiKeyAsync(string name, CancellationToken cancellationToken = default);
+    Task RenameGatewayApiKeyAsync(Guid keyId, string name, CancellationToken cancellationToken = default);
+    Task RevokeGatewayApiKeyAsync(Guid keyId, CancellationToken cancellationToken = default);
     Task<CatalogSyncResult> SynchronizeCatalogAsync(CancellationToken cancellationToken = default);
     Task<OfferSyncResult> SynchronizeOffersAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ProviderCredentialStatus>> GetProviderCredentialsAsync(CancellationToken cancellationToken = default);
@@ -123,3 +129,36 @@ public sealed record ExternalCatalogEnqueueResponse(
     Guid RunId,
     string Status,
     string StatusUrl);
+
+public sealed record DashboardMetrics(
+    int PublicProvidersCount,
+    int PublicModelsCount,
+    int OperationalProvidersCount,
+    int OperationalModelsCount,
+    int InvalidProviderKeysCount);
+
+public sealed record DashboardDetailItem(
+    string Title,
+    string? Subtitle,
+    string? Status,
+    string? Description);
+
+public sealed record DashboardDetailsResponse(
+    IReadOnlyList<DashboardDetailItem> Items,
+    int TotalCount);
+
+public sealed record GatewayApiKeySummary(
+    Guid Id,
+    string Name,
+    string KeyPrefix,
+    bool IsActive,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? LastUsedAt,
+    DateTimeOffset? RevokedAt);
+
+public sealed record GatewayApiKeyCreated(
+    Guid Id,
+    string Name,
+    string KeyPrefix,
+    string ApiKey,
+    DateTimeOffset CreatedAt);
