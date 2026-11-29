@@ -56,6 +56,7 @@ Each user-owned provider credential has Unknown, Valid or Invalid state.
 - Saving/replacing a key sets Unknown.
 - A successful upstream response (2xx/3xx) observed during normal execution marks it Valid.
 - An upstream HTTP 401 observed during normal execution marks it Invalid with a generic safe diagnostic.
+- Validation updates are conditional on the credential version used by the request; a response from an in-flight request using a replaced key cannot change the new key's validation state.
 - HTTP 403 is not automatically classified as an invalid key.
 - Missing and Unknown credentials are not counted as Invalid.
 - There is no separate live credential-validation workflow in this phase. No provider is called merely because a key was saved.
@@ -121,7 +122,7 @@ No migration has been applied to production.
 | Work package | Implementation | Automated validation |
 |---|---|---|
 | M0 — baseline/design | Complete | Complete by repository inspection |
-| M1 — user identity and Gateway keys | Implemented: ordinary registration, verified external email, Admin role, owned keys and account CRUD | Implementation CI #1331 passed |
+| M1 — user identity and Gateway keys | Implemented: ordinary registration, verified external email, Admin role, owned keys and account CRUD | Implementation CI #1336 passed |
 | M2 — user provider settings/credentials | Implemented: per-user Enabled, composite credential ownership, migration, account CRUD and status state | Implementation CI #1331 passed |
 | M3 — shared eligibility/execution | Implemented for public API and browser Playground; user identity flows through AUTO, direct selection, credential lookup and account-scoped quota state | Implementation CI #1331 passed; real upstream execution deferred |
 | M4 — Dashboard/provider UI | Implemented: Dashboard counts/details, per-user provider settings and Gateway API key UI | Implementation CI #1331 passed |

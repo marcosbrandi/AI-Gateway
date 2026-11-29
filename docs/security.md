@@ -27,7 +27,7 @@ Used by the Gateway to call OpenAI, Anthropic, Google and other upstream provide
 - Credentials are encrypted at rest in PostgreSQL.
 - Uniqueness is enforced by (UserId, ProviderId).
 - Credentials are never returned to the browser, exported or logged.
-- Replacing a credential resets its validation state to Unknown.
+- Replacing a credential resets its validation state to Unknown. Validation results are applied only if the credential version used by the completed request is still current, so in-flight responses using a replaced key cannot update the new key's state.
 - There is no global/instance-wide provider-key fallback in user-scoped runtime resolution.
 
 ### Browser session

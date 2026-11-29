@@ -146,7 +146,7 @@ See [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) f
 
 ## Multi-user provider access, inference and Dashboard — implemented in PR #15
 
-The implementation is delivered in feature/models-dev-catalog-persistence, PR #15 (open Draft, not merged). Implementation CI #1331 passed on commit `0fcc01f408f4e9e100bdc98b62ec29a54ebb51fc`, including restore, build, 301 automated tests, research scripts, production Compose validation and both production image builds. Real OAuth, upstream credentials and production operations remain unvalidated and deferred.
+The implementation is delivered in feature/models-dev-catalog-persistence, PR #15 (open Draft, not merged). Implementation CI #1336 passed on commit `9b91357c540f9947e06711d3e911082b1b9b49ea`, including restore, build, 303 automated tests, research scripts, production Compose validation and both production image builds. Real OAuth, upstream credentials and production operations remain unvalidated and deferred.
 
 ### Product and identity
 
@@ -171,7 +171,7 @@ The implementation is delivered in feature/models-dev-catalog-persistence, PR #1
 - Upstream credentials are encrypted and unique by (UserId, ProviderId).
 - The configured/missing filter and enabled toggles in /catalog use the current user's records.
 - Existing global credentials and global enabled flags are migrated to the oldest existing Admin account; encrypted credential bytes are preserved.
-- Credential state is Unknown, Valid or Invalid. Saving resets to Unknown. Observed 2xx/3xx responses mark Valid; observed HTTP 401 marks Invalid; HTTP 403 does not automatically mark Invalid. No dedicated live validation is performed on save.
+- Credential state is Unknown, Valid or Invalid. Saving resets to Unknown. Observed 2xx/3xx responses mark Valid; observed HTTP 401 marks Invalid; HTTP 403 does not automatically mark Invalid. State updates are conditional on the credential version used for the request, preventing stale in-flight responses from changing a replacement key's state. No dedicated live validation is performed on save.
 
 ### Shared user-scoped eligibility
 

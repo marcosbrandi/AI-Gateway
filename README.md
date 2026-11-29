@@ -28,11 +28,11 @@ The previously completed foundation and models.dev catalog work is preserved. Th
 | User-owned provider credentials and Enabled settings | ✅ Implemented in code |
 | Shared eligibility for Playground and external API | ✅ Implemented in code |
 | Home Dashboard and detail popups | ✅ Implemented in code |
-| Latest implementation validation | ✅ Build #1331 passed on `0fcc01f` (301 tests, research scripts, Compose and both production images) |
+| Latest implementation validation | ✅ Build #1336 passed on `9b91357` (303 tests, research scripts, Compose and both production images) |
 | Dedicated real-provider validation | ⏸️ Deferred |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
-Implementation CI #1331 passed on `0fcc01f408f4e9e100bdc98b62ec29a54ebb51fc`, including restore, build, 301 automated tests, research-script validation, production Compose validation and both production image builds. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, and the public model list deduplicates IDs consistently with Playground. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
+Implementation CI #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`, including restore, build, 303 automated tests, research-script validation, production Compose validation and both production image builds. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
 
 ## Product, identity and inference architecture
 
