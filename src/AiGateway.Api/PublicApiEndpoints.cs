@@ -52,16 +52,29 @@ public static class PublicApiEndpoints
         group.MapGet("/models", async (
             IModelCatalog catalog,
             IProviderRegistry providerRegistry,
+            IProviderCredentialStore credentialStore,
             CancellationToken cancellationToken) =>
         {
             var models = await catalog.GetAvailableAsync(cancellationToken);
-            var enabledModels = models.Where(model =>
-                providerRegistry.Get(model.ProviderId)?.Enabled == true);
+            var eligibleProviderIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var provider in providerRegistry.GetAll())
+            {
+                if (!provider.Enabled)
+                    continue;
+
+                var credential = await credentialStore.GetAsync(provider.Id, cancellationToken);
+                if (!string.IsNullOrWhiteSpace(credential))
+                    eligibleProviderIds.Add(provider.Id);
+            }
+
+            var eligibleModels = models.Where(model =>
+                eligibleProviderIds.Contains(model.ProviderId));
 
             return Results.Ok(new
             {
                 @object = "list",
-                data = enabledModels.Select(model => new
+                data = eligibleModels.Select(model => new
                 {
                     id = model.ModelId,
                     @object = "model",

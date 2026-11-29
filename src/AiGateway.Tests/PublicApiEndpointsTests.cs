@@ -238,6 +238,7 @@ public sealed class PublicApiEndpointsTests
 
         builder.Services.AddSingleton<IModelCatalog, TestModelCatalog>();
         builder.Services.AddSingleton<IProviderRegistry, TestProviderRegistry>();
+        builder.Services.AddSingleton<IProviderCredentialStore, TestProviderCredentialStore>();
         builder.Services.AddSingleton<IAutoExecutionService, TestExecutionService>();
         builder.Services.AddSingleton<IGatewayApiKeyValidator>(
             new TestGatewayApiKeyValidator(gatewayKey));
@@ -296,7 +297,11 @@ public sealed class PublicApiEndpointsTests
                 new DiscoveredModel(
                     "disabled-provider",
                     "disabled-model",
-                    vendorId: "disabled-provider")
+                    vendorId: "disabled-provider"),
+                new DiscoveredModel(
+                    "missing-key-provider",
+                    "missing-key-model",
+                    vendorId: "missing-key-provider")
             };
 
             return Task.FromResult(models);
@@ -309,7 +314,8 @@ public sealed class PublicApiEndpointsTests
             StringComparer.OrdinalIgnoreCase)
         {
             ["test-provider"] = CreateProvider("test-provider", enabled: true),
-            ["disabled-provider"] = CreateProvider("disabled-provider", enabled: false)
+            ["disabled-provider"] = CreateProvider("disabled-provider", enabled: false),
+            ["missing-key-provider"] = CreateProvider("missing-key-provider", enabled: true)
         };
 
         public IReadOnlyCollection<Provider> GetAll() => _providers.Values.ToArray();
@@ -327,6 +333,12 @@ public sealed class PublicApiEndpointsTests
                 provider.Enable();
             return provider;
         }
+    }
+
+    private sealed class TestProviderCredentialStore : IProviderCredentialStore
+    {
+        public Task<string?> GetAsync(string providerId, CancellationToken cancellationToken) =>
+            Task.FromResult<string?>(providerId == "test-provider" ? "configured-test-key" : null);
     }
 
     private sealed class TestExecutionService : IAutoExecutionService

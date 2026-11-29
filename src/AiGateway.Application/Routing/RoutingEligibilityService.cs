@@ -42,6 +42,9 @@ public sealed class RoutingEligibilityService(
                 continue;
 
             var credential = await credentialStore.GetAsync(provider.Id, cancellationToken);
+            if (string.IsNullOrWhiteSpace(credential))
+                continue;
+
             var healthEligible = await healthTracker.IsEligibleAsync(provider.Id, cancellationToken);
             var observations = await quotaTracker.GetAsync(
                 provider.Id,
