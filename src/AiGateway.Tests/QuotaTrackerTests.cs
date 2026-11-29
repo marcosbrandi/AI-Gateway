@@ -3,6 +3,7 @@ using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Quota;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Xunit;
 
 namespace AiGateway.Tests;
