@@ -55,6 +55,27 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     }
 
     [Fact]
+    public async Task UnauthorizedProviderResponse_marks_only_the_request_users_key_invalid()
+    {
+        var provider = CreateProvider();
+        var credentialStore = new StubCredentialStore();
+        var handler = new CapturingHandler(responseStatusCode: HttpStatusCode.Unauthorized);
+        var executor = CreateExecutor(
+            provider, handler, new StubQuotaResponseObserver(), credentialStore: credentialStore);
+
+        await using var result = await executor.ExecuteAsync(
+            new RouteDecision("auto", provider.Id, "test-model", "auto", false),
+            new ProviderExecutionRequest(
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""),
+                UserId: TestUserId),
+            CancellationToken.None);
+
+        Assert.Equal((int)HttpStatusCode.Unauthorized, result.StatusCode);
+        Assert.Equal(TestUserId, credentialStore.LastInvalidUserId);
+        Assert.Equal("Provider rejected the API key (HTTP 401).", credentialStore.LastInvalidMessage);
+    }
+
+    [Fact]
     public async Task ProviderResponse_RecordsQuotaHeaders()
     {
         var provider = CreateProvider();
@@ -205,10 +226,11 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         HttpMessageHandler handler,
         StubQuotaResponseObserver quotaObserver,
         StubHealthTracker? healthTracker = null,
-        ILogger<OpenAiCompatibleProviderExecutor>? logger = null) =>
+        ILogger<OpenAiCompatibleProviderExecutor>? logger = null,
+        StubCredentialStore? credentialStore = null) =>
         new(
             new InMemoryProviderRegistry([provider]),
-            new StubCredentialStore(),
+            credentialStore ?? new StubCredentialStore(),
             new StubHttpClientFactory(handler),
             healthTracker ?? new StubHealthTracker(),
             quotaObserver,
@@ -250,6 +272,9 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
     private sealed class StubCredentialStore : IProviderCredentialStore
     {
+        public Guid? LastInvalidUserId { get; private set; }
+        public string? LastInvalidMessage { get; private set; }
+
         public Task<string?> GetAsync(
             string providerId,
             CancellationToken cancellationToken) =>
@@ -260,6 +285,20 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             Guid userId,
             CancellationToken cancellationToken) =>
             Task.FromResult<string?>("test-key");
+
+        public Task MarkValidAsync(string providerId, Guid userId, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
+        public Task MarkInvalidAsync(
+            string providerId,
+            Guid userId,
+            string safeMessage,
+            CancellationToken cancellationToken)
+        {
+            LastInvalidUserId = userId;
+            LastInvalidMessage = safeMessage;
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class StubHealthTracker : IProviderHealthTracker
@@ -346,7 +385,8 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
     private sealed class CapturingHandler(
         Action<HttpResponseMessage>? configureResponse = null,
-        Exception? exceptionToThrow = null) : HttpMessageHandler
+        Exception? exceptionToThrow = null,
+        HttpStatusCode responseStatusCode = HttpStatusCode.OK) : HttpMessageHandler
     {
         public Uri? RequestUri { get; private set; }
         public string Body { get; private set; } = string.Empty;
@@ -362,7 +402,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             RequestUri = request.RequestUri;
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
 
-            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            var response = new HttpResponseMessage(responseStatusCode)
             {
                 Content = new TrackingContent(Encoding.UTF8.GetBytes("""{"id":"response-1"}"""))
             };
