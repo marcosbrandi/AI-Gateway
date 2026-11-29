@@ -7,7 +7,7 @@
 {
     <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6"><MudPaper Class="pa-6">
         <MudText Typo="Typo.h5">Models.dev providers</MudText>
-        <MudText Class="mb-4">Sign in as an administrator to browse the public models.dev catalog.</MudText>
+        <MudText Class="mb-4">Sign in to browse the public models.dev catalog.</MudText>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/catalog">Go to sign in</MudButton>
         @if (!string.IsNullOrWhiteSpace(_message)) { <MudAlert Severity="@_severity" Class="mt-4">@_message</MudAlert> }
     </MudPaper></MudContainer>
@@ -18,7 +18,9 @@ else
         <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
             <MudStack Spacing="0"><MudText Typo="Typo.h4">Providers</MudText><MudText Typo="Typo.body2" Color="Color.Secondary">Public models.dev catalog · independent of credentials and runtime enablement</MudText></MudStack>
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudButton Variant="Variant.Outlined" Href="/">Dashboard</MudButton>
                 <MudButton Variant="Variant.Outlined" Href="/models">Models</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/account/api-keys">Gateway API keys</MudButton>
                 <MudButton Variant="Variant.Outlined" Href="/catalog">Provider configuration</MudButton>
                 <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
             </MudStack>
@@ -81,7 +83,7 @@ else
         _user = null; _page = null;
     }
     private void HandleError(Exception ex) {
-        if (ex is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized }) { _user = null; _page = null; _severity = Severity.Warning; _message = "Your admin session expired. Sign in again to continue."; return; }
+        if (ex is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized }) { _user = null; _page = null; _severity = Severity.Warning; _message = "Your session expired. Sign in again to continue."; return; }
         _severity = Severity.Error; _message = ex.Message;
     }
 }
