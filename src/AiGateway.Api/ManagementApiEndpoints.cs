@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Security.Claims;
 using AiGateway.Application.Catalog;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Health;
@@ -239,14 +240,19 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapGet("/routing/eligibility", async (
+            ClaimsPrincipal principal,
             [FromServices] IRoutingEligibilityService service,
             ModelCapabilities? requiredCapabilities,
             bool freeOnly,
             CancellationToken cancellationToken) =>
         {
+            if (!TryGetUserId(principal, out var userId))
+                return Results.Unauthorized();
+
             var requirements = new RoutingRequirements(
                 requiredCapabilities ?? ModelCapabilities.Chat,
-                freeOnly);
+                freeOnly,
+                UserId: userId);
 
             var evaluations = await service.EvaluateAsync(requirements, cancellationToken);
 
@@ -296,23 +302,27 @@ public static class ManagementApiEndpoints
 
         admin.MapPost("/routing/execute", (
             HttpRequest request,
+            ClaimsPrincipal principal,
             [FromServices] IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
-            ExecuteInternalAsync(
-                request,
-                executionService,
-                ExecutionProtocol.OpenAiChatCompletions,
-                cancellationToken));
+        {
+            if (!TryGetUserId(principal, out var userId))
+                return Results.Unauthorized();
+            return ExecuteInternalAsync(
+                request, executionService, ExecutionProtocol.OpenAiChatCompletions, userId, cancellationToken);
+        });
 
         admin.MapPost("/routing/responses", (
             HttpRequest request,
+            ClaimsPrincipal principal,
             [FromServices] IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
-            ExecuteInternalAsync(
-                request,
-                executionService,
-                ExecutionProtocol.OpenAiResponses,
-                cancellationToken));
+        {
+            if (!TryGetUserId(principal, out var userId))
+                return Results.Unauthorized();
+            return ExecuteInternalAsync(
+                request, executionService, ExecutionProtocol.OpenAiResponses, userId, cancellationToken);
+        });
 
         return endpoints;
     }
@@ -337,6 +347,9 @@ public static class ManagementApiEndpoints
         bool? AllowPaidFallback,
         string? WebsiteUrl);
 
+    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
+        Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
+
     private static bool IsValidProviderId(string id)
     {
         if (id.Length == 0 || !IsSlugCharacter(id[0]))
@@ -360,6 +373,7 @@ public static class ManagementApiEndpoints
         HttpRequest request,
         IAutoExecutionService executionService,
         ExecutionProtocol protocol,
+        Guid userId,
         CancellationToken cancellationToken)
     {
         JsonDocument document;
@@ -400,7 +414,8 @@ public static class ManagementApiEndpoints
             new AutoRoutingRequest(
                 requestedModel,
                 RoutingProfile: requestedModel,
-                ExecutionProtocol: protocol),
+                ExecutionProtocol: protocol,
+                UserId: userId),
             new ProviderExecutionRequest(
                 body,
                 request.ContentType ?? "application/json",
