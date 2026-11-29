@@ -23,4 +23,5 @@ public sealed record ProviderDefinition(
     string? EconomicClass,
     bool Enabled,
     bool AutoCandidate,
-    bool AllowPaidFallback);
+    bool AllowPaidFallback,
+    string? WebsiteUrl = null);

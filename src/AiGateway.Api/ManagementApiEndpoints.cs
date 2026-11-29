@@ -48,6 +48,7 @@ public static class ManagementApiEndpoints
                 provider.Category,
                 provider.Protocol,
                 provider.BaseUrl,
+                provider.WebsiteUrl,
                 provider.Enabled,
                 provider.DiscoveryEnabled
             })));
@@ -91,7 +92,8 @@ public static class ManagementApiEndpoints
                 request.EconomicClass,
                 request.Enabled ?? false,
                 request.AutoCandidate ?? false,
-                request.AllowPaidFallback ?? false);
+                request.AllowPaidFallback ?? false,
+                request.WebsiteUrl);
 
             Provider provider;
 
@@ -160,6 +162,7 @@ public static class ManagementApiEndpoints
                 {
                     provider.Id,
                     provider.Name,
+                    provider.WebsiteUrl,
                     CredentialConfigured = configured.Contains(provider.Id)
                 })
                 .ToListAsync(cancellationToken);
@@ -430,7 +433,8 @@ public static class ManagementApiEndpoints
         string? EconomicClass,
         bool? Enabled,
         bool? AutoCandidate,
-        bool? AllowPaidFallback);
+        bool? AllowPaidFallback,
+        string? WebsiteUrl);
 
     private static bool IsValidProviderId(string id)
     {

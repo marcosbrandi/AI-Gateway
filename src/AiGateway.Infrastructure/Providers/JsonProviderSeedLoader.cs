@@ -54,5 +54,6 @@ public sealed class JsonProviderSeedLoader
             entry.InitialPolicy?.EconomicClass,
             entry.InitialPolicy?.Enabled ?? false,
             entry.InitialPolicy?.AutoCandidate ?? false,
-            entry.InitialPolicy?.AllowPaidFallback ?? false);
+            entry.InitialPolicy?.AllowPaidFallback ?? false,
+            entry.WebsiteUrl);
 }

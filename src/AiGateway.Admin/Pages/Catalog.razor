@@ -71,6 +71,10 @@ else
             {
                 <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
                     <MudText Style="min-width: 180px">@provider.Name</MudText>
+                    @if (!string.IsNullOrWhiteSpace(provider.WebsiteUrl))
+                    {
+                        <a href="@provider.WebsiteUrl" target="_blank" rel="noopener noreferrer">Visit website</a>
+                    }
                     <MudText Typo="Typo.body2">
                         @(provider.CredentialConfigured ? "Configured" : "Not configured")
                     </MudText>

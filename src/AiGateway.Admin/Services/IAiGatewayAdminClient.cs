@@ -39,6 +39,7 @@ public sealed record OfferSyncResult(
 public sealed record ProviderCredentialStatus(
     string Id,
     string Name,
+    string? WebsiteUrl,
     bool CredentialConfigured);
 
 public sealed record ExternalCatalogSourceStatus(

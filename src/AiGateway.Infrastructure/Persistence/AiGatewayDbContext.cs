@@ -38,6 +38,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.Category).HasConversion<string>().HasMaxLength(50);
             entity.Property(x => x.Protocol).HasConversion<string>().HasMaxLength(50);
             entity.Property(x => x.BaseUrl).HasConversion<string>().HasMaxLength(500);
+            entity.Property(x => x.WebsiteUrl).HasConversion<string>().HasMaxLength(500);
             entity.Property(x => x.CredentialReference).HasMaxLength(200);
             entity.Property(x => x.ModelsPath).HasMaxLength(300);
             entity.Property(x => x.ChatCompletionsPath).HasMaxLength(300);

@@ -42,6 +42,7 @@ public sealed class JsonProviderSeedLoaderTests
         var providers = await loader.LoadAsync(SeedFilePath(), CancellationToken.None);
 
         Assert.NotEmpty(providers);
+        Assert.Equal(new Uri("https://platform.minimax.io/"), providers.Single(provider => provider.Id == "minimax").WebsiteUrl);
     }
 
     [Fact]

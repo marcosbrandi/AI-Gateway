@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using AiGateway.Application.Providers;
@@ -37,6 +38,7 @@ public sealed class ProviderCreateEndpointTests
                 category = "hosted-gateway",
                 protocol = "openai-compatible",
                 baseUrl = "https://api.acme.test/v1",
+                websiteUrl = "https://acme.test/",
                 modelsPath = "models",
                 chatCompletionsPath = "chat/completions",
                 capabilities = new[] { "chat", "tools" },
@@ -48,6 +50,8 @@ public sealed class ProviderCreateEndpointTests
         Assert.Equal(
             "/internal/providers/acme-ai",
             response.Headers.Location?.OriginalString);
+        var created = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("https://acme.test/", created.GetProperty("websiteUrl").GetString());
 
         await using var db = await app.Services
             .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
@@ -58,6 +62,7 @@ public sealed class ProviderCreateEndpointTests
         Assert.Equal("Acme AI", stored.Name);
         Assert.Equal(ProviderCategory.HostedGateway, stored.Category);
         Assert.Equal(new Uri("https://api.acme.test/v1"), stored.BaseUrl);
+        Assert.Equal(new Uri("https://acme.test/"), stored.WebsiteUrl);
         Assert.Equal("models", stored.ModelsPath);
         Assert.True(stored.DiscoveryEnabled);
         Assert.True(stored.AutoCandidate);
@@ -147,6 +152,18 @@ public sealed class ProviderCreateEndpointTests
             "/internal/providers",
             new { id = "weird", name = "Weird", category = "not-a-category" });
 
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("/relative")]
+    public async Task PostProvider_rejects_non_http_website_urls(string websiteUrl)
+    {
+        await using var app = CreateApp();
+        var response = await app.GetTestClient().PostAsJsonAsync(
+            "/internal/providers",
+            new { id = "unsafe-site", name = "Unsafe Site", websiteUrl });
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 

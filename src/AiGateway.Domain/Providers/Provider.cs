@@ -12,7 +12,8 @@ public sealed class Provider
         ProviderCategory category,
         ProviderProtocol protocol,
         Uri? baseUrl,
-        string? credentialReference = null)
+        string? credentialReference = null,
+        Uri? websiteUrl = null)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Provider id is required.", nameof(id));
@@ -25,6 +26,7 @@ public sealed class Provider
         Category = category;
         Protocol = protocol;
         BaseUrl = baseUrl;
+        WebsiteUrl = websiteUrl;
         CredentialReference = credentialReference;
         Enabled = false;
         CapabilityHints = ModelCapabilities.Chat;
@@ -39,6 +41,7 @@ public sealed class Provider
     public ProviderCategory Category { get; private set; }
     public ProviderProtocol Protocol { get; private set; }
     public Uri? BaseUrl { get; private set; }
+    public Uri? WebsiteUrl { get; private set; }
     public string? CredentialReference { get; private set; }
     public string? ModelsPath { get; private set; }
     public string? ChatCompletionsPath { get; private set; }

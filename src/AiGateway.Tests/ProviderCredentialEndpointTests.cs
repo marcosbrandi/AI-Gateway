@@ -26,7 +26,7 @@ public sealed class ProviderCredentialEndpointTests
     public async Task GetCredentials_does_not_expose_secret()
     {
         await using var app = CreateApp();
-        await SeedProviderAsync(app, "provider-a", "Provider A");
+        await SeedProviderAsync(app, "provider-a", "Provider A", "https://provider-a.example/");
 
         await using (var db = await app.Services.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
                          .CreateDbContextAsync())
@@ -48,6 +48,7 @@ public sealed class ProviderCredentialEndpointTests
         Assert.DoesNotContain("super-secret", body);
         Assert.DoesNotContain("EncryptedSecret", body);
         Assert.Contains("provider-a", body);
+        Assert.Contains("https://provider-a.example/", body);
         Assert.Contains("true", body, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -189,7 +190,8 @@ public sealed class ProviderCredentialEndpointTests
     private static async Task SeedProviderAsync(
         WebApplication app,
         string id,
-        string name)
+        string name,
+        string? websiteUrl = null)
     {
         await using var db = await app.Services.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
             .CreateDbContextAsync();
@@ -199,7 +201,8 @@ public sealed class ProviderCredentialEndpointTests
             name,
             AiGateway.Domain.Providers.ProviderCategory.Direct,
             AiGateway.Domain.Providers.ProviderProtocol.OpenAiCompatible,
-            new Uri("https://example.test")));
+            new Uri("https://example.test"),
+            websiteUrl: websiteUrl is null ? null : new Uri(websiteUrl)));
 
         await db.SaveChangesAsync();
     }

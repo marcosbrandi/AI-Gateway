@@ -923,3 +923,18 @@ A new Staging/Production installation must be able to initialize the external re
 - CI #1244 initially failed at Build because the handler namespace was incorrect. The reference was corrected to `System.Net.Http.SocketsHttpHandler` in commit `0da4b412bc68d8969a390576e26a6a0b0e2053f9`.
 - Exact-commit CI [#1245](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46261082524) completed successfully: restore, build, all tests, research-script validation, production Compose validation, API image build and Admin Web image build passed.
 - No production migration, merge or deployment has been performed.
+
+
+## Follow-up validation — 2026-11-29
+
+- CI run [#1247](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46262001959) passed on commit `464a9a850863c96cf1d282951f0cd0370b54237a`, including build, tests, research-script validation, production Compose validation, and API/Admin production image builds.
+- Added coverage for a rejected lease renewal cancelling the claimed execution and releasing its lease.
+- PR #15 remains open and draft; no merge or deployment was performed.
+
+## Provider website links follow-up
+
+- Provider records now have a dedicated optional `websiteUrl`, distinct from the API `baseUrl` and research/documentation `source`.
+- The provider seed schema, domain mapping, management API, credentials response, and Admin provider credentials view expose the website link.
+- Website URLs are restricted to absolute HTTP(S) URIs; providers without a verified site remain without a link rather than receiving a guessed destination.
+- A nullable database migration is included; it has not been applied to any environment.
+- Automated CI validation is pending for this follow-up commit.
