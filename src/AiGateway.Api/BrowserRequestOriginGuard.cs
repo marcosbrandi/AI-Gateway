@@ -40,7 +40,7 @@ public static class BrowserRequestOriginGuard
             await next(context);
         });
 
-    internal static bool IsAllowedOrigin(
+    public static bool IsAllowedOrigin(
         HttpContext context,
         IConfiguration configuration)
     {
