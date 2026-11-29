@@ -1,9 +1,8 @@
 using System.Text.Json;
 using AiGateway.Application.Execution;
-using AiGateway.Application.Models;
 using AiGateway.Application.Routing;
 using AiGateway.Application.Security;
-using AiGateway.Application.Routing;
+using AiGateway.Domain.Models;
 
 namespace AiGateway.Api;
 
