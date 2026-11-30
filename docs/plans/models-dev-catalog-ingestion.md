@@ -712,7 +712,7 @@ A new Staging/Production installation must be able to initialize the external re
 
 The user approved the M3 mapping contract on 2026-11-30. The approved decision is recorded in [models-dev-mapping-contract-v1.md](models-dev-mapping-contract-v1.md).
 
-The approval covers source-scoped identity, top-level field allowlists, ownership/precedence, canonical-reference handling, conflict policy, provenance requirements, and the deterministic test strategy. It does **not** authorize importer code, persistence/schema/entities, migrations, API/Admin UI, CI/CD, deployment/bootstrap changes, recurring refresh, or operational provider/model/offer changes.
+The approval covers source-scoped identity, top-level field allowlists, ownership/precedence, canonical-reference handling, conflict policy, provenance requirements, and the deterministic test strategy. On 2026-11-30 the user subsequently gave separate explicit authorization to begin implementation. That authorization is being applied incrementally to the isolated parser/validation foundation described in §17.15; it does not by itself authorize persistence/schema/entities, migrations, API/Admin UI, CI/CD, deployment/bootstrap changes, recurring refresh, or operational provider/model/offer changes.
 
 **Implementation prerequisite still open:** the contract does not yet enumerate every nested member name and exact JSON type for `modalities`, `limit`, `cost`, and `weights`. Those shapes must be documented from source evidence and covered by deterministic positive/negative fixtures before importer implementation is authorized. No nested schema may be guessed.
 
@@ -733,4 +733,20 @@ A synthetic positive fixture has been added at `docs/plans/validation/fixtures/m
 
 The official source schema has additional semantic refinements beyond primitive JSON types (including reasoning/cost consistency and unique cost-tier sizes); §4.4 and the future deterministic tests must preserve them. `reasoning_options` is a validation-only provider-model member: the adapter validates its discriminated variants and the source consistency rules, but does not persist it because it is outside the approved persistence allowlist. Unknown nested additive members follow the approved ignore-with-diagnostic policy and are never persisted. The adapter's approved mapping boundaries remain unchanged: cost stays reference metadata, weights belong only to independent models, and no operational offers or routing state are modified.
 
-**Remaining work before importer authorization:** implement-time deterministic parser tests must validate the source-derived positive fixture and this synthetic nested-shape fixture, plus synthetic negative mutations for wrong primitive types, missing required nested members, unsupported modality values, negative numbers, malformed URLs, duplicate tier sizes, and unknown nested members (ignored with a diagnostic, never persisted). No importer, parser, persistence, schema, migration, or operational implementation has been started by this documentation/fixture update.
+**Implementation validation scope:** deterministic parser tests must validate the source-derived positive fixture and this synthetic nested-shape fixture, plus synthetic negative mutations for wrong primitive types, missing required nested members, unsupported modality values, negative numbers, malformed URLs, duplicate tier sizes, and unknown nested members (ignored with a diagnostic, never persisted). The first parser implementation and this validation suite are recorded in §17.15.
+
+
+### 17.15 Authorized parser and deterministic validation foundation — 2026-11-30
+
+Following the user's separate explicit authorization, implementation began on `integration/consolidated` with a deliberately narrow first slice:
+
+- Added `ModelsDevCatalogParser` under `AiGateway.Infrastructure/ExternalCatalog/ModelsDev`.
+- The parser reads UTF-8 JSON, validates source map keys against record IDs, distinguishes provider records, provider-model entries and independent models, and resolves canonical IDs only by exact ordinal lookup in the same parsed snapshot.
+- Provider `env`, `npm`, and `api` are not projected. Provider/model metadata is copied through explicit allowlists; unknown fields are diagnosed and excluded.
+- Nested validation covers modalities, limits, independent-model weights, provider-model costs and tiers, and validation-only reasoning options. Source absence is preserved; reasoning options are not projected into persisted metadata.
+- Duplicate JSON object members are rejected to avoid ambiguous source interpretation.
+- Added deterministic tests for the captured source fixture, the synthetic nested-shape fixture, allowlist/diagnostic behavior, canonical reference states, invalid nested values, and duplicate JSON members.
+
+**Validation evidence:** Build #1398 succeeded on exact branch HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9` (2026-11-30). Earlier intermediate runs #1395–#1397 failed during test/analyzer refinement; the subsequent #1398 run is green. This is CI evidence only; no live models.dev fetch, provider credential validation, database migration, persistence publication, API/UI, bootstrap, deployment or production validation was performed.
+
+**Current boundary:** this first slice is a deterministic parser/validation foundation, not the importer workflow. Persistence entities/schema, staging and atomic snapshot publication, provenance persistence, last-known-good activation, concurrency/lease handling, online fetching, manual Admin refresh, bootstrap and deployment wiring remain separate implementation slices and must follow the approved plan. No operational provider/model/offer data is changed by this parser.
