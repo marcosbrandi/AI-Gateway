@@ -707,3 +707,25 @@ A new Staging/Production installation must be able to initialize the external re
 - Repeated bootstrap is idempotent and does not reset freshness.
 - The packaged artifact is present in the exact Staging/Production deployment image or artifact consumed by the job.
 - Bootstrap failure does not block API liveness/readiness or operational provider functionality.
+
+
+### 17.13 M6 manual registration and provider-discovery boundary — 2026-11-27
+
+**Decision:** manual operational provider registration remains independent of external catalog membership. The existing Admin provider-creation path and provider-specific discovery pipeline remain the authority for operational registration and discovery. The external reference catalog is not a provider bootstrap source.
+
+**Implementation scope in this increment:**
+- Add a deterministic test using a provider ID that is absent from the checked-in models.dev representative fixture.
+- Construct that provider through the same `ProviderDefinitionMapper` used by the manual Admin create endpoint and seed loader, place it in the normal provider registry, and invoke the normal OpenAI-compatible provider discovery adapter.
+- Stub only the upstream HTTP response and credential store; do not call a real provider or require credentials.
+- Assert that discovery returns the provider's model under the manual provider ID and that the provider is absent from the external catalog fixture.
+- Keep the existing `ProviderCreateEndpointTests.PostProvider_persists_provider_and_refreshes_registry` as the proof that the Admin registration endpoint persists a manually created provider and refreshes the registry.
+
+**Boundary:** this test proves the manual-registration/discovery path does not require external catalog membership. It does not claim importer isolation, because the external catalog importer is not implemented yet. A future importer test must separately prove that publishing an external snapshot does not create or enable operational providers.
+
+**Validation:** automated CI for the implementation commit is the execution gate. The local worktree was not inspected by the remote repository connection. No live provider call, credential validation, deployment, or OpenCode local interaction is part of M6.
+
+**Exit criteria:**
+1. Existing manual Admin registration test remains green.
+2. New absent-from-fixture provider discovery test is green.
+3. No production provider bootstrap, discovery, economics, credentials, or routing code changes are required for this boundary.
+4. The test uses deterministic fake upstream data and no secrets.
