@@ -55,6 +55,7 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 | `governance/consolidated-memory-sync` | Completed consolidated-branch documentation guard | PR #20 merged into `integration/consolidated`; retain as history |
 | `governance/post-merge-memory-snapshot` | Completed post-merge global memory reconciliation | PR #21 merged into `main`; retain as history |
 | `governance/finalize-main-snapshot` | Completed final main-HEAD snapshot correction | PR #22 merged into `main`; merge commit `3f2e5bf993db26620bfd68439cafd5b16f76497a` |
+| `governance/post-pr22-memory-snapshot` | Post-PR #22 global memory reconciliation | PR #23 open against `main`; documentation-only |
 
 **Never infer task ownership from the default branch, branch name, commit count, recency, or an old conversation.** Select the branch from the requested task, current PR lineage, live refs and its own status document.
 
@@ -68,7 +69,7 @@ Important relationship:
 
 **PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
 
-PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17, PR #18, PR #19 and PR #20 are already merged governance changes, not open review gates. PR #19 established the global memory and synchronization contract; PR #20 activated the documentation validator/workflow on `integration/consolidated`. PR #21 reconciled the global snapshot after those merges and is itself merged into `main`. PR #22 recorded the resulting `main` merge SHA and closed the self-referential snapshot gap; it merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a`. No workflow run was found for its exact head or merge commit; it is not CI-verified.
+PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17, PR #18, PR #19 and PR #20 are already merged governance changes, not open review gates. PR #19 established the global memory and synchronization contract; PR #20 activated the documentation validator/workflow on `integration/consolidated`. PR #21 reconciled the global snapshot after those merges and is itself merged into `main`. PR #22 recorded the resulting `main` merge SHA and closed the self-referential snapshot gap; it merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a`. No workflow run was found for its exact head or merge commit; it is not CI-verified. PR #23 is the current documentation-only reconciliation PR for the resulting `main` state.
 
 ## 5. Technology and architecture baseline
 
