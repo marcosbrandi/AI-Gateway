@@ -52,7 +52,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             db.Providers.Add(provider);
             await db.SaveChangesAsync();
 
-            await db.Database.ExecuteSqlInterpolatedAsync($"""
+            await db.Database.ExecuteSqlAsync($"""
                 INSERT INTO provider_credentials
                     ("ProviderId", "EncryptedSecret", "IsActive", "CreatedAt", "UpdatedAt")
                 VALUES
