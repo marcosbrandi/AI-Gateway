@@ -32,7 +32,7 @@ The previously completed foundation and models.dev catalog work is preserved. Th
 | User-owned provider credentials and Enabled settings | ✅ Implemented in code |
 | Shared eligibility for Playground and external API | ✅ Implemented in code |
 | Home Dashboard and detail popups | ✅ Implemented in code |
-| Latest exact-head implementation validation | ✅ Build #1339 passed on `68ff254` (303 tests, research scripts, Compose and both production images) |
+| Last exact code validation before documentation updates | ✅ Build #1339 passed on `68ff254` (303 tests, research scripts, Compose and both production images) |
 | Dedicated real-provider validation | ⏸️ Deferred |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
