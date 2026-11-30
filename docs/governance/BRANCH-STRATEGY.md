@@ -2,41 +2,79 @@
 
 ## Branch roles
 
-### `main` — global governance
+### `main` — canonical global memory and governance
 
-Owns the global repository map, governance rules, ADR index and global decisions. It is not automatically the active implementation branch and is not an authoritative snapshot of every feature's implementation.
+`main/README.md` is the canonical global repository memory. It owns the repository purpose, cross-branch map, current PR lineage snapshot, global workflow rules, and links to authoritative branch documentation. `main/docs/governance/` contains the detailed policies and dated global state.
+
+`main` is not automatically the implementation branch. Global memory must not claim that work is implemented merely because a feature branch or PR contains it.
 
 ### Task-owning implementation branch
 
-A task must be assigned explicitly to an implementation branch. At the 2026-11-30 snapshot, `integration/consolidated` was the designated consolidated workstream. Reconfirm the live ref, project status, task scope and open PR relationships before each task.
+Every implementation or documentation task has one explicitly assigned owning branch. That branch owns its code/configuration, CI evidence, `AGENTS.md`, branch README, `docs/project-status.md`, plans and detailed technical documents.
+
+At the 2026-11-30 snapshot, `integration/consolidated` is the consolidated implementation workstream. This is a snapshot, not a permanent rule that all future tasks belong there.
 
 ### Initiative and historical branches
 
-A branch dedicated to an initiative is authoritative only for that initiative's work, within its explicitly assigned scope. It does not become globally authoritative merely because it is newer, has an open PR, or is named as the GitHub default branch.
+A dedicated branch is authoritative only for its assigned initiative and scope. It does not become globally authoritative merely because it is newer, has an open PR, or has a larger commit count.
 
 ## Authority by information type
 
 | Information | Authoritative source |
 |---|---|
-| What is implemented | Code, configuration and CI on the task-owning branch at a verified SHA |
-| Implementation summary | That branch's project-status document, checked against code and CI |
-| What was approved | Applicable ADR with explicit approval and scope |
-| Technical architecture | Owning branch's technical docs, subordinate to approved ADRs |
-| Global rules and decisions | `main` governance and ADRs |
-| Work in progress | Initiative plan and PR on its owning branch |
-| Chat history / assistant memory | Non-authoritative discovery aid only |
+| Global repository memory and cross-branch map | Live `main/README.md` |
+| Global workflow and conflict rules | Live `main/docs/governance/` |
+| Approved global decisions | Global ADR with explicit approval, indexed in `DECISION-INDEX.md` |
+| What a branch actually implements | Code/configuration on that branch at a verified SHA |
+| Implementation summary and validation state | That branch's `docs/project-status.md`, checked against code and exact-SHA CI |
+| Branch-specific architecture and execution details | That branch's technical docs and plans |
+| Work-in-progress scope and review state | Owning branch's plan and live PR |
+| Chat history / assistant memory | Discovery aid only; never authoritative evidence |
 
-An ADR can be `Approved` while not implemented. A code implementation does not by itself prove that a global architectural decision was approved.
+An ADR may be `Approved` while implementation remains pending. A code implementation does not by itself prove global approval.
+
+## Required memory structure
+
+1. **Global layer (`main`):** concise, stable repository context, cross-branch ownership, PR lineage, approved global decisions and links to branch-specific sources.
+2. **Branch layer:** exact implementation status, completed/pending work, technical details, validation evidence and next safe step.
+3. **PR layer:** scope, head/base relationship, review state, exact-head CI and deferred validation boundaries.
+
+Do not maintain duplicate detailed implementation memories in multiple branches. Do not use a stale branch README as a substitute for live global memory. A branch README should identify its own role and link to the global README/governance.
 
 ## PR and synchronization rules
 
 1. Changes are reviewed through PRs targeting the owning branch.
-2. Global decisions are propagated to `main` through a separately reviewable PR.
-3. A local implementation PR and its global governance PR may be separate; do not require a merge order that creates false claims of implementation.
-4. Do not copy commits or files between divergent branches without an explicit plan and review.
-5. Do not merge, rebase, cherry-pick, retarget, close or delete branches/PRs without explicit authorization.
-6. Preserve the full head/base relationship of existing PRs, including stacked PRs.
-7. A PR being open or green does not mean it is approved or merged.
+2. Branch-specific implementation documentation is updated in the same branch and workstream as the implementation.
+3. Global decisions, changes to branch ownership, PR lineage or cross-branch status are propagated to `main` through a separate, reviewable PR.
+4. Global and branch documentation PRs may be separate; do not force a merge order that creates false implementation claims.
+5. Documentation propagation is not permission to copy code or commits between divergent branches.
+6. Do not merge, rebase, cherry-pick, retarget, close or delete branches/PRs without explicit authorization.
+7. Preserve the full head/base relationship of existing PRs, including stacked PRs.
+8. A PR being open or green does not mean it is approved or merged.
+9. A passing CI run applies only to the exact commit it tested.
+10. A task is not complete while required branch documentation or global-memory impact remains unresolved.
+
+## Documentation lifecycle
+
+### Before work
+- Read live `main/README.md` and all applicable global governance documents.
+- Identify the task-owning branch from live refs, PR lineage and task scope.
+- Read the owning branch's `AGENTS.md`, README, project status and relevant plans.
+- Verify the remote SHA and exact-head CI/review state.
+- Stop and report material conflicts before dependent changes.
+
+### During work
+- Update the owning branch's documentation whenever scope, implementation, tests, validation or next steps change.
+- Keep `docs/project-status.md` concise and factual; detailed history belongs in the relevant plan/changelog.
+- Distinguish implemented, approved-but-not-implemented, pending, deferred and not-validated states.
+- Do not copy global governance into a branch as an independent authority; link to `main`.
+
+### At closeout
+- Verify the branch documentation against code/configuration and exact-SHA CI.
+- Determine whether the global map, decision index, branch ownership or PR relationships changed.
+- If yes, open/update a separate PR to `main`.
+- Verify all relevant links and record the exact branch SHA.
+- Report any source that could not be checked; never claim full synchronization without evidence.
 
 ## Conflict protocol
 
