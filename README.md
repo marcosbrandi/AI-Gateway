@@ -20,7 +20,7 @@ This is the follow-up implementation branch:
 
 PR #16 is open and remains **Draft**. It is stacked on PR #15 and targets `feature/models-dev-catalog-persistence`; it is not an independent feature branch. PR #15 remains open and Draft. Neither PR has been merged. No production migration or deployment has been performed.
 
-The PR #15 base branch has advanced with documentation-only memory updates. At the time of reconciliation its live head was `6f6f344068252eac830ec46093e7da4c59f4697c`, while PR #16 still records the earlier base snapshot `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. Re-evaluate the merge base before any future review or integration; do not rebase or retarget implicitly.
+The PR #15 base branch has advanced with documentation-only memory updates. At the time of reconciliation its live head was `a5afb7dfd8f7da40c9bccd71cddf89fa8b41a7dd`, while PR #16 still records the earlier base snapshot `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. Re-evaluate the merge base before any future review or integration; do not rebase or retarget implicitly.
 
 This branch contains the PR #15 multi-user/catalog implementation plus follow-up changes for batched user-scoped quota reads, provider-level eligibility checks, guarded migration downgrade, migration-ID compatibility, malformed JSON root validation and HTTPS package repository access in the API Docker build.
 
