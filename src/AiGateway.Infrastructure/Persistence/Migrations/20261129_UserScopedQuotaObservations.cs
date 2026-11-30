@@ -64,7 +64,7 @@ public partial class UserScopedQuotaObservations : Migration
         // if a later API-key or credential guard rejects the rollback.
         migrationBuilder.Sql(
             """
-            DO $
+            DO $$
             DECLARE master_user_id uuid;
             BEGIN
                 SELECT "Id" INTO master_user_id
@@ -107,7 +107,7 @@ public partial class UserScopedQuotaObservations : Migration
                 ) THEN
                     RAISE EXCEPTION 'Cannot downgrade multi-user ownership: Gateway API keys exist outside the legacy master administrator account.';
                 END IF;
-            END $;
+            END $$;
             """);
 
         migrationBuilder.DropForeignKey(
