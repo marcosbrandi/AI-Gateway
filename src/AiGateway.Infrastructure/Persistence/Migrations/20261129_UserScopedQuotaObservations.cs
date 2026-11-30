@@ -57,6 +57,29 @@ public partial class UserScopedQuotaObservations : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
+        // The legacy quota schema has no owner column. Refuse to collapse
+        // account-specific observations into shared routing state.
+        migrationBuilder.Sql(
+            """
+            DO $
+            DECLARE master_user_id uuid;
+            BEGIN
+                SELECT "Id" INTO master_user_id
+                FROM admin_users
+                WHERE "IsAdmin" = TRUE
+                ORDER BY "CreatedAt", "Id"
+                LIMIT 1;
+
+                IF EXISTS (
+                    SELECT 1
+                    FROM quota_observations
+                    WHERE "UserId" IS DISTINCT FROM master_user_id
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade user-scoped quota observations: quota history exists outside the legacy master administrator account.';
+                END IF;
+            END $;
+            """);
+
         migrationBuilder.DropForeignKey(
             name: "FK_quota_observations_admin_users_UserId",
             table: "quota_observations");
