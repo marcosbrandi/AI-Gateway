@@ -8,15 +8,21 @@ AI Gateway is a .NET-hosted, OpenAI-compatible AI gateway that gives clients one
 
 A client should not need to know which upstream provider or model is serving a request.
 
+## Repository memory and branch handoff
+
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch owns the PR #16 follow-up changes. Before every task or continuation, verify the live remote branch SHA and PR #16 head/base relationship, then read this branch's `AGENTS.md`, README, project status and plan. PR #16 is stacked on PR #15; preserve that relationship. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+
 ## Current status
 
-The active implementation is on:
+This is the follow-up implementation branch:
 
-`feature/models-dev-catalog-persistence`
+`fix/pr15-review-followups`
 
-PR #15 is open and remains **Draft**. It has not been merged. No production migration or deployment has been performed.
+PR #16 is open and remains **Draft**. It is stacked on PR #15 and targets `feature/models-dev-catalog-persistence`; it is not an independent feature branch. PR #15 remains open and Draft. Neither PR has been merged. No production migration or deployment has been performed.
 
-The previously completed foundation and models.dev catalog work is preserved. The current PR adds multi-user identity, user-owned Gateway API keys, user-owned provider credentials and enablement, shared user-scoped inference eligibility, the browser Playground, Dashboard detail dialogs, and account key management.
+The PR #15 base branch has advanced with documentation-only memory updates. At the time of reconciliation its live head was `d0558f9785ee60415de6a4ba72ec67a26adc4f6f`, while PR #16 still records the earlier base snapshot `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. Re-evaluate the merge base before any future review or integration; do not rebase or retarget implicitly.
+
+This branch contains the PR #15 multi-user/catalog implementation plus follow-up changes for batched user-scoped quota reads, provider-level eligibility checks, guarded migration downgrade, migration-ID compatibility, malformed JSON root validation and HTTPS package repository access in the API Docker build.
 
 ### Current validation state
 
@@ -28,11 +34,11 @@ The previously completed foundation and models.dev catalog work is preserved. Th
 | User-owned provider credentials and Enabled settings | ✅ Implemented in code |
 | Shared eligibility for Playground and external API | ✅ Implemented in code |
 | Home Dashboard and detail popups | ✅ Implemented in code |
-| Latest implementation validation | ✅ Build #1336 passed on `9b91357` (303 tests, research scripts, Compose and both production images) |
+| Last exact code validation before documentation reconciliation | ✅ Build #1375 passed on `c90f889` (build, tests, research scripts, Compose and both production images); rerun CI for the updated documentation head |
 | Dedicated real-provider validation | ⏸️ Deferred |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
-Implementation CI #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`, including restore, build, 303 automated tests, research-script validation, production Compose validation and both production image builds. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
+PR #16 follow-up CI, [Build #1375](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46461783692), passed on exact code head `c90f88942b1010339174283f77c1ae211380758d`, including restore, build, tests, research-script validation, production Compose validation and both production image builds. The current documentation reconciliation changes this branch head; do not report Build #1375 as validation of the later documentation commit. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
 
 ## Product, identity and inference architecture
 
