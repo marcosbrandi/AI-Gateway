@@ -1,3 +1,4 @@
+using AiGateway.Application.Catalog;
 using AiGateway.Application.Models;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Models;
@@ -11,10 +12,17 @@ public sealed class ModelCatalogSynchronizer(
     IProviderRegistry providerRegistry,
     IProviderDiscovery providerDiscovery,
     IModelClassifier classifier,
-    IDbContextFactory<AiGatewayDbContext> dbContextFactory)
+    IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+    ICatalogSynchronizationGate synchronizationGate)
     : IModelCatalogSynchronizer
 {
-    public async Task<ModelCatalogSyncResult> SynchronizeAsync(
+    public Task<ModelCatalogSyncResult> SynchronizeAsync(
+        CancellationToken cancellationToken) =>
+        synchronizationGate.ExecuteAsync(
+            SynchronizeCoreAsync,
+            cancellationToken);
+
+    private async Task<ModelCatalogSyncResult> SynchronizeCoreAsync(
         CancellationToken cancellationToken)
     {
         var providers = providerRegistry
@@ -23,6 +31,8 @@ public sealed class ModelCatalogSynchronizer(
             .ToArray();
 
         var providersProcessed = 0;
+        var providersFailed = 0;
+        var providersSkipped = 0;
         var modelsDiscovered = 0;
         var modelsAdded = 0;
         var modelsReactivated = 0;
@@ -34,16 +44,37 @@ public sealed class ModelCatalogSynchronizer(
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var discovered = await providerDiscovery.DiscoverAsync(
+            var result = await providerDiscovery.DiscoverAsync(
                 provider.Id,
                 cancellationToken);
 
             providersProcessed++;
-            modelsDiscovered += discovered.Count;
 
-            var discoveredIds = discovered
-                .Select(model => model.ModelId)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (result.Status == DiscoveryStatus.Failed)
+            {
+                providersFailed++;
+                continue;
+            }
+
+            if (result.Status == DiscoveryStatus.Skipped)
+            {
+                providersSkipped++;
+                continue;
+            }
+
+            var discovered = result.Items;
+            var discoveredIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            // A successful HTTP response is not a valid catalog snapshot if it
+            // contains duplicate provider-scoped model identities. Reject the
+            // provider result before mutating persisted state.
+            if (discovered.Any(model => !discoveredIds.Add(model.ModelId)))
+            {
+                providersFailed++;
+                continue;
+            }
+
+            modelsDiscovered += discovered.Count;
 
             var existing = await db.DiscoveredModels
                 .Where(model => model.ProviderId == provider.Id)
@@ -106,6 +137,8 @@ public sealed class ModelCatalogSynchronizer(
 
         return new ModelCatalogSyncResult(
             providersProcessed,
+            providersFailed,
+            providersSkipped,
             modelsDiscovered,
             modelsAdded,
             modelsReactivated,
@@ -117,9 +150,7 @@ public sealed class ModelCatalogSynchronizer(
         Provider provider,
         DiscoveredModel discovered)
     {
-        var hasDiscoveryMetadata = discovered.HasDiscoveryMetadata;
-
-        if (hasDiscoveryMetadata)
+        if (discovered.HasDiscoveryMetadata)
         {
             target.SetClassification(
                 discovered.Capabilities,

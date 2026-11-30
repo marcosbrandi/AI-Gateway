@@ -25,7 +25,7 @@ public sealed class OpenAiCompatibleOfferDiscovery(
                provider.DiscoveryMode == ProviderDiscoveryMode.OpenAiModelsEndpoint;
     }
 
-    public async Task<IReadOnlyCollection<ProviderOffer>> DiscoverAsync(
+    public async Task<DiscoveryResult<ProviderOffer>> DiscoverAsync(
         string providerId,
         CancellationToken cancellationToken)
     {
@@ -33,57 +33,78 @@ public sealed class OpenAiCompatibleOfferDiscovery(
             ?? throw new InvalidOperationException($"Provider '{providerId}' was not found.");
 
         if (!CanDiscover(providerId))
-            return Array.Empty<ProviderOffer>();
+            return DiscoveryResult<ProviderOffer>.Skipped("Offer discovery is not supported for this provider.");
 
         var credential = await credentials.GetAsync(providerId, cancellationToken);
         if (string.IsNullOrWhiteSpace(credential))
-            return Array.Empty<ProviderOffer>();
+            return DiscoveryResult<ProviderOffer>.Skipped("Provider credential is not configured.");
 
-        using var client = httpClientFactory.CreateClient("provider-discovery");
-        client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", credential);
-
-        var modelsPath = provider.ModelsPath ?? "models";
-        using var response = await client.GetAsync(
-            new Uri($"{provider.BaseUrl!.AbsoluteUri.TrimEnd('/')}/{modelsPath.TrimStart('/')}"),
-            cancellationToken);
-
-        response.EnsureSuccessStatusCode();
-
-        using var document = await JsonDocument.ParseAsync(
-            await response.Content.ReadAsStreamAsync(cancellationToken),
-            cancellationToken: cancellationToken);
-
-        if (!document.RootElement.TryGetProperty("data", out var data) ||
-            data.ValueKind != JsonValueKind.Array)
-            return Array.Empty<ProviderOffer>();
-
-        var offers = new List<ProviderOffer>();
-
-        foreach (var model in data.EnumerateArray())
+        try
         {
-            if (!model.TryGetProperty("id", out var idElement) ||
-                idElement.ValueKind != JsonValueKind.String)
-                continue;
+            using var client = httpClientFactory.CreateClient("provider-discovery");
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", credential);
 
-            var modelId = idElement.GetString();
-            if (string.IsNullOrWhiteSpace(modelId))
-                continue;
+            var modelsPath = provider.ModelsPath ?? "models";
+            using var response = await client.GetAsync(
+                new Uri($"{provider.BaseUrl!.AbsoluteUri.TrimEnd('/')}/{modelsPath.TrimStart('/')}"),
+                cancellationToken);
 
-            var pricing = ParsePricing(model);
+            if (!response.IsSuccessStatusCode)
+                return DiscoveryResult<ProviderOffer>.Failed(
+                    $"Offer discovery returned HTTP {(int)response.StatusCode}.");
 
-            offers.Add(new ProviderOffer(
-                providerId,
-                modelId,
-                pricingClass: pricing.PricingClass,
-                allowanceType: ModelAllowanceType.Unknown,
-                inputPrice: pricing.InputPrice,
-                outputPrice: pricing.OutputPrice,
-                cachedInputPrice: pricing.CachedInputPrice,
-                priceUnit: pricing.HasPricing ? "token" : null));
+            using var document = await JsonDocument.ParseAsync(
+                await response.Content.ReadAsStreamAsync(cancellationToken),
+                cancellationToken: cancellationToken);
+
+            if (!document.RootElement.TryGetProperty("data", out var data) ||
+                data.ValueKind != JsonValueKind.Array)
+                return DiscoveryResult<ProviderOffer>.Failed(
+                    "Offer discovery response does not contain a valid data array.");
+
+            var offers = new List<ProviderOffer>();
+
+            foreach (var model in data.EnumerateArray())
+            {
+                if (!model.TryGetProperty("id", out var idElement) ||
+                    idElement.ValueKind != JsonValueKind.String)
+                    continue;
+
+                var modelId = idElement.GetString();
+                if (string.IsNullOrWhiteSpace(modelId))
+                    continue;
+
+                var pricing = ParsePricing(model);
+
+                offers.Add(new ProviderOffer(
+                    providerId,
+                    modelId,
+                    pricingClass: pricing.PricingClass,
+                    allowanceType: ModelAllowanceType.Unknown,
+                    inputPrice: pricing.InputPrice,
+                    outputPrice: pricing.OutputPrice,
+                    cachedInputPrice: pricing.CachedInputPrice,
+                    priceUnit: pricing.HasPricing ? "token" : null));
+            }
+
+            return DiscoveryResult<ProviderOffer>.Success(offers);
         }
-
-        return offers;
+        catch (JsonException)
+        {
+            return DiscoveryResult<ProviderOffer>.Failed(
+                "Offer discovery returned invalid JSON.");
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            return DiscoveryResult<ProviderOffer>.Failed(
+                "Offer discovery request timed out.");
+        }
+        catch (HttpRequestException)
+        {
+            return DiscoveryResult<ProviderOffer>.Failed(
+                "Offer discovery request failed due to a transport error.");
+        }
     }
 
     private static Pricing ParsePricing(JsonElement model)

@@ -70,7 +70,7 @@ public sealed class ProviderOffer
     public decimal? InputPrice { get; private set; }
     public decimal? OutputPrice { get; private set; }
     public decimal? CachedInputPrice { get; private set; }
-    public DateTimeOffset DiscoveredAt { get; }
+    public DateTimeOffset DiscoveredAt { get; private set; }
     public DateTimeOffset LastObservedAt { get; private set; }
     public ProviderOfferState State { get; private set; }
 

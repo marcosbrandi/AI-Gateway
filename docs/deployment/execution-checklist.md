@@ -1,0 +1,407 @@
+# AI-Gateway - Deployment Execution Checklist
+
+Branch: integration/free-hosting-architecture
+Scope: review and stabilize the consolidated architecture branch. The source branches deployment/free-hosting and foundation/architecture remain frozen and are not modified by consolidation work.
+
+## Operating rules
+- Work only on integration/free-hosting-architecture for consolidation work.
+- Never merge, rebase, cherry-pick, reset, force-push, or modify another branch as part of this plan.
+- Every step has a checkpoint and retry procedure.
+- Do not claim execution success from static inspection when runtime evidence is required.
+- Keep credentials and secrets out of source control and browser code.
+
+## Phase A - Branch integrity
+- [x] Verify active branch.
+- [x] Verify branch HEAD.
+- [x] Verify PR/base relationship.
+- [x] Identify changes after the known clean deployment baseline.
+- [x] Inspect current Admin, API, authentication and AppHost implementation.
+
+Success: branch ownership and current state are unambiguous.
+Retry: re-read branch metadata, ancestry and branch documentation; stop if ownership is ambiguous.
+
+## Phase B - Finish Admin / Control Plane integration
+### B1 - Blazor WebAssembly
+- [x] Confirm Admin is pure Blazor WebAssembly.
+- [x] Confirm no server-side interactive components remain.
+- [x] Confirm API base URL is browser-safe.
+- [x] Confirm no Gateway/provider secret is embedded in WASM.
+
+Evidence: Admin uses Microsoft.NET.Sdk.BlazorWebAssembly and WebAssemblyHostBuilder; index.html is static; no InteractiveServer/AddInteractiveServerComponents references were found in the branch; the browser configuration contains only the API base URL.
+
+Success: Admin remains a pure browser client and contains no Gateway/provider credential.
+Retry: if server-side hosting or a secret is discovered, remove the dependency and repeat the B1 inspection.
+
+### B2 - Authentication
+- [x] **Local validation path:** Development authentication bypass is available for the configured administrator email; external OAuth validation is deferred.
+- [x] Local development authentication bypass validated.
+- [x] Admin session established with the development bypass.
+- [x] Admin authorization validated on protected management operations.
+- [x] Logout/session lifecycle validated.
+- [x] Inactive-user behavior validated.
+- [ ] **Deferred:** Validate external-session isolation from Admin cookie with Google/GitHub.
+- [ ] **Deferred:** Validate external OAuth bootstrap policy with Google/GitHub.
+
+Build validation:
+- Build #491 passed restore, build, test, research-script validation, and deployment-container build.
+- Build #492 passed after separating external OAuth callback paths.
+- Build #493 passed the resulting pull-request validation.
+
+Static review:
+- External OAuth is configured for Google and GitHub.
+- External OAuth uses a separate External cookie scheme.
+- Admin authentication uses a separate AiGateway.Admin cookie scheme.
+- OAuth provider callbacks use `/admin/auth/external-callback/{provider}` and redirect into `/admin/auth/callback/{provider}` for Admin-session establishment.
+- Bootstrap requires AI_GATEWAY_ADMIN_EMAIL and an empty AdminUsers table for first-user creation.
+- Existing inactive users are rejected.
+- Management endpoints use the Admin authorization policy.
+- Runtime/browser validation for external OAuth is intentionally deferred. Local validation uses the development bypass only.
+
+Success: configured Admin authenticates through Google/GitHub, external and Admin sessions remain separated, inactive users are denied, and protected management endpoints require Admin authorization.
+Retry: classify failures as OAuth configuration, external session, Admin cookie, bootstrap policy, authorization, or browser integration; fix only the failing layer and rerun the complete B2 gate.
+
+### B3 - Admin/API
+- [x] Browser-to-API CORS validated.
+- [x] Browser credentials/cookies validated.
+- [x] Authenticated Admin API calls validated.
+- [x] Unauthenticated rejection validated.
+- [x] Deep-link navigation and refresh validated.
+
+Success for this phase: static/deterministic integration is correct and no Gateway/provider secret reaches the browser. Real browser validation is deferred.
+Retry: for static/deterministic failures, fix only the affected layer and repeat B2/B3. Runtime failures belong to the later real-validation phase.
+
+## Phase C - Local Aspire
+### C1 - Static composition
+- [x] API resource.
+- [x] Admin WASM resource.
+- [x] PostgreSQL resource.
+- [x] Persistent PostgreSQL volume.
+- [x] API to PostgreSQL reference.
+- [x] Admin remains a browser-native resource; API URL is supplied by browser configuration rather than server environment injection.
+- [x] API health check validated.
+- [x] Aspire AppHost startup validated.
+- [x] API starts successfully.
+- [x] Admin starts successfully.
+- [x] PostgreSQL starts successfully.
+- [x] Migrations initialize successfully.
+- [x] `/health` succeeds.
+- [x] Gateway API authentication validated.
+- [x] Admin authentication/authorization validated through development bypass.
+- [x] Admin management calls succeed.
+- [x] PostgreSQL persistence survives restart.
+Success for this phase: Aspire composition is structurally correct and the Admin resource remains a pure WASM/browser application. Runtime startup validation is deferred.
+Retry for static/deterministic failures: isolate the affected resource and correct it. Runtime startup failures belong to the later real-validation phase.
+
+## Phase D - Production containerization
+### D1 - Static topology
+- [x] API production image.
+- [x] Admin/WASM static web image.
+- [x] Nginx configuration.
+- [x] Docker Compose.
+- [x] PostgreSQL persistent volume.
+- [x] Separate proxy-facing and internal data Docker networks; PostgreSQL is isolated from the Nginx-facing network.
+- [x] Forwarded headers trust only the configured Nginx proxy IP (`PROXY_IP`); proxy IP/subnet are configurable in `.env`.
+- [x] `/api` reverse proxy.
+- [x] SPA fallback.
+- [x] Production environment template.
+- [x] No production secrets committed.
+- [x] CI is configured to build both production images and validate Compose configuration.
+
+### D2 - Runtime validation — deferred
+- [ ] **Deferred — runtime:** Build all production images locally.
+- [ ] **Deferred — runtime:** Start Compose stack.
+- [ ] **Deferred — runtime:** Validate Admin, API, PostgreSQL persistence, authentication, health and restart behavior.
+Success for this phase: production topology is structurally defined as Nginx + Admin WASM + API + PostgreSQL, with secrets supplied externally. Runtime validation is deferred.
+Retry for static/deterministic failures: isolate the affected image or configuration and rebuild it. Runtime failures belong to the later real-validation phase.
+
+## Phase E - Production-like validation — deferred
+- [ ] **Deferred — runtime:** Browser routing.
+- [ ] **Deferred — runtime:** Deep-link refresh.
+- [ ] **Deferred — runtime:** Nginx `/api` routing.
+- [ ] **Deferred — runtime:** API health.
+- [ ] **Deferred — runtime:** PostgreSQL persistence.
+- [ ] **Deferred — runtime:** Migrations.
+- [ ] **Deferred — runtime:** Admin authentication.
+- [ ] **Deferred — runtime:** Gateway API authentication.
+- [ ] **Deferred — runtime:** Provider registry initialization.
+- [ ] **Deferred — runtime:** Logs.
+- [ ] **Deferred — runtime:** Container restart.
+- [ ] **Deferred — runtime:** Data survives restart.
+Success for the current phase: the production topology is statically defined and CI can build/configure it. Runtime validation is deferred.
+Retry: static/deterministic failures are fixed in D/G; runtime failures belong to the later real-validation phase.
+
+## Phase F - Contabo
+- [ ] Provision selected VPS.
+- [ ] Harden SSH.
+- [ ] Configure firewall.
+- [ ] Install Docker/Compose.
+- [ ] Configure storage.
+- [ ] Configure DNS.
+- [ ] Configure HTTPS prerequisites.
+- [ ] Configure GHCR authentication.
+- [ ] Configure deployment identity.
+Success: VPS can securely run the production Compose stack.
+Retry: correct infrastructure only and repeat connectivity/security smoke tests.
+
+## Phase G - CI
+### G1 - CI implementation
+- [x] Restore.
+- [x] Build.
+- [x] Test.
+- [x] Research validation.
+- [x] Production image build.
+- [x] Compose configuration validation.
+- [ ] Runtime smoke validation — deferred.
+
+### G2 - CI run evidence
+- [x] Successful CI run for the deployment branch HEAD (8d51cdd..., Build #541).
+- [x] Historical Group 0 CI run for the then-current consolidated HEAD (Build #873, commit `909a16990cfabc736a4167b7882e59f605b52808`).
+- [x] Latest successful full CI: **Build #1056**, commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)). Restore, build, 203 tests, research-script validation, production Compose validation, and API/Admin image builds completed successfully.
+- [ ] Re-run CI after the current documentation updates and record the final repository HEAD.
+Success for G1/G2 deterministic CI: require a successful run for the current consolidated HEAD. Runtime smoke and external validation remain deferred.
+Retry: fix the failing CI stage and rerun the complete workflow.
+
+## Phase H - CD
+- [ ] GHCR immutable SHA tags.
+- [ ] GitHub deployment environment.
+- [ ] Contabo deployment credentials.
+- [ ] Compose deployment.
+- [ ] Post-deployment health check.
+- [ ] Deployment version recording.
+Success: GitHub Actions deploys the current version without manual SSH deployment.
+Retry: preserve the previous known-good version, diagnose, correct, and redeploy.
+
+## Phase I - Rollback
+- [ ] Record deployed SHA.
+- [ ] Keep previous SHA/image.
+- [ ] Health-gated deployment.
+- [ ] Manual rollback procedure.
+- [ ] Tested rollback.
+Success: failed deployment can return to the previous known-good version.
+Retry: repair rollback procedure without changing the known-good version.
+
+## Phase J - Hardening
+- [ ] HTTPS.
+- [ ] Automated backups.
+- [ ] Backup restore test.
+- [ ] Log rotation.
+- [ ] Resource limits.
+- [ ] Disk monitoring.
+- [ ] Uptime/health monitoring.
+- [ ] Production documentation.
+Success: production is maintainable without constant manual intervention.
+Retry: correct the affected hardening item and rerun its validation.
+
+## Deployment Exit Gate
+The original deployment branch gate remains a historical source-branch gate. It is not reopened by consolidation. Runtime validation remains deferred by project decision.
+
+## Consolidation — current branch
+- [x] Freeze deployment/free-hosting.
+- [x] Freeze foundation/architecture.
+- [x] Record exact source HEADs.
+- [x] Compare source branches.
+- [x] Define target consolidated architecture.
+- [x] Create integration/free-hosting-architecture from foundation/architecture.
+- [x] Integrate deployment/free-hosting deliberately through PR #12.
+- [x] Run CI against the consolidated branch.
+- [x] Complete deterministic structural review.
+- [x] Reconcile documentation and workflow branch coverage.
+- [x] Record consolidation review exit.
+
+### Consolidation review boundary
+
+The current consolidation gate is deterministic only. It does not include:
+- runtime deployment;
+- provider API-key validation;
+- OAuth/browser validation;
+- production Compose startup;
+- Contabo access;
+- GHCR publication;
+- rollback execution.
+
+Consolidation success: foundation and deployment coexist without contradictory registrations; Admin is WASM; Aspire is local-only; production is Nginx + Web/WASM + API + PostgreSQL; Admin auth and Gateway auth remain separate; no secrets reach browser code; deterministic CI passes.
+
+Consolidation retry: never modify the two source branches; fix only the consolidation branch, record the failure, rerun the affected deterministic gate, then rerun the complete consolidation CI gate.
+
+
+## Group 0 — Architecture & Codebase Hardening
+
+Status: **complete**. The deterministic cross-review and Group 0 gate passed. Build #873 validated the then-current consolidated HEAD; Build #1050 subsequently validated implementation snapshot `6c7d8ac305ba850abd72ee7cf74f5d3fee79fd07`, including trusted-proxy and network-isolation changes; Build #1056 validated subsequent catalog duplicate-identity hardening at `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b`. Current documentation updates still require a final CI run. This remains repository-contained validation and does not introduce real provider credentials, external OAuth validation, GHCR publication, Contabo access, or production runtime validation.
+
+### Group 0 checklist
+
+- [x] Review architecture, implementation, tests, CI/CD, migrations, and deployment documentation against the staged plan.
+- [x] Identify and record cross-boundary gaps before proceeding with further feature work.
+- [x] Fix the provider credential endpoint test compilation gap.
+- [x] Keep /health as one canonical endpoint.
+- [x] Fix production Admin WASM API base URI handling.
+- [x] Fix Docker API healthcheck dependency assumptions.
+- [x] Validate EF Core migration discovery and startup migration behavior.
+- [x] Fix OAuth callback handling behind the /api forwarded prefix.
+- [x] Define and test Admin session revocation for inactive users.
+- [x] Add deterministic Admin authentication endpoint/authorization contract tests.
+- [x] Normalize external identity claims across OAuth providers.
+  - External identity normalization is provider-agnostic.
+  - Provider lookup/configuration uses a registry of descriptors rather than provider-specific switches in the authentication flow.
+  - Adding a provider requires registering its authentication scheme and configuration descriptor; the normalization and persistence flow remains unchanged.
+- [x] Define provider discovery failure versus valid empty-result semantics.
+  - Discovery now returns explicit Success, Empty, Skipped, or Failed outcomes.
+  - Valid empty discovery reconciles missing catalog entries as unavailable.
+  - Failed or skipped discovery never marks existing models/offers unavailable.
+  - Provider discovery failures are isolated per provider and surfaced in synchronization results/logs.
+  - Missing provider credentials are treated as Skipped, not as a valid empty catalog.
+- [x] Serialize catalog synchronization in single-instance architecture.
+  - Model and offer synchronization share a singleton in-process gate.
+  - Automatic and manual synchronization paths therefore cannot overlap within a single API instance.
+  - Waiting callers honor cancellation.
+  - Multi-instance/distributed locking remains out of current scope because the current deployment architecture is single-instance.
+- [x] Add production credential-master-key configuration requirements.
+- [x] Align pull-request CI coverage with the active integration branch.
+- [x] Add execution fallback tests proving fallback is allowed only before first streamed output.
+- [x] Add provider error classification coverage for credential, transport, rate-limit and upstream failures.
+- [x] Add secret/log redaction contract coverage.
+- [x] Reconcile README and checklist status with the current CI evidence.
+- [x] Run the complete Group 0 CI gate successfully (Build #873, commit 909a16990cfabc736a4167b7882e59f605b52808).
+
+### Group 0 success criteria
+
+Group 0 is complete only when:
+- the active integration branch builds and tests successfully in CI;
+- the production WASM/API URL model is internally consistent;
+- health checks and migrations are structurally valid;
+- Admin authentication and authorization contracts are covered deterministically;
+- provider discovery/reconciliation cannot confuse upstream failure with valid empty discovery;
+- catalog synchronization has deterministic concurrency behavior;
+- production secret requirements are documented without committing secrets;
+- the documentation reflects the actual current state;
+- no Group 0 blocker remains open.
+
+### Group 0 retry
+
+For a failure:
+1. Classify it as build/test, routing/proxy, authentication, migration, discovery/reconciliation, security, CI, or documentation.
+2. Fix only the smallest affected layer.
+3. Run the relevant deterministic tests.
+4. Run the complete CI workflow again.
+5. Do not proceed to the next validation group until the Group 0 gate is green.
+
+## Final Real Validation Plan
+
+All real/runtime validation is intentionally concentrated in the final stage and must not be mixed into the consolidation work. The three validation groups are:
+
+### Group 1 — Local environment / UI
+
+Scope:
+- Start the solution through Aspire.
+- Verify PostgreSQL starts and persistent storage is available.
+- Verify database migrations initialize correctly.
+- Verify API startup and `/health`.
+- Verify Admin WASM startup.
+- Verify browser-to-API connectivity and CORS.
+- Verify Admin authentication with the configured OAuth provider(s).
+- Verify Admin cookie/session behavior, logout, inactive-user rejection and authorization.
+- Verify Admin management calls.
+- Verify catalog synchronization from the UI.
+- Verify browser navigation/deep links and refresh.
+- Verify API and Admin behavior after restart.
+
+Exit criteria:
+- Aspire starts the complete local topology.
+- UI loads in the browser.
+- Admin can authenticate and access protected management operations.
+- Catalog synchronization can be initiated from the UI and returns the expected result.
+- PostgreSQL data survives restart.
+
+Retry:
+- Classify the failure as Aspire/resource, database/migration, API, browser/CORS, authentication, Admin client, or persistence.
+- Fix only the failing layer.
+- Repeat the complete Group 1 gate.
+
+### Group 2 — Providers / models
+
+Status: **started**. Deterministic repository-contained validation is complete for the catalog synchronization boundary. Credentialed upstream validation remains deferred by project rule; providers requiring API keys are not used as a prerequisite for this stage.
+
+Scope:
+- [x] Deterministic provider registry initialization and registration tests.
+- [x] Deterministic model catalog reconciliation tests: add, update/classification refresh, reactivate and mark unavailable.
+- [x] Deterministic offer catalog reconciliation tests: add, update while preserving identity, and mark unavailable.
+- [x] Reject duplicate provider-scoped model IDs (case-insensitive) before catalog reconciliation; preserve the last-known-good model state.
+- [x] Reject duplicate logical offer identities across discovery adapters before offer reconciliation; preserve the last-known-good offer state.
+- [x] CI Build and Test pass with the reconciliation coverage (Build #588, commit 3876da27ef874d801a9c1c86145583e1a8d92d26).
+- [x] Latest deterministic catalog hardening CI: **Build #1056**, commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)); 203/203 tests, Compose validation, and both production image builds passed.
+- Validate real provider credentials where applicable.
+- Validate provider-specific discovery.
+- Validate OpenAI-compatible `/models` discovery.
+- Validate providers with provider-specific discovery adapters.
+- Validate model metadata parsing against real upstream responses.
+- Validate model identity and Provider × Model offer persistence.
+- Validate reconciliation: add, update, reactivate and mark unavailable.
+- Validate offer discovery and synchronization.
+- Validate classification of capabilities, pricing and allowance.
+- Validate routing/AUTO eligibility using the discovered catalog.
+- Validate real provider execution only where credentials and provider access are available.
+- Validate streaming and execution protocol compatibility where applicable.
+
+Exit criteria:
+- Real providers/models can be discovered through the implemented discovery paths.
+- The persisted catalog matches the observed upstream responses.
+- Provider offers remain distinguishable from canonical model identity.
+- Discovery failures do not silently create false availability.
+- AUTO consumes the resulting catalog state correctly.
+- At least one representative real execution path succeeds for each provider protocol that is intended to be operational.
+
+Retry:
+- Classify the failure as credential, provider contract, discovery endpoint, parser, identity, persistence/reconciliation, classification, routing, or execution.
+- Deterministic test failures are fixed and revalidated in CI before any credentialed provider test is introduced.
+- Fix only the failing layer.
+- Re-run the affected provider/model scenario and then the complete Group 2 gate.
+
+### Group 3 — CI/CD production
+
+Scope:
+- Validate GitHub Actions on the intended production path.
+- Publish production API and Admin images to GHCR.
+- Verify immutable SHA image tags.
+- Validate production Compose using published images.
+- Validate GHCR authentication and deployment identity.
+- Deploy to Contabo.
+- Validate DNS/HTTPS/Nginx and `/api` routing.
+- Validate production startup, health and persistence.
+- Validate production authentication and browser behavior.
+- Validate deployment version recording.
+- Validate restart behavior and persistence.
+- Validate health-gated deployment.
+- Validate rollback to the previous known-good image/version.
+- Validate backups and restore as part of production hardening.
+
+Exit criteria:
+- CI builds and publishes the intended production artifacts.
+- Production deployment is reproducible from GitHub Actions.
+- Contabo runs the expected version and health checks pass.
+- HTTPS, browser routing and `/api` proxying work.
+- A failed deployment can be rolled back to a known-good version.
+- Persistent data and recovery procedures are demonstrated.
+
+Retry:
+- Preserve the last known-good production version.
+- Classify the failure as CI, image publication, registry authentication, deployment identity, infrastructure, DNS/HTTPS, Compose, runtime, data persistence, health gate, or rollback.
+- Correct only the failing layer and repeat the complete Group 3 gate.
+
+### Group 1 completion record
+
+- Completed after real local validation reported on 2026-10-07.
+- Development authentication bypass was used instead of external OAuth.
+- Google/GitHub OAuth remains intentionally deferred.
+- PostgreSQL persistence and the local UI/API flow were confirmed operational.
+
+### Final validation order
+
+The groups are intentionally sequential:
+
+`Group 1 — Local environment / UI`
+→ `Group 2 — Providers / models`
+→ `Group 3 — CI/CD production`
+
+A failure in Group 1 blocks Group 2. A failure in Group 2 blocks production rollout in Group 3.
+
+No real validation is considered complete merely from static inspection or CI build/test success.

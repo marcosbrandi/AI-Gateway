@@ -7,7 +7,12 @@ using AiGateway.Application.Providers;
 using AiGateway.Application.Quota;
 using AiGateway.Application.Routing;
 using AiGateway.Domain.Models;
+using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Providers;
+using AiGateway.Infrastructure.Persistence;
+using AiGateway.Application.Security;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AiGateway.Api;
 
@@ -26,19 +31,16 @@ public static class ManagementApiEndpoints
                 new { method = "POST", path = "/v1/chat/completions", description = "OpenAI Chat Completions (bearer auth required)" },
                 new { method = "POST", path = "/v1/responses", description = "OpenAI Responses API (bearer auth required)" },
                 new { method = "GET", path = "/internal/providers", description = "Registered providers" },
+                new { method = "POST", path = "/internal/providers", description = "Register a new provider" },
                 new { method = "GET", path = "/internal/models", description = "Discovered models" },
                 new { method = "GET", path = "/internal/offers", description = "Discovered offers" },
                 new { method = "POST", path = "/internal/catalog/synchronize", description = "Run model and offer discovery" }
             }
         }));
 
-        endpoints.MapGet("/health", () => Results.Ok(new
-        {
-            status = "ok",
-            service = "ai-gateway"
-        }));
+        var admin = endpoints.MapGroup("/internal").RequireAuthorization("Admin");
 
-        endpoints.MapGet("/internal/providers", (IProviderRegistry registry) =>
+        admin.MapGet("/providers", (IProviderRegistry registry) =>
             Results.Ok(registry.GetAll().Select(provider => new
             {
                 provider.Id,
@@ -50,32 +52,219 @@ public static class ManagementApiEndpoints
                 provider.DiscoveryEnabled
             })));
 
-        endpoints.MapPost("/internal/models/synchronize", async (
-            IModelCatalogSynchronizer synchronizer,
+        admin.MapPost("/providers", async (
+            CreateProviderRequest request,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            [FromServices] PostgresProviderRegistry registry,
+            CancellationToken cancellationToken) =>
+        {
+            var id = request.Id?.Trim() ?? string.Empty;
+            var name = request.Name?.Trim() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(id))
+                return Results.BadRequest(new { error = "id is required" });
+
+            if (string.IsNullOrWhiteSpace(name))
+                return Results.BadRequest(new { error = "name is required" });
+
+            if (!IsValidProviderId(id))
+                return Results.BadRequest(new
+                {
+                    error = "id must be a lowercase slug: a letter or digit followed by " +
+                            "lowercase letters, digits or hyphens (for example 'my-provider')."
+                });
+
+            var definition = new ProviderDefinition(
+                id,
+                name,
+                string.IsNullOrWhiteSpace(request.Category) ? "direct" : request.Category,
+                string.IsNullOrWhiteSpace(request.Protocol) ? "openai-compatible" : request.Protocol,
+                request.BaseUrl,
+                request.ModelsPath,
+                request.ChatCompletionsPath,
+                request.ResponsesPath,
+                request.VendorHint,
+                request.CredentialReference,
+                request.DiscoveryMode,
+                request.DiscoveryEnabled ?? true,
+                request.Capabilities,
+                request.EconomicClass,
+                request.Enabled ?? false,
+                request.AutoCandidate ?? false,
+                request.AllowPaidFallback ?? false);
+
+            Provider provider;
+
+            try
+            {
+                provider = ProviderDefinitionMapper.Map(definition);
+            }
+            catch (UriFormatException exception)
+            {
+                return Results.BadRequest(new
+                {
+                    error = $"baseUrl must be an absolute URI: {exception.Message}"
+                });
+            }
+            catch (InvalidOperationException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+            catch (ArgumentException exception)
+            {
+                return Results.BadRequest(new { error = exception.Message });
+            }
+
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            if (await db.Providers.AnyAsync(item => item.Id == provider.Id, cancellationToken))
+                return Results.Conflict(new
+                {
+                    error = $"Provider '{provider.Id}' already exists."
+                });
+
+            db.Providers.Add(provider);
+            await db.SaveChangesAsync(cancellationToken);
+
+            // The registry is a startup-populated cache, so refresh it before
+            // returning; otherwise discovery and routing keep serving the old set.
+            await registry.RefreshAsync(cancellationToken);
+
+            return Results.Created($"/internal/providers/{provider.Id}", new
+            {
+                provider.Id,
+                provider.Name,
+                provider.Category,
+                provider.Protocol,
+                provider.BaseUrl,
+                provider.Enabled,
+                provider.DiscoveryEnabled
+            });
+        });
+
+        admin.MapGet("/providers/credentials", async (
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            CancellationToken cancellationToken) =>
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            var configured = await db.ProviderCredentials
+                .AsNoTracking()
+                .Where(item => item.IsActive)
+                .Select(item => item.ProviderId)
+                .ToListAsync(cancellationToken);
+
+            var providers = await db.Providers
+                .AsNoTracking()
+                .Select(provider => new
+                {
+                    provider.Id,
+                    provider.Name,
+                    CredentialConfigured = configured.Contains(provider.Id)
+                })
+                .ToListAsync(cancellationToken);
+
+            return Results.Ok(providers);
+        });
+
+        admin.MapPut("/providers/{providerId}/credential", async (
+            string providerId,
+            ProviderCredentialRequest request,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            ICredentialEncryption encryption,
+            CancellationToken cancellationToken) =>
+        {
+            if (string.IsNullOrWhiteSpace(providerId))
+                return Results.BadRequest(new { error = "providerId is required" });
+
+            if (string.IsNullOrWhiteSpace(request.ApiKey))
+                return Results.BadRequest(new { error = "apiKey is required" });
+
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            var provider = await db.Providers
+                .SingleOrDefaultAsync(item => item.Id == providerId, cancellationToken);
+
+            if (provider is null)
+                return Results.NotFound(new { error = $"Provider '{providerId}' was not found." });
+
+            var now = DateTimeOffset.UtcNow;
+            var encryptedSecret = encryption.Encrypt(request.ApiKey.Trim());
+            var credential = await db.ProviderCredentials
+                .SingleOrDefaultAsync(item => item.ProviderId == providerId, cancellationToken);
+
+            if (credential is null)
+            {
+                db.ProviderCredentials.Add(
+                    new AiGateway.Domain.Providers.ProviderCredential(
+                        providerId,
+                        encryptedSecret,
+                        now,
+                        now));
+            }
+            else
+            {
+                credential.ReplaceSecret(encryptedSecret, now);
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Results.Ok(new
+            {
+                providerId,
+                credentialConfigured = true
+            });
+        });
+
+        admin.MapDelete("/providers/{providerId}/credential", async (
+            string providerId,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            CancellationToken cancellationToken) =>
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            var credential = await db.ProviderCredentials
+                .SingleOrDefaultAsync(item => item.ProviderId == providerId, cancellationToken);
+
+            if (credential is null)
+                return Results.NotFound(new { error = "Provider credential was not found." });
+
+            credential.Deactivate(DateTimeOffset.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+
+            return Results.Ok(new
+            {
+                providerId,
+                credentialConfigured = false
+            });
+        });
+
+        admin.MapPost("/models/synchronize", async (
+            [FromServices] IModelCatalogSynchronizer synchronizer,
             CancellationToken cancellationToken) =>
         {
             var result = await synchronizer.SynchronizeAsync(cancellationToken);
             return Results.Ok(result);
         });
 
-        endpoints.MapPost("/internal/catalog/synchronize", async (
-            ICatalogSynchronizer synchronizer,
+        admin.MapPost("/catalog/synchronize", async (
+            [FromServices] ICatalogSynchronizer synchronizer,
             CancellationToken cancellationToken) =>
         {
             var result = await synchronizer.SynchronizeAsync(cancellationToken);
             return Results.Ok(result);
         });
 
-        endpoints.MapPost("/internal/offers/synchronize", async (
-            IOfferCatalogSynchronizer synchronizer,
+        admin.MapPost("/offers/synchronize", async (
+            [FromServices] IOfferCatalogSynchronizer synchronizer,
             CancellationToken cancellationToken) =>
         {
             var result = await synchronizer.SynchronizeAsync(cancellationToken);
             return Results.Ok(result);
         });
 
-        endpoints.MapGet("/internal/offers", async (
-            IOfferCatalog catalog,
+        admin.MapGet("/offers", async (
+            [FromServices] IOfferCatalog catalog,
             CancellationToken cancellationToken) =>
         {
             var offers = await catalog.GetAvailableAsync(cancellationToken);
@@ -102,8 +291,8 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapGet("/internal/models", async (
-            IModelCatalog catalog,
+        admin.MapGet("/models", async (
+            [FromServices] IModelCatalog catalog,
             CancellationToken cancellationToken) =>
         {
             var models = await catalog.GetAvailableAsync(cancellationToken);
@@ -117,16 +306,16 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapGet("/internal/providers/readiness", async (
-            ProviderReadinessService readiness,
+        admin.MapGet("/providers/readiness", async (
+            [FromServices] ProviderReadinessService readiness,
             CancellationToken cancellationToken) =>
         {
             var results = await readiness.GetAllAsync(cancellationToken);
             return Results.Ok(results);
         });
 
-        endpoints.MapGet("/internal/health/providers", async (
-            IProviderHealthTracker tracker,
+        admin.MapGet("/health/providers", async (
+            [FromServices] IProviderHealthTracker tracker,
             CancellationToken cancellationToken) =>
         {
             var health = await tracker.GetAllAsync(cancellationToken);
@@ -143,8 +332,8 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapGet("/internal/routing/eligibility", async (
-            IRoutingEligibilityService service,
+        admin.MapGet("/routing/eligibility", async (
+            [FromServices] IRoutingEligibilityService service,
             ModelCapabilities? requiredCapabilities,
             bool freeOnly,
             CancellationToken cancellationToken) =>
@@ -168,10 +357,10 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapGet("/internal/quota", async (
+        admin.MapGet("/quota", async (
             string providerId,
             string? modelId,
-            IQuotaTracker tracker,
+            [FromServices] IQuotaTracker tracker,
             CancellationToken cancellationToken) =>
         {
             if (string.IsNullOrWhiteSpace(providerId))
@@ -199,9 +388,9 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        endpoints.MapPost("/internal/routing/execute", (
+        admin.MapPost("/routing/execute", (
             HttpRequest request,
-            IAutoExecutionService executionService,
+            [FromServices] IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
             ExecuteInternalAsync(
                 request,
@@ -209,9 +398,9 @@ public static class ManagementApiEndpoints
                 ExecutionProtocol.OpenAiChatCompletions,
                 cancellationToken));
 
-        endpoints.MapPost("/internal/routing/responses", (
+        admin.MapPost("/routing/responses", (
             HttpRequest request,
-            IAutoExecutionService executionService,
+            [FromServices] IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
             ExecuteInternalAsync(
                 request,
@@ -220,6 +409,46 @@ public static class ManagementApiEndpoints
                 cancellationToken));
 
         return endpoints;
+    }
+
+    private sealed record ProviderCredentialRequest(string ApiKey);
+
+    private sealed record CreateProviderRequest(
+        string? Id,
+        string? Name,
+        string? Category,
+        string? Protocol,
+        string? BaseUrl,
+        string? ModelsPath,
+        string? ChatCompletionsPath,
+        string? ResponsesPath,
+        string? VendorHint,
+        string? CredentialReference,
+        string? DiscoveryMode,
+        bool? DiscoveryEnabled,
+        IReadOnlyList<string>? Capabilities,
+        string? EconomicClass,
+        bool? Enabled,
+        bool? AutoCandidate,
+        bool? AllowPaidFallback);
+
+    private static bool IsValidProviderId(string id)
+    {
+        if (id.Length == 0 || !IsSlugCharacter(id[0]))
+            return false;
+
+        foreach (var character in id)
+        {
+            if (!IsSlugCharacter(character))
+                return false;
+        }
+
+        return true;
+
+        static bool IsSlugCharacter(char character) =>
+            character is >= 'a' and <= 'z'
+                or >= '0' and <= '9'
+                or '-';
     }
 
     private static async Task<IResult> ExecuteInternalAsync(

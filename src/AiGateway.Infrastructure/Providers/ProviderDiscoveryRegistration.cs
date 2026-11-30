@@ -1,4 +1,6 @@
 using AiGateway.Application.Providers;
+using AiGateway.Application.Security;
+using AiGateway.Infrastructure.Security;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AiGateway.Infrastructure.Providers;
@@ -14,7 +16,8 @@ public static class ProviderDiscoveryRegistration
             client.DefaultRequestHeaders.UserAgent.ParseAdd("AiGateway/0.1");
         });
 
-        services.AddSingleton<IProviderCredentialStore, EnvironmentProviderCredentialStore>();
+        services.AddSingleton<ICredentialEncryption, AesGcmCredentialEncryption>();
+        services.AddSingleton<IProviderCredentialStore, PostgresProviderCredentialStore>();
         services.AddSingleton<IProviderDiscovery, OpenAiCompatibleProviderDiscovery>();
         services.AddSingleton<IOfferDiscovery, OpenAiCompatibleOfferDiscovery>();
         services.AddSingleton<IOfferDiscovery, AntseedOfferDiscovery>();

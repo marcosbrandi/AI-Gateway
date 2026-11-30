@@ -1,51 +1,50 @@
-# AI Gateway — Project Status
+# AI-Gateway — Free-Hosting Architecture Review Status
 
-**Last updated:** 2026-09-30
+**Last updated:** 2026-11-30  
+**Owning branch:** `integration/free-hosting-architecture`  
+**Pull request:** [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13) — open, ready for review  
+**Target branch:** `foundation/architecture`  
+**Target branch HEAD:** `7fee494ef7e74d1fa0ec9817aed9210e131b5543`
 
-FreeLLM semantic-diff workflow validation is in progress.  
-**Branch:** \`foundation/architecture\`
+## Branch purpose
 
-## FreeLLM research
+This branch is the consolidated foundation/free-hosting architecture review candidate. It combines the architecture baseline with the deployment/free-hosting workstream while preserving the source branches as historical references. PR #13 is a review gate; it is not authorization to merge or deploy.
 
-- [x] Source registry
-- [x] Source schema
-- [x] Initial scan
-- [x] Baseline snapshot
-- [x] PowerShell scanner
-- [x] Weekly GitHub Actions scan
-- [x] Discovery-only policy
-- [x] Semantic signal capture
-- [x] Semantic candidate diff
-- [x] Normalized candidate history
-- [x] Review-friendly added/removed/changed/new-API/new-coding/expiring classifications
-- [x] Automatic research issue updates based on semantic deltas
+## PR #13 review scope
 
-## Current project status
+The PR reviews:
+- CI coverage for the consolidated branch.
+- GHCR/manual image publishing topology.
+- Production Docker Compose topology.
+- The boundary between local Aspire orchestration and production hosting.
+- Admin Blazor WebAssembly and browser security boundaries.
+- Authentication and reverse-proxy path consistency.
+- Documentation consistency.
 
-The foundation includes offer-aware routing, model-level execution protocol eligibility, provider-specific discovery adapters where required, public OpenAI-compatible API slices, PostgreSQL persistence foundations, and the FreeLLM discovery/diff pipeline.
+The detailed architecture, deployment and execution references remain in this branch's `docs/` tree. Do not duplicate those implementation details into global `main`; global memory links to this branch.
 
-Credential-dependent runtime validation remains consolidated under GitHub issue #8. Antseed buyer-proxy runtime validation remains separate because it can be performed locally without a provider API key when the buyer environment is available.
+## Validation evidence
 
-## Immediate next steps
+**Last exact-head CI before this documentation reconciliation:** [Build #1076](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44351109020) passed on code HEAD `11dc072c15dc6f47ccf6ccec20438127af583e4d`, including build, tests, research-script validation, production Compose validation and API/Admin image builds.
 
-1. Continue richer ProviderOffer economics, quota and usage accounting.
-2. Add production EF migrations, persistent Gateway API keys and observability.
-3. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-4. Perform Antseed buyer-proxy runtime validation when the local environment is available.
-5. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+The README and status updates in this reconciliation create a newer documentation head. No CI result for that later documentation head is claimed; verify CI against the exact live branch SHA before declaring it green.
 
-## Project rules
+## Deferred validation boundaries
 
-- Preserve provider-specific semantics when a generic OpenAI-compatible abstraction is insufficient.
-- Keep research separate from runtime provider policy.
-- Verify provider contracts against official sources before changing provider policy.
-- Treat seed metadata as hints; runtime state determines operational eligibility.
-- Keep provider economics separate from model capabilities.
-- Keep model identity separate from provider offers.
-- Treat execution protocol support as model-level metadata when the upstream catalog exposes it.
-- Prefer deterministic, explainable routing decisions.
-- Keep selection, execution, health, quota and persistence as separate responsibilities.
-- Do not enable a provider in AUTO solely because it advertises free access.
-- Treat promotional credits/offers separately from recurring free quota.
-- Do not mark runtime validation complete without an actual runtime test.
-- Do not mark CI green without a successful workflow for the current code state.
+The deterministic CI run does not establish:
+- Real upstream provider credential or inference behavior.
+- Real Google/GitHub OAuth browser behavior.
+- GHCR publication.
+- Contabo deployment or production startup.
+- Production HTTPS/DNS/browser validation.
+- PostgreSQL runtime persistence, backup/restore or rollback.
+
+These remain separate validation activities. Do not claim them complete from static review or CI.
+
+## Next safe step
+
+Continue the independent review of PR #13 against its live base/head and exact-SHA CI evidence. Do not merge, retarget, rebase or close PR #13 without explicit authorization. Do not combine this review with PR #14, #15 or #16.
+
+## Global memory and workflow
+
+The canonical global repository memory is `main/README.md`; global governance and the documentation synchronization contract live in `main/docs/governance/`. Until PR #19 is merged, use its reviewed branch `governance/memory-workflow-recovery` as the pending global governance source. Before every task or continuation, follow this branch's `AGENTS.md` and the global preflight/closeout rules.

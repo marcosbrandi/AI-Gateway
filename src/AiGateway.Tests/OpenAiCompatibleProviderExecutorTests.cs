@@ -11,6 +11,7 @@ using AiGateway.Domain.Providers;
 using AiGateway.Domain.Quota;
 using AiGateway.Infrastructure.Execution;
 using AiGateway.Infrastructure.Providers;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -78,16 +79,21 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     }
 
     [Fact]
-    public async Task ProviderResponse_QuotaObservationFailure_DoesNotBreakRequest()
+    public async Task ProviderResponse_QuotaObservationFailure_DoesNotBreakRequestOrLogExceptionDetails()
     {
+        const string secret = "quota-observer-secret";
         var provider = CreateProvider();
         var handler = new CapturingHandler();
         var quotaObserver = new StubQuotaResponseObserver
         {
-            Exception = new InvalidOperationException("quota store unavailable")
+            Exception = new InvalidOperationException($"Authorization: Bearer {secret}")
         };
-
-        var executor = CreateExecutor(provider, handler, quotaObserver);
+        var logger = new CapturingLogger<OpenAiCompatibleProviderExecutor>();
+        var executor = CreateExecutor(
+            provider,
+            handler,
+            quotaObserver,
+            logger: logger);
 
         await using var result = await executor.ExecuteAsync(
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
@@ -97,6 +103,37 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
         Assert.Equal(200, result.StatusCode);
         Assert.True(quotaObserver.Observed);
+        Assert.NotEmpty(logger.Messages);
+        Assert.All(logger.Messages, message => Assert.DoesNotContain(secret, message));
+        Assert.DoesNotContain(secret, string.Join(Environment.NewLine, logger.Messages));
+    }
+
+    [Fact]
+    public async Task TransportFailure_DoesNotExposeExceptionDetailsInHealthStateOrThrownMessage()
+    {
+        const string secret = "super-secret-provider-key";
+        var provider = CreateProvider();
+        var handler = new CapturingHandler(
+            exceptionToThrow: new HttpRequestException($"Authorization: Bearer {secret}"));
+        var healthTracker = new StubHealthTracker();
+        var executor = CreateExecutor(
+            provider,
+            handler,
+            new StubQuotaResponseObserver(),
+            healthTracker);
+
+        var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            executor.ExecuteAsync(
+                new RouteDecision("auto", provider.Id, "test-model", "auto", false),
+                new ProviderExecutionRequest(
+                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                CancellationToken.None));
+
+        const string safeMessage = "Provider request failed due to a transport error.";
+        Assert.Equal(safeMessage, exception.Message);
+        Assert.Equal(safeMessage, healthTracker.LastError);
+        Assert.DoesNotContain(secret, exception.Message);
+        Assert.DoesNotContain(secret, healthTracker.LastError);
     }
 
     [Fact]
@@ -119,14 +156,16 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     private static OpenAiCompatibleProviderExecutor CreateExecutor(
         Provider provider,
         HttpMessageHandler handler,
-        StubQuotaResponseObserver quotaObserver) =>
+        StubQuotaResponseObserver quotaObserver,
+        StubHealthTracker? healthTracker = null,
+        ILogger<OpenAiCompatibleProviderExecutor>? logger = null) =>
         new(
             new InMemoryProviderRegistry([provider]),
             new StubCredentialStore(),
             new StubHttpClientFactory(handler),
-            new StubHealthTracker(),
+            healthTracker ?? new StubHealthTracker(),
             quotaObserver,
-            NullLogger<OpenAiCompatibleProviderExecutor>.Instance);
+            logger ?? NullLogger<OpenAiCompatibleProviderExecutor>.Instance);
 
     private static Provider CreateProvider()
     {
@@ -141,6 +180,27 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         return provider;
     }
 
+    private sealed class CapturingLogger<T> : ILogger<T>
+    {
+        public List<string> Messages { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        void ILogger.Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            Messages.Add(formatter(state, exception));
+            if (exception is not null)
+                Messages.Add(exception.ToString());
+        }
+    }
+
     private sealed class StubCredentialStore : IProviderCredentialStore
     {
         public Task<string?> GetAsync(
@@ -151,6 +211,8 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
     private sealed class StubHealthTracker : IProviderHealthTracker
     {
+        public string? LastError { get; private set; }
+
         public Task<ProviderHealth> GetAsync(
             string providerId,
             CancellationToken cancellationToken) =>
@@ -169,8 +231,11 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         public Task RecordFailureAsync(
             string providerId,
             string error,
-            CancellationToken cancellationToken) =>
-            Task.CompletedTask;
+            CancellationToken cancellationToken)
+        {
+            LastError = error;
+            return Task.CompletedTask;
+        }
 
         public Task<bool> IsEligibleAsync(
             string providerId,
@@ -210,7 +275,8 @@ public sealed class OpenAiCompatibleProviderExecutorTests
     }
 
     private sealed class CapturingHandler(
-        Action<HttpResponseMessage>? configureResponse = null) : HttpMessageHandler
+        Action<HttpResponseMessage>? configureResponse = null,
+        Exception? exceptionToThrow = null) : HttpMessageHandler
     {
         public Uri? RequestUri { get; private set; }
         public string Body { get; private set; } = string.Empty;
@@ -219,6 +285,9 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
+            if (exceptionToThrow is not null)
+                throw exceptionToThrow;
+
             RequestUri = request.RequestUri;
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
 

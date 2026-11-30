@@ -8,6 +8,8 @@ public interface IOfferCatalogSynchronizer
 
 public sealed record OfferCatalogSyncResult(
     int ProvidersProcessed,
+    int ProvidersFailed,
+    int ProvidersSkipped,
     int OffersDiscovered,
     int OffersAdded,
     int OffersUpdated,

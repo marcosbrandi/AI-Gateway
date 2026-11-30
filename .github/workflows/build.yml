@@ -5,14 +5,18 @@ on:
     branches:
       - main
       - "foundation/**"
+      - "integration/**"
+      - "deployment/**"
   pull_request:
     branches:
       - main
+      - "foundation/**"
+      - "integration/**"
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -56,3 +60,12 @@ jobs:
           }
 
           ./tools/research/test-freellm-diff.ps1
+
+      - name: Validate production Compose configuration
+        run: docker compose --env-file .env.example config
+
+      - name: Build API production image
+        run: docker build --file deploy/api/Dockerfile --tag ai-gateway-api:ci .
+
+      - name: Build Admin web production image
+        run: docker build --file deploy/web/Dockerfile --tag ai-gateway-web:ci .

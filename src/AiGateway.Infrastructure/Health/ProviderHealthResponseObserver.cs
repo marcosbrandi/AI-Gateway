@@ -14,9 +14,13 @@ public sealed class ProviderHealthResponseObserver(
         if (!ProviderHealthPolicy.IsRetryableException(exception))
             return;
 
+        var error = exception is TaskCanceledException
+            ? "Provider request timed out."
+            : "Provider request failed due to a transport error.";
+
         await tracker.RecordFailureAsync(
             providerId,
-            exception.Message,
+            error,
             cancellationToken);
     }
 
@@ -29,7 +33,7 @@ public sealed class ProviderHealthResponseObserver(
         {
             await tracker.RecordFailureAsync(
                 providerId,
-                $"HTTP {(int)response.StatusCode} {response.ReasonPhrase}".Trim(),
+                $"HTTP {(int)response.StatusCode}",
                 cancellationToken);
             return;
         }

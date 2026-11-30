@@ -1,3 +1,4 @@
+using AiGateway.Application.Catalog;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Persistence;
@@ -8,10 +9,17 @@ namespace AiGateway.Infrastructure.Providers;
 public sealed class OfferCatalogSynchronizer(
     IProviderRegistry providerRegistry,
     IEnumerable<IOfferDiscovery> discoveries,
-    IDbContextFactory<AiGatewayDbContext> dbContextFactory)
+    IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+    ICatalogSynchronizationGate synchronizationGate)
     : IOfferCatalogSynchronizer
 {
-    public async Task<OfferCatalogSyncResult> SynchronizeAsync(
+    public Task<OfferCatalogSyncResult> SynchronizeAsync(
+        CancellationToken cancellationToken) =>
+        synchronizationGate.ExecuteAsync(
+            SynchronizeCoreAsync,
+            cancellationToken);
+
+    private async Task<OfferCatalogSyncResult> SynchronizeCoreAsync(
         CancellationToken cancellationToken)
     {
         var providers = providerRegistry
@@ -20,6 +28,8 @@ public sealed class OfferCatalogSynchronizer(
             .ToArray();
 
         var providersProcessed = 0;
+        var providersFailed = 0;
+        var providersSkipped = 0;
         var offersDiscovered = 0;
         var offersAdded = 0;
         var offersUpdated = 0;
@@ -40,11 +50,37 @@ public sealed class OfferCatalogSynchronizer(
 
             providersProcessed++;
 
-            var discovered = (await Task.WhenAll(
-                    providerDiscoveries.Select(discovery =>
-                        discovery.DiscoverAsync(provider.Id, cancellationToken))))
-                .SelectMany(items => items)
+            var results = await Task.WhenAll(
+                providerDiscoveries.Select(discovery =>
+                    discovery.DiscoverAsync(provider.Id, cancellationToken)));
+
+            if (results.Any(result => result.Status == DiscoveryStatus.Failed))
+            {
+                providersFailed++;
+                continue;
+            }
+
+            if (results.All(result => result.Status == DiscoveryStatus.Skipped))
+            {
+                providersSkipped++;
+                continue;
+            }
+
+            var discovered = results
+                .Where(result =>
+                    result.Status is DiscoveryStatus.Success or DiscoveryStatus.Empty)
+                .SelectMany(result => result.Items)
                 .ToArray();
+
+            // Multiple discovery adapters can report the same logical offer.
+            // Conflicting duplicate identities make the snapshot ambiguous, so
+            // reject the provider result and preserve the last-known-good catalog.
+            var identities = new HashSet<ProviderOffer>(ProviderOfferIdentityComparer.Instance);
+            if (discovered.Any(offer => !identities.Add(offer)))
+            {
+                providersFailed++;
+                continue;
+            }
 
             offersDiscovered += discovered.Length;
 
@@ -85,6 +121,8 @@ public sealed class OfferCatalogSynchronizer(
 
         return new OfferCatalogSyncResult(
             providersProcessed,
+            providersFailed,
+            providersSkipped,
             offersDiscovered,
             offersAdded,
             offersUpdated,
@@ -96,6 +134,26 @@ public sealed class OfferCatalogSynchronizer(
         string.Equals(left.ModelId, right.ModelId, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(left.PeerId, right.PeerId, StringComparison.OrdinalIgnoreCase) &&
         string.Equals(left.NetworkId, right.NetworkId, StringComparison.OrdinalIgnoreCase);
+
+    private sealed class ProviderOfferIdentityComparer : IEqualityComparer<ProviderOffer>
+    {
+        public static ProviderOfferIdentityComparer Instance { get; } = new();
+
+        public bool Equals(ProviderOffer? left, ProviderOffer? right) =>
+            left is not null &&
+            right is not null &&
+            SameIdentity(left, right);
+
+        public int GetHashCode(ProviderOffer offer)
+        {
+            var hash = new HashCode();
+            hash.Add(offer.ProviderId, StringComparer.OrdinalIgnoreCase);
+            hash.Add(offer.ModelId, StringComparer.OrdinalIgnoreCase);
+            hash.Add(offer.PeerId, StringComparer.OrdinalIgnoreCase);
+            hash.Add(offer.NetworkId, StringComparer.OrdinalIgnoreCase);
+            return hash.ToHashCode();
+        }
+    }
 
     private static void Apply(ProviderOffer target, ProviderOffer source)
     {

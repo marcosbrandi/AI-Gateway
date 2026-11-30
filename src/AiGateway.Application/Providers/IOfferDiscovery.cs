@@ -6,7 +6,7 @@ public interface IOfferDiscovery
 {
     bool CanDiscover(string providerId);
 
-    Task<IReadOnlyCollection<ProviderOffer>> DiscoverAsync(
+    Task<DiscoveryResult<ProviderOffer>> DiscoverAsync(
         string providerId,
         CancellationToken cancellationToken);
 }

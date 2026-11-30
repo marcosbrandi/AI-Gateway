@@ -57,7 +57,7 @@ Later:
 - additional OpenAI-compatible endpoints as required
 
 ### AiGateway.Admin
-Blazor administration experience.
+Blazor WebAssembly administration client.
 
 Initial areas:
 - Dashboard
@@ -93,10 +93,13 @@ Unit, integration and routing-policy tests.
 3. Model discovery is dynamic; manual model registration is not authoritative.
 4. Model discovery does not imply operational usability.
 5. The Model Availability Catalog and router consume the same authoritative candidate state.
-6. Provider credentials are server-side secrets.
-7. The Admin UI does not call upstream providers directly.
-8. Streaming fallback should prefer pre-output failures to avoid duplicate side effects.
-9. Program startup remains small; feature and infrastructure registration uses extension classes.
+6. Provider credentials are server-side secrets stored encrypted in PostgreSQL.
+7. A single instance-level credential master key is used to encrypt/decrypt provider credentials. Provider API keys are never configured as per-provider environment variables.
+8. In development the master key is supplied through `AI_GATEWAY_CREDENTIAL_MASTER_KEY`; production may supply the same setting through `CredentialEncryption:MasterKey` in the deployment configuration. The master key must not be committed with a real value.
+9. The Admin UI is the supported path for adding/replacing/removing provider credentials; the API never returns the plaintext credential.
+10. The Admin UI is a browser client and does not call upstream providers directly.
+11. Streaming fallback should prefer pre-output failures to avoid duplicate side effects.
+12. Program startup remains small; feature and infrastructure registration uses extension classes.
 
 ## Runtime startup sequence
 
@@ -121,6 +124,6 @@ Model discovery cycle
 Persistent model catalog
 ```
 
-The development foundation currently uses EF Core `EnsureCreatedAsync` to make the PostgreSQL schema available automatically. This is intentionally a bootstrap mechanism; production deployment should move to versioned EF Core migrations before production rollout.
+The development and production foundation uses versioned EF Core migrations. The API applies pending migrations during startup through the database initialization hosted service; production rollout therefore requires the migration set to be compatible with the deployed application version.
 
 Model discovery runs as a background cycle with a configurable interval and can also be triggered explicitly through the internal synchronization endpoint.

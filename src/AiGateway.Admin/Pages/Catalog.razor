@@ -1,59 +1,147 @@
 @page "/"
 @page "/catalog"
-@rendermode InteractiveServer
-@inject IHttpClientFactory HttpClientFactory
+@using System.Net
+@inject IAiGatewayAdminClient GatewayClient
+@inject AdminSession Session
+@inject IConfiguration Configuration
 
 <PageTitle>Catalog</PageTitle>
 
-<MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
-    <MudText Typo="Typo.h4" GutterBottom="true">Catalog synchronization</MudText>
-    <MudText Typo="Typo.body1" Class="mb-4">
-        Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
-    </MudText>
+@if (_user is null)
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6">
+        <MudPaper Class="pa-6">
+            <MudText Typo="Typo.h4" GutterBottom="true">AI-Gateway Admin</MudText>
+            <MudText Class="mb-6">
+                Sign in with an authorized administrator account.
+            </MudText>
 
-    <MudStack Row="true" Spacing="2" Class="mb-4">
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Primary"
-                   Disabled="@_running"
-                   OnClick="SynchronizeAllAsync">
-            @( _running ? "Synchronizing..." : "Synchronize all" )
-        </MudButton>
+            <MudStack Spacing="2">
+                @if (IsDevelopmentBypassEnabled)
+                {
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Href="@GetDevelopmentLoginUrl()">
+                        Continue with development bypass
+                    </MudButton>
+                }
 
-        <MudButton Variant="Variant.Filled"
-                   Color="Color.Secondary"
-                   Disabled="@_running"
-                   OnClick="SynchronizeOffersAsync">
-            @( _running ? "Synchronizing..." : "Synchronize offers" )
-        </MudButton>
-    </MudStack>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Href="@GetLoginUrl("google")">
+                    Continue with Google
+                </MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Secondary"
+                           Href="@GetLoginUrl("github")">
+                    Continue with GitHub
+                </MudButton>
+            </MudStack>
 
-    @if (!string.IsNullOrWhiteSpace(_message))
-    {
-        <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
-    }
-
-    @if (_result is not null)
-    {
-        <MudPaper Class="pa-4">
-            <MudText Typo="Typo.h6" GutterBottom="true">Last synchronization</MudText>
-            <MudText>Models discovered: @_result.ModelsDiscovered</MudText>
-            <MudText>Models added: @_result.ModelsAdded</MudText>
-            <MudText>Models reactivated: @_result.ModelsReactivated</MudText>
-            <MudText>Models unavailable: @_result.ModelsMarkedUnavailable</MudText>
+            @if (!string.IsNullOrWhiteSpace(_message))
+            {
+                <MudAlert Severity="@_severity" Class="mt-4">@_message</MudAlert>
+            }
         </MudPaper>
-    }
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+            <MudText Typo="Typo.h4">Catalog synchronization</MudText>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudText Typo="Typo.body2">@_user.Email</MudText>
+                <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
+            </MudStack>
+        </MudStack>
 
-    @if (_offerResult is not null)
-    {
-        <MudPaper Class="pa-4 mt-4">
-            <MudText Typo="Typo.h6" GutterBottom="true">Last offer synchronization</MudText>
-            <MudText>Offers discovered: @_offerResult.OffersDiscovered</MudText>
-            <MudText>Offers added: @_offerResult.OffersAdded</MudText>
-            <MudText>Offers updated: @_offerResult.OffersUpdated</MudText>
-            <MudText>Offers unavailable: @_offerResult.OffersMarkedUnavailable</MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
+        </MudText>
+
+        <MudPaper Class="pa-4 mb-4">
+            <MudText Typo="Typo.h6" GutterBottom="true">Provider credentials</MudText>
+            <MudText Typo="Typo.body2" Class="mb-4">
+                Credentials are encrypted before they are stored. The API key is never returned after it is saved.
+            </MudText>
+
+            @foreach (var provider in _providers)
+            {
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+                    <MudText Style="min-width: 180px">@provider.Name</MudText>
+                    <MudText Typo="Typo.body2">
+                        @(provider.CredentialConfigured ? "Configured" : "Not configured")
+                    </MudText>
+                    <MudTextField @bind-Value="_apiKeys[provider.Id]"
+                                  Label="API key"
+                                  Variant="Variant.Outlined"
+                                  InputType="InputType.Password"
+                                  Margin="Margin.Dense"
+                                  Disabled="@_running" />
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Disabled="@IsCredentialSaveDisabled(provider.Id)"
+                               OnClick="() => SaveCredentialAsync(provider.Id)">
+                        Save
+                    </MudButton>
+                    @if (provider.CredentialConfigured)
+                    {
+                        <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Error"
+                                   Disabled="@_running"
+                                   OnClick="() => RemoveCredentialAsync(provider.Id)">
+                            Remove
+                        </MudButton>
+                    }
+                </MudStack>
+            }
         </MudPaper>
-    }
-</MudContainer>
+
+        <MudStack Row="true" Spacing="2" Class="mb-4">
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Disabled="@_running"
+                       OnClick="SynchronizeAllAsync">
+                @(_running ? "Synchronizing..." : "Synchronize all")
+            </MudButton>
+
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Secondary"
+                       Disabled="@_running"
+                       OnClick="SynchronizeOffersAsync">
+                @(_running ? "Synchronizing..." : "Synchronize offers")
+            </MudButton>
+        </MudStack>
+
+        @if (!string.IsNullOrWhiteSpace(_message))
+        {
+            <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
+        }
+
+        @if (_result is not null)
+        {
+            <MudPaper Class="pa-4">
+                <MudText Typo="Typo.h6" GutterBottom="true">Last synchronization</MudText>
+                <MudText>Models discovered: @_result.ModelsDiscovered</MudText>
+                <MudText>Models added: @_result.ModelsAdded</MudText>
+                <MudText>Models reactivated: @_result.ModelsReactivated</MudText>
+                <MudText>Models unavailable: @_result.ModelsMarkedUnavailable</MudText>
+            </MudPaper>
+        }
+
+        @if (_offerResult is not null)
+        {
+            <MudPaper Class="pa-4 mt-4">
+                <MudText Typo="Typo.h6" GutterBottom="true">Last offer synchronization</MudText>
+                <MudText>Offers discovered: @_offerResult.OffersDiscovered</MudText>
+                <MudText>Offers added: @_offerResult.OffersAdded</MudText>
+                <MudText>Offers updated: @_offerResult.OffersUpdated</MudText>
+                <MudText>Offers unavailable: @_offerResult.OffersMarkedUnavailable</MudText>
+            </MudPaper>
+        }
+    </MudContainer>
+}
 
 @code {
     private bool _running;
@@ -61,18 +149,112 @@
     private Severity _severity = Severity.Info;
     private ModelSyncResult? _result;
     private OfferSyncResult? _offerResult;
+    private AdminUserInfo? _user;
+    private IReadOnlyList<ProviderCredentialStatus> _providers = [];
+    private readonly Dictionary<string, string?> _apiKeys = new(StringComparer.OrdinalIgnoreCase);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _user = await Session.GetCurrentUserAsync();
+
+            if (_user is not null)
+                await LoadProvidersAsync();
+        }
+        catch (Exception exception)
+        {
+            if (!HandleUnauthorized(exception))
+            {
+                _severity = Severity.Error;
+                _message = exception.Message;
+            }
+        }
+    }
+
+    private bool IsDevelopmentBypassEnabled =>
+        string.Equals(Configuration["AiGateway:DevelopmentAuthEnabled"], "true", StringComparison.OrdinalIgnoreCase);
+
+    private string GetDevelopmentLoginUrl()
+    {
+        var apiBaseUrl = Configuration["AiGateway:ApiBaseUrl"]
+            ?? throw new InvalidOperationException("AiGateway:ApiBaseUrl is not configured.");
+
+        return $"{apiBaseUrl.TrimEnd('/')}/admin/auth/dev-login";
+    }
+
+    private string GetLoginUrl(string provider)
+    {
+        var apiBaseUrl = Configuration["AiGateway:ApiBaseUrl"]
+            ?? throw new InvalidOperationException("AiGateway:ApiBaseUrl is not configured.");
+
+        return $"{apiBaseUrl.TrimEnd('/')}/admin/auth/login/{provider}";
+    }
+
+
+    private async Task LoadProvidersAsync()
+    {
+        _providers = await GatewayClient.GetProviderCredentialsAsync();
+
+        foreach (var provider in _providers)
+            _apiKeys.TryAdd(provider.Id, null);
+    }
+
+    private bool IsCredentialSaveDisabled(string providerId) =>
+        _running ||
+        !_apiKeys.TryGetValue(providerId, out var apiKey) ||
+        string.IsNullOrWhiteSpace(apiKey);
+
+    private async Task SaveCredentialAsync(string providerId)
+    {
+        if (!_apiKeys.TryGetValue(providerId, out var apiKey) ||
+            string.IsNullOrWhiteSpace(apiKey))
+            return;
+
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.SetProviderCredentialAsync(providerId, apiKey);
+            _apiKeys[providerId] = null;
+            await LoadProvidersAsync();
+            _message = "Provider credential saved.";
+        });
+    }
+
+    private async Task RemoveCredentialAsync(string providerId)
+    {
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.RemoveProviderCredentialAsync(providerId);
+            _apiKeys[providerId] = null;
+            await LoadProvidersAsync();
+            _message = "Provider credential removed.";
+        });
+    }
+
+    private async Task LogoutAsync()
+    {
+        try
+        {
+            await Session.LogoutAsync();
+        }
+        catch (Exception exception) when (
+            exception is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized })
+        {
+            // The session was already gone (expired or revoked); just show the sign-in panel.
+        }
+
+        _user = null;
+        _providers = [];
+        _result = null;
+        _offerResult = null;
+        _message = null;
+    }
 
     private async Task SynchronizeAllAsync()
     {
-        await ExecuteAsync(async client =>
+        await ExecuteAsync(async () =>
         {
-            var response = await client.PostAsync("/internal/catalog/synchronize", null);
-            response.EnsureSuccessStatusCode();
-            var result = await response.Content.ReadFromJsonAsync<CatalogSyncResult>();
-
-            if (result is null)
-                throw new InvalidOperationException("The catalog synchronization returned no result.");
-
+            var result = await GatewayClient.SynchronizeCatalogAsync();
             _result = result.Models;
             _offerResult = result.Offers;
             _message = "Catalog synchronization completed.";
@@ -81,34 +263,30 @@
 
     private async Task SynchronizeOffersAsync()
     {
-        await ExecuteAsync(async client =>
+        await ExecuteAsync(async () =>
         {
-            var response = await client.PostAsync("/internal/offers/synchronize", null);
-            response.EnsureSuccessStatusCode();
-            _offerResult = await response.Content.ReadFromJsonAsync<OfferSyncResult>();
+            _offerResult = await GatewayClient.SynchronizeOffersAsync();
             _message = "Offer synchronization completed.";
         });
     }
 
-    private async Task ExecuteAsync(Func<HttpClient, Task> action)
+    private async Task ExecuteAsync(Func<Task> action)
     {
         _running = true;
         _message = null;
 
         try
         {
-            var client = HttpClientFactory.CreateClient("AiGateway");
-
-            if (client.BaseAddress is null)
-                throw new InvalidOperationException("AiGateway:ApiBaseUrl is not configured.");
-
-            await action(client);
+            await action();
             _severity = Severity.Success;
         }
         catch (Exception exception)
         {
-            _severity = Severity.Error;
-            _message = exception.Message;
+            if (!HandleUnauthorized(exception))
+            {
+                _severity = Severity.Error;
+                _message = exception.Message;
+            }
         }
         finally
         {
@@ -116,21 +294,20 @@
         }
     }
 
-    private sealed record ModelSyncResult(
-        int ProvidersProcessed,
-        int ModelsDiscovered,
-        int ModelsAdded,
-        int ModelsReactivated,
-        int ModelsMarkedUnavailable);
+    // A management call answers 401 when the admin cookie has expired or was revoked.
+    // Drop back to the sign-in panel instead of surfacing the raw HTTP failure, which
+    // otherwise leaves a stale signed-in view whose actions all fail.
+    private bool HandleUnauthorized(Exception exception)
+    {
+        if (exception is not HttpRequestException { StatusCode: HttpStatusCode.Unauthorized })
+            return false;
 
-    private sealed record CatalogSyncResult(
-        ModelSyncResult Models,
-        OfferSyncResult Offers);
-
-    private sealed record OfferSyncResult(
-        int ProvidersProcessed,
-        int OffersDiscovered,
-        int OffersAdded,
-        int OffersUpdated,
-        int OffersMarkedUnavailable);
+        _user = null;
+        _providers = [];
+        _result = null;
+        _offerResult = null;
+        _severity = Severity.Warning;
+        _message = "Your admin session expired. Sign in again to continue.";
+        return true;
+    }
 }

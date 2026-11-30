@@ -1,9 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <RootNamespace>AiGateway.Api</RootNamespace>
+    <!-- Enables `dotnet user-secrets` so OAuth and admin bootstrap credentials can be
+         kept out of appsettings.json and the repository. Per-developer, not deployed. -->
+    <UserSecretsId>aigateway-api-dev</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+
     <ProjectReference Include="..\AiGateway.Application\AiGateway.Application.csproj" />
     <ProjectReference Include="..\AiGateway.Infrastructure\AiGateway.Infrastructure.csproj" />
   </ItemGroup>

@@ -16,6 +16,8 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     public DbSet<ProviderHealth> ProviderHealth => Set<ProviderHealth>();
     public DbSet<ProviderOffer> ProviderOffers => Set<ProviderOffer>();
     public DbSet<GatewayApiKey> GatewayApiKeys => Set<GatewayApiKey>();
+    public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
+    public DbSet<ProviderCredential> ProviderCredentials => Set<ProviderCredential>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,6 +36,9 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.ResponsesPath).HasMaxLength(300);
             entity.Property(x => x.VendorHint).HasMaxLength(100);
             entity.Property(x => x.DiscoveryMode).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.CapabilityHints).HasConversion<int>();
+            entity.Property(x => x.PricingClassHint).HasConversion<string>().HasMaxLength(50);
+            entity.Property(x => x.AllowanceTypeHint).HasConversion<string>().HasMaxLength(50);
         });
 
         modelBuilder.Entity<ProviderHealth>(entity =>
@@ -84,6 +89,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.InputPrice).HasPrecision(18, 8);
             entity.Property(x => x.OutputPrice).HasPrecision(18, 8);
             entity.Property(x => x.CachedInputPrice).HasPrecision(18, 8);
+            entity.Property(x => x.DiscoveredAt).IsRequired();
             entity.Property(x => x.State).HasConversion<string>().HasMaxLength(50);
             entity.HasIndex(x => new { x.ProviderId, x.ModelId });
         });
@@ -99,6 +105,37 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.CreatedAt).IsRequired();
             entity.HasIndex(x => x.KeyHash).IsUnique();
             entity.HasIndex(x => x.KeyPrefix);
+        });
+
+        modelBuilder.Entity<ProviderCredential>(entity =>
+        {
+            entity.ToTable("provider_credentials");
+            entity.HasKey(x => x.ProviderId);
+            entity.Property(x => x.ProviderId).HasMaxLength(100);
+            entity.Property(x => x.EncryptedSecret).IsRequired();
+            entity.Property(x => x.EncryptedSecret).HasMaxLength(4096);
+            entity.Property(x => x.IsActive).IsRequired();
+            entity.Property(x => x.CreatedAt).IsRequired();
+            entity.Property(x => x.UpdatedAt).IsRequired();
+            entity.HasOne<Provider>()
+                .WithMany()
+                .HasForeignKey(x => x.ProviderId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AdminUser>(entity =>
+        {
+            entity.ToTable("admin_users");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.Email).HasMaxLength(320).IsRequired();
+            entity.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.ExternalProvider).HasMaxLength(50).IsRequired();
+            entity.Property(x => x.ExternalSubject).HasMaxLength(300).IsRequired();
+            entity.Property(x => x.IsActive).IsRequired();
+            entity.Property(x => x.CreatedAt).IsRequired();
+            entity.Property(x => x.LastLoginAt).IsRequired();
+            entity.HasIndex(x => new { x.ExternalProvider, x.ExternalSubject }).IsUnique();
+            entity.HasIndex(x => x.Email);
         });
 
         modelBuilder.Entity<DiscoveredModel>(entity =>
