@@ -28,6 +28,8 @@ Other branches exist. This table lists the refs material to the open review chai
 | [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | `integration/models-dev-catalog-m6` → `integration/consolidated` | Open, Draft | Separate M6 manual-provider discovery work |
 | [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | `feature/models-dev-catalog-persistence` → `integration/consolidated` | Open, Draft | Catalog persistence and multi-user implementation |
 | [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence` | Open, Draft | **Stacked child of PR #15; not independent** |
+| [#19](https://github.com/marcosbrandi/AI-Gateway/pull/19) | `governance/memory-workflow-recovery` → `main` | Open | Global memory and documentation workflow recovery |
+| [#20](https://github.com/marcosbrandi/AI-Gateway/pull/20) | `governance/consolidated-memory-sync` → `integration/consolidated` | Open, Draft | Branch-level synchronization and CI guard; depends on PR #19 |
 
 ### Merged governance pull requests
 
@@ -46,10 +48,13 @@ PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, matchi
 
 ## Validation evidence and limits
 
-- PR #16 head `c90f88942b1010339174283f77c1ae211380758d`: Build #1375 passed for this exact SHA. This is deterministic CI evidence, not live OAuth/upstream-provider or production validation.
-- PR #15 head `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`: no successful workflow run for this exact SHA was verified in the current inspection. Build #1336 passed an earlier implementation commit `9b91357c540f9947e06711d3e911082b1b9b49ea`; do not attribute that run to the newer head.
+- PR #13 head `11dc072c15dc6f47ccf6ccec20438127af583e4d`: Build #1076 passed for this exact SHA.
+- PR #14 head `062f460dc55a07f20213d6ae1ac2c204529ee8d4`: no workflow run was found for this exact SHA in the current inspection.
+- PR #15 head `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`: Build #1339 passed for this exact SHA (build, 303 tests, research scripts, Compose and API/Admin image builds). Build #1336 on earlier commit `9b91357c540f9947e06711d3e911082b1b9b49ea` is historical and must not be confused with the exact-head run.
+- PR #16 head `c90f88942b1010339174283f77c1ae211380758d`: Build #1375 passed for this exact SHA (build, tests, research scripts, Compose and API/Admin image builds). This remains deterministic CI evidence, not live OAuth/upstream-provider or production validation.
 - `integration/consolidated` current HEAD `9e54b17deac7881487ec5600f5d0f60de4690d27`: Build #1398 passed on earlier code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`; later commits updated documentation. No exact-HEAD run was verified in this snapshot.
-- PR #14 and PR #13 exact-head CI state was not established in this snapshot.
+- PR #19 is documentation/governance-only; no workflow run was identified for its current documentation branch.
+- PR #20 documentation-contract workflow passed on its review branch; full Build #1401 was still running at the time of this update.
 
 Always query CI for the exact live head before claiming it is green. External provider credentials, real OAuth, production migration/deployment and rollback remain separate real-validation gates.
 
