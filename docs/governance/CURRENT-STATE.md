@@ -1,6 +1,6 @@
 # AI-Gateway — Global Repository State
 
-**Snapshot date:** 2026-11-30  
+**Snapshot date:** 2026-11-30 (post-merge reconciliation)  
 **Source:** live GitHub branch refs and pull-request metadata queried on this date.  
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
@@ -9,8 +9,8 @@
 
 | Ref | Live HEAD at snapshot | Responsibility / note |
 |---|---|---|
-| `main` | `cc3ba3a73daaa79427c2269daab956cc523e7c9d` | Canonical global memory and governance |
-| `integration/consolidated` | `9e54b17deac7881487ec5600f5d0f60de4690d27` | Consolidated implementation workstream |
+| `main` | `6904cc298fef123feda2f234d88ad3c2c12e02c0` | Canonical global memory and governance |
+| `integration/consolidated` | `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` | Consolidated implementation workstream |
 | `foundation/architecture` | `7fee494ef7e74d1fa0ec9817aed9210e131b5543` | Foundation architecture review baseline |
 | `integration/free-hosting-architecture` | `25dc28f344f25215c35e4b247828769c1a828cc7` | Head of PR #13 after branch-memory reconciliation |
 | `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` | Earlier hosting workstream/reference |
@@ -30,8 +30,7 @@ Other branches exist. This table lists the refs material to the open review chai
 | [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | `integration/models-dev-catalog-m6` → `integration/consolidated` | Open, Draft | Separate M6 manual-provider discovery work |
 | [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | `feature/models-dev-catalog-persistence` → `integration/consolidated` | Open, Draft | Catalog persistence and multi-user implementation |
 | [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence` | Open, Draft | **Stacked child of PR #15; not independent** |
-| [#19](https://github.com/marcosbrandi/AI-Gateway/pull/19) | `governance/memory-workflow-recovery` → `main` | Open | Global memory and documentation workflow recovery |
-| [#20](https://github.com/marcosbrandi/AI-Gateway/pull/20) | `governance/consolidated-memory-sync` → `integration/consolidated` | Open, Draft | Branch-level synchronization and CI guard; depends on PR #19 |
+
 
 ### Merged governance pull requests
 
@@ -39,14 +38,16 @@ Other branches exist. This table lists the refs material to the open review chai
 |---|---|---|
 | [#17](https://github.com/marcosbrandi/AI-Gateway/pull/17) | `governance/global-memory` → `main` | Merged; merge commit `cc3ba3a73daaa79427c2269daab956cc523e7c9d` |
 | [#18](https://github.com/marcosbrandi/AI-Gateway/pull/18) | `governance/agent-preflight` → `integration/consolidated` | Merged; merge commit `f5737e6fc9d3aa30df23b171b9979dd38adfe1e3` |
+| [#19](https://github.com/marcosbrandi/AI-Gateway/pull/19) | `governance/memory-workflow-recovery` → `main` | Merged; merge commit `6904cc298fef123feda2f234d88ad3c2c12e02c0` |
+| [#20](https://github.com/marcosbrandi/AI-Gateway/pull/20) | `governance/consolidated-memory-sync` → `integration/consolidated` | Merged; merge commit `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` |
 
-PR #17 established the global governance layer. PR #18 added mandatory remote preflight to `integration/consolidated`. Both are merged and must not be described as open work.
+PR #17 established the initial global governance layer. PR #18 added mandatory remote preflight to `integration/consolidated`. PR #19 completed the global memory/governance recovery, and PR #20 added automated documentation-contract validation to `integration/consolidated`. All four PRs are merged and must not be described as open work.
 
 ## Base/head drift that must be respected
 
-When PR #14 and PR #15 were last inspected, their recorded base SHA was `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live `integration/consolidated` HEAD is now `9e54b17deac7881487ec5600f5d0f60de4690d27`. Therefore the target branch has advanced since those PR base snapshots. Re-evaluate the merge base and diff before reviewing or changing either PR; do not assume the old base snapshot is current.
+PR #14 and PR #15 still record base SHA `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live `integration/consolidated` HEAD is now `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` after PR #20 merged. Both PRs have mergeability conflicts and require a fresh merge-base/diff analysis before further review or integration. Re-evaluate the merge base and diff before reviewing or changing either PR; do not assume the old base snapshot is current.
 
-PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is now `ca2ec53a886da3ca62b61534093bc53f2b6a5796`. This is base drift caused by documentation/workflow updates on PR #15. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
+PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is `ca2ec53a886da3ca62b61534093bc53f2b6a5796`. This is base drift caused by documentation/workflow updates on PR #15. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
 
 ## Validation evidence and limits
 
@@ -55,8 +56,8 @@ PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while 
 - PR #15 current head `ca2ec53a886da3ca62b61534093bc53f2b6a5796`: Build #1339 passed on the pre-documentation code SHA `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` (build, 303 tests, research scripts, Compose and API/Admin image builds). The subsequent PR #15 branch commits are documentation/workflow-only (including its documentation guard); no exact-current-head run was found.
 - PR #16 current head `34dd97ffa5f937708e07d70a19cca27c1f869d7a`: Build #1375 passed on pre-documentation code SHA `c90f88942b1010339174283f77c1ae211380758d` (build, tests, research scripts, Compose and API/Admin image builds). The subsequent PR #16 branch commits are documentation-only; no workflow run for the current head was found.
 - `integration/consolidated` current HEAD `9e54b17deac7881487ec5600f5d0f60de4690d27`: Build #1398 passed on earlier code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`; later commits updated documentation. No exact-HEAD run was verified.
-- PR #19 is documentation/governance-only; no workflow run was identified for its current documentation branch.
-- PR #20 current head `0fa3580f39fbc28abe4a77afe60ef447173adda7`: Documentation Governance run #2 and full Build #1401 passed on pre-final-doc SHA `e455fa6c3f341d84f6cdd62bc7b671e3f4ef2f8f`; the later AGENTS.md update is documentation-only and has no exact-head CI verified.
+- PR #19 merged into `main` at `6904cc298fef123feda2f234d88ad3c2c12e02c0`. No workflow run was associated with its exact head; it is documentation/governance-only.
+- PR #20 merged into `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Documentation Governance run #8 and Build #1421 both passed on exact PR head `0fa3580f39fbc28abe4a77afe60ef447173adda7` before merge. The merge commit is a new SHA; the PR-head checks are evidence for the reviewed content, not a claim that a push-triggered workflow ran on the merge commit.
 
 Always query CI for the exact live head before claiming it is green. External provider credentials, real OAuth, production migration/deployment and rollback remain separate real-validation gates.
 
