@@ -708,13 +708,12 @@ A new Staging/Production installation must be able to initialize the external re
 - The packaged artifact is present in the exact Staging/Production deployment image or artifact consumed by the job.
 - Bootstrap failure does not block API liveness/readiness or operational provider functionality.
 
-### 17.13 M3 mapping-contract proposal — 2026-11-30
+### 17.13 M3 mapping-contract approval — 2026-11-30
 
-The M3 mapping contract has been prepared as a branch-scoped proposal at [models-dev-mapping-contract-v1.md](models-dev-mapping-contract-v1.md). It defines source-scoped identity, explicit provider/independent-model/provider-model field allowlists, nested-value and type rules, field ownership/precedence, canonical-reference handling, conflict rejection, provenance, and a deterministic test matrix.
+The user approved the M3 mapping contract on 2026-11-30. The approved decision is recorded in [models-dev-mapping-contract-v1.md](models-dev-mapping-contract-v1.md).
 
-**Decision state: Proposed — pending explicit user review/approval.** This document does not silently approve or implement the mapping contract. It does not authorize importer code, schema/entities, migrations, API/Admin UI, CI/CD, deployment/bootstrap changes, recurring refresh, or operational provider/model/offer changes.
+The approval covers source-scoped identity, top-level field allowlists, ownership/precedence, canonical-reference handling, conflict policy, provenance requirements, and the deterministic test strategy. It does **not** authorize importer code, persistence/schema/entities, migrations, API/Admin UI, CI/CD, deployment/bootstrap changes, recurring refresh, or operational provider/model/offer changes.
 
-The proposal is based on the committed `catalog-v1` fixture and the complete `2026-11-27` source snapshot/manifest. The full snapshot counts (328 providers, 661 independent models, 10,162 provider-model entries) are evidence for that capture only, not fixed runtime expectations. Exact source IDs and canonical references remain source-scoped; no name/suffix/heuristic joins are allowed.
+**Implementation prerequisite still open:** the contract does not yet enumerate every nested member name and exact JSON type for `modalities`, `limit`, `cost`, and `weights`. Those shapes must be documented from source evidence and covered by deterministic positive/negative fixtures before importer implementation is authorized. No nested schema may be guessed.
 
-**Next gate:** user review of the M3 proposal. If approved, the next separate step is to revalidate the exact remote implementation baseline and obtain explicit authorization for importer implementation. Until then, no importer or persistence implementation is permitted.
-
+**Next gate:** revalidate the exact remote implementation baseline, complete the nested-shape specification, and obtain separate explicit user authorization for importer implementation. The current approval is a design decision only; no importer or persistence implementation has started.
