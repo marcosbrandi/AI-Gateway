@@ -26,20 +26,20 @@ public sealed class ModelsDevCatalogParserTests
         Assert.DoesNotContain("npm", provider.Metadata.Keys);
         Assert.DoesNotContain("api", provider.Metadata.Keys);
 
-        var resolved = Assert.Single(provider.Models.Where(
-            model => model.ExternalId == "mistral/mistral-nemo-12b-instruct"));
+        var resolved = Assert.Single(provider.Models,
+            model => model.ExternalId == "mistral/mistral-nemo-12b-instruct");
         Assert.True(resolved.HasCanonicalModelId);
         Assert.True(resolved.CanonicalModelResolved);
         Assert.Equal("mistral/mistral-nemo", resolved.CanonicalModelId);
 
-        var missing = Assert.Single(provider.Models.Where(
-            model => model.ExternalId == "qwen/qwen-2.5-7b-vision-instruct"));
+        var missing = Assert.Single(provider.Models,
+            model => model.ExternalId == "qwen/qwen-2.5-7b-vision-instruct");
         Assert.False(missing.HasCanonicalModelId);
         Assert.Null(missing.CanonicalModelId);
         Assert.False(missing.CanonicalModelResolved);
 
-        var unresolved = Assert.Single(provider.Models.Where(
-            model => model.ExternalId == "qwen/qwen3-embedding-4b"));
+        var unresolved = Assert.Single(provider.Models,
+            model => model.ExternalId == "qwen/qwen3-embedding-4b");
         Assert.True(unresolved.HasCanonicalModelId);
         Assert.False(unresolved.CanonicalModelResolved);
         Assert.Equal("alibaba/qwen3-embedding-4b", unresolved.CanonicalModelId);
