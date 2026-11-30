@@ -74,7 +74,6 @@ public sealed class DatabaseMigrationTests
     }
 
     [Fact]
-    [Fact]
     public void User_scoped_quota_downgrade_checks_data_safety_before_destructive_ddl()
     {
         var builder = new MigrationBuilder("Npgsql");
