@@ -69,3 +69,8 @@ Before declaring any task complete:
 6. Report branch, exact resulting SHA, changed documentation, exact-SHA CI evidence and unresolved items.
 
 A task is not complete while its required documentation or global-memory impact is unresolved. If the relevant remote source cannot be verified, stop and report the limitation rather than guessing.
+
+## Local execution safety
+
+- If you start a local Aspire stack, development server, debugger-attached process or other long-running process to verify work, stop the processes you started when the verification is complete.
+- Before stopping anything that may already have been running for the user, ask first. Never terminate the user's existing processes as cleanup.
