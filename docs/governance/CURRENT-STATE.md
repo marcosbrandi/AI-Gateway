@@ -17,7 +17,7 @@
 | `integration/models-dev-catalog-m6` | `6babc96a35642e3af907adb4af18087b8c0cd8ac` | Head of PR #14 after branch-memory reconciliation |
 | `feature/models-dev-catalog-persistence` | `ca2ec53a886da3ca62b61534093bc53f2b6a5796` | Head of PR #15 after branch-specific documentation/guard updates |
 | `fix/pr15-review-followups` | `34dd97ffa5f937708e07d70a19cca27c1f869d7a` | Head of PR #16 after branch-specific documentation updates; stacked on PR #15 |
-| `governance/post-merge-memory-snapshot` | `9bf409e0bf95bf76b7be80b53ab75e321679423a` | Head of open PR #21; documentation-only correction awaiting review |
+| `governance/post-merge-memory-snapshot` | Open PR #21 head (read live PR metadata) | Documentation-only correction awaiting review; SHA intentionally not duplicated in this self-updating snapshot |
 
 Other branches exist. This table lists the refs material to the open review chain and current governance snapshot; it is not a complete branch inventory.
 
@@ -59,7 +59,7 @@ PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while 
 - `integration/consolidated` current HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`: Build #1398 passed on earlier parser code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. PR #20's Documentation Governance run #8 and Build #1421 passed on exact PR head `0fa3580f39fbc28abe4a77afe60ef447173adda7`, which was merged as `dc7aab2...`. The merge commit is not the same SHA as the tested PR head; do not claim a push-triggered run for the merge commit without separate evidence.
 - PR #19 merged into `main` at `6904cc298fef123feda2f234d88ad3c2c12e02c0`. No workflow run was associated with its exact head; it is documentation/governance-only.
 - PR #20 merged into `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Documentation Governance run #8 and Build #1421 both passed on exact PR head `0fa3580f39fbc28abe4a77afe60ef447173adda7` before merge. The merge commit is a new SHA; the PR-head checks are evidence for the reviewed content, not a claim that a push-triggered workflow ran on the merge commit.
-- PR #21 current head `9bf409e0bf95bf76b7be80b53ab75e321679423a`: documentation-only update to `README.md` and this file. No workflow run was associated with the exact PR head when queried on 2026-11-30; do not describe it as CI-verified.
+- PR #21: documentation-only update to `README.md` and this file. No workflow run was associated with its initially queried head `9bf409e0bf95bf76b7be80b53ab75e321679423a`; subsequent commits in the same PR only reconcile the PR's own open status in the global snapshot. Re-query the live PR head and exact-SHA checks before merge.
 
 Always query CI for the exact live head before claiming it is green. External provider credentials, real OAuth, production migration/deployment and rollback remain separate real-validation gates.
 
