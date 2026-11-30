@@ -4,9 +4,6 @@ namespace AiGateway.Infrastructure.ExternalCatalog.ModelsDev;
 
 public sealed class ModelsDevCatalogParser
 {
-    private static readonly HashSet<string> ProviderFields =
-        new(["id", "name", "doc"], StringComparer.Ordinal);
-
     private static readonly HashSet<string> IndependentModelFields =
         new([
             "id", "name", "description", "family", "attachment", "reasoning",
