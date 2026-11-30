@@ -73,6 +73,12 @@ public partial class UserScopedQuotaObservations : Migration
                 ORDER BY "CreatedAt", "Id"
                 LIMIT 1;
 
+                IF master_user_id IS NULL AND EXISTS (
+                    SELECT 1 FROM gateway_api_keys
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade multi-user ownership: Gateway API keys exist but no legacy master administrator account is available to own them.';
+                END IF;
+
                 IF EXISTS (
                     SELECT 1
                     FROM quota_observations
