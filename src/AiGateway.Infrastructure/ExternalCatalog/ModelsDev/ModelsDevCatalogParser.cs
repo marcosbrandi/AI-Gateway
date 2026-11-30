@@ -73,6 +73,8 @@ public sealed class ModelsDevCatalogParser
 
             var providersElement = root.GetProperty("providers");
             var modelsElement = root.GetProperty("models");
+            EnsureUniqueProperties(providersElement, "$.providers");
+            EnsureUniqueProperties(modelsElement, "$.models");
             if (!providersElement.EnumerateObject().Any())
                 throw Invalid("$.providers", "The provider map must not be empty.");
             if (!modelsElement.EnumerateObject().Any())
@@ -120,6 +122,7 @@ public sealed class ModelsDevCatalogParser
 
                 RequireProperty(providerProperties, "models", JsonValueKind.Object, path);
                 var providerModelsElement = provider.GetProperty("models");
+                EnsureUniqueProperties(providerModelsElement, $"{path}.models");
                 var providerModels = new List<ModelsDevProviderModel>();
 
                 foreach (var modelEntry in providerModelsElement.EnumerateObject())
@@ -319,7 +322,7 @@ public sealed class ModelsDevCatalogParser
 
     private static void ValidateCost(JsonElement value, string path, List<string> diagnostics)
     {
-        ValidateCostObject(value, path, allowContextOver200k: true, allowTiers: true, diagnostics);
+        ValidateCostObject(value, path, allowContextOver200k: true, allowTiers: true, diagnostics: diagnostics);
     }
 
     private static void ValidateCostObject(
@@ -343,7 +346,7 @@ public sealed class ModelsDevCatalogParser
                 throw Invalid($"{path}.context_over_200k",
                     "Nested context_over_200k is not supported.");
             ValidateCostObject(properties["context_over_200k"],
-                $"{path}.context_over_200k", allowContextOver200k: false, allowTiers: false, diagnostics);
+                $"{path}.context_over_200k", allowContextOver200k: false, allowTiers: false, diagnostics: diagnostics);
         }
 
         if (properties.ContainsKey("tiers"))
