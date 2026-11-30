@@ -1,0 +1,28 @@
+# Global Decision Index
+
+Global ADR IDs are unique and permanent. Never renumber or reuse an ID. Branch-specific decisions remain documented in their owning workstream unless they have an explicitly approved global scope.
+
+## Active global ADRs
+
+| ID | Decision | State | Date | Scope |
+|---|---|---|---|---|
+| [ADR-001](../decisions/ADR-001-dotnet11-aspire17.md) | .NET 11 and Aspire 17 technology baseline | Implemented | 2026-11-25 | Global technology baseline |
+| [ADR-002](../decisions/ADR-002-repository-governance.md) | Two-layer repository governance and mandatory preflight | Approved | 2026-11-30 | Global governance and agent workflow |
+
+## Existing decision references
+
+The following documents predate the global ADR format. They remain source documents until individually reviewed and migrated; this index does not silently assign them a new approval state.
+
+- `docs/decisions/vps-hosting-comparison-2026-10-01.md` — hosting comparison and selection record.
+- `docs/catalog-synchronization.md` — catalog synchronization design reference.
+
+## Status semantics
+
+- `Proposed`: under discussion; not approved.
+- `Approved`: explicitly approved; implementation may still be pending.
+- `Implemented`: implementation is confirmed by evidence on the owning branch.
+- `Deferred`: intentionally postponed.
+- `Rejected`: rejected proposal retained for history.
+- `Superseded`: replaced by a later decision; original record remains immutable history.
+
+An ADR's state is not inferred from the existence of code, a PR, a passing build, or a conversation summary.
