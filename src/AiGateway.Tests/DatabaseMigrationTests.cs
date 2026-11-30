@@ -87,6 +87,8 @@ public sealed class DatabaseMigrationTests
 
         var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
         Assert.Contains("Cannot downgrade user-scoped quota observations", guard.Sql);
+        Assert.Contains("DO $", guard.Sql);
+        Assert.Contains("END $;", guard.Sql);
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
 
@@ -104,6 +106,8 @@ public sealed class DatabaseMigrationTests
 
         var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
         Assert.Contains("Cannot downgrade Gateway API key ownership", guard.Sql);
+        Assert.Contains("DO $", guard.Sql);
+        Assert.Contains("END $;", guard.Sql);
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
 
