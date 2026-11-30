@@ -107,3 +107,15 @@ When global memory, branch documentation, PR metadata and code disagree:
 5. Preserve history and do not erase commits or rewrite divergent branch histories to make documentation appear consistent.
 
 If evidence cannot be retrieved, say so and leave the item unverified.
+
+## 8. Enforcement coverage at the 2026-11-30 recovery snapshot
+
+The policy applies repository-wide. Automated enforcement is being introduced branch by branch and must not be overstated:
+
+- **Global `main`:** root `AGENTS.md` and this governance PR establish mandatory global-memory preflight and closeout once PR #19 is merged.
+- **`integration/consolidated`:** PR #20 adds `.github/workflows/documentation-governance.yml` and `tools/validation/Validate-DocumentationSync.ps1`. The documentation-contract job and full Build #1401 passed on PR #20 head `e455fa6c3f341d84f6cdd62bc7b671e3f4ef2f8f`. The guard becomes part of the consolidated base when PR #20 is merged.
+- **PR #15 base branch `feature/models-dev-catalog-persistence`:** the same validator/workflow has been added to support PR #16's stacked target. The workflow file is present on the live base branch; no successful run for PR #16's latest documentation head was found at this snapshot. Do not claim that PR #16 has passed the automated guard until an exact run is verified.
+- **PR #13 / `foundation/architecture`:** branch-specific `AGENTS.md` on the PR #13 head enforces the manual preflight/closeout. No automated documentation guard has been added to its base branch in this recovery.
+- **PR #14:** its target is `integration/consolidated`; it is covered by the consolidated guard after PR #20 is merged. Its branch-specific README, status and `AGENTS.md` were reconciled, but its exact updated head still requires CI.
+
+The presence of a workflow file is not evidence that it ran. Always verify the run and exact commit. Until a guard is present in the PR's base branch and a successful run is visible, use the manual checklist as mandatory.
