@@ -114,7 +114,7 @@ public sealed class DatabaseMigrationTests
         var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
         Assert.Contains("Cannot downgrade Gateway API key ownership", guard.Sql);
         Assert.Contains("DO $$", guard.Sql);
-        Assert.Contains("END $;", guard.Sql);
+        Assert.Contains("END $$;", guard.Sql);
         Assert.Contains("master_user_id IS NULL AND EXISTS", guard.Sql);
         Assert.Contains("no legacy master administrator account is available", guard.Sql);
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
