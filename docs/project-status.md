@@ -1,11 +1,11 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-27
+**Last updated:** 2026-11-30
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
 **Current consolidated HEAD:** the tip of `integration/consolidated` (use the live branch ref for the exact SHA).  
-**Latest full CI evidence:** [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) passed on code HEAD `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` (222 tests and the build, research, Compose and API/Admin production-image checks). All commits after that run change documentation only; the current exact branch tip has not yet had its own CI run.
+**Latest full CI evidence:** [Build #1377](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46496670619) passed on the exact remote branch tip `f5737e6fc9d3aa30df23b171b9979dd38adfe1e3`. The underlying code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` was validated by [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) (222 tests and the build, research, Compose and API/Admin production-image checks); the changes between that code baseline and the current tip are documentation-only.
 
 ### Environment and authentication policy
 
@@ -40,7 +40,7 @@ Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle
 
 Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
 
-Latest evidence and work-package status are maintained in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), especially §§17.10–17.12. The representative fixture and deterministic fixture-integrity tests are delivered. The committed production-candidate offline snapshot and provenance manifest are at `data/external-catalog/models-dev/2026-11-27/`; the capture is complete and records 328 providers, 661 independent models and 10,162 provider-model entries. The temporary capture workflow was removed after the artifact was committed. Build #1166 passed on code HEAD `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd`; the subsequent documentation-only commits `9607cda` and `24f46fb` have not yet had exact-HEAD CI. Remote baseline and CI evidence are revalidated; local worktree cleanliness/synchronization remains unconfirmed and is part of just-in-time M0. M3–M9 design/strategy has been analyzed, but importer, schema, PostgreSQL integration tests, Admin API/UI and deployment bootstrap are not implemented. The offline-seed policy is: import the repository seed only when no active snapshot exists, then attempt online refresh; never overwrite an existing active snapshot with the packaged seed. The seed's original capture time controls freshness.
+Latest evidence and work-package status are maintained in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), especially §§17.10–17.12. The representative fixture and deterministic fixture-integrity tests are delivered. The committed production-candidate offline snapshot and provenance manifest are at `data/external-catalog/models-dev/2026-11-27/`; the capture is complete and records 328 providers, 661 independent models and 10,162 provider-model entries. The temporary capture workflow was removed after the artifact was committed. Build #1166 passed on code HEAD `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd`; the subsequent documentation-only commits `9607cda` and `24f46fb` have not yet had exact-HEAD CI. Remote-only preflight was revalidated on 2026-11-30: branch `integration/consolidated`, exact tip `f5737e6fc9d3aa30df23b171b9979dd38adfe1e3`, and Build #1377 passed on that exact SHA. Local checkout state is intentionally user-owned and is not a gate. M3–M9 design/strategy has been analyzed, but importer, schema, PostgreSQL integration tests, Admin API/UI and deployment bootstrap are not implemented. The offline-seed policy is: import the repository seed only when no active snapshot exists, then attempt online refresh; never overwrite an existing active snapshot with the packaged seed. The seed's original capture time controls freshness.
 
 ## Current project status
 
@@ -51,7 +51,7 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 ## Immediate next steps
 
 1. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
-2. Complete the local M0 branch/HEAD/worktree confirmation before any importer implementation.
+2. Perform the just-in-time review of the exact remote implementation baseline before any importer implementation. Local checkout synchronization is intentionally user-owned and is not a gate.
 3. Keep models.dev importer implementation separately gated; the offline seed artifact is committed, but image packaging, bootstrap executable, PostgreSQL integration job and deployment wiring are not yet implemented.
 4. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
 5. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
