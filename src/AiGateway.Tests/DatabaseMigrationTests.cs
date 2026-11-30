@@ -93,6 +93,8 @@ public sealed class DatabaseMigrationTests
         Assert.Contains("FROM provider_credentials", guard.Sql);
         Assert.Contains("FROM user_provider_configurations", guard.Sql);
         Assert.Contains("FROM gateway_api_keys", guard.Sql);
+        Assert.Contains("master_user_id IS NULL AND EXISTS", guard.Sql);
+        Assert.Contains("no legacy master administrator account is available", guard.Sql);
         Assert.Contains("configuration.\"IsEnabled\" IS DISTINCT FROM provider.\"Enabled\"", guard.Sql);
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
@@ -112,7 +114,9 @@ public sealed class DatabaseMigrationTests
         var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
         Assert.Contains("Cannot downgrade Gateway API key ownership", guard.Sql);
         Assert.Contains("DO $$", guard.Sql);
-        Assert.Contains("END $$;", guard.Sql);
+        Assert.Contains("END $;", guard.Sql);
+        Assert.Contains("master_user_id IS NULL AND EXISTS", guard.Sql);
+        Assert.Contains("no legacy master administrator account is available", guard.Sql);
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
 
