@@ -192,7 +192,7 @@ public sealed class ModelsDevCatalogParser
 
         if (properties.ContainsKey("limit"))
         {
-            ValidateLimit(properties["limit"], $"{path}.limit", isProviderModel);
+            ValidateLimit(properties["limit"], $"{path}.limit", isProviderModel, diagnostics);
             result["limit"] = properties["limit"].Clone();
         }
 
@@ -204,7 +204,7 @@ public sealed class ModelsDevCatalogParser
 
         if (properties.ContainsKey("cost") && isProviderModel)
         {
-            ValidateCost(properties["cost"], $"{path}.cost", allowTiers: true);
+            ValidateCost(properties["cost"], $"{path}.cost", diagnostics);
             result["cost"] = properties["cost"].Clone();
         }
 
@@ -268,7 +268,7 @@ public sealed class ModelsDevCatalogParser
             path, diagnostics);
     }
 
-    private static void ValidateLimit(JsonElement value, string path, bool providerModel)
+    private static void ValidateLimit(JsonElement value, string path, bool providerModel, List<string> diagnostics)
     {
         RequireKind(value, JsonValueKind.Object, path);
         EnsureUniqueProperties(value, path);
@@ -282,7 +282,7 @@ public sealed class ModelsDevCatalogParser
             throw Invalid($"{path}.output", "Provider-model limits require output.");
 
         ReportUnknown(value, new HashSet<string>(["context", "input", "output"], StringComparer.Ordinal),
-            path, null);
+            path, diagnostics);
     }
 
     private static void ValidateWeights(
@@ -317,13 +317,13 @@ public sealed class ModelsDevCatalogParser
         }
     }
 
-    private static void ValidateCost(JsonElement value, string path, bool allowTiers)
+    private static void ValidateCost(JsonElement value, string path, List<string> diagnostics)
     {
-        ValidateCostObject(value, path, allowContextOver200k: true, allowTiers);
+        ValidateCostObject(value, path, allowContextOver200k: true, allowTiers: true, diagnostics);
     }
 
     private static void ValidateCostObject(
-        JsonElement value, string path, bool allowContextOver200k, bool allowTiers)
+        JsonElement value, string path, bool allowContextOver200k, bool allowTiers, List<string> diagnostics)
     {
         RequireKind(value, JsonValueKind.Object, path);
         EnsureUniqueProperties(value, path);
@@ -343,7 +343,7 @@ public sealed class ModelsDevCatalogParser
                 throw Invalid($"{path}.context_over_200k",
                     "Nested context_over_200k is not supported.");
             ValidateCostObject(properties["context_over_200k"],
-                $"{path}.context_over_200k", allowContextOver200k: false, allowTiers: false);
+                $"{path}.context_over_200k", allowContextOver200k: false, allowTiers: false, diagnostics);
         }
 
         if (properties.ContainsKey("tiers"))
@@ -371,7 +371,7 @@ public sealed class ModelsDevCatalogParser
                     RequireString(tierMembers["type"], $"{tierPath}.tier.type") != "context")
                     throw Invalid($"{tierPath}.tier.type", "Only the context tier type is supported.");
                 ReportUnknown(tier, new HashSet<string>(["type", "size"], StringComparer.Ordinal),
-                    $"{tierPath}.tier", null);
+                    $"{tierPath}.tier", diagnostics);
 
                 var tierCost = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
                 foreach (var scalar in CostScalarFields)
@@ -385,7 +385,7 @@ public sealed class ModelsDevCatalogParser
 
                 ReportUnknown(tierEntry,
                     new HashSet<string>(CostScalarFields.Append("tier"), StringComparer.Ordinal),
-                    tierPath, null);
+                    tierPath, diagnostics);
                 index++;
             }
         }
@@ -393,7 +393,7 @@ public sealed class ModelsDevCatalogParser
         var allowed = new HashSet<string>(CostScalarFields, StringComparer.Ordinal);
         if (allowContextOver200k) allowed.Add("context_over_200k");
         if (allowTiers) allowed.Add("tiers");
-        ReportUnknown(value, allowed, path, null);
+        ReportUnknown(value, allowed, path, diagnostics);
     }
 
     private static void ValidateReasoningOptions(JsonElement value, string path)
