@@ -18,14 +18,10 @@ Before changing code, configuration, documentation, branches, commits or pull re
 
 1. Confirm the repository and requested task.
 2. Identify the task-owning branch explicitly; never assume `main` or the GitHub default branch is the implementation branch.
-3. Record the current branch, HEAD SHA and working-tree state:
-   - `git branch --show-current`
-   - `git rev-parse HEAD`
-   - `git status --short --branch`
-4. Verify the live remote branch SHA and local ahead/behind state.
-5. Inspect all open PRs involving the branch, including head/base, draft/open state, review state and CI for the exact head SHA. Preserve stacked PR relationships.
-6. Read this `AGENTS.md`, the branch README, `docs/project-status.md`, and the relevant architecture/plan documents.
-7. Read the global governance from remote `main`, not from this branch's possibly stale copy:
+3. Read the live remote branch ref and record its exact HEAD SHA. The remote GitHub branch is the source of truth.
+4. Inspect all open PRs involving the branch, including head/base, draft/open state, review state and CI for the exact head SHA. Preserve stacked PR relationships.
+5. Read this `AGENTS.md`, the branch README, `docs/project-status.md`, and the relevant architecture/plan documents from the remote branch.
+6. Read the global governance from remote `main`, not from this branch's possibly stale copy:
    - `README.md`
    - `docs/governance/CURRENT-STATE.md`
    - `docs/governance/BRANCH-STRATEGY.md`
@@ -33,12 +29,17 @@ Before changing code, configuration, documentation, branches, commits or pull re
    - `docs/governance/DECISION-INDEX.md`
    - applicable ADRs under `docs/decisions/`
 
-   Fetch the current remote main ref first, then inspect the files from `origin/main` (for example, `git fetch origin main` followed by `git show origin/main:docs/governance/DEVELOPMENT-RULES.md`). If the files have not yet been merged into main, use the reviewed governance PR as the source and verify its current head.
-8. Inspect relevant code, project files, package versions and CI workflows. In particular, verify the current .NET and Aspire baseline rather than relying on memory or an old README.
-9. Identify local modifications, untracked files, in-progress user work and conflicts. Do not overwrite, discard or silently incorporate unrelated work.
-10. Report material discrepancies before proceeding.
+   Read these files directly from the live GitHub `main` ref (or use the reviewed governance PR if they have not yet been merged). Do not rely on a local checkout as the source of truth.
+7. Inspect relevant code, project files, package versions and CI workflows remotely. In particular, verify the current .NET and Aspire baseline rather than relying on memory or an old README.
+8. Report material discrepancies before proceeding.
 
-If the local working tree cannot be inspected, do not claim it is clean. If branch ownership, current HEAD, PR relationships, global governance or approval state cannot be verified, stop before making dependent changes and ask for the missing evidence.
+## Remote-only operating model
+
+- All repository work is performed against the explicitly designated remote GitHub branch.
+- Do not require, request or infer the user's local branch, local HEAD, ahead/behind count, working-tree state, untracked files or local modifications.
+- The user updates their local checkout only after the remote branch is ready and the assistant reports the exact branch and HEAD SHA.
+- Do not claim anything about the user's local checkout. Local synchronization is not a precondition for remote work.
+- If the remote branch SHA, PR relationships, global governance, CI evidence or approval state cannot be verified, stop before making dependent changes and ask for the missing remote evidence.
 
 ## Branch and change safety
 
