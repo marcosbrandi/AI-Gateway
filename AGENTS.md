@@ -41,3 +41,8 @@ The canonical global repository memory is this branch's `README.md`. Before ever
 ## Mandatory closeout
 
 Before declaring work complete, follow `docs/governance/DOCUMENTATION-SYNC.md`. Verify branch documentation against code and exact-SHA CI, assess global-memory impact, check links/PR lineage, and report branch, SHA, changed files, evidence and unresolved items. A task is not complete while required documentation remains stale.
+
+## Local execution safety
+
+- If you start a local Aspire stack, development server, debugger-attached process or other long-running process to verify work, stop the processes you started when the verification is complete.
+- Before stopping anything that may already have been running for the user, ask first. Never terminate the user's existing processes as cleanup.
