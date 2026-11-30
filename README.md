@@ -8,6 +8,10 @@ AI Gateway is a .NET-hosted, OpenAI-compatible AI gateway that gives clients one
 
 A client should not need to know which upstream provider or model is serving a request.
 
+## Repository memory and branch handoff
+
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md), with global rules in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch owns the free-hosting architecture review in PR #13. Before every task or continuation, verify the live remote branch SHA and PR #13 head/base relationship, then read this branch's `AGENTS.md`, README and `docs/project-status.md`. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+
 ## Current status
 
 The repository has completed the **foundation + free-hosting architecture consolidation** on:
@@ -21,7 +25,7 @@ The consolidation combines:
 
 The source branches are now treated as frozen for this phase. PR #12 integrated the deployment branch into the consolidation branch.
 
-The latest successful full CI run, **Build #1056**, passed for commit `7bbf699581c7269ab35eb5c0f4bf6899a5f1ae0b` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44094018425)), including build, **203/203 tests**, research-script validation, production Compose validation, and API/Admin image builds. It includes trusted-proxy/network isolation and duplicate catalog-identity safeguards. Subsequent documentation updates will be revalidated by CI. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, or rollback. Real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS/browser behavior, and rollback remain separate validation work.
+The latest successful full CI run verified for this PR head before this documentation reconciliation is **Build #1076**, passed on exact branch commit `11dc072c15dc6f47ccf6ccec20438127af583e4d` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44351109020)). Build, tests, research-script validation, production Compose validation, and both API/Admin image builds passed. This branch's memory updates create a newer head and therefore require a new exact-head CI result before claiming the updated head is green. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, or rollback; those remain separate validation work.
 
 ### Current validation state
 
@@ -31,7 +35,7 @@ The latest successful full CI run, **Build #1056**, passed for commit `7bbf69958
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ 203/203 passed in Build #1056 |
+| Automated tests | ✅ Build #1076 passed on pre-documentation head `11dc072c15dc6f47ccf6ccec20438127af583e4d`; rerun for updated docs head |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
