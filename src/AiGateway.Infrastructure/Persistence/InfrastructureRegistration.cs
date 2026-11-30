@@ -24,7 +24,7 @@ public static class InfrastructureRegistration
         // AddDbContext alongside AddPooledDbContextFactory for the same context
         // creates incompatible DbContextOptions lifetimes.
         services.AddPooledDbContextFactory<AiGatewayDbContext>(options =>
-            options.UseNpgsql(connectionString));
+            options.UseNpgsql(connectionString)\n                .ReplaceService<IMigrationsIdGenerator, LegacyCompatibleMigrationsIdGenerator>());
 
         services.AddSingleton<IExternalCatalogLeaseStore, PostgresExternalCatalogLeaseStore>();
         services.AddSingleton<IExternalCatalogSyncRunStore, PostgresExternalCatalogSyncRunStore>();
