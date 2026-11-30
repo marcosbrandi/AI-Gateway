@@ -1,12 +1,27 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-30
 
-The consolidated foundation is implemented on `integration/consolidated`. The active multi-user and catalog work is delivered on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
+This project-status document belongs to the follow-up branch `fix/pr15-review-followups` and **PR #16**, which remains open and Draft. PR #16 is stacked on PR #15; its base branch is `feature/models-dev-catalog-persistence`. PR #15 remains open and Draft; neither PR is merged.
 
-**Active feature branch:** `feature/models-dev-catalog-persistence`  
-**Latest implementation/test commit:** `9b91357c540f9947e06711d3e911082b1b9b49ea`  
-**Implementation CI:** [Build #1336](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323055718) — completed successfully: Build, 303 tests, research-script validation, production Compose validation, API image and Admin Web image all passed. The run validates user-scoped quota observations, HTTP 429/shared-health separation, Gateway API-key ownership, Dashboard detail isolation, model-list consistency, browser request-origin protection and credential-rotation-safe validation updates.
+**Owning branch:** `fix/pr15-review-followups`  
+**Last exact code-validation SHA:** `c90f88942b1010339174283f77c1ae211380758d`  
+**Exact-head CI before this documentation reconciliation:** [Build #1375](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46461783692) passed build, tests, research scripts, production Compose and both production image builds. This documentation-only update changes the branch HEAD; rerun CI before claiming the new HEAD is green.  
+**Stacked base drift:** PR #16 records base snapshot `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 base branch advanced to `d0558f9785ee60415de6a4ba72ec67a26adc4f6f` during memory reconciliation. Re-evaluate the merge base; do not rebase, retarget or merge implicitly.
+
+### PR #16 follow-up implementation
+
+This branch includes the PR #15 feature baseline plus these follow-up changes:
+
+- A batched quota-read contract and PostgreSQL query for multiple model IDs, retaining user isolation and latest-per-model/scope/unit semantics.
+- Routing eligibility resolves provider enablement, user-owned credential and health once per provider, then evaluates model-specific quota state.
+- Regression tests cover per-model latest quota selection, cross-user isolation and batched routing reads.
+- User-owned provider-credential migration downgrade now performs a preflight guard before destructive DDL and refuses to collapse account-owned credentials or per-user enablement into the legacy global schema when data cannot be represented safely.
+- Migration-ID compatibility preserves legacy eight-digit migration IDs while supporting the standard fourteen-digit format.
+- Public execution endpoints reject non-object JSON roots with a controlled bad-request response.
+- API Docker image package installation uses HTTPS Ubuntu repositories.
+
+The detailed design and migration boundaries remain in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md). The exact code SHA above passed deterministic CI. Real OAuth, upstream credentials, production migration/deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
 
 ### Multi-user provider access, external API and Dashboard
 
