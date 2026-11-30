@@ -1,8 +1,9 @@
 # M6 — Manual provider registration and discovery
 
 **Date:** 2026-11-27  
-**Baseline:** `9e2e799701a646e3f4759c0193a7ae08d179dd6f`  
-**Branch:** `feature/models-dev-catalog-m6`
+**PR recorded base snapshot:** `9e2e799701a646e3f4759c0193a7ae08d179dd6f`  
+**Live consolidated target HEAD at reconciliation:** `9e54b17deac7881487ec5600f5d0f60de4690d27`  
+**Branch:** `integration/models-dev-catalog-m6`
 
 ## Objective
 
@@ -40,4 +41,4 @@ This is deterministic adapter-level validation; it does not contact a live upstr
 - [ ] Review CI result for the exact implementation commit.
 - [ ] Update M6 status only after CI passes.
 
-The remote repository connection cannot inspect the user's local worktree. No local clean/synchronized claim is made.
+Repository status is verified from live remote GitHub refs. The user's local checkout is user-owned and is not a precondition for this remote workflow.
