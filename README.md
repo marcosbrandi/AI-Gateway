@@ -8,15 +8,21 @@ AI Gateway is a .NET-hosted, OpenAI-compatible AI gateway that gives clients one
 
 A client should not need to know which upstream provider or model is serving a request.
 
+## Repository memory and branch handoff
+
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md), with global rules in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch owns the M6 manual-provider-discovery proof in PR #14. Before every task or continuation, verify the live remote branch SHA, PR #14 base/head and the consolidated target SHA; read this branch's `AGENTS.md`, README, project status and M6 plan. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+
 ## Current status
 
-The repository has completed the **foundation + free-hosting architecture consolidation** on:
+This branch is the M6 manual-provider-discovery proof:
 
-`integration/consolidated`
+`integration/models-dev-catalog-m6`
 
-This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
+PR #14 is open and Draft, targeting `integration/consolidated`. Its recorded base snapshot is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`; the live consolidated HEAD is `9e54b17deac7881487ec5600f5d0f60de4690d27`. Re-evaluate the merge base before review or integration; do not rebase/retarget implicitly.
 
-The latest successful full CI run for the current consolidated HEAD is **Build #1134**, commit `7bfa36b6ab9260009b61ceb95b049d02ea41593c` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45685589496)). It passed restore, build, tests, research validation, Docker Compose configuration validation, and API/Admin production image builds. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
+The M6 change proves that a manually registered provider absent from the checked-in models.dev fixture can still be discovered through the normal OpenAI-compatible adapter. It changes deterministic tests and documentation only; it does not modify the operational provider pipeline or make live provider calls.
+
+No workflow run was found for exact PR #14 head `062f460dc55a07f20213d6ae1ac2c204529ee8d4`. Build #1134 belongs to an older consolidated commit and is not evidence for this PR head.
 
 ### Current validation state
 
@@ -26,7 +32,7 @@ The latest successful full CI run for the current consolidated HEAD is **Build #
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Passed in Build #1134 for the current HEAD (test count not recorded here) |
+| M6 deterministic test | ⏳ Exact-head CI not yet verified for PR #14 SHA `062f460dc55a07f20213d6ae1ac2c204529ee8d4` |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
