@@ -62,6 +62,12 @@ public partial class AddGatewayApiKeyOwners : Migration
                 ORDER BY "CreatedAt", "Id"
                 LIMIT 1;
 
+                IF master_user_id IS NULL AND EXISTS (
+                    SELECT 1 FROM gateway_api_keys
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade Gateway API key ownership: keys exist but no legacy master administrator account is available to own them.';
+                END IF;
+
                 IF EXISTS (
                     SELECT 1
                     FROM gateway_api_keys
