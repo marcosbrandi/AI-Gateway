@@ -6,7 +6,7 @@
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
 **Baseline rule:** all repository/codebase observations in this plan are provisional until revalidated immediately before implementation. The general architecture/consolidation work is actively changing the project, so do not treat the planning date, current branch snapshot, existing entity names, migrations, CI evidence, or assumptions in this document as the implementation baseline.
 
-**Latest baseline artifact:** [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md). The later local M0/M1/M2 evidence and complete decision set are consolidated in §17; the 2026-11-17 checkpoint is historical and is superseded where §17 records newer verified evidence.
+**Latest baseline/evidence:** the 2026-11-30 parser and deterministic validation implementation is recorded in §17.15, with the later documentation reconciliation in §17.16. The [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md) is historical and is superseded where §17 records newer verified evidence.
 
 ## 1. Purpose and intended outcome
 
