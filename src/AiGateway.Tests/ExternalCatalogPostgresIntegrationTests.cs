@@ -859,7 +859,10 @@ public sealed class ExternalCatalogPostgresIntegrationTests
 
             var isolatedConnection = connectionString + $";Search Path={schema}";
             var services = new ServiceCollection();
-            services.AddDbContextFactory<AiGatewayDbContext>(options => options.UseNpgsql(isolatedConnection));
+            services.AddDbContextFactory<AiGatewayDbContext>(options =>
+                options.UseNpgsql(
+                    isolatedConnection,
+                    npgsql => npgsql.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name)));
             var provider = services.BuildServiceProvider();
             var database = new TestDatabase(connectionString, schema, provider);
 
