@@ -28,35 +28,49 @@ public sealed class ExternalCatalogPostgresIntegrationTests
     [PostgresFact]
     public async Task User_owned_credential_migration_assigns_legacy_secret_to_admin_without_reencryption()
     {
-        await using var database = await TestDatabase.CreateAsync("20261129_AddProviderWebsiteUrl");
+        var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
+            .UseNpgsql("Host=unused;Database=unused;Username=unused;Password=unused")
+            .Options;
+        using var modelContext = new AiGatewayDbContext(options);
+        var migrations = modelContext.Database.GetMigrations().ToArray();
+        var userOwnedMigrationIndex = Array.FindIndex(
+            migrations,
+            id => id.EndsWith("_UserOwnedProviderCredentials", StringComparison.Ordinal));
+        Assert.True(userOwnedMigrationIndex > 0, string.Join(", ", migrations));
+        var targetMigration = migrations[userOwnedMigrationIndex - 1];
 
-        var admin = new AdminUser(
-            "legacy-admin@example.test",
-            "Legacy Admin",
-            "google",
-            "legacy-admin-subject",
-            isAdmin: true);
-        var provider = new Provider(
-            "legacy-provider",
-            "Legacy Provider",
-            ProviderCategory.Direct,
-            ProviderProtocol.OpenAiCompatible,
-            new Uri("https://legacy-provider.example"));
-        provider.ConfigureInitialPolicy(enabled: true, autoCandidate: false, allowPaidFallback: false);
+        await using var database = await TestDatabase.CreateAsync(targetMigration);
+
+        var adminId = Guid.NewGuid();
+        const string adminEmail = "legacy-admin@example.test";
+        const string providerId = "legacy-provider";
         const string encryptedSecret = "ciphertext-that-must-remain-byte-for-byte-identical";
         var now = DateTimeOffset.UtcNow;
 
         await using (var db = await database.CreateContextAsync())
         {
-            db.AdminUsers.Add(admin);
-            db.Providers.Add(provider);
-            await db.SaveChangesAsync();
-
             await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO admin_users
+                    ("Id", "Email", "DisplayName", "ExternalProvider", "ExternalSubject",
+                     "IsActive", "CreatedAt", "LastLoginAt", "IsAdmin")
+                VALUES
+                    ({adminId}, {adminEmail}, 'Legacy Admin', 'google', 'legacy-admin-subject',
+                     TRUE, {now}, {now}, TRUE);
+
+                INSERT INTO providers
+                    ("Id", "Name", "Category", "Protocol", "BaseUrl", "CredentialReference",
+                     "ModelsPath", "ChatCompletionsPath", "ResponsesPath", "VendorHint",
+                     "Enabled", "AutoCandidate", "AllowPaidFallback", "DiscoveryEnabled",
+                     "DiscoveryMode", "CapabilityHints", "PricingClassHint", "AllowanceTypeHint")
+                VALUES
+                    ({providerId}, 'Legacy Provider', 'Direct', 'OpenAiCompatible',
+                     'https://legacy-provider.example', NULL, NULL, NULL, NULL, NULL,
+                     TRUE, FALSE, FALSE, TRUE, 'OpenAiModelsEndpoint', 1, 'Unknown', 'Unknown');
+
                 INSERT INTO provider_credentials
                     ("ProviderId", "EncryptedSecret", "IsActive", "CreatedAt", "UpdatedAt")
                 VALUES
-                    ({provider.Id}, {encryptedSecret}, TRUE, {now}, {now});
+                    ({providerId}, {encryptedSecret}, TRUE, {now}, {now});
                 """);
 
             await db.Database.MigrateAsync();
@@ -66,12 +80,12 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         var credential = await verify.ProviderCredentials.SingleAsync();
         var configuration = await verify.UserProviderConfigurations.SingleAsync();
 
-        Assert.Equal(admin.Id, credential.UserId);
-        Assert.Equal(provider.Id, credential.ProviderId);
+        Assert.Equal(adminId, credential.UserId);
+        Assert.Equal(providerId, credential.ProviderId);
         Assert.Equal(encryptedSecret, credential.EncryptedSecret);
         Assert.True(credential.IsActive);
-        Assert.Equal(admin.Id, configuration.UserId);
-        Assert.Equal(provider.Id, configuration.ProviderId);
+        Assert.Equal(adminId, configuration.UserId);
+        Assert.Equal(providerId, configuration.ProviderId);
         Assert.True(configuration.IsEnabled);
     }
 
