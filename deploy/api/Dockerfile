@@ -21,7 +21,9 @@ WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080
 ENV DOTNET_EnableDiagnostics=0
 
-RUN apt-get update \
+# CI/build environments may block plain HTTP egress. Use HTTPS for Ubuntu package repositories.
+RUN sed -i 's|http://|https://|g' /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get update \
     && apt-get install --no-install-recommends -y curl \
     && rm -rf /var/lib/apt/lists/*
 
