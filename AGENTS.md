@@ -35,3 +35,8 @@ This applies even when the user says only “Siga” or “continue”. The remo
 - Update global memory through a separate reviewable PR to `main` when branch ownership, PR lineage, global decisions or cross-branch status changes.
 - Before declaring work complete, follow `docs/governance/DOCUMENTATION-SYNC.md` from live `main` (or reviewed PR #19 until merged).
 - Report branch, exact resulting SHA, changed files, exact-SHA CI evidence and unresolved items.
+
+## Local execution safety
+
+- If you start a local Aspire stack, development server, debugger-attached process or other long-running process to verify work, stop the processes you started when the verification is complete.
+- Before stopping anything that may already have been running for the user, ask first. Never terminate the user's existing processes as cleanup.
