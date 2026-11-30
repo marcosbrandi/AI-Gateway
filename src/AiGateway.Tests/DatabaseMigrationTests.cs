@@ -86,9 +86,14 @@ public sealed class DatabaseMigrationTests
         down!.Invoke(migration, [builder]);
 
         var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
-        Assert.Contains("Cannot downgrade user-scoped quota observations", guard.Sql);
-        Assert.Contains("DO $", guard.Sql);
-        Assert.Contains("END $;", guard.Sql);
+        Assert.Contains("Cannot downgrade multi-user ownership", guard.Sql);
+        Assert.Contains("DO $$", guard.Sql);
+        Assert.Contains("END $$;", guard.Sql);
+        Assert.Contains("FROM quota_observations", guard.Sql);
+        Assert.Contains("FROM provider_credentials", guard.Sql);
+        Assert.Contains("FROM user_provider_configurations", guard.Sql);
+        Assert.Contains("FROM gateway_api_keys", guard.Sql);
+        Assert.Contains("configuration.\"IsEnabled\" IS DISTINCT FROM provider.\"Enabled\"", guard.Sql);
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
 
