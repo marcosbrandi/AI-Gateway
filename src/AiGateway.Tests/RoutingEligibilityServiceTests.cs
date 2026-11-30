@@ -50,10 +50,10 @@ public sealed class RoutingEligibilityServiceTests
         Assert.Equal(2, result.Count);
         Assert.Equal(
             RoutingEligibilityStatus.QuotaExhausted,
-            Assert.Single(result.Where(x => x.Candidate.Model.ModelId == "model-a")).Status);
+            Assert.Single(result, x => x.Candidate.Model.ModelId == "model-a").Status);
         Assert.Equal(
             RoutingEligibilityStatus.Eligible,
-            Assert.Single(result.Where(x => x.Candidate.Model.ModelId == "model-b")).Status);
+            Assert.Single(result, x => x.Candidate.Model.ModelId == "model-b").Status);
         Assert.Equal(1, configuration.CallCount);
         Assert.Equal(1, credentials.UserScopedCallCount);
         Assert.Equal(1, health.EligibilityCallCount);
