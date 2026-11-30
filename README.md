@@ -21,27 +21,26 @@ The repository separates:
 ```text
 main
 │
-│  Global memory, decisions and roadmap
+│  Global memory, governance, decision index and repository navigation
 │
-├── foundation/architecture
-│     Product foundation
-│     API + Domain + Application + Infrastructure
-│     PostgreSQL + discovery + offers + routing + health + quota
+├── integration/consolidated
+│     Consolidated implementation workstream at the 2026-11-30 snapshot
+│     .NET 11 + Aspire 17
 │
-└── deployment/free-hosting
-      Deployment work derived from foundation/architecture
-      Admin → Blazor WebAssembly
-      Local Aspire
-      Production Contabo + Docker Compose + Nginx
+└── isolated / historical branches
+      Initiative-specific work; not globally authoritative until reviewed
+      Existing PRs remain independent review gates
 ```
+
+This is a dated navigation snapshot, not a permanent branch assignment. Verify live branch refs and PR relationships before every task.
 
 ### Branch responsibilities
 
 | Branch | Responsibility | Rule |
 |---|---|---|
 | `main` | Global memory, consolidated decisions and roadmap | Reference branch; not automatically the work branch |
-| `foundation/architecture` | Product architecture and gateway foundation | Product changes belong here unless a task explicitly targets another branch |
-| `deployment/free-hosting` | Deployment architecture, Admin WASM and infrastructure work | Current documented active work branch |
+| `integration/consolidated` | Consolidated implementation workstream at the 2026-11-30 snapshot | Reconfirm live HEAD and task ownership before each task |
+| Other initiative branches | Isolated or historical workstreams | Do not assume they are active or globally authoritative |
 
 ### Important
 
@@ -59,37 +58,20 @@ Before changing anything:
 
 ## 3. Pull requests and branch lineage
 
-Current deployment relationship:
-
-```text
-foundation/architecture
-        │
-        │ base
-        ▼
-deployment/free-hosting
-        │
-        └── PR #11 → foundation/architecture
-```
-
-PR #11 is a deployment PR. Its historical description may contain older hosting assumptions; the approved deployment architecture is defined by the current deployment documentation, especially:
-
-- `docs/deployment/aspire-contabo-plan.md`
-- `docs/project-status.md`
-
-Do not infer the current architecture from an old PR description.
+Current branch relationships are task-specific and must be checked live. As of 2026-11-30, `integration/consolidated` is the designated consolidated implementation workstream. PRs #13–#16 are independent review gates involving legacy architecture and the models.dev catalog workstream. Read each PR's actual base/head and status; do not infer lineage from old diagrams or descriptions.
 
 ## 4. Current architecture decisions
 
 ### Technology
 
-- .NET 10
+- .NET 11 (SDK baseline `11.0.100`)
 - C#
 - ASP.NET Core Minimal APIs
 - PostgreSQL
 - Entity Framework Core
 - Blazor WebAssembly for Admin
 - MudBlazor
-- .NET Aspire for local orchestration
+- .NET Aspire 17 for local orchestration
 - Docker / Docker Compose for production
 - Nginx for production static hosting and API routing
 - GitHub Actions for CI/CD
@@ -256,7 +238,7 @@ Credential-dependent runtime validation is consolidated under issue #8.
 
 ## 9. Development phases
 
-The approved deployment roadmap is:
+The historical deployment roadmap is retained below for context; verify current execution state in the owning branch's project-status document:
 
 | Phase | Description | Status |
 |---|---|---|
@@ -283,7 +265,7 @@ The branch-specific current status is:
 
 ### Put product behavior in
 
-`foundation/architecture`
+`integration/consolidated`
 
 Examples:
 
@@ -299,7 +281,7 @@ Examples:
 
 ### Put deployment work in
 
-`deployment/free-hosting`
+historical deployment branches
 
 Examples:
 
@@ -374,10 +356,16 @@ Use this sequence:
 
 This README is the **repository map**, not a substitute for the detailed documentation of each branch.
 
-## 13. Authoritative documents
+## 13. Governance and authoritative documents
 
-### Global / main
+### Global governance / main
 
+- `docs/governance/CURRENT-STATE.md` — dated repository snapshot; always revalidate live refs.
+- `docs/governance/BRANCH-STRATEGY.md` — branch ownership and synchronization rules.
+- `docs/governance/DEVELOPMENT-RULES.md` — mandatory preflight and conflict protocol.
+- `docs/governance/DECISION-INDEX.md` — global ADR index and historical decision references.
+- `docs/decisions/ADR-001-dotnet11-aspire17.md`
+- `docs/decisions/ADR-002-repository-governance.md`
 - `docs/decisions/vps-hosting-comparison-2026-10-01.md`
 - `docs/catalog-synchronization.md`
 
