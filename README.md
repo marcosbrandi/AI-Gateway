@@ -859,3 +859,15 @@ Operational Hardening
 ```
 
 Each stage must provide evidence before the next stage begins.
+
+## Global repository governance
+
+The global repository memory and governance rules are maintained on `main`, separately from this implementation branch. Before starting work, consult the current versions of:
+
+- [Global repository map](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md)
+- [Current repository state](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/CURRENT-STATE.md)
+- [Branch strategy and authority](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/BRANCH-STRATEGY.md)
+- [Mandatory development preflight](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DEVELOPMENT-RULES.md)
+- [Global decision index](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DECISION-INDEX.md)
+
+These links point to `main`; do not assume equivalent files in this branch are current.
