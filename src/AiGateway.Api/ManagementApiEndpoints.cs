@@ -396,6 +396,9 @@ public static class ManagementApiEndpoints
 
         using var ownedDocument = document;
 
+        if (ownedDocument.RootElement.ValueKind != JsonValueKind.Object)
+            return Results.BadRequest(new { error = "Request body must be a JSON object." });
+
         if (!ownedDocument.RootElement.TryGetProperty("model", out var modelElement) ||
             modelElement.ValueKind != JsonValueKind.String ||
             string.IsNullOrWhiteSpace(modelElement.GetString()))

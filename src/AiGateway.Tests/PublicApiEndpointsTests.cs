@@ -153,6 +153,32 @@ public sealed class PublicApiEndpointsTests
         Assert.Equal("invalid_request_error", error.GetProperty("type").GetString());
     }
 
+    [Theory]
+    [InlineData("/v1/chat/completions", "[]")]
+    [InlineData("/v1/responses", "null")]
+    [InlineData("/v1/chat/completions", "\"not-an-object\"")]
+    [InlineData("/v1/responses", "123")]
+    public async Task ExecutionEndpoints_WithNonObjectJsonRoot_ReturnBadRequest(
+        string path,
+        string json)
+    {
+        await using var app = CreateApp();
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Authorization = new("Bearer", "test-gateway-key");
+
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");
+        var response = await client.PostAsync(path, content);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(
+            "request body must be a JSON object",
+            document.RootElement.GetProperty("error").GetProperty("message").GetString());
+        Assert.Equal(
+            "invalid_request_error",
+            document.RootElement.GetProperty("error").GetProperty("type").GetString());
+    }
+
     [Fact]
     public async Task ChatCompletions_WithoutModel_ReturnsOpenAiCompatibleError()
     {

@@ -7,6 +7,7 @@ using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using AiGateway.Infrastructure.Catalog;
@@ -25,6 +26,63 @@ public sealed class PostgresFactAttribute : FactAttribute
 
 public sealed class ExternalCatalogPostgresIntegrationTests
 {
+    [PostgresFact]
+    public async Task User_owned_credential_migration_assigns_legacy_secret_to_admin_without_reencryption()
+    {
+        await using var database = await TestDatabase.CreateAsync("AddProviderWebsiteUrl");
+
+        var adminId = Guid.NewGuid();
+        const string adminEmail = "legacy-admin@example.test";
+        const string providerId = "legacy-provider";
+        const string encryptedSecret = "ciphertext-that-must-remain-byte-for-byte-identical";
+        var now = DateTimeOffset.UtcNow;
+
+        await using (var db = await database.CreateContextAsync())
+        {
+            await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO admin_users
+                    ("Id", "Email", "DisplayName", "ExternalProvider", "ExternalSubject",
+                     "IsActive", "CreatedAt", "LastLoginAt", "IsAdmin")
+                VALUES
+                    ({adminId}, {adminEmail}, 'Legacy Admin', 'google', 'legacy-admin-subject',
+                     TRUE, {now}, {now}, TRUE);
+                """);
+
+            await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO providers
+                    ("Id", "Name", "Category", "Protocol", "BaseUrl", "CredentialReference",
+                     "ModelsPath", "ChatCompletionsPath", "ResponsesPath", "VendorHint",
+                     "Enabled", "AutoCandidate", "AllowPaidFallback", "DiscoveryEnabled",
+                     "DiscoveryMode", "CapabilityHints", "PricingClassHint", "AllowanceTypeHint")
+                VALUES
+                    ({providerId}, 'Legacy Provider', 'Direct', 'OpenAiCompatible',
+                     'https://legacy-provider.example', NULL, NULL, NULL, NULL, NULL,
+                     TRUE, FALSE, FALSE, TRUE, 'OpenAiModelsEndpoint', 1, 'Unknown', 'Unknown');
+                """);
+
+            await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO provider_credentials
+                    ("ProviderId", "EncryptedSecret", "IsActive", "CreatedAt", "UpdatedAt")
+                VALUES
+                    ({providerId}, {encryptedSecret}, TRUE, {now}, {now});
+                """);
+
+            await db.Database.MigrateAsync();
+        }
+
+        await using var verify = await database.CreateContextAsync();
+        var credential = await verify.ProviderCredentials.SingleAsync();
+        var configuration = await verify.UserProviderConfigurations.SingleAsync();
+
+        Assert.Equal(adminId, credential.UserId);
+        Assert.Equal(providerId, credential.ProviderId);
+        Assert.Equal(encryptedSecret, credential.EncryptedSecret);
+        Assert.True(credential.IsActive);
+        Assert.Equal(adminId, configuration.UserId);
+        Assert.Equal(providerId, configuration.ProviderId);
+        Assert.True(configuration.IsEnabled);
+    }
+
     [PostgresFact]
     public async Task Synchronization_service_parses_stages_and_publishes_one_valid_snapshot()
     {
@@ -768,7 +826,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             _services = services;
         }
 
-        public static async Task<TestDatabase> CreateAsync()
+        public static async Task<TestDatabase> CreateAsync(string? targetMigrationName = null)
         {
             var connectionString = Environment.GetEnvironmentVariable("AI_GATEWAY_TEST_POSTGRES")
                 ?? throw new InvalidOperationException("AI_GATEWAY_TEST_POSTGRES is required.");
@@ -789,25 +847,53 @@ public sealed class ExternalCatalogPostgresIntegrationTests
 
             var isolatedConnection = connectionString + $";Search Path={schema}";
             var services = new ServiceCollection();
-            services.AddDbContextFactory<AiGatewayDbContext>(options => options.UseNpgsql(isolatedConnection));
+            services.AddDbContextFactory<AiGatewayDbContext>(options =>
+                options.UseNpgsql(
+                    isolatedConnection,
+                    npgsql => npgsql.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
+                    .ReplaceService<IMigrationsIdGenerator, LegacyCompatibleMigrationsIdGenerator>());
             var provider = services.BuildServiceProvider();
             var database = new TestDatabase(connectionString, schema, provider);
 
             try
             {
                 await using var db = await database.CreateContextAsync();
-                await db.Database.MigrateAsync();
-                db.ExternalCatalogSources.Add(new ExternalCatalogSource
+                if (targetMigrationName is null)
                 {
-                    Id = "models.dev",
-                    Name = "models.dev",
-                    RequestedUrl = "https://models.dev/catalog.json?type=all",
-                    Enabled = true,
-                    StaleAfterSeconds = 604800,
-                    CreatedAtUtc = DateTimeOffset.UtcNow,
-                    UpdatedAtUtc = DateTimeOffset.UtcNow
-                });
-                await db.SaveChangesAsync();
+                    await db.Database.MigrateAsync();
+                }
+                else
+                {
+                    // Resolve the target from the exact context that will execute the migration.
+                    // This also makes a migrations-assembly mismatch explicit before attempting DDL.
+                    var availableMigrations = db.Database.GetMigrations().ToArray();
+                    var targetMigrationId = availableMigrations.SingleOrDefault(
+                        id => id.EndsWith("_" + targetMigrationName, StringComparison.Ordinal));
+                    if (targetMigrationId is null)
+                    {
+                        throw new InvalidOperationException(
+                            $"Migration '{targetMigrationName}' was not found in " +
+                            $"'{db.GetType().Assembly.GetName().Name}'. Available migrations: " +
+                            string.Join(", ", availableMigrations));
+                    }
+
+                    await db.Database.MigrateAsync(targetMigrationId);
+                }
+
+                if (targetMigrationName is null)
+                {
+                    db.ExternalCatalogSources.Add(new ExternalCatalogSource
+                    {
+                        Id = "models.dev",
+                        Name = "models.dev",
+                        RequestedUrl = "https://models.dev/catalog.json?type=all",
+                        Enabled = true,
+                        StaleAfterSeconds = 604800,
+                        CreatedAtUtc = DateTimeOffset.UtcNow,
+                        UpdatedAtUtc = DateTimeOffset.UtcNow
+                    });
+                    await db.SaveChangesAsync();
+                }
                 return database;
             }
             catch

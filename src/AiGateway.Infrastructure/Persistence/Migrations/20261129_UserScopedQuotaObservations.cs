@@ -57,6 +57,65 @@ public partial class UserScopedQuotaObservations : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
+        // This is the newest ownership migration, so its preflight must cover
+        // every later account-scoped table before any earlier migration can be
+        // reverted. EF applies each migration transaction independently; checking
+        // only quota rows here could otherwise leave a partially downgraded schema
+        // if a later API-key or credential guard rejects the rollback.
+        migrationBuilder.Sql(
+            """
+            DO $$
+            DECLARE master_user_id uuid;
+            BEGIN
+                SELECT "Id" INTO master_user_id
+                FROM admin_users
+                WHERE "IsAdmin" = TRUE
+                ORDER BY "CreatedAt", "Id"
+                LIMIT 1;
+
+                IF master_user_id IS NULL AND EXISTS (
+                    SELECT 1 FROM gateway_api_keys
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade multi-user ownership: Gateway API keys exist but no legacy master administrator account is available to own them.';
+                END IF;
+
+                IF EXISTS (
+                    SELECT 1
+                    FROM quota_observations
+                    WHERE "UserId" IS DISTINCT FROM master_user_id
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade multi-user ownership: quota history exists outside the legacy master administrator account.';
+                END IF;
+
+                IF EXISTS (
+                    SELECT 1
+                    FROM provider_credentials
+                    WHERE "UserId" IS DISTINCT FROM master_user_id
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade multi-user ownership: provider credentials exist outside the legacy master administrator account.';
+                END IF;
+
+                IF EXISTS (
+                    SELECT 1
+                    FROM user_provider_configurations configuration
+                    LEFT JOIN providers provider ON provider."Id" = configuration."ProviderId"
+                    WHERE configuration."UserId" IS DISTINCT FROM master_user_id
+                       OR provider."Id" IS NULL
+                       OR configuration."IsEnabled" IS DISTINCT FROM provider."Enabled"
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade multi-user ownership: per-user provider settings differ from the legacy global provider settings.';
+                END IF;
+
+                IF EXISTS (
+                    SELECT 1
+                    FROM gateway_api_keys
+                    WHERE "UserId" IS DISTINCT FROM master_user_id
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade multi-user ownership: Gateway API keys exist outside the legacy master administrator account.';
+                END IF;
+            END $$;
+            """);
+
         migrationBuilder.DropForeignKey(
             name: "FK_quota_observations_admin_users_UserId",
             table: "quota_observations");
