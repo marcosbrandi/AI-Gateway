@@ -15,7 +15,7 @@
 | `integration/free-hosting-architecture` | `11dc072c15dc6f47ccf6ccec20438127af583e4d` | Head of PR #13 |
 | `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` | Earlier hosting workstream/reference |
 | `integration/models-dev-catalog-m6` | `062f460dc55a07f20213d6ae1ac2c204529ee8d4` | Head of PR #14 |
-| `feature/models-dev-catalog-persistence` | `d0558f9785ee60415de6a4ba72ec67a26adc4f6f` | Head of PR #15 after branch-specific documentation/guard updates |
+| `feature/models-dev-catalog-persistence` | `6f6f344068252eac830ec46093e7da4c59f4697c` | Head of PR #15 after branch-specific documentation/guard updates |
 | `fix/pr15-review-followups` | `04533f2f5a288003211675d38a2eb3168d7ad20c` | Head of PR #16 after branch-specific documentation updates; stacked on PR #15 |
 
 Other branches exist. This table lists the refs material to the open review chain and current governance snapshot; it is not a complete branch inventory.
@@ -44,7 +44,7 @@ PR #17 established the global governance layer. PR #18 added mandatory remote pr
 
 When PR #14 and PR #15 were last inspected, their recorded base SHA was `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live `integration/consolidated` HEAD is now `9e54b17deac7881487ec5600f5d0f60de4690d27`. Therefore the target branch has advanced since those PR base snapshots. Re-evaluate the merge base and diff before reviewing or changing either PR; do not assume the old base snapshot is current.
 
-PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, matching the current PR #15 head at this snapshot. Preserve the stacked relationship.
+PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is now `6f6f344068252eac830ec46093e7da4c59f4697c`. This is base drift caused by documentation/workflow updates on PR #15. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
 
 ## Validation evidence and limits
 
