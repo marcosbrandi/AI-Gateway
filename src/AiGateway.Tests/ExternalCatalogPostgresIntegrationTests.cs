@@ -29,7 +29,9 @@ public sealed class ExternalCatalogPostgresIntegrationTests
     public async Task User_owned_credential_migration_assigns_legacy_secret_to_admin_without_reencryption()
     {
         var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
-            .UseNpgsql("Host=unused;Database=unused;Username=unused;Password=unused")
+            .UseNpgsql(
+                "Host=unused;Database=unused;Username=unused;Password=unused",
+                options => options.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
             .Options;
         using var modelContext = new AiGatewayDbContext(options);
         var migrations = modelContext.Database.GetMigrations().ToArray();
@@ -56,7 +58,9 @@ public sealed class ExternalCatalogPostgresIntegrationTests
                 VALUES
                     ({adminId}, {adminEmail}, 'Legacy Admin', 'google', 'legacy-admin-subject',
                      TRUE, {now}, {now}, TRUE);
+                """);
 
+            await db.Database.ExecuteSqlAsync($"""
                 INSERT INTO providers
                     ("Id", "Name", "Category", "Protocol", "BaseUrl", "CredentialReference",
                      "ModelsPath", "ChatCompletionsPath", "ResponsesPath", "VendorHint",
@@ -66,7 +70,9 @@ public sealed class ExternalCatalogPostgresIntegrationTests
                     ({providerId}, 'Legacy Provider', 'Direct', 'OpenAiCompatible',
                      'https://legacy-provider.example', NULL, NULL, NULL, NULL, NULL,
                      TRUE, FALSE, FALSE, TRUE, 'OpenAiModelsEndpoint', 1, 'Unknown', 'Unknown');
+                """);
 
+            await db.Database.ExecuteSqlAsync($"""
                 INSERT INTO provider_credentials
                     ("ProviderId", "EncryptedSecret", "IsActive", "CreatedAt", "UpdatedAt")
                 VALUES
