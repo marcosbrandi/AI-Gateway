@@ -88,14 +88,90 @@ Interpretation boundaries:
 
 ### 4.4 Nested values and JSON types
 
-- Preserve the source JSON type for each allowed field. Do not coerce strings to numbers, numbers to strings, booleans to strings, or absent properties to fabricated defaults.
-- Known nested structures such as `modalities`, `limit`, `cost`, and `weights` are accepted only in their expected JSON shape and value types as defined by the adapter contract.
-- Optional allowed fields may be absent. Absence means unknown/not supplied; it does not mean false, zero, empty string, empty array, or free.
-- An explicit JSON `null`, where permitted by the source contract, remains distinct from an absent property.
-- A present allowlisted property with an incompatible JSON type is a contract-validation failure; do not silently coerce or discard it.
-- Unknown additive fields may be ignored for mapping, with field-name-level diagnostics/observability. Do not persist arbitrary unknown values.
-- **Implementation prerequisite:** this proposal does not yet enumerate every nested member name and exact scalar/array/object type for `modalities`, `limit`, `cost`, and `weights`. Before importer implementation is authorized, the adapter contract must add a source-evidenced nested-shape specification and corresponding positive/negative fixtures. Until then, no nested member may be guessed, coerced, or treated as fully specified.
+The nested-shape baseline is the models.dev v1 schema at source commit `b24ad09df7cea2ec83feb1ecbb414ed1b1b5bfdd` (2026-10-07), the latest `packages/core/src/schema.ts` revision returned by the repository history query through 2026-11-28. The schema file blob SHA is `eb51ccc5747a3f90491c0475e0da316a53770e19`. This is the schema evidence used for the 2026-11-27 catalog snapshot; it is not a claim that a future source revision cannot change.
 
+#### `modalities`
+
+A JSON object with exactly these recognized members:
+
+| Member | Type | Constraints |
+|---|---|---|
+| `input` | Array of strings | Each item is one of `text`, `audio`, `image`, `video`, `pdf` |
+| `output` | Array of strings | Same enum |
+
+Both arrays are required whenever `modalities` is present. The object itself is optional on independent model metadata and required on provider-model records in the source v1 schema. Preserve array order and values; do not infer modalities from `attachment` or model type.
+
+#### `limit`
+
+A JSON object with these recognized members:
+
+| Member | Independent model definition | Provider-specific model entry |
+|---|---|---|
+| `context` | Required number, >= 0 | Required number, >= 0 |
+| `input` | Optional number, >= 0 | Optional number, >= 0 |
+| `output` | Optional number, >= 0 | Required number, >= 0 |
+
+No integer-only constraint is imposed by the source schema: these are JSON numbers with a non-negative constraint. Do not synthesize an omitted optional `input` or independent-model `output`.
+
+#### `cost` (provider-specific model entry only)
+
+The outer value is an optional object. Its recognized shape is:
+
+| Member | Type | Required? | Constraints |
+|---|---|---:|---|
+| `input` | Number | Yes | >= 0 |
+| `output` | Number | Yes | >= 0 |
+| `reasoning` | Number | No | >= 0 |
+| `cache_read` | Number | No | >= 0 |
+| `cache_write` | Number | No | >= 0 |
+| `input_audio` | Number | No | >= 0 |
+| `output_audio` | Number | No | >= 0 |
+| `context_over_200k` | Cost object | No | Same scalar members as Cost; no nested `context_over_200k` or `tiers` |
+| `tiers` | Array of CostTier | No | Each tier follows the shape below |
+
+Each `CostTier` is an object with all Cost scalar members above (required `input` and `output`; optional remaining scalar members) and a required `tier` object:
+
+| `tier` member | Type | Required? | Constraints |
+|---|---|---:|---|
+| `type` | String literal | No | Only `context`; source schema defaults an omitted value to `context` |
+| `size` | Integer number | Yes | >= 0 |
+
+The source schema rejects duplicate `tier.size` values within one `tiers` array. The source API's provider-model output shape allows `context_over_200k` and `tiers`; the authored-input schema is not the API output contract and must not be substituted for it. All cost values remain source reference metadata only and must not populate operational offers or internal economics.
+
+#### Validation-only provider-model member: `reasoning_options`
+
+The source v1 schema uses `reasoning_options` to validate provider-model records, but this field is not in the approved persistence allowlist and must not be stored by this adapter. It must nevertheless be recognized for source-contract validation when present/required:
+
+- It is an array of discriminated objects.
+- `{ "type": "toggle" }` has no other members.
+- `{ "type": "effort", "values": [...] }` requires an array whose entries are null or one of `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `default`. The source parser also converts the literal string `"null"` to null.
+- `{ "type": "budget_tokens", "min"?: number, "max"?: number }` allows `min >= -1`, `max >= 0`, and requires `min <= max` when both are supplied.
+- When provider-model `reasoning` is true, `reasoning_options` is required. When `reasoning` is false, it must be absent. A `cost.reasoning` value is invalid when `reasoning` is false.
+
+The adapter validates these source semantics but does not persist `reasoning_options`. The source schema's default of `context` for an omitted `tier.type` is likewise not materialized into AI-Gateway's reference record: preserve the original absence.
+
+#### `weights` (independent model definition only)
+
+An optional array of objects. Each object has this recognized shape:
+
+| Member | Type | Required? | Constraints |
+|---|---|---:|---|
+| `url` | String | Yes | Valid absolute URL |
+| `label` | String | No | Non-empty when present |
+| `format` | String | No | Non-empty when present |
+| `quantization` | String | No | Non-empty when present |
+
+The provider-model v1 schema does not define `weights`; do not import it from provider-specific entries. Preserve the full URL string and optional labels/format/quantization without deriving availability or download behavior.
+
+#### Shared validation behavior
+
+- Preserve the source JSON type for every allowed field. Do not coerce strings to numbers, numbers to strings, booleans to strings, or absent properties to fabricated defaults.
+- All objects above use strict known-member schemas in the referenced source contract. The adapter's approved allowlist policy remains: unrecognized additive properties, including unknown nested members, are not persisted and may be ignored with field-name diagnostics. For the four recognized nested objects, validate every recognized member against the shapes above; do not persist unknown nested values.
+- Optional properties may be absent. Absence means unknown/not supplied; it does not mean false, zero, empty string, empty array, or free.
+- Explicit JSON `null` is not valid for these optional nested members unless a future source schema explicitly permits it; it must not be silently treated as absence.
+- A present recognized nested property with an incompatible JSON type or invalid constraint rejects the candidate snapshot.
+- The deterministic positive source fixture remains `catalog-v1/catalog.json`. The synthetic nested-shape fixture is `catalog-v1/nested-shapes-v1.json`; it is explicitly synthetic and is not represented as a live models.dev record.
+- Negative nested-shape cases (wrong primitive types, missing required nested members, invalid modality enum, negative numbers, malformed URLs, duplicate tier sizes, and unknown nested members expected to be ignored with a diagnostic and never persisted) are required deterministic test cases when parser tests are implemented. They must be generated as synthetic mutations and never described as source observations.
 ## 5. Ownership and precedence
 
 There is no cross-domain field precedence.
@@ -178,5 +254,7 @@ It does not authorize importer code or changes to operational providers, discove
 - **Approver:** User
 - **Approval scope:** The source-scoped identity, top-level field allowlists, ownership/precedence, canonical-reference handling, conflict policy, provenance requirements, and deterministic test strategy in this document.
 - **Implementation authorization:** Not granted. Approval of M3 is not authorization for importer code, persistence/schema/migrations, API/Admin UI, CI/CD, deployment/bootstrap, recurring refresh, or operational provider/model/offer changes.
-- **Outstanding implementation prerequisite:** exact nested member/type schemas for `modalities`, `limit`, `cost`, and `weights` must be documented from source evidence and covered by fixtures/tests before importer implementation is authorized.
-- **Next gate:** revalidate the exact remote implementation baseline, complete the nested-shape specification, and request separate explicit authorization for the importer implementation scope.
+- **Nested-shape specification:** completed in §4.4 from the models.dev v1 schema revision `b24ad09df7cea2ec83feb1ecbb414ed1b1b5bfdd`; schema blob `eb51ccc5747a3f90491c0475e0da316a53770e19`.
+- **Synthetic positive fixture:** `docs/plans/validation/fixtures/models-dev/catalog-v1/nested-shapes-v1.json` covers nested optional members not all represented by the source-derived fixture. It is explicitly synthetic.
+- **Remaining implementation prerequisite:** deterministic parser tests must exercise the positive fixtures and synthetic negative mutations listed in §4.4. These tests are implementation work and have not been run or claimed complete.
+- **Next gate:** revalidate the exact remote implementation baseline and request separate explicit authorization for importer implementation only after the fixture/test scope is reviewed.
