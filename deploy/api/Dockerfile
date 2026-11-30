@@ -6,6 +6,7 @@ WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props AiGateway.sln ./
 COPY src/ src/
 COPY tools/seed/ tools/seed/
+COPY data/external-catalog/ data/external-catalog/
 
 RUN dotnet restore AiGateway.sln
 RUN dotnet publish src/AiGateway.Api/AiGateway.Api.csproj \

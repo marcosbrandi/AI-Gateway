@@ -33,6 +33,23 @@ public sealed class GatewayApiKeyBootstrapper(
 
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
+        var masterEmail = configuration["AdminUser:Email"];
+        if (string.IsNullOrWhiteSpace(masterEmail))
+            masterEmail = configuration["AI_GATEWAY_ADMIN_EMAIL"];
+
+        var master = string.IsNullOrWhiteSpace(masterEmail)
+            ? null
+            : await db.AdminUsers.SingleOrDefaultAsync(
+                user => user.Email.ToUpper() == masterEmail.Trim().ToUpperInvariant() && user.IsAdmin,
+                cancellationToken);
+
+        if (master is null)
+        {
+            logger.LogInformation(
+                "Bootstrap Gateway API key was not created because the configured master account does not exist yet. Create a user-owned key after signing in.");
+            return;
+        }
+
         if (await db.GatewayApiKeys.AnyAsync(item => item.KeyHash == hash, cancellationToken))
             return;
 
@@ -40,7 +57,8 @@ public sealed class GatewayApiKeyBootstrapper(
             new GatewayApiKey(
                 "Bootstrap",
                 prefix,
-                hash));
+                hash,
+                master.Id));
 
         await db.SaveChangesAsync(cancellationToken);
 

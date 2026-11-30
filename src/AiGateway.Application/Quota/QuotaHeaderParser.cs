@@ -8,18 +8,22 @@ namespace AiGateway.Application.Quota;
 public static class QuotaHeaderParser
 {
     public static IReadOnlyCollection<QuotaObservation> Parse(
+        Guid userId,
         string providerId,
         string? modelId,
         HttpResponseHeaders headers,
         HttpStatusCode? statusCode = null,
         DateTimeOffset? observedAt = null)
     {
+        if (userId == Guid.Empty)
+            throw new ArgumentException("User id is required.", nameof(userId));
+
         var now = observedAt ?? DateTimeOffset.UtcNow;
         var observations = new List<QuotaObservation>();
 
-        AddMetric(observations, providerId, modelId, headers, "requests", QuotaUnit.Requests, now);
-        AddMetric(observations, providerId, modelId, headers, "tokens", QuotaUnit.Tokens, now);
-        AddStandardRateLimit(observations, providerId, modelId, headers, now);
+        AddMetric(observations, userId, providerId, modelId, headers, "requests", QuotaUnit.Requests, now);
+        AddMetric(observations, userId, providerId, modelId, headers, "tokens", QuotaUnit.Tokens, now);
+        AddStandardRateLimit(observations, userId, providerId, modelId, headers, now);
 
         if (statusCode == HttpStatusCode.TooManyRequests &&
             !observations.Any(x => x.Unit == QuotaUnit.Requests))
@@ -29,6 +33,7 @@ public static class QuotaHeaderParser
             if (retryAt is not null)
             {
                 observations.Add(new QuotaObservation(
+                    userId,
                     providerId,
                     modelId,
                     GetScope(modelId),
@@ -49,6 +54,7 @@ public static class QuotaHeaderParser
 
     private static void AddMetric(
         ICollection<QuotaObservation> observations,
+        Guid userId,
         string providerId,
         string? modelId,
         HttpResponseHeaders headers,
@@ -78,6 +84,7 @@ public static class QuotaHeaderParser
             return;
 
         observations.Add(new QuotaObservation(
+            userId,
             providerId,
             modelId,
             GetScope(modelId),
@@ -94,6 +101,7 @@ public static class QuotaHeaderParser
 
     private static void AddStandardRateLimit(
         ICollection<QuotaObservation> observations,
+        Guid userId,
         string providerId,
         string? modelId,
         HttpResponseHeaders headers,
@@ -108,6 +116,7 @@ public static class QuotaHeaderParser
             return;
 
         observations.Add(new QuotaObservation(
+            userId,
             providerId,
             modelId,
             GetScope(modelId),

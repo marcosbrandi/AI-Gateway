@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using AiGateway.Application.Providers;
@@ -37,6 +38,7 @@ public sealed class ProviderCreateEndpointTests
                 category = "hosted-gateway",
                 protocol = "openai-compatible",
                 baseUrl = "https://api.acme.test/v1",
+                websiteUrl = "https://acme.test/",
                 modelsPath = "models",
                 chatCompletionsPath = "chat/completions",
                 capabilities = new[] { "chat", "tools" },
@@ -48,6 +50,8 @@ public sealed class ProviderCreateEndpointTests
         Assert.Equal(
             "/internal/providers/acme-ai",
             response.Headers.Location?.OriginalString);
+        var created = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("https://acme.test/", created.GetProperty("websiteUrl").GetString());
 
         await using var db = await app.Services
             .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
@@ -58,6 +62,7 @@ public sealed class ProviderCreateEndpointTests
         Assert.Equal("Acme AI", stored.Name);
         Assert.Equal(ProviderCategory.HostedGateway, stored.Category);
         Assert.Equal(new Uri("https://api.acme.test/v1"), stored.BaseUrl);
+        Assert.Equal(new Uri("https://acme.test/"), stored.WebsiteUrl);
         Assert.Equal("models", stored.ModelsPath);
         Assert.True(stored.DiscoveryEnabled);
         Assert.True(stored.AutoCandidate);
@@ -67,6 +72,82 @@ public sealed class ProviderCreateEndpointTests
         // immediately visible to discovery and routing.
         var registry = app.Services.GetRequiredService<IProviderRegistry>();
         Assert.NotNull(registry.Get("acme-ai"));
+
+        var listed = await app.GetTestClient().GetFromJsonAsync<JsonElement[]>("/internal/providers");
+        Assert.NotNull(listed);
+        Assert.Equal("https://acme.test/", listed.Single().GetProperty("websiteUrl").GetString());
+    }
+
+    [Fact]
+    public async Task PutProviderEnabled_updates_only_the_authenticated_users_configuration()
+    {
+        await using var app = CreateApp();
+        await app.GetTestClient().PostAsJsonAsync(
+            "/internal/providers",
+            new { id = "toggle-me", name = "Toggle Me", enabled = false });
+
+        var response = await app.GetTestClient().PutAsJsonAsync(
+            "/account/providers/toggle-me/enabled",
+            new { enabled = true });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var listed = await app.GetTestClient().GetFromJsonAsync<JsonElement[]>("/account/providers");
+        Assert.NotNull(listed);
+        Assert.True(listed.Single().GetProperty("enabled").GetBoolean());
+
+        await using var db = await app.Services
+            .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
+            .CreateDbContextAsync();
+        var setting = await db.UserProviderConfigurations.SingleAsync();
+        Assert.Equal(Guid.Parse("11111111-1111-1111-1111-111111111111"), setting.UserId);
+        Assert.Equal("toggle-me", setting.ProviderId);
+        Assert.True(setting.IsEnabled);
+
+        // Per-user enablement must not mutate the global provider definition/cache.
+        Assert.False(app.Services.GetRequiredService<IProviderRegistry>().Get("toggle-me")!.Enabled);
+    }
+
+    [Fact]
+    public async Task PutAllProvidersEnabled_updates_every_provider_for_the_authenticated_user_only()
+    {
+        await using var app = CreateApp();
+        var client = app.GetTestClient();
+        await client.PostAsJsonAsync("/internal/providers", new { id = "provider-a", name = "Provider A" });
+        await client.PostAsJsonAsync("/internal/providers", new { id = "provider-b", name = "Provider B" });
+
+        var response = await client.PutAsJsonAsync(
+            "/account/providers/enabled",
+            new { enabled = true });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var listed = await client.GetFromJsonAsync<JsonElement[]>("/account/providers");
+        Assert.NotNull(listed);
+        Assert.Equal(2, listed.Length);
+        Assert.All(listed, provider => Assert.True(provider.GetProperty("enabled").GetBoolean()));
+
+        await using var db = await app.Services
+            .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
+            .CreateDbContextAsync();
+        var settings = await db.UserProviderConfigurations.ToListAsync();
+        Assert.Equal(2, settings.Count);
+        Assert.All(settings, setting =>
+        {
+            Assert.Equal(Guid.Parse("11111111-1111-1111-1111-111111111111"), setting.UserId);
+            Assert.True(setting.IsEnabled);
+        });
+        Assert.All(
+            app.Services.GetRequiredService<IProviderRegistry>().GetAll(),
+            provider => Assert.False(provider.Enabled));
+    }
+
+    [Fact]
+    public async Task PutProviderEnabled_returns_not_found_for_unknown_provider()
+    {
+        await using var app = CreateApp();
+        var response = await app.GetTestClient().PutAsJsonAsync(
+            "/internal/providers/missing/enabled",
+            new { enabled = true });
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -150,6 +231,18 @@ public sealed class ProviderCreateEndpointTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("/relative")]
+    public async Task PostProvider_rejects_non_http_website_urls(string websiteUrl)
+    {
+        await using var app = CreateApp();
+        var response = await app.GetTestClient().PostAsJsonAsync(
+            "/internal/providers",
+            new { id = "unsafe-site", name = "Unsafe Site", websiteUrl });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Fact]
     public async Task PostProvider_rejects_a_relative_base_url()
     {
@@ -197,6 +290,7 @@ public sealed class ProviderCreateEndpointTests
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapManagementApi();
+        app.MapUserProviderEndpoints();
 
         app.Start();
         return app;
@@ -213,7 +307,7 @@ public sealed class ProviderCreateEndpointTests
             var identity = new ClaimsIdentity(
                 new[]
                 {
-                    new Claim(ClaimTypes.NameIdentifier, "test-admin"),
+                    new Claim(ClaimTypes.NameIdentifier, "11111111-1111-1111-1111-111111111111"),
                     new Claim(ClaimTypes.Name, "Test Admin"),
                     new Claim(ClaimTypes.Role, "Admin")
                 },

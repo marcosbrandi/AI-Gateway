@@ -1,0 +1,68 @@
+using System;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace AiGateway.Infrastructure.Persistence.Migrations;
+
+[DbContext(typeof(AiGatewayDbContext))]
+[Migration("20261129_UserScopedQuotaObservations")]
+public partial class UserScopedQuotaObservations : Migration
+{
+    protected override void Up(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.AddColumn<Guid>(
+            name: "UserId",
+            table: "quota_observations",
+            type: "uuid",
+            nullable: true);
+
+        // Before user-owned upstream credentials existed, observations came from
+        // the instance-wide provider credential. Preserve that history under the
+        // same legacy owner used by the credential migration. If no administrator
+        // exists, keep the historical rows unowned and exclude them from routing.
+        migrationBuilder.Sql(
+            """
+            DO $$
+            DECLARE master_user_id uuid;
+            BEGIN
+                SELECT "Id" INTO master_user_id
+                FROM admin_users
+                WHERE "IsAdmin" = TRUE
+                ORDER BY "CreatedAt", "Id"
+                LIMIT 1;
+
+                IF master_user_id IS NOT NULL THEN
+                    UPDATE quota_observations
+                    SET "UserId" = master_user_id
+                    WHERE "UserId" IS NULL;
+                END IF;
+            END $$;
+            """);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_quota_observations_UserId_ProviderId_ModelId_ObservedAt",
+            table: "quota_observations",
+            columns: new[] { "UserId", "ProviderId", "ModelId", "ObservedAt" });
+
+        migrationBuilder.AddForeignKey(
+            name: "FK_quota_observations_admin_users_UserId",
+            table: "quota_observations",
+            column: "UserId",
+            principalTable: "admin_users",
+            principalColumn: "Id",
+            onDelete: ReferentialAction.Restrict);
+    }
+
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        migrationBuilder.DropForeignKey(
+            name: "FK_quota_observations_admin_users_UserId",
+            table: "quota_observations");
+        migrationBuilder.DropIndex(
+            name: "IX_quota_observations_UserId_ProviderId_ModelId_ObservedAt",
+            table: "quota_observations");
+        migrationBuilder.DropColumn(name: "UserId", table: "quota_observations");
+    }
+}

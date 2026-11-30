@@ -1,58 +1,81 @@
 # Security
 
-## Two credential domains
+## Credential domains
 
-The Gateway has two different credential classes.
+The Gateway has three separate authentication/credential mechanisms. They must never be conflated.
 
 ### Gateway API keys
 
-Used by clients such as VS Code:
+Used by external clients such as VS Code:
 
-```text
+```http
 Authorization: Bearer agw_xxx
 ```
 
-Users can:
-- create
-- rename
-- rotate
-- revoke
+- Each key belongs to one user.
+- The owner identity is returned by key validation and becomes the data-plane user context.
+- The full secret is returned only once when created. PostgreSQL stores a hash, not the plaintext.
+- Users can list, create, rename and revoke only their own keys.
+- Unowned, revoked and inactive-user keys fail closed.
+- A Gateway API key identifies an inference caller; it does not grant Admin privileges or authenticate the browser session.
 
-The secret is shown only at creation time.
+### Upstream provider credentials
 
-### Provider credentials
+Used by the Gateway to call OpenAI, Anthropic, Google and other upstream providers.
 
-Used by the Gateway to call upstream providers.
+- Each credential belongs to one user/provider pair.
+- Credentials are encrypted at rest in PostgreSQL.
+- Uniqueness is enforced by (UserId, ProviderId).
+- Credentials are never returned to the browser, exported or logged.
+- Replacing a credential resets its validation state to Unknown. Validation results are applied only if the credential version used by the completed request is still current, so in-flight responses using a replaced key cannot update the new key's state.
+- There is no global/instance-wide provider-key fallback in user-scoped runtime resolution.
 
-Provider credentials:
-- remain server-side;
-- are never returned to the browser;
-- are never included in exports;
-- are referenced through a secret-storage abstraction;
-- are never exposed through the public Gateway API.
+### Browser session
 
-## Admin authentication
+The Admin/Account UI uses a secure cookie. It is separate from both Gateway API keys and upstream provider credentials. Browser routes derive the user identity from the authenticated cookie.
 
-The Admin UI uses cookie-based authentication.
+## Identity and privilege boundaries
 
-Initial external identity providers:
-- Google
-- GitHub
+- Google and GitHub external identities are linked by stable (provider, subject) values. Accounts are never linked solely because email strings match.
+- External sign-in requires a verified email claim.
+- The configured master email (AdminUser:Email, falling back to AI_GATEWAY_ADMIN_EMAIL) receives Admin privileges.
+- Other verified external sign-ins create ordinary active users, not Admin users.
+- The development-only bypass remains separate and is not available in Staging/Production.
+- The cookie principal is checked against the persisted active-user and IsAdmin state.
+- An Admin user's browser privileges do not grant access to another user's provider keys or inference availability.
+- A user-management/promotion UI is not part of this implementation.
 
-The identity of an administrator is separate from the Gateway API key used by data-plane clients.
+## Browser request integrity
 
-## Security rules
+- State-changing requests authenticated by the browser session must carry an Origin matching the API origin or a configured `AiGateway:AdminOrigins` entry. The public `/v1` Bearer API is not subject to this browser-cookie check.
+- When Origin is absent, a valid Referer is required and checked using its origin.
+- This guard is applied after cookie authentication and before authorization. It does not affect bearer-authenticated public inference requests or anonymous OAuth callbacks.
+- CORS and SameSite cookies remain useful controls, but are not treated as the only CSRF defense.
 
-1. Never log provider API keys.
-2. Never return provider credentials through Admin APIs.
-3. Never export secrets in portable configuration packages.
-4. Keep Gateway API keys separate from provider credentials.
-5. Apply least privilege to provider configuration and administrative actions.
-6. Treat upstream prompts and responses according to each provider's privacy policy.
+## User-scoped authorization
+
+- /account/api-keys, /account/providers, /account/dashboard and /account/playground are scoped to the authenticated browser user.
+- GET /v1/models, Chat Completions and Responses are scoped to the owner of the validated Gateway API key.
+- Playground and external inference use the same application-level eligibility policy.
+- A provider is eligible only when the global Admin-controlled Provider.Enabled gate is on, the requesting user has enabled that provider, and that user has an active provider credential.
+- Direct model IDs, AUTO routing and fallback cannot bypass that policy.
+- Upstream account quota observations are scoped to the Gateway API key owner's user context; one user's quota state is never used for another user's routing.
+- Read-only models.dev catalog data is global and available to authenticated users; catalog synchronization and administrative source controls remain Admin-only.
+
+## Credential status
+
+Provider credentials have Unknown, Valid and Invalid states.
+
+- Saving/replacing a key sets Unknown; saving is not validation.
+- A successful upstream response (2xx/3xx) observed during normal execution marks the current user's credential Valid.
+- An upstream HTTP 401 observed during normal execution marks it Invalid with a generic safe diagnostic.
+- HTTP 403 is not automatically interpreted as an invalid key because it may represent account policy or insufficient scope.
+- Missing and Unknown credentials are not counted as Invalid.
+- No dedicated live provider-key validation is performed when a key is saved. Real-provider validation remains a separate phase.
 
 ## Credential encryption master key
 
-Provider credentials are encrypted at rest with the credential encryption master key. The key is never stored in PostgreSQL or returned to the Admin UI.
+Provider credentials are encrypted at rest with the credential encryption master key. The key is never stored in PostgreSQL or returned to the UI.
 
 ### Development
 
@@ -64,47 +87,23 @@ The environment variable `AI_GATEWAY_CREDENTIAL_MASTER_KEY` takes precedence whe
 
 ### Production
 
-Production requires the master key to be supplied through the environment variable:
+Production requires the master key through:
 
 `AI_GATEWAY_CREDENTIAL_MASTER_KEY`
 
 The API fails fast during startup when the production environment does not contain this variable. The production Docker Compose file also requires the variable before the API container can be configured.
 
-Do not commit the production value to `.env`, `appsettings*.json`, source code, or documentation. Supply it through the deployment secret-management mechanism. A production deployment must use a stable secret: changing the master key makes previously encrypted provider credentials undecryptable.
+Do not commit the production value to .env, appsettings*.json, source code or documentation. Supply it through the deployment secret-management mechanism. The production value must remain stable while encrypted provider credentials exist; changing it makes previously encrypted credentials undecryptable unless an explicit re-encryption procedure is performed.
 
-The current consolidation phase validates only the configuration contract. Real production secret provisioning and deployment remain deferred to Group 3.
+## Migration safety
 
+The current implementation includes additive migrations:
 
-## Approved multi-user security target — not yet implemented
+- Existing AdminUser rows retain Admin status.
+- Legacy Gateway API keys are assigned to the oldest existing Admin account without changing their IDs or hashes. Unowned keys fail closed.
+- Legacy global provider credentials are assigned to the oldest existing Admin account. Their encrypted bytes are preserved; the migration does not decrypt or re-encrypt them.
+- Previous global Provider.Enabled values are copied into that account's per-user provider settings.
+- If legacy provider credentials exist but no Admin account exists to own them, the migration fails rather than guessing.
+- A fresh install does not create a usable unowned Gateway API key before the master account exists.
 
-The current implementation predates the multi-user ownership model below. This section is the approved target and must not be interpreted as evidence that the required entities, migrations or enforcement are already present.
-
-### Identity and privilege boundaries
-
-- The master administrator is configured by `AdminUser:Email`; compare normalized email case-insensitively and require a verified email from the identity provider.
-- Public registration always creates an ordinary active user. It cannot set Admin status.
-- The master cannot be demoted or deactivated through the UI. The master may promote ordinary users through the simple `IsAdmin` flag.
-- Link external identities by stable `(provider, subject)`, never by matching email alone.
-- Admin browser authentication and Gateway API-key inference authentication are separate security domains. A Gateway API key identifies its owner for inference and never grants Admin privileges.
-
-### Gateway API key ownership
-
-Every Gateway API key is owned by one user. Existing keys must be migrated to the master while preserving identifiers, hashes, prefixes, status and timestamps. New keys belong to the user who creates them. Display the full secret only once at creation and persist only a secure hash. All key-management operations must enforce ownership; Admin access must not silently turn a user's key into another user's credential.
-
-### User-owned upstream credentials
-
-Provider credentials are distinct from Gateway API keys and authentication-provider identities. Each upstream credential belongs to a user and is encrypted at rest. Enforce one active credential per `(UserId, ProviderId)`; replacement rotates the credential for that owner/provider pair. The API and browser must never return plaintext provider secrets after creation.
-
-Before migrating existing global `ProviderCredential` rows to the master, inventory the actual persisted records and verify provenance. Preserve encryption and operational metadata; do not infer ownership from provider ID alone once user ownership exists.
-
-Provider homologation and registration are Admin-only. Ordinary users may add credentials only for already homologated providers. Provider approval, operational enablement, credential readiness, health and quota are distinct states. A newly registered credential makes models visible to its owner immediately but is not proof that upstream authentication or execution works.
-
-### Isolation and request context
-
-The validated Gateway API key owner must be carried through model filtering, candidate generation, credential lookup, routing, execution and audit/usage persistence. Every credential lookup must be user-scoped. No API response, catalog endpoint, diagnostic, cache key, log or error may disclose another user's credentials or model availability.
-
-Provider-wide health and account-specific authentication/rate-limit/quota state must not be conflated. Quota observations should be scoped to the upstream account/credential when appropriate. They are not per-user Gateway quotas. Usage tracking may support audit and diagnostics but must not create per-user blocking limits.
-
-### Secret handling and operational controls
-
-Continue to keep upstream provider credentials server-side, encrypted at rest, excluded from exports and logs, and unavailable through public Gateway endpoints. The encryption master key remains deployment configuration, not database content. Key rotation requires an explicit re-encryption/migration procedure.
+No migration has been applied to production. PR #15 remains open and Draft; no merge or deployment has been performed.

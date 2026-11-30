@@ -1,0 +1,46 @@
+@using AiGateway.Admin.Services
+
+<MudDialog>
+    <DialogContent>
+        @if (Items.Count == 0)
+        {
+            <MudText Color="Color.Secondary">No records contribute to this total.</MudText>
+        }
+        else
+        {
+            <MudStack Spacing="2">
+                @foreach (var item in Items)
+                {
+                    <MudPaper Outlined="true" Class="pa-3">
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.subtitle1">@item.Title</MudText>
+                            @if (!string.IsNullOrWhiteSpace(item.Subtitle))
+                            {
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">@item.Subtitle</MudText>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.Status))
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@item.Status</MudChip>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                            {
+                                <MudText Typo="Typo.body2">@item.Description</MudText>
+                            }
+                        </MudStack>
+                    </MudPaper>
+                }
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Close" Color="Color.Primary">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public IReadOnlyList<DashboardDetailItem> Items { get; set; } = [];
+
+    private void Close() => MudDialog.Close();
+}

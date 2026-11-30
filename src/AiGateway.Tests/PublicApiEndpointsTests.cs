@@ -7,6 +7,9 @@ using AiGateway.Application.Execution;
 using AiGateway.Application.Models;
 using AiGateway.Application.Security;
 using AiGateway.Domain.Models;
+using AiGateway.Domain.Providers;
+using AiGateway.Application.Providers;
+using AiGateway.Application.Routing;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
@@ -48,6 +51,21 @@ public sealed class PublicApiEndpointsTests
         Assert.Equal("test-model", model.GetProperty("id").GetString());
         Assert.Equal("model", model.GetProperty("object").GetString());
         Assert.Equal("test-provider", model.GetProperty("owned_by").GetString());
+    }
+
+    [Fact]
+    public async Task Models_ExcludesModelsFromDisabledProviders()
+    {
+        await using var app = CreateApp();
+        var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Authorization = new("Bearer", "test-gateway-key");
+
+        var response = await client.GetAsync("/v1/models");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var models = document.RootElement.GetProperty("data").EnumerateArray().ToArray();
+        var model = Assert.Single(models);
+        Assert.Equal("test-model", model.GetProperty("id").GetString());
     }
 
     [Fact]
@@ -179,6 +197,9 @@ public sealed class PublicApiEndpointsTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal("""{"id":"test-response"}""", await response.Content.ReadAsStringAsync());
+        Assert.Equal(
+            Guid.Parse("018e7c6a-2d4a-7b51-8d7c-6a2d4a7b51aa"),
+            app.Services.GetRequiredService<TestExecutionService>().LastUserId);
     }
 
     [Fact]
@@ -220,7 +241,11 @@ public sealed class PublicApiEndpointsTests
             maxRequestBytes.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         builder.Services.AddSingleton<IModelCatalog, TestModelCatalog>();
-        builder.Services.AddSingleton<IAutoExecutionService, TestExecutionService>();
+        builder.Services.AddSingleton<IProviderRegistry, TestProviderRegistry>();
+        builder.Services.AddSingleton<IProviderCredentialStore, TestProviderCredentialStore>();
+        builder.Services.AddSingleton<TestExecutionService>();
+        builder.Services.AddSingleton<IAutoExecutionService>(sp => sp.GetRequiredService<TestExecutionService>());
+        builder.Services.AddSingleton<IRoutingEligibilityService, TestRoutingEligibilityService>();
         builder.Services.AddSingleton<IGatewayApiKeyValidator>(
             new TestGatewayApiKeyValidator(gatewayKey));
 
@@ -255,12 +280,58 @@ public sealed class PublicApiEndpointsTests
 
     private sealed class TestGatewayApiKeyValidator(string? validKey) : IGatewayApiKeyValidator
     {
-        public Task<bool> ValidateAsync(
+        public Task<Guid?> ValidateAsync(
             string presentedKey,
             CancellationToken cancellationToken) =>
-            Task.FromResult(
+            Task.FromResult<Guid?>(
                 validKey is not null &&
-                string.Equals(presentedKey, validKey, StringComparison.Ordinal));
+                string.Equals(presentedKey, validKey, StringComparison.Ordinal)
+                    ? Guid.Parse("018e7c6a-2d4a-7b51-8d7c-6a2d4a7b51aa")
+                    : null);
+    }
+
+    private sealed class TestRoutingEligibilityService : IRoutingEligibilityService
+    {
+        public Guid? LastUserId { get; private set; }
+
+        public Task<IReadOnlyCollection<RoutingCandidateEvaluation>> EvaluateAsync(
+            RoutingRequirements requirements,
+            CancellationToken cancellationToken)
+        {
+            LastUserId = requirements.UserId;
+            var provider = new Provider(
+                "test-provider",
+                "Test Provider",
+                ProviderCategory.Direct,
+                ProviderProtocol.OpenAiCompatible,
+                new Uri("https://example.test"));
+            provider.Enable();
+            var model = new DiscoveredModel(
+                "test-provider",
+                "test-model",
+                vendorId: "test-provider");
+            model.MarkAvailable();
+
+            var secondProvider = new Provider(
+                "second-test-provider",
+                "Second Test Provider",
+                ProviderCategory.Direct,
+                ProviderProtocol.OpenAiCompatible,
+                new Uri("https://second.example.test"));
+            secondProvider.Enable();
+            var samePublicModelId = new DiscoveredModel(
+                "second-test-provider",
+                "test-model",
+                vendorId: "second-test-provider");
+            samePublicModelId.MarkAvailable();
+
+            IReadOnlyCollection<RoutingCandidateEvaluation> evaluations =
+            [
+                new(new RoutingCandidate(model, provider), RoutingEligibilityStatus.Eligible),
+                new(new RoutingCandidate(samePublicModelId, secondProvider), RoutingEligibilityStatus.Eligible)
+            ];
+            return Task.FromResult(evaluations);
+        }
     }
 
     private sealed class TestModelCatalog : IModelCatalog
@@ -274,20 +345,64 @@ public sealed class PublicApiEndpointsTests
                 new DiscoveredModel(
                     "test-provider",
                     "test-model",
-                    vendorId: "test-provider")
+                    vendorId: "test-provider"),
+                new DiscoveredModel(
+                    "disabled-provider",
+                    "disabled-model",
+                    vendorId: "disabled-provider"),
+                new DiscoveredModel(
+                    "missing-key-provider",
+                    "missing-key-model",
+                    vendorId: "missing-key-provider")
             };
 
             return Task.FromResult(models);
         }
     }
 
+    private sealed class TestProviderRegistry : IProviderRegistry
+    {
+        private readonly IReadOnlyDictionary<string, Provider> _providers = new Dictionary<string, Provider>(
+            StringComparer.OrdinalIgnoreCase)
+        {
+            ["test-provider"] = CreateProvider("test-provider", enabled: true),
+            ["disabled-provider"] = CreateProvider("disabled-provider", enabled: false),
+            ["missing-key-provider"] = CreateProvider("missing-key-provider", enabled: true)
+        };
+
+        public IReadOnlyCollection<Provider> GetAll() => _providers.Values.ToArray();
+        public Provider? Get(string providerId) => _providers.GetValueOrDefault(providerId);
+
+        private static Provider CreateProvider(string id, bool enabled)
+        {
+            var provider = new Provider(
+                id,
+                id,
+                ProviderCategory.Direct,
+                ProviderProtocol.OpenAiCompatible,
+                new Uri("https://example.test"));
+            if (enabled)
+                provider.Enable();
+            return provider;
+        }
+    }
+
+    private sealed class TestProviderCredentialStore : IProviderCredentialStore
+    {
+        public Task<string?> GetAsync(string providerId, CancellationToken cancellationToken) =>
+            Task.FromResult<string?>(providerId == "test-provider" ? "configured-test-key" : null);
+    }
+
     private sealed class TestExecutionService : IAutoExecutionService
     {
+        public Guid? LastUserId { get; private set; }
+
         public Task<ProviderExecutionResult> ExecuteAsync(
             AiGateway.Application.Routing.AutoRoutingRequest request,
             ProviderExecutionRequest executionRequest,
             CancellationToken cancellationToken)
         {
+            LastUserId = request.UserId;
             var content = new MemoryStream(
                 Encoding.UTF8.GetBytes("""{"id":"test-response"}"""));
 

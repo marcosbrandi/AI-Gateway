@@ -10,63 +10,48 @@ A client should not need to know which upstream provider or model is serving a r
 
 ## Current status
 
-The repository has completed the **foundation + free-hosting architecture consolidation** on:
+The active implementation is on:
 
-`integration/consolidated`
+`feature/models-dev-catalog-persistence`
 
-This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
+PR #15 is open and remains **Draft**. It has not been merged. No production migration or deployment has been performed.
 
-The latest successful full CI run for the current consolidated HEAD is **Build #1134**, commit `7bfa36b6ab9260009b61ceb95b049d02ea41593c` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45685589496)). It passed restore, build, tests, research validation, Docker Compose configuration validation, and API/Admin production image builds. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
+The previously completed foundation and models.dev catalog work is preserved. The current PR adds multi-user identity, user-owned Gateway API keys, user-owned provider credentials and enablement, shared user-scoped inference eligibility, the browser Playground, Dashboard detail dialogs, and account key management.
 
 ### Current validation state
 
 | Area | Status |
 |---|---|
-| Architecture consolidation | ✅ Complete |
-| Local Aspire topology | ✅ Implemented |
-| Admin UI | ✅ Implemented |
-| Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Passed in Build #1134 for the current HEAD (test count not recorded here) |
-| Production Compose structure | ✅ Validated |
-| Production API/Admin images | ✅ Built in CI |
-| Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
-| Deterministic provider/model catalog tests | ✅ Passing |
-| Credentialed real provider/model validation | ⏸️ Pending |
-| GHCR publish | ⏸️ Pending |
-| Contabo deployment | ⏸️ Pending |
-| Production HTTPS/DNS/browser validation | ⏸️ Pending |
-| Rollback/recovery validation | ⏸️ Pending |
+| Public models.dev provider/model catalog | ✅ Implemented; separate from runtime configuration |
+| Ordinary user registration and Admin identity | ✅ Implemented in code |
+| User-owned Gateway API keys | ✅ Implemented in code |
+| User-owned provider credentials and Enabled settings | ✅ Implemented in code |
+| Shared eligibility for Playground and external API | ✅ Implemented in code |
+| Home Dashboard and detail popups | ✅ Implemented in code |
+| Latest implementation validation | ✅ Build #1336 passed on `9b91357` (303 tests, research scripts, Compose and both production images) |
+| Dedicated real-provider validation | ⏸️ Deferred |
+| Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
-Build #1043 passed for implementation snapshot `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)). This includes trusted-proxy configuration and network isolation changes. CI success does not prove real upstream-provider behavior, external OAuth, or a production deployment.
+Implementation CI #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`, including restore, build, 303 automated tests, research-script validation, production Compose validation and both production image builds. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
 
-## Product and identity architecture — approved target
+## Product, identity and inference architecture
 
-The following is the approved product direction, **not a claim about the current implementation**. The current code remains an Admin-oriented foundation; public multi-user registration and user-owned provider credentials have not yet been implemented.
+The product remains free and publicly accessible for now. Ordinary users may register; there are no subscriptions, billing plans, per-user quotas or commercial entitlements.
 
-- The product remains free and publicly accessible for now. Ordinary users may register; there are no subscriptions, billing plans, per-user quotas, or commercial entitlements.
-- The approved target configures the single master administrator through `AdminUser:Email`. Public registration must always create an ordinary active user, never an administrator. The configured master remains an administrator and cannot be demoted or deactivated through the UI; the master may promote ordinary users through the `IsAdmin` flag.
+- Configure the master administrator through `AdminUser:Email`, falling back to `AI_GATEWAY_ADMIN_EMAIL`. A verified external identity matching that email receives Admin privileges. Other verified external identities create ordinary users.
+- External identities are linked by stable `(provider, subject)` values, never by matching email alone.
+- The browser session cookie and Gateway API keys are separate authentication domains.
+- Each user owns their Gateway API keys. The full key is shown only once; only a hash is stored. A Gateway API key identifies its owner for inference and never grants Admin privileges.
+- Each user owns their upstream provider credentials. They are encrypted at rest and stored by `(UserId, ProviderId)`.
+- Provider enablement is per user. The global `Provider.Enabled` flag remains an Admin-controlled platform gate; a provider is operational for a user only when that gate is enabled, the user enabled it, and the user has an active credential.
+- The public models.dev catalog remains global and informational. It does not depend on API keys or operational enablement.
+- Playground and external inference use the same user-scoped eligibility service. The browser session identifies the Playground user; the validated Gateway API key identifies the external caller. Direct model IDs, AUTO routing and fallback cannot bypass eligibility.
+- Upstream quota observations are scoped to the user-owned provider credential; provider-wide infrastructure health remains shared. The Gateway does not impose per-user quotas or billing.
+- The home Dashboard separates public catalog totals from the current user's operational providers/models and invalid provider keys. Each metric has a detail popup.
+- Saving an upstream key sets its state to Unknown. Observed successful upstream responses mark it Valid; HTTP 401 marks it Invalid; HTTP 403 is not automatically treated as an invalid key. No dedicated live validation occurs on save.
+- Provider homologation and Admin user-promotion UI are not part of the current implementation.
 
-Example `appsettings.json`:
-
-```json
-{
-  "AdminUser": {
-    "Email": "master@example.com"
-  }
-}
-```
-
-This is the approved target configuration, not the current bootstrap implementation. The current external sign-in bootstrap uses `AI_GATEWAY_ADMIN_EMAIL` and creates the first `AdminUser` only while the `AdminUsers` table is empty. Do not interpret the table name as a configuration key or CSV list.
-- External identities are linked by stable `(provider, subject)` identity, never by email alone. Admin sign-in requires a verified email from the identity provider.
-- Each user owns their AI-Gateway API keys. Existing Gateway API keys are to be assigned to the master during migration without changing their IDs, hashes, prefixes, status, or timestamps. A Gateway API key authenticates its owner for inference; it never grants Admin UI privileges.
-- Provider registration and homologation remain Admin-only. Ordinary users may register their own upstream provider credentials only for already homologated providers. One active credential is allowed per `(UserId, ProviderId)`; replacement rotates that user's credential.
-- Existing global provider credentials are to be assigned to the master after their persisted inventory and provenance are checked. New credentials are user-owned and encrypted at rest.
-- Registering a user's provider credential makes the corresponding provider models visible to that user immediately; it does not prove the credential is valid or guarantee successful execution. Readiness and execution remain separate operational states.
-- Model catalog visibility, candidate generation, credential resolution, routing, execution, and audit/usage records must all carry the authenticated Gateway API key owner's user context. No user's credentials or model access may leak to another user.
-- Provider homologation is distinct from operational enablement and AUTO candidacy. The planned review states are `NotReviewed`, `Approved`, and `Rejected`; seed entries begin as `NotReviewed`. Approval alone does not enable a provider.
-- Provider/account quota observations must be scoped to the relevant upstream account or credential where appropriate. They are not user quotas and must not block users through invented per-user limits.
-
-Until implementation and migration are complete, describe these points as target architecture only. Existing behavior described in the local-development instructions below is the current implementation baseline.
+The authoritative implementation sequence, migration behavior, API contracts, work-package status and acceptance criteria are in [Multi-user Provider Access and Dashboard](docs/plans/multi-user-provider-access.md).
 
 ## Architecture
 
@@ -372,16 +357,16 @@ http://localhost:5100/admin/auth/external-callback/github
 
 GitHub is usually the faster path because it does not require a verified app.
 
-### 4. Set the bootstrap administrator
+### 4. Configure the master administrator
 
-The **first** successful external sign-in creates the administrator. Bootstrap requires
-**both** conditions (`AdminAuthenticationService`):
+Public external sign-in creates an ordinary user unless the verified email matches the configured master email. The master can be created even after ordinary users already exist; the AdminUsers table does not need to be empty.
 
-1. `AI_GATEWAY_ADMIN_EMAIL` matches the signing-in account's email, and
-2. the `AdminUsers` table is **empty** (first user wins).
+Configuration precedence:
 
-The AppHost supplies this as a parameter with a development default of
-`admin@example.com`. Override it with an environment variable in the same command:
+1. `AdminUser:Email`
+2. `AI_GATEWAY_ADMIN_EMAIL` (used by the local AppHost parameter)
+
+The AppHost supplies `AI_GATEWAY_ADMIN_EMAIL` as a parameter with a development default of `admin@example.com`. Override it with an environment variable in the same command:
 
 ```powershell
 ${env:Parameters__admin-email} = "you@example.com"
@@ -389,8 +374,9 @@ dotnet run --project src\AiGateway.AppHost\AiGateway.AppHost.csproj
 ```
 
 > The `${env:...}` braces are **required** — the parameter key contains a hyphen.
-> Set it to the **same address** you will sign in with. If any admin row already
-> exists, bootstrap is refused.
+> Set it to the same verified address you will use for the master sign-in. Other users may sign in with their own verified Google/GitHub accounts and receive ordinary-user access.
+
+Existing pre-multi-user Admin accounts retain Admin status during migration. External identities are never linked solely by email; the stable provider/subject pair must match. If the configured master email is already associated with a different external subject, the login fails closed rather than creating or linking a duplicate account.
 
 ### 5. Verify sign-in
 
@@ -407,7 +393,7 @@ dotnet run --project src\AiGateway.AppHost\AiGateway.AppHost.csproj
 | Development bypass returns `401` | `AI_GATEWAY_ADMIN_BYPASS_EMAIL` is empty | Set it in `src/AiGateway.Api/appsettings.Development.json` |
 | `/admin/auth/dev-login` returns `404` | Not running in the Development environment | Set `ASPNETCORE_ENVIRONMENT=Development` |
 | Sign-in 404s | Callback URI mismatch | Must match `/admin/auth/external-callback/{provider}` exactly |
-| Sign-in returns "Forbidden" | `AI_GATEWAY_ADMIN_EMAIL` mismatch, or `AdminUsers` not empty | Set the configured development administrator email correctly; use a separate disposable development database for a fresh bootstrap. Do not clear identity tables in a shared or persistent database. |
+| Master sign-in returns "Forbidden" | Verified email does not match the configured master email, or that email is already linked to a different external subject | Confirm AdminUser:Email / AI_GATEWAY_ADMIN_EMAIL and use the same external identity that owns the configured master account. Do not clear identity tables in a shared or persistent database. |
 | Browser blocks `/admin/auth/me` (CORS) | Admin origin not allowed | Ensure `AiGateway__AdminOrigins` includes the Admin origin (`http://localhost:5200`) |
 | `401` on `/admin/auth/me` while signed out | Expected | The Admin cookie answers `401` rather than redirecting to a non-existent login page |
 
@@ -456,6 +442,7 @@ dotnet test src\AiGateway.Tests\AiGateway.Tests.csproj
 - [Model Availability](docs/model-availability.md)
 - [Quota and Policy](docs/quota-policy.md)
 - [Security](docs/security.md)
+- [Multi-user Provider Access and Dashboard Plan](docs/plans/multi-user-provider-access.md)
 - [Cloud Platform Evaluations](docs/research/cloud-platform-evaluations-2026-10-14.md)
 
 ### Deployment and validation
