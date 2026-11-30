@@ -2,7 +2,7 @@
 
 **Workstream:** `docs/plans/models-dev-catalog-ingestion.md`  
 **Decision gate:** M3 — Mapping decision  
-**Status:** Proposed — pending explicit user review/approval  
+**Status:** Approved — 2026-11-30  
 **Source:** `models.dev`, combined `catalog.json?type=all` contract  
 **Contract version proposed:** `1.0.0`  
 **Scope:** Source identity, field allowlists, mapping, provenance, precedence, conflict and unmatched-record behavior. This is not an importer implementation or persistence schema.
@@ -94,6 +94,7 @@ Interpretation boundaries:
 - An explicit JSON `null`, where permitted by the source contract, remains distinct from an absent property.
 - A present allowlisted property with an incompatible JSON type is a contract-validation failure; do not silently coerce or discard it.
 - Unknown additive fields may be ignored for mapping, with field-name-level diagnostics/observability. Do not persist arbitrary unknown values.
+- **Implementation prerequisite:** this proposal does not yet enumerate every nested member name and exact scalar/array/object type for `modalities`, `limit`, `cost`, and `weights`. Before importer implementation is authorized, the adapter contract must add a source-evidenced nested-shape specification and corresponding positive/negative fixtures. Until then, no nested member may be guessed, coerced, or treated as fully specified.
 
 ## 5. Ownership and precedence
 
@@ -172,8 +173,10 @@ It does not authorize importer code or changes to operational providers, discove
 
 ## 10. Approval record
 
-- **Decision:** Pending
-- **Status:** Proposed
-- **Approver:** User review required
-- **Implementation authorization:** Not granted by this proposal
-- **Next gate after approval:** separately review the exact implementation baseline and request explicit authorization for the importer implementation scope.
+- **Decision:** Approved by the user on 2026-11-30
+- **Status:** Approved — M3 mapping decisions accepted
+- **Approver:** User
+- **Approval scope:** The source-scoped identity, top-level field allowlists, ownership/precedence, canonical-reference handling, conflict policy, provenance requirements, and deterministic test strategy in this document.
+- **Implementation authorization:** Not granted. Approval of M3 is not authorization for importer code, persistence/schema/migrations, API/Admin UI, CI/CD, deployment/bootstrap, recurring refresh, or operational provider/model/offer changes.
+- **Outstanding implementation prerequisite:** exact nested member/type schemas for `modalities`, `limit`, `cost`, and `weights` must be documented from source evidence and covered by fixtures/tests before importer implementation is authorized.
+- **Next gate:** revalidate the exact remote implementation baseline, complete the nested-shape specification, and request separate explicit authorization for the importer implementation scope.
