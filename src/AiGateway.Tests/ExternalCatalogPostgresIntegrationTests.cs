@@ -39,7 +39,8 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             migrations,
             id => id.EndsWith("_UserOwnedProviderCredentials", StringComparison.Ordinal));
         Assert.True(userOwnedMigrationIndex > 0, string.Join(", ", migrations));
-        var targetMigration = migrations[userOwnedMigrationIndex - 1];
+        // Pass the migration name rather than the abbreviated date-prefixed ID. EF Core resolves names by suffix; its full-ID lookup expects the standard 14-digit timestamp format.
+        var targetMigration = migrations[userOwnedMigrationIndex - 1].Split("_", 2)[1];
 
         await using var database = await TestDatabase.CreateAsync(targetMigration);
 
