@@ -61,7 +61,7 @@ public partial class UserScopedQuotaObservations : Migration
         // account-specific observations into shared routing state.
         migrationBuilder.Sql(
             """
-            DO $
+            DO $$
             DECLARE master_user_id uuid;
             BEGIN
                 SELECT "Id" INTO master_user_id
@@ -77,7 +77,7 @@ public partial class UserScopedQuotaObservations : Migration
                 ) THEN
                     RAISE EXCEPTION 'Cannot downgrade user-scoped quota observations: quota history exists outside the legacy master administrator account.';
                 END IF;
-            END $;
+            END $$;
             """);
 
         migrationBuilder.DropForeignKey(
