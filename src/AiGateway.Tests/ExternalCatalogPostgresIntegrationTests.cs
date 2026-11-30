@@ -26,6 +26,56 @@ public sealed class PostgresFactAttribute : FactAttribute
 public sealed class ExternalCatalogPostgresIntegrationTests
 {
     [PostgresFact]
+    public async Task User_owned_credential_migration_assigns_legacy_secret_to_admin_without_reencryption()
+    {
+        await using var database = await TestDatabase.CreateAsync("20261129_AddProviderWebsiteUrl");
+
+        var admin = new AdminUser(
+            "legacy-admin@example.test",
+            "Legacy Admin",
+            "google",
+            "legacy-admin-subject",
+            isAdmin: true);
+        var provider = new Provider(
+            "legacy-provider",
+            "Legacy Provider",
+            ProviderCategory.Direct,
+            ProviderProtocol.OpenAiCompatible,
+            new Uri("https://legacy-provider.example"));
+        provider.ConfigureInitialPolicy(enabled: true, autoCandidate: false, allowPaidFallback: false);
+        const string encryptedSecret = "ciphertext-that-must-remain-byte-for-byte-identical";
+        var now = DateTimeOffset.UtcNow;
+
+        await using (var db = await database.CreateContextAsync())
+        {
+            db.AdminUsers.Add(admin);
+            db.Providers.Add(provider);
+            await db.SaveChangesAsync();
+
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT INTO provider_credentials
+                    ("ProviderId", "EncryptedSecret", "IsActive", "CreatedAt", "UpdatedAt")
+                VALUES
+                    ({provider.Id}, {encryptedSecret}, TRUE, {now}, {now});
+                """);
+
+            await db.Database.MigrateAsync();
+        }
+
+        await using var verify = await database.CreateContextAsync();
+        var credential = await verify.ProviderCredentials.SingleAsync();
+        var configuration = await verify.UserProviderConfigurations.SingleAsync();
+
+        Assert.Equal(admin.Id, credential.UserId);
+        Assert.Equal(provider.Id, credential.ProviderId);
+        Assert.Equal(encryptedSecret, credential.EncryptedSecret);
+        Assert.True(credential.IsActive);
+        Assert.Equal(admin.Id, configuration.UserId);
+        Assert.Equal(provider.Id, configuration.ProviderId);
+        Assert.True(configuration.IsEnabled);
+    }
+
+    [PostgresFact]
     public async Task Synchronization_service_parses_stages_and_publishes_one_valid_snapshot()
     {
         await using var database = await TestDatabase.CreateAsync();
@@ -768,7 +818,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             _services = services;
         }
 
-        public static async Task<TestDatabase> CreateAsync()
+        public static async Task<TestDatabase> CreateAsync(string? targetMigration = null)
         {
             var connectionString = Environment.GetEnvironmentVariable("AI_GATEWAY_TEST_POSTGRES")
                 ?? throw new InvalidOperationException("AI_GATEWAY_TEST_POSTGRES is required.");
@@ -796,18 +846,25 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             try
             {
                 await using var db = await database.CreateContextAsync();
-                await db.Database.MigrateAsync();
-                db.ExternalCatalogSources.Add(new ExternalCatalogSource
+                if (targetMigration is null)
+                    await db.Database.MigrateAsync();
+                else
+                    await db.Database.MigrateAsync(targetMigration);
+
+                if (targetMigration is null)
                 {
-                    Id = "models.dev",
-                    Name = "models.dev",
-                    RequestedUrl = "https://models.dev/catalog.json?type=all",
-                    Enabled = true,
-                    StaleAfterSeconds = 604800,
-                    CreatedAtUtc = DateTimeOffset.UtcNow,
-                    UpdatedAtUtc = DateTimeOffset.UtcNow
-                });
-                await db.SaveChangesAsync();
+                    db.ExternalCatalogSources.Add(new ExternalCatalogSource
+                    {
+                        Id = "models.dev",
+                        Name = "models.dev",
+                        RequestedUrl = "https://models.dev/catalog.json?type=all",
+                        Enabled = true,
+                        StaleAfterSeconds = 604800,
+                        CreatedAtUtc = DateTimeOffset.UtcNow,
+                        UpdatedAtUtc = DateTimeOffset.UtcNow
+                    });
+                    await db.SaveChangesAsync();
+                }
                 return database;
             }
             catch
