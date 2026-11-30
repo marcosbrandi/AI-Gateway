@@ -1,7 +1,11 @@
+using System.Reflection;
 using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Persistence;
+using AiGateway.Infrastructure.Persistence.Migrations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 
 namespace AiGateway.Tests;
 
@@ -67,5 +71,22 @@ public sealed class DatabaseMigrationTests
         Assert.Equal(
             "20261129_UserScopedQuotaObservations",
             migrations[^1]);
+    }
+
+    [Fact]
+    public void User_owned_credential_downgrade_checks_data_safety_before_destructive_ddl()
+    {
+        var builder = new MigrationBuilder("Npgsql");
+        var migration = new UserOwnedProviderCredentials();
+        var down = typeof(UserOwnedProviderCredentials).GetMethod(
+            "Down",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        Assert.NotNull(down);
+        down!.Invoke(migration, [builder]);
+
+        var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
+        Assert.Contains("Cannot downgrade user-owned provider credentials", guard.Sql);
+        Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
 }
