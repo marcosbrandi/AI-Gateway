@@ -1,6 +1,6 @@
 # models.dev Catalog Ingestion Plan
 
-**Status:** Planning and architecture decisions consolidated; implementation remains unauthorized. M0–M8 evidence/design work and decisions O03–O09 are recorded in §17. No importer, schema/migration, workflow, deployment, or runtime code has been implemented.
+**Status (reconciled 2026-11-30):** Architecture decisions and M0–M8 evidence/design work are recorded in §17. The isolated models.dev parser and deterministic validation foundation are implemented under the separate authorization recorded in §17.15. The importer workflow, persistence schema/migrations, online refresh, deployment/bootstrap and operational integration have not been implemented; those remain separate scope/authorization gates.
 **Owner branch for current planning changes:** `integration/consolidated`
 **Planning date:** 2026-10-12
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
@@ -750,3 +750,16 @@ Following the user's separate explicit authorization, implementation began on `i
 **Validation evidence:** Build #1398 succeeded on exact branch HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9` (2026-11-30). Earlier intermediate runs #1395–#1397 failed during test/analyzer refinement; the subsequent #1398 run is green. This is CI evidence only; no live models.dev fetch, provider credential validation, database migration, persistence publication, API/UI, bootstrap, deployment or production validation was performed.
 
 **Current boundary:** this first slice is a deterministic parser/validation foundation, not the importer workflow. Persistence entities/schema, staging and atomic snapshot publication, provenance persistence, last-known-good activation, concurrency/lease handling, online fetching, manual Admin refresh, bootstrap and deployment wiring remain separate implementation slices and must follow the approved plan. No operational provider/model/offer data is changed by this parser.
+
+### 17.16 Documentation reconciliation — 2026-11-30
+
+This section resolves stale status wording in earlier planning checkpoints without deleting their historical context.
+
+- Sections 17.13 and 17.14 are retained as dated decision/specification records. Any earlier statement in those sections that parser implementation or its deterministic validation suite had not started is superseded by §17.15.
+- The parser and deterministic validation foundation were implemented on `integration/consolidated` in commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. Build #1398 passed for that exact commit: [workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878).
+- The live branch HEAD at this reconciliation is `9e54b17deac7881487ec5600f5d0f60de4690d27`. Later documentation commits followed the parser commit; no exact-HEAD CI run was verified. Build #1398 must not be represented as validation of the later HEAD.
+- The implemented slice is only parsing and deterministic validation. It does not implement the importer, persistence entities/schema, migrations, leases/publication, online source fetch, Admin API/UI, bootstrap, scheduling, deployment or operational provider/model/offer changes.
+- The separate explicit authorization required for importer/persistence work remains outstanding. The parser authorization in §17.15 must not be generalized to those later slices.
+- The branch's `docs/project-status.md` and README were reconciled to this status. Future changes must follow the repository-wide [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+
+This reconciliation supersedes stale summaries; it does not rewrite the historical decisions or expand the authorized implementation scope.
