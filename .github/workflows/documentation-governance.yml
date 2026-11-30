@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - integration/consolidated
+      - governance/consolidated-memory-sync
   workflow_dispatch:
 
 permissions:
