@@ -183,7 +183,7 @@ public sealed class ModelsDevCatalogParser
         if (properties.ContainsKey("modalities"))
         {
             ValidateModalities(properties["modalities"], $"{path}.modalities", diagnostics);
-            result["modalities"] = properties["modalities"].Clone();
+            result["modalities"] = ProjectObject(properties["modalities"], ["input", "output"]);
         }
         else if (isProviderModel)
         {
@@ -193,19 +193,19 @@ public sealed class ModelsDevCatalogParser
         if (properties.ContainsKey("limit"))
         {
             ValidateLimit(properties["limit"], $"{path}.limit", isProviderModel, diagnostics);
-            result["limit"] = properties["limit"].Clone();
+            result["limit"] = ProjectObject(properties["limit"], ["context", "input", "output"]);
         }
 
         if (properties.ContainsKey("weights") && allowedFields.Contains("weights"))
         {
             ValidateWeights(properties["weights"], $"{path}.weights", diagnostics);
-            result["weights"] = properties["weights"].Clone();
+            result["weights"] = ProjectWeights(properties["weights"]);
         }
 
         if (properties.ContainsKey("cost") && isProviderModel)
         {
             ValidateCost(properties["cost"], $"{path}.cost", diagnostics);
-            result["cost"] = properties["cost"].Clone();
+            result["cost"] = ProjectCost(properties["cost"]);
         }
 
         if (properties.ContainsKey("reasoning_options") && isProviderModel)
@@ -444,6 +444,57 @@ public sealed class ModelsDevCatalogParser
             }
             index++;
         }
+    }
+
+    private static JsonElement ProjectObject(JsonElement source, IEnumerable<string> allowedFields)
+    {
+        var allowed = allowedFields.ToHashSet(StringComparer.Ordinal);
+        var values = source.EnumerateObject()
+            .Where(property => allowed.Contains(property.Name))
+            .ToDictionary(property => property.Name, property => property.Value.Clone(),
+                StringComparer.Ordinal);
+        return JsonSerializer.SerializeToElement(values);
+    }
+
+    private static JsonElement ProjectWeights(JsonElement source)
+    {
+        var projected = source.EnumerateArray()
+            .Select(item => ProjectObject(item, ["url", "label", "format", "quantization"]))
+            .ToArray();
+        return JsonSerializer.SerializeToElement(projected);
+    }
+
+    private static JsonElement ProjectCost(JsonElement source)
+    {
+        var values = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        foreach (var property in source.EnumerateObject())
+        {
+            if (CostScalarFields.Contains(property.Name))
+            {
+                values[property.Name] = property.Value.Clone();
+            }
+            else if (property.Name == "context_over_200k")
+            {
+                values[property.Name] = ProjectObject(property.Value, CostScalarFields);
+            }
+            else if (property.Name == "tiers")
+            {
+                var tiers = property.Value.EnumerateArray().Select(tier =>
+                {
+                    var tierValues = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+                    foreach (var member in tier.EnumerateObject())
+                    {
+                        if (CostScalarFields.Contains(member.Name))
+                            tierValues[member.Name] = member.Value.Clone();
+                        else if (member.Name == "tier")
+                            tierValues[member.Name] = ProjectObject(member.Value, ["type", "size"]);
+                    }
+                    return JsonSerializer.SerializeToElement(tierValues);
+                }).ToArray();
+                values[property.Name] = JsonSerializer.SerializeToElement(tiers);
+            }
+        }
+        return JsonSerializer.SerializeToElement(values);
     }
 
     private static void CopyOptionalString(
