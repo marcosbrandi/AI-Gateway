@@ -30,7 +30,7 @@ if ($agents -notmatch "Mandatory preflight before every task or continuation" -o
 }
 
 if ($status -notmatch "(?m)^\*\*Last updated:\*\*" -or
-    $status -notmatch "(?m)^\*\*Owning branch:\*\*") {
+    $status -notmatch "(?m)^\*\*Owning(?: feature)? branch:\*\*") {
     throw "docs/project-status.md must state its update date and owning branch."
 }
 
