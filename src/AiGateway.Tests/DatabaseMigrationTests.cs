@@ -74,6 +74,40 @@ public sealed class DatabaseMigrationTests
     }
 
     [Fact]
+    [Fact]
+    public void User_scoped_quota_downgrade_checks_data_safety_before_destructive_ddl()
+    {
+        var builder = new MigrationBuilder("Npgsql");
+        var migration = new UserScopedQuotaObservations();
+        var down = typeof(UserScopedQuotaObservations).GetMethod(
+            "Down",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        Assert.NotNull(down);
+        down!.Invoke(migration, [builder]);
+
+        var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
+        Assert.Contains("Cannot downgrade user-scoped quota observations", guard.Sql);
+        Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
+    }
+
+    [Fact]
+    public void Gateway_api_key_ownership_downgrade_checks_data_safety_before_destructive_ddl()
+    {
+        var builder = new MigrationBuilder("Npgsql");
+        var migration = new AddGatewayApiKeyOwners();
+        var down = typeof(AddGatewayApiKeyOwners).GetMethod(
+            "Down",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        Assert.NotNull(down);
+        down!.Invoke(migration, [builder]);
+
+        var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
+        Assert.Contains("Cannot downgrade Gateway API key ownership", guard.Sql);
+        Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
+    }
+
     public void User_owned_credential_downgrade_checks_data_safety_before_destructive_ddl()
     {
         var builder = new MigrationBuilder("Npgsql");
