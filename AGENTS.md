@@ -10,7 +10,9 @@
   user's.
 - Before stopping anything the user may already have running, ask first.
 
-## Mandatory preflight before every task
+## Mandatory preflight before every task or continuation
+
+This applies even when the user sends only “Siga”, “continue” or another short follow-up. Do not rely on the previous conversation as a substitute for checking repository memory.
 
 The global repository governance is maintained on `main`. This branch may not contain the latest global governance files because implementation and governance branches are intentionally separate.
 
@@ -26,6 +28,7 @@ Before changing code, configuration, documentation, branches, commits or pull re
    - `docs/governance/CURRENT-STATE.md`
    - `docs/governance/BRANCH-STRATEGY.md`
    - `docs/governance/DEVELOPMENT-RULES.md`
+   - `docs/governance/DOCUMENTATION-SYNC.md`
    - `docs/governance/DECISION-INDEX.md`
    - applicable ADRs under `docs/decisions/`
 
@@ -53,3 +56,21 @@ Before changing code, configuration, documentation, branches, commits or pull re
 - When sources disagree, stop the dependent action, compare branch/SHA/ADR/PR/code evidence, classify the discrepancy and ask for clarification if approval or scope is ambiguous.
 - After a failed build or validation, investigate the root cause and wider impact before retrying. Do not repeat unchanged failing operations or add superficial catch-and-ignore behavior.
 - Defer validations requiring provider credentials, external services, production access or user-owned secrets to the designated real-validation phase.
+
+## Mandatory documentation closeout
+
+Before declaring any task complete:
+
+1. Update this branch's `docs/project-status.md` whenever implementation, scope, validation, work-package state or next steps materially change.
+2. Update the relevant plan/architecture document with detailed decisions and acceptance evidence; do not duplicate large implementation details into the global README.
+3. Record tests/CI only against the exact SHA they validated. Distinguish an earlier green code commit from a later documentation-only HEAD.
+4. Check whether branch ownership, global decisions, PR head/base relationships or cross-branch status changed. If so, create/update a separate reviewable PR to global `main` memory; do not copy commits or synchronize divergent histories implicitly.
+5. Verify links, filenames, PR references, status vocabulary and the branch README handoff to global governance.
+6. Report branch, exact resulting SHA, changed documentation, exact-SHA CI evidence and unresolved items.
+
+A task is not complete while its required documentation or global-memory impact is unresolved. If the relevant remote source cannot be verified, stop and report the limitation rather than guessing.
+
+## Local execution safety
+
+- If you start a local Aspire stack, development server, debugger-attached process or other long-running process to verify work, stop the processes you started when the verification is complete.
+- Before stopping anything that may already have been running for the user, ask first. Never terminate the user's existing processes as cleanup.

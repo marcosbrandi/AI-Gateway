@@ -1,0 +1,37 @@
+name: Documentation Governance
+
+on:
+  pull_request:
+    branches:
+      - integration/consolidated
+  push:
+    branches:
+      - integration/consolidated
+      - governance/consolidated-memory-sync
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Validate branch memory and documentation contract
+        shell: pwsh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ($env:BASE_SHA -and $env:HEAD_SHA) {
+            ./tools/validation/Validate-DocumentationSync.ps1 -BaseSha $env:BASE_SHA -HeadSha $env:HEAD_SHA
+          }
+          else {
+            ./tools/validation/Validate-DocumentationSync.ps1
+          }

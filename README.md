@@ -8,6 +8,10 @@ AI Gateway is a .NET-hosted, OpenAI-compatible AI gateway that gives clients one
 
 A client should not need to know which upstream provider or model is serving a request.
 
+## Repository memory and branch handoff
+
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md), with its detailed policies in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch owns its implementation status and technical plans. Before every task or continuation, read the live global memory, this branch's `AGENTS.md`, README and `docs/project-status.md`, then verify the live remote SHA and PR/base relationships. Update this branch's status and relevant plans as work changes; global branch/PR/decision changes require a separate reviewable PR to `main`. See [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+
 ## Current status
 
 The repository has completed the **foundation + free-hosting architecture consolidation** on:
@@ -16,7 +20,7 @@ The repository has completed the **foundation + free-hosting architecture consol
 
 This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
 
-The latest successful full CI run for the current consolidated HEAD is **Build #1134**, commit `7bfa36b6ab9260009b61ceb95b049d02ea41593c` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45685589496)). It passed restore, build, tests, research validation, Docker Compose configuration validation, and API/Admin production image builds. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
+The live remote branch HEAD was `9e54b17deac7881487ec5600f5d0f60de4690d27` when this README was reconciled on 2026-11-30. The latest successful parser/build validation found in this review is **Build #1398** on code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878)). Later commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` updated documentation. No CI run for the exact live HEAD was verified in this reconciliation. Do not describe Build #1398 as validation of the later HEAD. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
 
 ### Current validation state
 
@@ -26,7 +30,7 @@ The latest successful full CI run for the current consolidated HEAD is **Build #
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Passed in Build #1134 for the current HEAD (test count not recorded here) |
+| Automated tests | ✅ Build #1398 passed on parser code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`; exact live HEAD CI remains unverified |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
