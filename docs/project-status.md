@@ -7,7 +7,7 @@ This project-status document belongs to the follow-up branch `fix/pr15-review-fo
 **Owning branch:** `fix/pr15-review-followups`  
 **Last exact code-validation SHA:** `c90f88942b1010339174283f77c1ae211380758d`  
 **Exact-head CI before this documentation reconciliation:** [Build #1375](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46461783692) passed build, tests, research scripts, production Compose and both production image builds. This documentation-only update changes the branch HEAD; rerun CI before claiming the new HEAD is green.  
-**Stacked base drift:** PR #16 records base snapshot `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 base branch advanced to `d0558f9785ee60415de6a4ba72ec67a26adc4f6f` during memory reconciliation. Re-evaluate the merge base; do not rebase, retarget or merge implicitly.
+**Stacked base drift:** PR #16 records base snapshot `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 base branch advanced to `6f6f344068252eac830ec46093e7da4c59f4697c` during memory reconciliation. Re-evaluate the merge base; do not rebase, retarget or merge implicitly.
 
 ### PR #16 follow-up implementation
 
