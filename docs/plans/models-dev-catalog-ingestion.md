@@ -717,3 +717,20 @@ The approval covers source-scoped identity, top-level field allowlists, ownershi
 **Implementation prerequisite still open:** the contract does not yet enumerate every nested member name and exact JSON type for `modalities`, `limit`, `cost`, and `weights`. Those shapes must be documented from source evidence and covered by deterministic positive/negative fixtures before importer implementation is authorized. No nested schema may be guessed.
 
 **Next gate:** revalidate the exact remote implementation baseline, complete the nested-shape specification, and obtain separate explicit user authorization for importer implementation. The current approval is a design decision only; no importer or persistence implementation has started.
+
+### 17.14 Nested-shape specification and synthetic fixture — 2026-11-30
+
+The nested source shapes for `modalities`, `limit`, `cost`, and `weights` are now specified in §4.4 of [models-dev-mapping-contract-v1.md](models-dev-mapping-contract-v1.md). The specification is grounded in the models.dev v1 schema source file `packages/core/src/schema.ts` at commit `b24ad09df7cea2ec83feb1ecbb414ed1b1b5bfdd` (2026-10-07), blob SHA `eb51ccc5747a3f90491c0475e0da316a53770e19`. Repository history queried through 2026-11-28 showed this as the latest revision of that schema file before the 2026-11-27 catalog capture.
+
+Key shape distinctions recorded:
+
+- `modalities`: strict object with required `input` and `output` arrays; v1 values are `text`, `audio`, `image`, `video`, and `pdf`.
+- `limit`: `context` is required; `input` is optional; `output` is optional for independent models but required for provider-model entries. Values are non-negative JSON numbers; the source schema does not require integer values.
+- `cost`: provider-model only; `input` and `output` are required non-negative numbers; optional numeric members are `reasoning`, `cache_read`, `cache_write`, `input_audio`, and `output_audio`; optional nested members are `context_over_200k` and `tiers`. Tier entries carry a required non-negative integer `tier.size`, optional `tier.type` restricted to `context`, and the same cost scalar members. Duplicate tier sizes are invalid.
+- `weights`: independent-model only; optional array with required valid URL and optional non-empty `label`, `format`, and `quantization`.
+
+A synthetic positive fixture has been added at `docs/plans/validation/fixtures/models-dev/catalog-v1/nested-shapes-v1.json`. It covers the nested optional members not all represented by the source-derived `catalog.json` fixture. It is explicitly synthetic and must never be described as a live models.dev record. Its values are test data only.
+
+The official source schema has additional semantic refinements beyond primitive JSON types (including reasoning/cost consistency and unique cost-tier sizes); §4.4 and the future deterministic tests must preserve them. The adapter's already approved mapping boundaries remain unchanged: cost stays reference metadata, weights belong only to independent models, and no operational offers or routing state are modified.
+
+**Remaining work before importer authorization:** implement-time deterministic parser tests must validate the source-derived positive fixture and this synthetic nested-shape fixture, plus synthetic negative mutations for wrong primitive types, missing required nested members, unsupported modality values, negative numbers, malformed URLs, duplicate tier sizes, and unknown nested members. No importer, parser, persistence, schema, migration, or operational implementation has been started by this documentation/fixture update.
