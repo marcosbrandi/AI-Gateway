@@ -7,6 +7,7 @@ using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Persistence.ExternalCatalog;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using AiGateway.Infrastructure.Catalog;
@@ -849,7 +850,8 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             services.AddDbContextFactory<AiGatewayDbContext>(options =>
                 options.UseNpgsql(
                     isolatedConnection,
-                    npgsql => npgsql.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name)));
+                    npgsql => npgsql.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
+                    .ReplaceService<IMigrationsIdGenerator, LegacyCompatibleMigrationsIdGenerator>());
             var provider = services.BuildServiceProvider();
             var database = new TestDatabase(connectionString, schema, provider);
 
