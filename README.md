@@ -53,7 +53,7 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 | `governance/agent-preflight` | Completed preflight change | PR #18 merged into `integration/consolidated`; retain as history |
 | `governance/memory-workflow-recovery` | Completed global memory/governance recovery | PR #19 merged into `main`; retain as history |
 | `governance/consolidated-memory-sync` | Completed consolidated-branch documentation guard | PR #20 merged into `integration/consolidated`; retain as history |
-| `governance/post-merge-memory-snapshot` | Post-merge global memory reconciliation | PR #21 open against `main`; do not treat as merged until approved |
+| `governance/post-merge-memory-snapshot` | Completed post-merge global memory reconciliation | PR #21 merged into `main`; retain as history |
 
 **Never infer task ownership from the default branch, branch name, commit count, recency, or an old conversation.** Select the branch from the requested task, current PR lineage, live refs and its own status document.
 
@@ -67,7 +67,7 @@ Important relationship:
 
 **PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
 
-PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17, PR #18, PR #19 and PR #20 are already merged governance changes, not open review gates. PR #19 established the global memory and synchronization contract; PR #20 activated the documentation validator/workflow on `integration/consolidated`. PR #21 (`governance/post-merge-memory-snapshot` → `main`) is the open post-merge snapshot correction; its contents are not part of `main` until merged.
+PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17, PR #18, PR #19 and PR #20 are already merged governance changes, not open review gates. PR #19 established the global memory and synchronization contract; PR #20 activated the documentation validator/workflow on `integration/consolidated`. PR #21 reconciled the global snapshot after those merges and is itself merged into `main`.
 
 ## 5. Technology and architecture baseline
 
