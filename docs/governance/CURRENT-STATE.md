@@ -44,7 +44,7 @@ PR #17 established the global governance layer. PR #18 added mandatory remote pr
 
 When PR #14 and PR #15 were last inspected, their recorded base SHA was `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live `integration/consolidated` HEAD is now `9e54b17deac7881487ec5600f5d0f60de4690d27`. Therefore the target branch has advanced since those PR base snapshots. Re-evaluate the merge base and diff before reviewing or changing either PR; do not assume the old base snapshot is current.
 
-PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is now `a5afb7dfd8f7da40c9bccd71cddf89fa8b41a7dd`. This is base drift caused by documentation/workflow updates on PR #15. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
+PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is now `c9b1a842c0256c785ef2c47c0bd8d55e963bf9ea`. This is base drift caused by documentation/workflow updates on PR #15. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
 
 ## Validation evidence and limits
 
