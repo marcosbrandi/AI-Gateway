@@ -8,7 +8,7 @@ This project-status document belongs to the follow-up branch `fix/pr15-review-fo
 **Last exact code-validation SHA:** `c90f88942b1010339174283f77c1ae211380758d`  
 **Exact-head CI before this documentation reconciliation:** [Build #1375](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46461783692) passed build, tests, research scripts, production Compose and both production image builds. This documentation-only update changes the branch HEAD; rerun CI before claiming the new HEAD is green.  
 **Documentation guard:** PR #15's base branch now contains the Documentation Governance workflow and validator for PRs targeting this branch. The PR #16 head must pass that workflow; verify its exact run before reporting documentation validation complete.  
-**Stacked base drift:** PR #16 records base snapshot `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 base branch advanced to `a5afb7dfd8f7da40c9bccd71cddf89fa8b41a7dd` during memory reconciliation. Re-evaluate the merge base; do not rebase, retarget or merge implicitly.
+**Stacked base drift:** PR #16 records base snapshot `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 base branch has advanced beyond that recorded snapshot during memory reconciliation. Re-fetch the live base ref before any action. Re-evaluate the merge base; do not rebase, retarget or merge implicitly.
 
 ### PR #16 follow-up implementation
 
