@@ -8,6 +8,10 @@ AI Gateway is a .NET-hosted, OpenAI-compatible AI gateway that gives clients one
 
 A client should not need to know which upstream provider or model is serving a request.
 
+## Repository memory and branch handoff
+
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch owns the implementation details and status for PR #15. Before every task or continuation, verify the live branch SHA, PR #15 base/head and stacked PR #16 relationship, then read this branch's `AGENTS.md`, README, project status and plan. Update these documents as the branch changes. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+
 ## Current status
 
 The active implementation is on:
@@ -28,11 +32,11 @@ The previously completed foundation and models.dev catalog work is preserved. Th
 | User-owned provider credentials and Enabled settings | ✅ Implemented in code |
 | Shared eligibility for Playground and external API | ✅ Implemented in code |
 | Home Dashboard and detail popups | ✅ Implemented in code |
-| Latest implementation validation | ✅ Build #1336 passed on `9b91357` (303 tests, research scripts, Compose and both production images) |
+| Latest exact-head implementation validation | ✅ Build #1339 passed on `68ff254` (303 tests, research scripts, Compose and both production images) |
 | Dedicated real-provider validation | ⏸️ Deferred |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
-Implementation CI #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`, including restore, build, 303 automated tests, research-script validation, production Compose validation and both production image builds. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
+Latest exact-head CI, [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217), passed on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, including restore, build, 303 automated tests, research-script validation, production Compose validation and both production image builds. Earlier Build #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`; it is historical and not the current branch-head run. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
 
 ## Product, identity and inference architecture
 
