@@ -28,21 +28,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
     [PostgresFact]
     public async Task User_owned_credential_migration_assigns_legacy_secret_to_admin_without_reencryption()
     {
-        var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
-            .UseNpgsql(
-                "Host=unused;Database=unused;Username=unused;Password=unused",
-                options => options.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
-            .Options;
-        using var modelContext = new AiGatewayDbContext(options);
-        var migrations = modelContext.Database.GetMigrations().ToArray();
-        var userOwnedMigrationIndex = Array.FindIndex(
-            migrations,
-            id => id.EndsWith("_UserOwnedProviderCredentials", StringComparison.Ordinal));
-        Assert.True(userOwnedMigrationIndex > 0, string.Join(", ", migrations));
-        // Pass the migration name rather than the abbreviated date-prefixed ID. EF Core resolves names by suffix; its full-ID lookup expects the standard 14-digit timestamp format.
-        var targetMigration = migrations[userOwnedMigrationIndex - 1].Split("_", 2)[1];
-
-        await using var database = await TestDatabase.CreateAsync(targetMigration);
+        await using var database = await TestDatabase.CreateAsync("AddProviderWebsiteUrl");
 
         var adminId = Guid.NewGuid();
         const string adminEmail = "legacy-admin@example.test";
@@ -839,7 +825,7 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             _services = services;
         }
 
-        public static async Task<TestDatabase> CreateAsync(string? targetMigration = null)
+        public static async Task<TestDatabase> CreateAsync(string? targetMigrationName = null)
         {
             var connectionString = Environment.GetEnvironmentVariable("AI_GATEWAY_TEST_POSTGRES")
                 ?? throw new InvalidOperationException("AI_GATEWAY_TEST_POSTGRES is required.");
@@ -870,12 +856,29 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             try
             {
                 await using var db = await database.CreateContextAsync();
-                if (targetMigration is null)
+                if (targetMigrationName is null)
+                {
                     await db.Database.MigrateAsync();
+                }
                 else
-                    await db.Database.MigrateAsync(targetMigration);
+                {
+                    // Resolve the target from the exact context that will execute the migration.
+                    // This also makes a migrations-assembly mismatch explicit before attempting DDL.
+                    var availableMigrations = db.Database.GetMigrations().ToArray();
+                    var targetMigrationId = availableMigrations.SingleOrDefault(
+                        id => id.EndsWith("_" + targetMigrationName, StringComparison.Ordinal));
+                    if (targetMigrationId is null)
+                    {
+                        throw new InvalidOperationException(
+                            $"Migration '{targetMigrationName}' was not found in " +
+                            $"'{db.GetType().Assembly.GetName().Name}'. Available migrations: " +
+                            string.Join(", ", availableMigrations));
+                    }
 
-                if (targetMigration is null)
+                    await db.Database.MigrateAsync(targetMigrationId);
+                }
+
+                if (targetMigrationName is null)
                 {
                     db.ExternalCatalogSources.Add(new ExternalCatalogSource
                     {
