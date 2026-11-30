@@ -16,7 +16,7 @@
           "name": "Synthetic Provider Model",
           "description": "Synthetic provider model used only to validate nested JSON shape.",
           "attachment": true,
-          "reasoning": false,
+          "reasoning": true,
           "tool_call": true,
           "temperature": true,
           "release_date": "2026-01-01",
@@ -69,7 +69,16 @@
               }
             ]
           },
-          "canonical_model_id": "synthetic/lab-model"
+          "canonical_model_id": "synthetic/lab-model",
+          "reasoning_options": [
+            {
+              "type": "effort",
+              "values": [
+                "low",
+                "medium"
+              ]
+            }
+          ]
         }
       }
     }
