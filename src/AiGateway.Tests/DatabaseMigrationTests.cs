@@ -107,6 +107,7 @@ public sealed class DatabaseMigrationTests
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
 
+    [Fact]
     public void User_owned_credential_downgrade_checks_data_safety_before_destructive_ddl()
     {
         var builder = new MigrationBuilder("Npgsql");
