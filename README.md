@@ -51,6 +51,8 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 | `fix/pr15-review-followups` | Follow-up fixes for PR #15 | PR #16 is stacked on PR #15; its base is the PR #15 head branch |
 | `governance/global-memory` | Completed global governance change | PR #17 merged into `main`; retain as history |
 | `governance/agent-preflight` | Completed preflight change | PR #18 merged into `integration/consolidated`; retain as history |
+| `governance/memory-workflow-recovery` | Completed global memory/governance recovery | PR #19 merged into `main`; retain as history |
+| `governance/consolidated-memory-sync` | Completed consolidated-branch documentation guard | PR #20 merged into `integration/consolidated`; retain as history |
 
 **Never infer task ownership from the default branch, branch name, commit count, recency, or an old conversation.** Select the branch from the requested task, current PR lineage, live refs and its own status document.
 
@@ -64,7 +66,7 @@ Important relationship:
 
 **PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
 
-PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17 and PR #18 are already merged governance changes, not open review gates.
+PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17, PR #18, PR #19 and PR #20 are already merged governance changes, not open review gates. PR #19 established the global memory and synchronization contract; PR #20 activated the documentation validator/workflow on `integration/consolidated`.
 
 ## 5. Technology and architecture baseline
 
