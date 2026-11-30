@@ -380,9 +380,18 @@ This README is the **repository map**, not a substitute for the detailed documen
 
 ### GitHub work tracking
 
+Snapshot dated 2026-11-30; revalidate before acting:
+
 - Issue #2 — FreeLLM recurring discovery
 - Issue #8 — Runtime validation for credentialed providers
-- PR #11 — deployment/free-hosting → foundation/architecture
+- PR #13 — legacy architecture review gate
+- PR #14 — models.dev catalog M6 work
+- PR #15 — models.dev catalog persistence
+- PR #16 — follow-up stacked on PR #15
+- PR #17 — global repository governance (this document set)
+- PR #18 — mandatory agent preflight on `integration/consolidated`
+
+PR #11 is a historical deployment review reference; do not treat its old branch relationship as the current branch map.
 
 ---
 
