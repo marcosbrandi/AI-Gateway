@@ -53,7 +53,7 @@ public partial class AddGatewayApiKeyOwners : Migration
         // to turn account-owned keys back into instance-wide credentials.
         migrationBuilder.Sql(
             """
-            DO $
+            DO $$
             DECLARE master_user_id uuid;
             BEGIN
                 SELECT "Id" INTO master_user_id
@@ -69,7 +69,7 @@ public partial class AddGatewayApiKeyOwners : Migration
                 ) THEN
                     RAISE EXCEPTION 'Cannot downgrade Gateway API key ownership: keys exist outside the legacy master administrator account.';
                 END IF;
-            END $;
+            END $$;
             """);
 
         migrationBuilder.DropForeignKey(
