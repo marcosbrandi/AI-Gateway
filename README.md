@@ -1,132 +1,86 @@
 # AI-Gateway
 
-> **Repository memory and navigation guide**
+> **Canonical global repository memory and navigation**
 >
-> This README is the global map of the repository. It records the project structure, branch responsibilities, major decisions, development phases, and rules for continuing work safely across parallel branches.
+> Read this file and the linked governance documents before every task and before every continuation (including a short “Siga”). This README records global context and points to the branch that owns implementation details. It is not a substitute for checking live GitHub state.
 
-## 1. Repository purpose
+## 1. Product purpose
 
-AI-Gateway is an OpenAI-compatible AI gateway designed to discover providers and models dynamically, understand provider/model offers and economics, apply quota and health information, make deterministic routing decisions, and expose a stable Gateway API.
+AI-Gateway is an OpenAI-compatible AI gateway that gives clients one stable API while discovering providers and models, evaluating offers, quotas and health, and making deterministic routing/fallback decisions.
+
+The Gateway owns routing. Upstream providers and gateways are treated as providers, not as routing authorities.
 
 The repository separates:
+- **Product and runtime:** domain, application, API, persistence, provider discovery, catalog, routing, health and quota.
+- **Control Plane:** browser-based Admin application.
+- **Deployment:** local .NET Aspire orchestration and production Docker/Compose hosting.
+- **Research:** provider/model/catalog discovery and candidate evaluation.
+- **Real-world validation:** credentialed upstream calls, OAuth, production infrastructure and operational recovery.
 
-- **Product foundation** — domain, application, API, persistence, discovery, routing, health and quota.
-- **Control Plane** — browser-based administration.
-- **Deployment** — local Aspire orchestration and production container deployment.
-- **Research** — provider/catalog discovery and candidate validation.
-- **Runtime validation** — actual credentialed provider execution.
+## 2. Authority and persistent memory
 
-## 2. Branch map
+The repository has two complementary memory layers:
 
-```text
-main
-│
-│  Global memory, governance, decision index and repository navigation
-│
-├── integration/consolidated
-│     Consolidated implementation workstream at the 2026-11-30 snapshot
-│     .NET 11 + Aspire 17
-│
-└── isolated / historical branches
-      Initiative-specific work; not globally authoritative until reviewed
-      Existing PRs remain independent review gates
-```
+| Information | Canonical source |
+|---|---|
+| Global repository purpose, rules, branch map, PR lineage and cross-branch status | This `main/README.md` plus `main/docs/governance/` |
+| Approved global decisions | Global ADRs indexed by `docs/governance/DECISION-INDEX.md` |
+| What a branch actually implements | Code/configuration and CI on that branch at a verified SHA |
+| Implementation summary and current work | That branch's `docs/project-status.md` |
+| Branch-specific design and execution details | That branch's architecture documents and plans |
+| Work-in-progress scope and review state | The owning branch's PR and plan |
+| Conversation summaries / assistant memory | Discovery hints only; never authoritative evidence |
 
-This is a dated navigation snapshot, not a permanent branch assignment. Verify live branch refs and PR relationships before every task.
+**Do not create a second global memory in an implementation branch.** Branch READMEs should be navigation and branch-specific handoff documents that link back to this global memory. They must not redefine global rules or present a stale global branch/PR map as current.
 
-### Branch responsibilities
+The separate AI-gateway product research notes (including hosted gateway/provider comparisons) are research material, not the canonical memory of this software repository. Do not confuse those documents with this repository's implementation memory.
 
-| Branch | Responsibility | Rule |
+## 3. Branch map and ownership
+
+Branch ownership is task-specific. The following map is a navigation snapshot; the live refs and PR relationships in [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) must be rechecked before acting.
+
+| Branch / workstream | Responsibility at the snapshot | Relationship / constraint |
 |---|---|---|
-| `main` | Global memory, consolidated decisions and roadmap | Reference branch; not automatically the work branch |
-| `integration/consolidated` | Consolidated implementation workstream at the 2026-11-30 snapshot | Reconfirm live HEAD and task ownership before each task |
-| Other initiative branches | Isolated or historical workstreams | Do not assume they are active or globally authoritative |
+| `main` | Global memory, governance, ADR index and repository-wide rules | Not the default implementation branch |
+| `integration/consolidated` | Consolidated product/deployment implementation workstream | Owns its own code, CI evidence, README, AGENTS.md and project status |
+| `foundation/architecture` | Foundation architecture review baseline | PR #13 targets this branch |
+| `integration/free-hosting-architecture` | Free-hosting architecture review work | PR #13 head; do not merge/retarget implicitly |
+| `deployment/free-hosting` | Earlier hosting research/workstream | Historical source; preserve as reference |
+| `integration/models-dev-catalog-m6` | M6 manual-provider discovery proof | PR #14 targets `integration/consolidated` |
+| `feature/models-dev-catalog-persistence` | External catalog persistence and multi-user work | PR #15 targets `integration/consolidated` |
+| `fix/pr15-review-followups` | Follow-up fixes for PR #15 | PR #16 is stacked on PR #15; its base is the PR #15 head branch |
+| `governance/global-memory` | Completed global governance change | PR #17 merged into `main`; retain as history |
+| `governance/agent-preflight` | Completed preflight change | PR #18 merged into `integration/consolidated`; retain as history |
 
-### Important
+**Never infer task ownership from the default branch, branch name, commit count, recency, or an old conversation.** Select the branch from the requested task, current PR lineage, live refs and its own status document.
 
-**Never assume `main` is the active development branch.**
+## 4. Pull requests and lineage
 
-Before changing anything:
+The authoritative live snapshot is [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
 
-1. Identify the task.
-2. Identify the branch responsible for that task.
-3. Verify the branch HEAD.
-4. Check its PR and base branch when applicable.
-5. Read the relevant branch documentation.
-6. Work only on that branch.
-7. Do not merge, rebase, cherry-pick, reset, force-push, or modify another branch without explicit authorization.
+Important relationship:
+- PR #15: `feature/models-dev-catalog-persistence` → `integration/consolidated`.
+- PR #16: `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence`.
 
-## 3. Pull requests and branch lineage
+**PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
 
-Current branch relationships are task-specific and must be checked live. As of 2026-11-30, `integration/consolidated` is the designated consolidated implementation workstream. PRs #13–#16 are independent review gates involving legacy architecture and the models.dev catalog workstream. Read each PR's actual base/head and status; do not infer lineage from old diagrams or descriptions.
+PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17 and PR #18 are already merged governance changes, not open review gates.
 
-## 4. Current architecture decisions
+## 5. Technology and architecture baseline
 
-### Technology
-
-- .NET 11 (SDK baseline `11.0.100`)
-- C#
-- ASP.NET Core Minimal APIs
-- PostgreSQL
-- Entity Framework Core
-- Blazor WebAssembly for Admin
-- MudBlazor
+The current approved technology baseline is recorded in [ADR-001](docs/decisions/ADR-001-dotnet11-aspire17.md):
+- .NET 11 / C#
 - .NET Aspire 17 for local orchestration
-- Docker / Docker Compose for production
-- Nginx for production static hosting and API routing
+- ASP.NET Core Minimal APIs
+- PostgreSQL and EF Core
+- Blazor WebAssembly and MudBlazor for Admin
+- Docker / Docker Compose and Nginx for production hosting
 - GitHub Actions for CI/CD
-- OpenTelemetry where applicable
-- PowerShell for Windows development workflows
+- PowerShell-oriented Windows development workflow
 
-### Local environment
+Aspire is for local orchestration, not the production hosting platform. The hosting comparison/selection record is [vps-hosting-comparison-2026-10-01.md](docs/decisions/vps-hosting-comparison-2026-10-01.md); revalidate prices and infrastructure details before provisioning.
 
-```text
-Visual Studio
-    │
-    ▼
-AiGateway.AppHost
-    ├── Admin (Blazor WASM)
-    ├── API
-    └── PostgreSQL
-```
-
-Aspire is a **local orchestration tool**, not the production hosting platform.
-
-### Production environment
-
-```text
-Internet
-   │
-   ▼
- Nginx
-   ├── /        → Blazor WASM
-   └── /api     → API
-                    │
-                    ▼
-                PostgreSQL
-```
-
-Production target:
-
-- Contabo VPS
-- Docker Compose
-- Nginx
-- API container
-- PostgreSQL container
-- immutable images identified by Git SHA
-- deployment performed by GitHub Actions
-
-The currently selected VPS decision is documented in:
-
-`docs/decisions/vps-hosting-comparison-2026-10-01.md`
-
-## 5. Gateway architecture
-
-The Gateway owns routing.
-
-External providers and upstream gateways are treated as providers, not as routing authorities.
-
-Core flow:
+### Core runtime flow
 
 ```text
 Provider / Model identity
@@ -142,257 +96,62 @@ AUTO Router
 Gateway execution
 ```
 
-Routing eligibility can include:
-
-- Eligible
-- MissingCredential
-- QuotaExhausted
-- Unhealthy
-- Retired
-- CapabilityMismatch
-- PolicyBlocked
-- ProviderDisabled
-
-Provider registration does not imply that credentials are available or that the provider is eligible for AUTO routing.
-
-## 6. Authentication model
-
-The project has two distinct security planes.
-
-### Control Plane
-
-The Admin application is a browser client.
-
-Target model:
-
-- Google/GitHub external login
-- ASP.NET Core cookie authentication
-- ASP.NET Core Identity
-- authorization based on the authenticated Admin user
-
-### Data Plane
-
-The Gateway API uses bearer API keys:
-
-```text
-Authorization: Bearer agw_xxx
-```
-
-Rules:
-
-- each user can have their own Gateway API key
-- Admin must call the Gateway API as a real client
-- never embed a Gateway API key in Blazor WebAssembly
-- never place secrets in Git or browser-visible configuration
-- credential-dependent runtime validation remains a separate concern
-
-## 7. Provider lifecycle
-
-Keep these stages separate:
-
-```text
-Research
-   ↓
-Discovery
-   ↓
-Validation
-   ↓
-Runtime observation
-   ↓
-Operational policy
-```
-
-Important rules:
-
-- Research does not automatically change runtime policy.
-- Discovery does not prove runtime availability.
-- A free offer does not automatically make a provider eligible for AUTO.
-- Credentialed runtime validation requires an actual runtime test.
-- Provider economics belong at the provider/model/offer level.
-- Model identity is separate from provider offers.
-- Preserve provider-specific semantics when a generic OpenAI-compatible abstraction is insufficient.
-
-## 8. Current research status
-
-FreeLLM discovery/diff is established as a research sensor.
-
-It captures semantic signals such as:
-
-- API accessibility
-- coding capability
-- time-limited access
-- expiration information
-
-It can classify candidates as:
-
-- added
-- removed
-- changed
-- newly API-accessible
-- newly coding-capable
-- expiring/time-limited
-
-It must **not** automatically enable providers in AUTO.
-
-Credential-dependent runtime validation is consolidated under issue #8.
-
-## 9. Development phases
-
-The historical deployment roadmap is retained below for context; verify current execution state in the owning branch's project-status document:
-
-| Phase | Description | Status |
-|---|---|---|
-| 0 | Architecture Reset | Complete |
-| 1 | Convert Admin to Blazor WASM | Implemented; validation/integration remains |
-| 2 | Local Aspire Environment | Next |
-| 3 | Production Containerization | Planned |
-| 4 | Production-like Validation | Planned |
-| 5 | Contabo Infrastructure | Planned |
-| 6 | GitHub Actions CI | Planned |
-| 7 | GitHub Actions CD | Planned |
-| 8 | Rollback | Planned |
-| 9 | Production Hardening | Planned |
-
-The authoritative execution plan is:
-
-`docs/deployment/aspire-contabo-plan.md`
-
-The branch-specific current status is:
-
-`docs/project-status.md`
-
-## 10. What belongs where
-
-### Put product behavior in
-
-`integration/consolidated`
-
-Examples:
-
-- domain models
-- provider/model/offer logic
-- routing
-- health
-- quota
-- execution
-- persistence
-- Gateway API
-- provider discovery
-
-### Put deployment work in
-
-historical deployment branches
-
-Examples:
-
-- Admin WASM hosting
-- Aspire orchestration
-- Dockerfiles
-- Nginx
-- Docker Compose
-- VPS deployment
-- CI/CD
-- production infrastructure
-
-### Put global decisions in
-
-`main`
-
-Examples:
-
-- architecture decisions
-- branch map
-- roadmap
-- hosting decisions
-- repository-wide rules
-- links to authoritative documents
-
-### Put detailed implementation knowledge in the owning branch
-
-Do not duplicate large implementation documents into `main`. The main README should point to the authoritative document instead.
-
-## 11. Repository working rules
-
-1. **Branch first.** Determine the correct branch before making changes.
-2. **Read before editing.** Read the branch status and relevant architecture documents.
-3. **Preserve parallel work.** Never overwrite another branch's work.
-4. **No implicit synchronization.** Do not copy commits or files between branches merely because they look related.
-5. **No destructive Git operations without authorization.**
-6. **Do not mix deployment and product-foundation changes without an explicit reason.**
-7. **Keep secrets out of source control.**
-8. **Keep research, discovery, validation and runtime observation separate.**
-9. **Do not claim runtime validation from static documentation alone.**
-10. **Do not claim CI is green without a successful workflow for the current code state.**
-11. **Keep startup wiring small.** Prefer extension classes and vertical slices.
-12. **Prefer deterministic and explainable routing decisions.**
-13. **Keep selection, execution, health, quota and persistence as separate responsibilities.**
-14. **Use PowerShell for Windows development instructions.**
-
-## 12. How to continue work in a new conversation
-
-Use this sequence:
-
-```text
-1. Read main/README.md
-        ↓
-2. Identify the requested task
-        ↓
-3. Identify the owning branch
-        ↓
-4. Read that branch's project-status / architecture docs
-        ↓
-5. Verify current HEAD and PR/base
-        ↓
-6. Inspect the existing implementation
-        ↓
-7. Make changes only on the owning branch
-        ↓
-8. Run the relevant tests/validation
-        ↓
-9. Update branch documentation if the state changed
-        ↓
-10. Update main only when a global decision/state/map changed
-```
-
-This README is the **repository map**, not a substitute for the detailed documentation of each branch.
-
-## 13. Governance and authoritative documents
-
-### Global governance / main
-
-- `docs/governance/CURRENT-STATE.md` — dated repository snapshot; always revalidate live refs.
-- `docs/governance/BRANCH-STRATEGY.md` — branch ownership and synchronization rules.
-- `docs/governance/DEVELOPMENT-RULES.md` — mandatory preflight and conflict protocol.
-- `docs/governance/DECISION-INDEX.md` — global ADR index and historical decision references.
-- `docs/decisions/ADR-001-dotnet11-aspire17.md`
-- `docs/decisions/ADR-002-repository-governance.md`
-- `docs/decisions/vps-hosting-comparison-2026-10-01.md`
-- `docs/catalog-synchronization.md`
-
-### Deployment
-
-- `docs/project-status.md`
-- `docs/deployment/aspire-contabo-plan.md`
-
-### Research
-
-- `docs/research/free-llm-scan-2026-09-28.md`
-
-### GitHub work tracking
-
-Snapshot dated 2026-11-30; revalidate before acting:
-
-- Issue #2 — FreeLLM recurring discovery
-- Issue #8 — Runtime validation for credentialed providers
-- PR #13 — legacy architecture review gate
-- PR #14 — models.dev catalog M6 work
-- PR #15 — models.dev catalog persistence
-- PR #16 — follow-up stacked on PR #15
-- PR #17 — global repository governance (this document set)
-- PR #18 — mandatory agent preflight on `integration/consolidated`
-
-PR #11 is a historical deployment review reference; do not treat its old branch relationship as the current branch map.
+Registration or discovery does not imply valid credentials, operational availability, or AUTO eligibility.
+
+### Security boundaries
+
+- Control Plane authentication and Data Plane Gateway API-key authentication are distinct.
+- Gateway API keys authenticate inference callers; they do not grant Admin privileges.
+- Never expose secrets or Gateway API keys in Blazor WebAssembly or browser-visible configuration.
+- Provider credentials must be encrypted at rest and resolved within the correct ownership boundary.
+- Real OAuth, upstream credentials and production security require their designated real-validation phase; deterministic CI is not proof of those external flows.
+
+## 6. Persistent product and engineering rules
+
+- Work in small, reusable vertical slices.
+- Keep startup composition small; prefer extension classes over a large `Program.cs`.
+- Avoid unnecessary JavaScript; prefer C# and platform-native capabilities.
+- Keep UI/application boundaries reusable; do not unnecessarily couple business logic to Blazor.
+- Preserve separation between research, discovery, validation, runtime observation and operational policy.
+- FreeLLM is a discovery/research sensor only; it must not automatically enable providers or AUTO.
+- A provider's free offer does not itself establish runtime eligibility.
+- Do not claim credentialed provider, OAuth, production deployment, backup/restore or rollback validation without actual evidence.
+- External-service/API-key validations remain deferred to the explicitly designated real-validation phase.
+- Diagnose root cause and wider impact before retrying; do not add superficial retry loops or catch-and-ignore behavior.
+- Keep secrets out of source control.
+
+## 7. Mandatory workflow
+
+Before **every** task or continuation, including a one-word instruction:
+1. Read this live `main/README.md` and the current global governance documents.
+2. Identify the requested task and its owning branch.
+3. Read the live remote branch ref and exact HEAD SHA.
+4. Inspect every open PR involving that branch; record head, base, draft/open state, review state and CI for the exact head SHA. Preserve stacked PRs.
+5. Read that branch's `AGENTS.md`, README, `docs/project-status.md`, and relevant architecture/plan documents.
+6. Inspect relevant code, configuration, package versions and workflows. Treat the code at the verified SHA as implementation evidence.
+7. Report material discrepancies and stop dependent work until they are resolved.
+
+During and after work:
+1. Change only the assigned branch.
+2. Update that branch's project status and relevant plan/architecture docs whenever implementation, validation, scope or next steps change.
+3. Review whether the change affects global decisions, branch ownership, PR lineage, cross-branch status or repository-wide rules.
+4. If global memory changes, create a separate reviewable PR to `main`; do not silently copy commits or files between divergent branches.
+5. Verify links, references, status wording and exact-SHA CI evidence.
+6. Report branch, resulting SHA, changed files, CI evidence and unresolved items. Do not say documentation is synchronized unless it was actually checked.
+
+**A task is not complete while its required branch documentation or global-memory impact remains unresolved.** If a source is unavailable or contradictory, record the limitation and stop rather than guessing.
+
+## 8. Governance and authoritative documents
+
+- [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) — dated branch/PR/SHA snapshot; always revalidate live refs.
+- [BRANCH-STRATEGY.md](docs/governance/BRANCH-STRATEGY.md) — branch authority, PR lineage and synchronization rules.
+- [DEVELOPMENT-RULES.md](docs/governance/DEVELOPMENT-RULES.md) — mandatory preflight, closeout and conflict protocol.
+- [DOCUMENTATION-SYNC.md](docs/governance/DOCUMENTATION-SYNC.md) — required memory/documentation synchronization contract.
+- [DECISION-INDEX.md](docs/governance/DECISION-INDEX.md) — global ADR index.
+- [ADR-001](docs/decisions/ADR-001-dotnet11-aspire17.md) — .NET 11 / Aspire 17 baseline.
+- [ADR-002](docs/decisions/ADR-002-repository-governance.md) — two-layer repository governance and mandatory preflight.
+- [Hosting comparison](docs/decisions/vps-hosting-comparison-2026-10-01.md) — historical comparison/selection record.
 
 ---
 
-**Repository memory principle:** when a new conversation starts, this README establishes the global context first. The owning branch then provides the detailed and current implementation context.
+**Repository memory principle:** start from this global memory, then use the task-owning branch's live code and branch-specific documentation. Neither one replaces the other.
