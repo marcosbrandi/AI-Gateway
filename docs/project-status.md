@@ -1,12 +1,14 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-11-30
 
-The consolidated foundation is implemented on `integration/consolidated`. The active multi-user and catalog work is delivered on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
+The consolidated foundation is implemented on `integration/consolidated`. The multi-user provider access and external catalog work is implemented on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
 
-**Active feature branch:** `feature/models-dev-catalog-persistence`  
-**Latest implementation/test commit:** `9b91357c540f9947e06711d3e911082b1b9b49ea`  
-**Implementation CI:** [Build #1336](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323055718) — completed successfully: Build, 303 tests, research-script validation, production Compose validation, API image and Admin Web image all passed. The run validates user-scoped quota observations, HTTP 429/shared-health separation, Gateway API-key ownership, Dashboard detail isolation, model-list consistency, browser request-origin protection and credential-rotation-safe validation updates.
+**Owning feature branch:** `feature/models-dev-catalog-persistence`  
+**Live branch HEAD at this reconciliation:** `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`  
+**PR #15 target:** `integration/consolidated`; the PR's recorded base snapshot is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`, while the live target HEAD is `9e54b17deac7881487ec5600f5d0f60de4690d27`. Re-evaluate the merge base before any future merge/rebase/review; do not assume the recorded base snapshot is current.  
+**Exact-head implementation CI:** [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217) passed on the exact HEAD above: build, 303 tests, research-script validation, production Compose validation, API image and Admin Web image. Build #1336 passed on earlier commit `9b91357c540f9947e06711d3e911082b1b9b49ea` and is historical, not the exact-head run.  
+**Stacked dependency:** PR #16 (`fix/pr15-review-followups`) is a child of PR #15 and targets this branch. Preserve that head/base relationship.
 
 ### Multi-user provider access, external API and Dashboard
 
