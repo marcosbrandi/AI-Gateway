@@ -1,0 +1,110 @@
+{
+  "$comment": "Synthetic validation fixture only. This is not a record captured from models.dev. Its nested shapes are based on the models.dev v1 schema at commit b24ad09df7cea2ec83feb1ecbb414ed1b1b5bfdd.",
+  "providers": {
+    "synthetic-provider": {
+      "id": "synthetic-provider",
+      "env": [
+        "SYNTHETIC_API_KEY"
+      ],
+      "npm": "@ai-sdk/openai-compatible",
+      "api": "https://example.invalid/v1",
+      "name": "Synthetic Provider",
+      "doc": "https://example.invalid/docs",
+      "models": {
+        "synthetic/provider-model": {
+          "id": "synthetic/provider-model",
+          "name": "Synthetic Provider Model",
+          "description": "Synthetic provider model used only to validate nested JSON shape.",
+          "attachment": true,
+          "reasoning": false,
+          "tool_call": true,
+          "temperature": true,
+          "release_date": "2026-01-01",
+          "last_updated": "2026-01-01",
+          "modalities": {
+            "input": [
+              "text",
+              "image",
+              "pdf"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "open_weights": false,
+          "limit": {
+            "context": 128000,
+            "input": 120000,
+            "output": 8192
+          },
+          "status": "beta",
+          "cost": {
+            "input": 1.25,
+            "output": 5,
+            "reasoning": 2,
+            "cache_read": 0.2,
+            "cache_write": 0.4,
+            "input_audio": 0.8,
+            "output_audio": 3.2,
+            "context_over_200k": {
+              "input": 2.5,
+              "output": 10
+            },
+            "tiers": [
+              {
+                "tier": {
+                  "type": "context",
+                  "size": 128000
+                },
+                "input": 1.25,
+                "output": 5
+              },
+              {
+                "tier": {
+                  "size": 256000
+                },
+                "input": 2.5,
+                "output": 10,
+                "cache_read": 0.3
+              }
+            ]
+          },
+          "canonical_model_id": "synthetic/lab-model"
+        }
+      }
+    }
+  },
+  "models": {
+    "synthetic/lab-model": {
+      "id": "synthetic/lab-model",
+      "name": "Synthetic Lab Model",
+      "description": "Synthetic independent model used only to validate nested JSON shape.",
+      "modalities": {
+        "input": [
+          "text",
+          "image"
+        ],
+        "output": [
+          "text"
+        ]
+      },
+      "limit": {
+        "context": 256000,
+        "input": 250000
+      },
+      "weights": [
+        {
+          "label": "Primary weights",
+          "url": "https://example.invalid/weights/model.safetensors",
+          "format": "safetensors",
+          "quantization": "bf16"
+        },
+        {
+          "url": "https://example.invalid/weights/model-q4.gguf",
+          "format": "gguf",
+          "quantization": "q4_k_m"
+        }
+      ]
+    }
+  }
+}
