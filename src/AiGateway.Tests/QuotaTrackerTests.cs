@@ -89,8 +89,8 @@ public sealed class QuotaTrackerTests
             CancellationToken.None);
 
         Assert.Equal(2, observations.Count);
-        Assert.Equal<long?>(50L, Assert.Single(observations.Where(x => x.ModelId == "model-a")).Remaining);
-        Assert.Equal<long?>(0L, Assert.Single(observations.Where(x => x.ModelId == "model-b")).Remaining);
+        Assert.Equal<long?>(50L, Assert.Single(observations, x => x.ModelId == "model-a").Remaining);
+        Assert.Equal<long?>(0L, Assert.Single(observations, x => x.ModelId == "model-b").Remaining);
         Assert.DoesNotContain(observations, x => x.Source == "ResponseHeaders:user-b");
     }
 }
