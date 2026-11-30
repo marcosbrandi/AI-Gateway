@@ -629,14 +629,14 @@ Existing test patterns identified in the audited baseline include xUnit, ASP.NET
 
 The representative versioned fixture and deterministic fixture-integrity tests have been delivered on integration/consolidated. The recorded remote baseline is HEAD 68ffc48f061db8926c826004f8aca7ff80b491ec. Build [#1157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45861335994) completed successfully for this exact HEAD: 222 tests passed, zero failed and zero skipped; build reported zero warnings and zero errors, and research-script, Compose and production API/Admin image validation jobs were green.
 
-- **M0:** remote branch/HEAD and exact-HEAD CI evidence were revalidated. PR #13 remains open and unmerged. The local worktree state has not been confirmed in this review, so local clean/synchronized status remains an outstanding M0 check.
+- **M0:** remote branch/HEAD and exact-HEAD CI evidence were revalidated on 2026-11-30. The active branch is `integration/consolidated`, exact remote HEAD `f5737e6fc9d3aa30df23b171b9979dd38adfe1e3`; Build #1377 passed on that exact SHA. The underlying code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` was validated by Build #1166. PR #13 remains open and unmerged. Local checkout state is intentionally user-owned and is not part of M0.
 - **M1:** the static domain/data-flow audit was revisited against the consolidated implementation baseline. It is not live PostgreSQL or runtime validation.
 - **M2:** the complete original source capture and its provenance/hashes remain verified as recorded in §17.1.
 - **Fixture gate:** delivered. The representative fixture and manifest are checked in under docs/plans/validation/fixtures/models-dev/catalog-v1/; executable deterministic tests are in src/AiGateway.Tests/ModelsDevCatalogFixtureTests.cs. They validate fixture structure, map-key/record-ID consistency, canonical-ID edge cases, the unreferenced independent model, provider model entries, and fixture/manifest integrity.
 - **M3–M9:** design decisions and validation strategy have been analyzed and consolidated, but importer implementation, PostgreSQL integration tests, and execution of the future importer test matrix are not complete.
 - **M10:** the handoff into the general project plan is aligned by this documentation update. The offline-seed/bootstrap decision is specified in §17.12 and referenced in §17.3.
 
-The next technical gate is to obtain local M0 branch/HEAD/worktree confirmation, then perform a just-in-time review of the exact implementation baseline before separately authorizing importer implementation. Build #1157 does not validate code changes made after its exact HEAD.
+The next technical gate is a just-in-time review of the exact remote implementation baseline before separately authorizing importer implementation. Repository work and validation use the remote GitHub branch as source of truth; local checkout synchronization is user-owned and is not a gate. Build #1157 does not validate code changes made after its exact HEAD.
 
 ### 17.11 Fixture and deterministic-test delivery — 2026-11-27
 
