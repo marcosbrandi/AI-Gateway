@@ -51,8 +51,8 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 ## Immediate next steps
 
 1. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
-2. Perform the just-in-time review of the exact remote implementation baseline before any importer implementation. Local checkout synchronization is intentionally user-owned and is not a gate.
-3. Keep models.dev importer implementation separately gated; the offline seed artifact is committed, but image packaging, bootstrap executable, PostgreSQL integration job and deployment wiring are not yet implemented.
+2. Continue the authorized models.dev implementation in isolated slices, beginning from the deterministic parser/validation foundation recorded in plan §17.15. Before expanding into persistence/publication, verify the existing persistence conventions and preserve the external-catalog/operational-catalog boundary.
+3. Keep image packaging, bootstrap executable, PostgreSQL integration job, Admin API/UI, online refresh and deployment wiring as later explicit implementation slices.
 4. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
 5. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
 6. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
@@ -99,3 +99,10 @@ The multi-user product architecture has been approved but is not implemented yet
 - Treat promotional credits/offers separately from recurring free quota.
 - Do not mark runtime validation complete without an actual runtime test.
 - Do not mark CI green without a successful workflow for the current code state.
+
+
+## Models.dev implementation update — 2026-11-30
+
+The user explicitly authorized implementation after approval of the M3 mapping contract and completion of the nested-shape specification. The first implementation slice is now present on `integration/consolidated`: deterministic UTF-8 catalog parsing, source-scoped provider/model identities, exact same-snapshot canonical reference resolution, allowlisted metadata projection, nested shape validation and diagnostics for ignored fields. Deterministic tests cover the source-derived fixture, synthetic nested-shape fixture and representative invalid payloads.
+
+Build #1398 passed on exact HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The parser does not fetch the live source, persist snapshots, alter operational providers/models/offers, or implement Admin/API/UI, bootstrap, scheduling or deployment. Those remain subsequent slices under the approved architecture and validation gates.
