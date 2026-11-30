@@ -14,7 +14,7 @@
 | `foundation/architecture` | `7fee494ef7e74d1fa0ec9817aed9210e131b5543` | Foundation architecture review baseline |
 | `integration/free-hosting-architecture` | `68d6013e3cad3a8bfab390d687f77efa8a4ffab4` | Head of PR #13 after branch-memory reconciliation |
 | `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` | Earlier hosting workstream/reference |
-| `integration/models-dev-catalog-m6` | `7b51dcf4345d089b94056cc1e924ad2731748931` | Head of PR #14 after branch-memory reconciliation |
+| `integration/models-dev-catalog-m6` | `7e6451a60091a1ff4f92e34c55cbe95fb7b31e86` | Head of PR #14 after branch-memory reconciliation |
 | `feature/models-dev-catalog-persistence` | `a5afb7dfd8f7da40c9bccd71cddf89fa8b41a7dd` | Head of PR #15 after branch-specific documentation/guard updates |
 | `fix/pr15-review-followups` | `5496bf8fbc5fe10466e81fce55f0158b3809a191` | Head of PR #16 after branch-specific documentation updates; stacked on PR #15 |
 
@@ -49,7 +49,7 @@ PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while 
 ## Validation evidence and limits
 
 - PR #13 current head `68d6013e3cad3a8bfab390d687f77efa8a4ffab4`: Build #1076 passed on the pre-documentation code SHA `11dc072c15dc6f47ccf6ccec20438127af583e4d`; later commits update README/status/AGENTS only. No exact-current-head run was verified.
-- PR #14 current head `7b51dcf4345d089b94056cc1e924ad2731748931`: no workflow run was found for its original code SHA `062f460dc55a07f20213d6ae1ac2c204529ee8d4`; documentation-only updates followed. No exact-current-head run was verified.
+- PR #14 current head `7e6451a60091a1ff4f92e34c55cbe95fb7b31e86`: no workflow run was found for its original code SHA `062f460dc55a07f20213d6ae1ac2c204529ee8d4`; documentation-only updates followed. No exact-current-head run was verified.
 - PR #15 current head `a5afb7dfd8f7da40c9bccd71cddf89fa8b41a7dd`: Build #1339 passed on the pre-documentation code SHA `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` (build, 303 tests, research scripts, Compose and API/Admin image builds). The subsequent PR #15 branch commits are documentation/workflow-only; no exact-current-head run was found.
 - PR #16 current head `5496bf8fbc5fe10466e81fce55f0158b3809a191`: Build #1375 passed on pre-documentation code SHA `c90f88942b1010339174283f77c1ae211380758d` (build, tests, research scripts, Compose and API/Admin image builds). The subsequent PR #16 branch commits are documentation-only; no workflow run for the current head was found.
 - `integration/consolidated` current HEAD `9e54b17deac7881487ec5600f5d0f60de4690d27`: Build #1398 passed on earlier code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`; later commits updated documentation. No exact-HEAD run was verified.
