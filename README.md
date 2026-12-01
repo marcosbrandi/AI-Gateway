@@ -10,19 +10,17 @@ A client should not need to know which upstream provider or model is serving a r
 
 ## Repository memory and branch handoff
 
-The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md), with global rules in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch owns the M6 manual-provider-discovery proof in PR #14. Before every task or continuation, verify the live remote branch SHA, PR #14 base/head and the consolidated target SHA; read this branch's `AGENTS.md`, README, project status and M6 plan. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md), with its detailed policies in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch owns its implementation status and technical plans. Before every task or continuation, read the live global memory, this branch's `AGENTS.md`, README and `docs/project-status.md`, then verify the live remote SHA and PR/base relationships. Update this branch's status and relevant plans as work changes; global branch/PR/decision changes require a separate reviewable PR to `main`. See [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
 
 ## Current status
 
-This branch is the M6 manual-provider-discovery proof:
+The repository has completed the **foundation + free-hosting architecture consolidation** on:
 
-`integration/models-dev-catalog-m6`
+`integration/consolidated`
 
-PR #14 is open and Draft, targeting `integration/consolidated`. Its recorded base snapshot remains `9e2e799701a646e3f4759c0193a7ae08d179dd6f`; the live consolidated HEAD is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` after PR #20 merged. Re-evaluate the merge base before review or integration; do not rebase/retarget implicitly.
+This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
 
-The M6 change proves that a manually registered provider absent from the checked-in models.dev fixture can still be discovered through the normal OpenAI-compatible adapter. It changes deterministic tests and documentation only; it does not modify the operational provider pipeline or make live provider calls. The test is present only on this branch until PR #14 is integrated.
-
-No exact-head workflow run was verified for PR #14's current head `6babc96a35642e3af907adb4af18087b8c0cd8ac`; no workflow run was found for its original code commit `062f460dc55a07f20213d6ae1ac2c204529ee8d4`. Build #1134 belongs to an older consolidated commit and is not evidence for this PR head.
+The live remote branch HEAD was `9e54b17deac7881487ec5600f5d0f60de4690d27` when this README was reconciled on 2026-11-30. The latest successful parser/build validation found in this review is **Build #1398** on code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878)). Later commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` updated documentation. No CI run for the exact live HEAD was verified in this reconciliation. Do not describe Build #1398 as validation of the later HEAD. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
 
 ### Current validation state
 
@@ -32,7 +30,7 @@ No exact-head workflow run was verified for PR #14's current head `6babc96a35642
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| M6 deterministic test | ⏳ Exact-head CI not yet verified for PR #14 SHA `062f460dc55a07f20213d6ae1ac2c204529ee8d4` |
+| Automated tests | ✅ Build #1398 passed on parser code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`; exact live HEAD CI remains unverified |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
@@ -865,3 +863,19 @@ Operational Hardening
 ```
 
 Each stage must provide evidence before the next stage begins.
+
+## Global repository governance
+
+The global repository memory and governance rules are maintained on `main`, separately from this implementation branch. Before starting work, consult the current versions of:
+
+- [Global repository map](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md)
+- [Current repository state](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/CURRENT-STATE.md)
+- [Branch strategy and authority](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/BRANCH-STRATEGY.md)
+- [Mandatory development preflight](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DEVELOPMENT-RULES.md)
+- [Global decision index](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DECISION-INDEX.md)
+
+These links point to `main`; do not assume equivalent files in this branch are current.
+
+## M6 — manual provider registration and discovery
+
+PR #14 proposes a deterministic test proving that a manually registered provider absent from the external models.dev fixture can still be discovered through the normal OpenAI-compatible adapter. The test uses fake credentials and HTTP; it does not contact a live provider or modify the operational provider pipeline. The validation boundary and current evidence are recorded in [the M6 validation note](docs/plans/validation/2026-11-27-models-dev-m6-manual-discovery.md). PR #14 remains open and Draft; this test is not part of `integration/consolidated` until integrated.
