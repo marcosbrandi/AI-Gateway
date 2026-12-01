@@ -138,6 +138,29 @@ public partial class UserOwnedProviderCredentials : Migration
                 ) THEN
                     RAISE EXCEPTION 'Cannot downgrade user-owned provider credentials: per-user provider settings differ from the legacy global provider settings.';
                 END IF;
+
+                -- A provider may have been created after this migration. The
+                -- Admin create endpoint persists the provider but does not
+                -- create a user_provider_configurations row. Missing rows are
+                -- effectively disabled for users; if the global platform gate
+                -- is enabled, dropping user settings would restore an enabled
+                -- legacy provider and silently change effective access.
+                IF EXISTS (
+                    SELECT 1
+                    FROM providers provider
+                    WHERE provider."Enabled" IS TRUE
+                      AND (
+                          master_user_id IS NULL
+                          OR NOT EXISTS (
+                              SELECT 1
+                              FROM user_provider_configurations configuration
+                              WHERE configuration."UserId" = master_user_id
+                                AND configuration."ProviderId" = provider."Id"
+                          )
+                      )
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade user-owned provider credentials: an enabled provider has no legacy master-user setting, so its effective per-user state cannot be preserved.';
+                END IF;
             END $$;
             """);
 
