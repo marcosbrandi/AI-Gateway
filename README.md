@@ -32,11 +32,11 @@ The previously completed foundation and models.dev catalog work is preserved. Th
 | User-owned provider credentials and Enabled settings | ✅ Implemented in code |
 | Shared eligibility for Playground and external API | ✅ Implemented in code |
 | Home Dashboard and detail popups | ✅ Implemented in code |
-| Last exact code validation before documentation updates | ✅ Build #1339 passed on `68ff254` (303 tests, research scripts, Compose and both production images) |
+| Last exact code validation before parser-contract correction | ✅ Build #1339 passed on `68ff254` (303 tests, research scripts, Compose and both production images); this predates the current parser correction |
 | Dedicated real-provider validation | ⏸️ Deferred |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
-Latest exact-head CI, [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217), passed on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, including restore, build, 303 automated tests, research-script validation, production Compose validation and both production image builds. Earlier Build #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`; it is historical and not the current branch-head run. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
+Last pre-parser exact-head CI, [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217), passed on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, including restore, build, 303 automated tests, research-script validation, production Compose validation and both production image builds. This run predates the strict M3 parser correction and does not validate the current code. Earlier Build #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`; it is historical and not the current branch-head run. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
 
 ## Product, identity and inference architecture
 
@@ -850,3 +850,7 @@ Operational Hardening
 ```
 
 Each stage must provide evidence before the next stage begins.
+
+## Parser contract conformance follow-up
+
+The application models.dev parser is being aligned with the approved M3 mapping contract. The correction preserves provider `doc`, source-reference provider-model `cost`, complete independent-model `weights`, fractional non-negative limits, strict modality/cost/reasoning-option validation and bounded unknown-field path diagnostics. `reasoning_options` is validation-only; cost remains reference metadata and never affects operational offers, internal economics, free/paid classification, quota or routing. Deterministic positive/negative tests were added. Exact-head CI is pending; the earlier Build #1339 does not validate this follow-up.
