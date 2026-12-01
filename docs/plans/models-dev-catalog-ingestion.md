@@ -952,3 +952,25 @@ A new Staging/Production installation must be able to initialize the external re
 - Routing eligibility excludes disabled providers, even when previously discovered models, offers, and credentials remain stored. Model and offer discovery already restrict their work to enabled and discovery-enabled providers.
 - No new database column or migration is required for these controls.
 - CI validation for this follow-up is pending.
+
+### 17.30 Strict M3 parser-contract conformance — 2026-11-30
+
+**Status:** Implemented on PR #15 branch; exact-head CI pending.
+
+The application catalog parser now validates and projects the approved nested models.dev v1 contract before a source snapshot can be staged:
+
+- `modalities`: provider-model records require both `input` and `output`; both arrays contain only `text`, `audio`, `image`, `video`, or `pdf`. Independent-model modalities remain optional, but when present have the same complete shape.
+- `limit`: requires non-negative JSON numbers, not integer-only values. `context` is required; `input` is optional; `output` is required only for provider-model records. Original JSON numeric values are preserved.
+- `weights`: accepted only on independent model definitions; each entry requires an absolute URL and preserves optional non-empty `label`, `format`, and `quantization`.
+- `cost`: accepted only on provider-specific model entries; validates required non-negative `input`/`output`, optional scalar costs, `context_over_200k`, tier structures and unique non-negative integer tier sizes. The approved reference fields are retained in external-catalog metadata only.
+- `reasoning_options`: validates the `toggle`, `effort`, and `budget_tokens` variants and the relationship to the provider model's `reasoning` flag, but is not persisted.
+- Unknown nested members are omitted and their source paths are included in the bounded validation-summary diagnostics. Unknown top-level fields are also listed; the count remains exact and the path sample is capped to avoid exceeding the persistence JSON size limit.
+- Provider `doc` is retained in the provider's source-scoped metadata. Provider `api`, `env`, and `npm` remain excluded. No provider endpoint, credential, SDK configuration, operational enablement, offer, quota or routing policy is imported.
+
+The application parser's test class is named `ModelsDevCatalogApplicationParserTests` to avoid colliding with the consolidated Infrastructure parser's `ModelsDevCatalogParserTests` during later branch reconciliation.
+
+Deterministic tests now cover fractional limits, full weights metadata, retained reference cost, validation-only reasoning options, nested unknown-field diagnostics, provider documentation metadata and invalid nested mutations (wrong types, missing members, unsupported modalities, negative cost, malformed weight URL, duplicate tier sizes and reasoning-option inconsistencies).
+
+**Important boundary:** cost remains external reference metadata. It must never populate `ProviderOffer`, internal economics, free/paid classification, quota, routing or operational provider state. This parser change does not alter provider discovery or runtime behavior.
+
+**Validation:** no CI result is claimed for this implementation yet. The previous Build #1339 evidence on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this parser change and does not validate it. The full seed parser test, solution build, all tests, research-script validation, Compose validation and API/Admin image builds must pass on the final exact head before this work is considered validated.
