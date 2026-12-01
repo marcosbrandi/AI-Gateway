@@ -75,7 +75,9 @@ public sealed class ModelsDevCatalogApplicationParserTests
         var payload = File.ReadAllBytes(CatalogPath);
         var result = new ModelsDevCatalogParser().Parse(payload, CreateManifest(payload));
 
-        Assert.Null(result.Providers.Single().MetadataJson);
+        var provider = Assert.Single(result.Providers);
+        using var providerMetadata = JsonDocument.Parse(provider.MetadataJson!);
+        Assert.Equal("https://inference.net/models", providerMetadata.RootElement.GetProperty("doc").GetString());
 
         var mistral = result.ProviderModels.Single(model =>
             model.ExternalModelId == "mistral/mistral-nemo-12b-instruct");
