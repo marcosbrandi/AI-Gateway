@@ -186,6 +186,9 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
         var excludedProviderFieldCount = 0;
         var excludedModelFieldCount = 0;
         var unknownOptionalFieldCount = 0;
+        var unknownOptionalFieldNames = new List<string>();
+        unknownOptionalFieldNames.AddRange(GetUnknownFieldNames(
+            root, new HashSet<string>(["providers", "models"], StringComparer.Ordinal), "$"));
 
         foreach (var providerEntry in providerEntries)
         {
@@ -206,6 +209,8 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
                 "api", "env", "npm"
             });
             unknownOptionalFieldCount += CountUnknownFields(provider, ProviderKnownFields);
+            unknownOptionalFieldNames.AddRange(GetUnknownFieldNames(
+                provider, ProviderKnownFields, $"providers.{providerEntry.Name}"));
 
             var providerMetadata = CreateProviderMetadataProjection(provider, providerId);
             providers.Add(new ExternalCatalogProviderImport(providerId, providerName, providerMetadata));
@@ -233,7 +238,7 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
 
                 var metadataPath = $"providers.{providerId}.models.{modelId}";
                 var metadata = ModelsDevCatalogMetadataProjector.Project(
-                    model, true, metadataPath, out var nestedUnknownFieldCount);
+                    model, true, metadataPath, out var nestedUnknownFieldNames);
                 providerModels.Add(new ExternalCatalogProviderModelImport(
                     providerId,
                     modelId,
@@ -243,7 +248,10 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
                 excludedModelFieldCount += CountFields(
                     model, new HashSet<string>(StringComparer.Ordinal) { "weights" });
                 unknownOptionalFieldCount += CountUnknownFields(model, ModelKnownFields)
-                    + nestedUnknownFieldCount;
+                    + nestedUnknownFieldNames.Count;
+                unknownOptionalFieldNames.AddRange(GetUnknownFieldNames(
+                    model, ModelKnownFields, metadataPath));
+                unknownOptionalFieldNames.AddRange(nestedUnknownFieldNames);
             }
         }
 
@@ -265,7 +273,7 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
                 $"Independent model '{modelId}' name must be a string or null.");
             var metadataPath = $"models.{modelId}";
             var metadata = ModelsDevCatalogMetadataProjector.Project(
-                model, false, metadataPath, out var nestedUnknownFieldCount);
+                model, false, metadataPath, out var nestedUnknownFieldNames);
             independentModels.Add(new ExternalCatalogIndependentModelImport(
                 modelId,
                 name,
@@ -274,7 +282,10 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
             excludedModelFieldCount += CountFields(
                 model, new HashSet<string>(StringComparer.Ordinal) { "cost" });
             unknownOptionalFieldCount += CountUnknownFields(model, ModelKnownFields)
-                + nestedUnknownFieldCount;
+                + nestedUnknownFieldNames.Count;
+            unknownOptionalFieldNames.AddRange(GetUnknownFieldNames(
+                model, ModelKnownFields, metadataPath));
+            unknownOptionalFieldNames.AddRange(nestedUnknownFieldNames);
         }
 
         if (providers.Count == 0 || independentModels.Count == 0 || providerModels.Count == 0)
@@ -305,7 +316,11 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
             unreferencedIndependentModels,
             excludedProviderFieldCount,
             excludedModelFieldCount,
-            unknownOptionalFieldCount
+            unknownOptionalFieldCount,
+            unknownOptionalFieldNames = unknownOptionalFieldNames
+                .Distinct(StringComparer.Ordinal)
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .ToArray()
         });
 
         return new ExternalCatalogSnapshotImport(
@@ -571,6 +586,12 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
 
     private static int CountUnknownFields(JsonElement value, HashSet<string> knownFields) =>
         value.EnumerateObject().Count(property => !knownFields.Contains(property.Name));
+
+    private static IEnumerable<string> GetUnknownFieldNames(
+        JsonElement value, HashSet<string> knownFields, string path) =>
+        value.EnumerateObject()
+            .Where(property => !knownFields.Contains(property.Name))
+            .Select(property => $"{path}.{property.Name}");
 
     private static void ValidateSha256(string value)
     {
