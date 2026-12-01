@@ -118,11 +118,6 @@ internal static class ModelsDevCatalogMetadataProjector
                 "reasoning_options requires an explicit reasoning boolean.");
         }
 
-        foreach (var property in source.EnumerateObject())
-        {
-            if (!allowed.Contains(property.Name) && property.Name != "reasoning_options")
-                ignoredUnknownFieldCount++;
-        }
 
         return result.Count == 0 ? null : JsonSerializer.Serialize(result);
     }
@@ -200,7 +195,7 @@ internal static class ModelsDevCatalogMetadataProjector
             {
                 if (!properties.TryGetValue(name, out var optional))
                     continue;
-                var text = RequireString(optional, $"{itemPath}.{name}");
+                var text = RequireString(optional, $"{itemPath}.{name}").GetString();
                 if (string.IsNullOrWhiteSpace(text))
                     throw Invalid($"{itemPath}.{name}", "The value must not be empty.");
                 record[name] = optional.Clone();
