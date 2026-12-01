@@ -98,7 +98,7 @@ This section supersedes conflicting branch/PR entries in the earlier snapshot ab
 | `main` | HEAD `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
 | PR #23 | Merged into `main` at `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
 | PR #24 | Open; `governance/post-pr23-memory-snapshot` → `main`; documentation-only |
-| `ci/manual-models-dev-validation` | HEAD `3ab4bf81b4c631800c56403258ab03dda69a1eef`; owns the manual selected-ref validation workflow |
+| `ci/manual-models-dev-validation` | Open PR #25 head (read live PR metadata); owns the manual selected-ref validation workflow |
 | PR #25 | Open, Draft; `ci/manual-models-dev-validation` → `main`; independent of PRs #15/#16 and does not change their stack |
 
 The live PR #15 head recorded during this task is `1c9864a8555d97b2a3554209488b93a0e1a94b25`; PR #16 remains `143fe31065e351ce076e06682a3ce0030f055b24`, stacked on PR #15. No changes were made to either branch.
@@ -107,6 +107,6 @@ The live PR #15 head recorded during this task is `1c9864a8555d97b2a3554209488b9
 
 - The workflow file is `.github/workflows/validate-selected-models-dev.yml`.
 - It is manual-only and becomes dispatchable after the workflow exists on the default branch. It has not been dispatched from this PR.
-- No CI run is claimed for PR #25 head `3ab4bf81b4c631800c56403258ab03dda69a1eef`.
+- No CI run is claimed for the current PR #25 head; the workflow is manual-only and cannot be dispatched until it exists on the default branch.
 - The workflow validates the selected ref's .NET build, full test suite, the committed gzip seed test asserting 10,162 provider-model records, research scripts, Compose configuration, and API/Admin Docker image builds.
 - Provider credentials, OAuth, GHCR publication, production deployment, and production operational validation remain deferred.
