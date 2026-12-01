@@ -232,7 +232,7 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
 
                 var metadataPath = $"providers.{providerId}.models.{modelId}";
                 var metadata = ModelsDevCatalogMetadataProjector.Project(
-                    model, providerModel: true, metadataPath, out var nestedUnknownFieldCount);
+                    model, true, metadataPath, out var nestedUnknownFieldCount);
                 providerModels.Add(new ExternalCatalogProviderModelImport(
                     providerId,
                     modelId,
@@ -264,7 +264,7 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
                 $"Independent model '{modelId}' name must be a string or null.");
             var metadataPath = $"models.{modelId}";
             var metadata = ModelsDevCatalogMetadataProjector.Project(
-                model, providerModel: false, metadataPath, out var nestedUnknownFieldCount);
+                model, false, metadataPath, out var nestedUnknownFieldCount);
             independentModels.Add(new ExternalCatalogIndependentModelImport(
                 modelId,
                 name,
