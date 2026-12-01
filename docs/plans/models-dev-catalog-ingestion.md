@@ -975,4 +975,4 @@ Deterministic tests now cover fractional limits, full weights metadata, retained
 
 **Validation:** no CI result is claimed for this implementation yet. The previous Build #1339 evidence on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this parser change and does not validate it. The full seed parser test, solution build, all tests, research-script validation, Compose validation and API/Admin image builds must pass on the final exact head before this work is considered validated.
 
-**Current parser-correction branch head:** `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`. The earlier Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates the strict M3 parser correction and must not be cited as validation of it.
+**Parser correction code SHA:** `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`. Subsequent documentation-only commits advanced the branch; query the live remote ref for its current HEAD. The earlier Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates the strict M3 parser correction and must not be cited as validation of it.
