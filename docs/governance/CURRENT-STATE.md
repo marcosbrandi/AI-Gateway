@@ -58,7 +58,7 @@ PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while 
 
 ## PR #15 integration conflict inventory
 
-The common ancestor of PR #15 and `integration/consolidated` is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live target is 35 commits ahead and PR #15 is 205 commits ahead. A file-level comparison identifies eight paths changed on both sides. These are the explicit reconciliation points; the remaining PR #15 paths are not file-level overlaps, but still require semantic review after the base drift is resolved.
+The common ancestor of PR #15 and `integration/consolidated` is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live target is 35 commits ahead and PR #15 is 208 commits ahead. A file-level comparison identifies eight paths changed on both sides. These are the explicit reconciliation points; the remaining PR #15 paths are not file-level overlaps, but still require semantic review after the base drift is resolved.
 
 | Overlapping path | Reconciliation requirement |
 |---|---|
