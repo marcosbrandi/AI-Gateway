@@ -491,9 +491,13 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
             provider,
             "doc",
             $"Provider '{providerId}' doc must be a string or null.");
-        return documentation is null
-            ? null
-            : JsonSerializer.Serialize(new { doc = documentation });
+        if (documentation is null)
+            return null;
+
+        var metadata = JsonSerializer.Serialize(new { doc = documentation });
+        if (metadata.Length > 65_536)
+            throw new FormatException($"Provider '{providerId}' documentation metadata exceeds 65536 characters.");
+        return metadata;
     }
 
     private static JsonDocument ParseJson(ReadOnlyMemory<byte> payload, string description)
