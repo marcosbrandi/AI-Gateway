@@ -1,49 +1,118 @@
-# AI-Gateway — M6 Project Status
+# AI Gateway — Project Status
 
-**Last updated:** 2026-11-30  
-**Owning branch:** `integration/models-dev-catalog-m6`  
-**Pull request:** [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) — open, Draft  
-**Target branch:** `integration/consolidated`  
-**PR #14 recorded base SHA:** `9e2e799701a646e3f4759c0193a7ae08d179dd6f`  
-**Live target HEAD at reconciliation:** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`
+**Last updated:** 2026-11-30
 
-The target branch advanced after PR #14's recorded base snapshot. Re-evaluate the merge base and diff before any future review/integration. Do not rebase, retarget, merge or synchronize branches implicitly.
+Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
+**Active work branch:** `integration/consolidated`  
+**Live remote HEAD at this reconciliation (2026-11-30):** `9e54b17deac7881487ec5600f5d0f60de4690d27`.  
+**Latest relevant successful CI evidence:** [Build #1398](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878) passed on parser implementation commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. Documentation commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` followed; no CI run for the exact live HEAD was verified. [Build #1384](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46501482220) passed on earlier commit `63e603b502843f4b1902284a8d3bae601e5b5b4b`; it is historical evidence, not validation of the current HEAD. [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) validated earlier code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` with 222 tests and build, research, Compose and production-image checks. Do not attribute any of these runs to a different SHA.
 
-## M6 scope
+### Environment and authentication policy
 
-M6 proves that manual operational provider registration and discovery do not require membership in the external models.dev reference catalog.
+| Environment | Admin authentication | Credential encryption |
+|---|---|---|
+| Development | Development-only bypass is permitted; keep the fixed test identity isolated from external identity flows. | Local fallback or .NET User Secrets. |
+| Staging / Production | Real external authentication; development bypass must remain unavailable. | Required `AI_GATEWAY_CREDENTIAL_MASTER_KEY` environment variable from a protected secret source. No Development fallback. |
 
-The new deterministic test, `ManualProviderDiscoveryIsolationTests.Provider_absent_from_external_catalog_can_be_manually_registered_and_discovered`, does the following:
+.NET User Secrets are a local Development configuration mechanism, not a production secret store. Deployments must inject the same required values through a protected secret source. The master key must remain stable while encrypted provider credentials exist; rotating it requires an explicit re-encryption/migration procedure.
 
-1. Reads the checked-in representative models.dev fixture and confirms `manual-only-provider` is absent.
-2. Creates the provider through the shared `ProviderDefinitionMapper`, the same mapping path used by manual Admin registration and JSON seed loading.
-3. Registers it in the ordinary in-memory provider registry.
-4. Executes the normal `OpenAiCompatibleProviderDiscovery` adapter with deterministic fake credentials and HTTP.
-5. Verifies the model is returned under the manually registered provider ID and that the expected endpoint and bearer credential were used.
+Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle, or production session behavior has been validated. Likewise, CI success does not prove those external flows.
 
-The existing `ProviderCreateEndpointTests.PostProvider_persists_provider_and_refreshes_registry` independently covers persistence and registry refresh for the manual Admin create endpoint.
+## FreeLLM research
 
-## Scope boundaries
+- [x] Source registry
+- [x] Source schema
+- [x] Initial scan
+- [x] Baseline snapshot
+- [x] PowerShell scanner
+- [x] Weekly GitHub Actions scan
+- [x] Discovery-only policy
+- [x] Semantic signal capture
+- [x] Semantic candidate diff
+- [x] Normalized candidate history
+- [x] Review-friendly added/removed/changed/new-API/new-coding/expiring classifications
+- [x] Automatic research issue updates based on semantic deltas
 
-- External catalog membership is neither a prerequisite nor an authority for operational provider registration.
-- M6 does not change the operational provider pipeline.
-- It does not implement the external catalog importer or prove importer isolation; a separate future importer test must establish that publishing an external snapshot never creates or enables operational providers.
-- No live upstream provider, credentials, deployment or production operations are used.
 
-## Validation state
+## Planned workstream — models.dev catalog ingestion
 
-- [x] Deterministic test source added.
-- [x] M6 scope and validation boundary documented.
-- [ ] Exact-head CI for current PR #14 head `6babc96a35642e3af907adb4af18087b8c0cd8ac` — no exact-head workflow run was verified during the 2026-11-30 reconciliation.
-- [ ] No workflow run was found for original test commit `062f460dc55a07f20213d6ae1ac2c204529ee8d4`.
-- [ ] Review CI result for the updated documentation head before claiming the branch is validated.
+**Execution phase:** isolated implementation slices are underway on this branch after the architecture/consolidation work and before the consolidated real-world validation phase. The parser/validation foundation is implemented; importer and persistence slices remain separately gated.
 
-Build #1134 and other earlier consolidated-branch runs do not validate this PR head. Report CI only for the exact SHA it tested.
+Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
 
-## Next safe step
+Latest evidence and work-package status are maintained in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), especially §§17.10–17.15. The source-derived representative fixture, deterministic fixture-integrity tests, committed offline snapshot/manifest, nested-shape specification, synthetic nested fixture, and isolated parser/validation foundation are delivered. The 2026-11-30 M3 mapping contract is approved as a design decision. The parser implementation and deterministic tests are recorded in plan §17.15 and were validated by Build #1398 on exact code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. This does not validate the later documentation-only branch HEAD. No importer workflow, persistence entities/schema, migrations, PostgreSQL integration, source registry, Admin API/UI, online refresh, deployment bootstrap, recurring scheduler or operational provider/model/offer changes have been implemented. Importer/persistence implementation remains a separate authorization and acceptance gate. The offline-seed policy remains: import the repository seed only when no active snapshot exists, then attempt online refresh; never overwrite an existing active snapshot with the packaged seed. The seed's original capture time controls freshness. Remote-only preflight remains in force; local checkout state is user-owned and is not a gate.
 
-Verify the exact PR #14 head and base relationship, then obtain the required CI result for the current head. Do not expand M6 into importer work or operational provider changes.
+## Current project status
 
-## Global memory
+The foundation includes offer-aware routing, model-level execution protocol eligibility, provider-specific discovery adapters where required, public OpenAI-compatible API slices, PostgreSQL persistence foundations, and the FreeLLM discovery/diff pipeline. The consolidated implementation targets .NET 11 / Aspire 17. H1-H4 hardening is implemented: streamed request bodies are bounded, upstream HTTP response ownership is explicit, liveness is independent from database readiness, and local/Compose PostgreSQL configuration is aligned on pinned version 18.7. These deterministic code/configuration changes do not replace deferred runtime and production validation.
 
-The canonical global repository memory is `main/README.md`; governance and the required documentation synchronization process live in `main/docs/governance/`. PR #19 is merged. Use the live `main/README.md` and `main/docs/governance/` as the canonical global authority.
+Credential-dependent runtime validation remains consolidated under GitHub issue #8. Antseed buyer-proxy runtime validation remains separate because it can be performed locally without a provider API key when the buyer environment is available.
+
+## Immediate next steps
+
+1. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
+2. Continue the authorized models.dev implementation in isolated slices, beginning from the deterministic parser/validation foundation recorded in plan §17.15. Before expanding into persistence/publication, verify the existing persistence conventions and preserve the external-catalog/operational-catalog boundary.
+3. Keep image packaging, bootstrap executable, PostgreSQL integration job, Admin API/UI, online refresh and deployment wiring as later explicit implementation slices.
+4. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
+5. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
+6. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
+7. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+8. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
+
+The README and deployment checklist are the operational references for phase order and detailed validation criteria. The current branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); its historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
+
+
+## Consolidated branch and approved product architecture
+
+The active working branch is `integration/consolidated`, created from `integration/free-hosting-architecture` and extended with the cloud-platform evaluation research from `deployment/free-hosting`. The research document was added without modifying its contents. The previous source branches remain intact. PR #13 remains open against `foundation/architecture` from the predecessor branch; it has not been merged or closed.
+
+The consolidated branch includes implementation and hardening work beyond the original documentation-only branch creation. Historical CI evidence includes Build #1138 on `4cc43192293f29756ae7c13b1603d8080b5a4b0a`, Build #1157 on `68ffc48f061db8926c826004f8aca7ff80b491ec`, and Build #1166 on `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd`. Later parser implementation was validated by Build #1398 on exact code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The live branch HEAD at this reconciliation is `9e54b17deac7881487ec5600f5d0f60de4690d27`; later documentation commits followed the parser commit, and no exact-HEAD CI run was verified. None of these CI runs establishes real provider credentials, external OAuth, PostgreSQL runtime persistence, production deployment, HTTPS, backups, or rollback.
+
+The multi-user product architecture has been approved but is not implemented yet. The target includes public ordinary-user registration, a configured non-demotable master administrator, user-owned Gateway API keys and upstream provider credentials, Admin-only provider homologation, user-scoped model visibility/routing/credential resolution, and no billing or per-user quota enforcement. See [Architecture](architecture.md), [Security](security.md), [Provider and Model Discovery](provider-model.md), [Model Availability](model-availability.md), [Routing](routing.md), and [Quota and Policy](quota-policy.md) for the target details. Do not report these as delivered until code, migrations and tests establish them.
+
+### Current vs. target implementation boundary
+
+| Capability | Current baseline | Approved target |
+|---|---|---|
+| Identity | Admin-oriented identity model | Multi-user identities with stable external provider/subject links |
+| Admin bootstrap | Existing first-user/bootstrap implementation | Master configured by `AdminUser:Email`; public registration never grants Admin |
+| Gateway API keys | No user ownership in current schema | Every key owned by one user; legacy keys assigned to master |
+| Provider credentials | Global provider credential store | One active user-owned credential per provider/user pair |
+| Provider governance | Operational flags only | Separate Admin-only homologation state |
+| Model visibility | Global catalog behavior | Filtered by authenticated user's own provider credentials |
+| Quotas | Provider/model observations | Upstream-account scoped; no per-user Gateway quotas |
+| Playground / Developer Portal | Not delivered as approved public-user flows | Public user-scoped Playground and API-key Developer Portal |
+
+
+## Project rules
+
+- Preserve provider-specific semantics when a generic OpenAI-compatible abstraction is insufficient.
+- Keep research separate from runtime provider policy.
+- Verify provider contracts against official sources before changing provider policy.
+- Treat seed metadata as hints; runtime state determines operational eligibility.
+- Keep provider economics separate from model capabilities.
+- Keep model identity separate from provider offers.
+- Treat execution protocol support as model-level metadata when the upstream catalog exposes it.
+- Prefer deterministic, explainable routing decisions.
+- Keep selection, execution, health, quota and persistence as separate responsibilities.
+- Do not enable a provider in AUTO solely because it advertises free access.
+- Treat promotional credits/offers separately from recurring free quota.
+- Do not mark runtime validation complete without an actual runtime test.
+- Do not mark CI green without a successful workflow for the current code state.
+
+
+## Models.dev implementation update — 2026-11-30
+
+The user explicitly authorized implementation after approval of the M3 mapping contract and completion of the nested-shape specification. The first implementation slice is now present on `integration/consolidated`: deterministic UTF-8 catalog parsing, source-scoped provider/model identities, exact same-snapshot canonical reference resolution, allowlisted metadata projection, nested shape validation and diagnostics for ignored fields. Deterministic tests cover the source-derived fixture, synthetic nested-shape fixture and representative invalid payloads.
+
+Build #1398 passed on exact HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The parser does not fetch the live source, persist snapshots, alter operational providers/models/offers, or implement Admin/API/UI, bootstrap, scheduling or deployment. Those remain subsequent slices under the approved architecture and validation gates.
+
+## M6 — manual provider registration and discovery (PR #14)
+
+**State:** In progress on `integration/models-dev-catalog-m6`; PR #14 remains open and Draft. This is not yet part of `integration/consolidated`.
+
+The branch adds `ManualProviderDiscoveryIsolationTests.Provider_absent_from_external_catalog_can_be_manually_registered_and_discovered`. It verifies that a provider absent from the checked-in models.dev fixture can be mapped, registered in the ordinary in-memory provider registry, and discovered through the normal OpenAI-compatible adapter using deterministic fake credentials and HTTP. Existing `ProviderCreateEndpointTests.PostProvider_persists_provider_and_refreshes_registry` separately covers the Admin endpoint persistence/registry-refresh path.
+
+**Scope boundary:** adapter-level deterministic proof only. No live provider call, credential validation, importer implementation, or proof of external-catalog importer isolation. A separate importer isolation test remains required when that importer is implemented.
+
+**Validation:** no exact-head workflow run was verified for PR #14 current head `6babc96a35642e3af907adb4af18087b8c0cd8ac`. The original test commit `062f460dc55a07f20213d6ae1ac2c204529ee8d4` also has no workflow run found. Earlier consolidated CI does not validate this PR.
