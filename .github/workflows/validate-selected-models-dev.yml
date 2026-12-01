@@ -1,6 +1,6 @@
 name: Validate selected models.dev branch
 
-run-name: Validate models.dev on ${{ inputs.ref }}
+run-name: Validate models.dev (${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.event.comment.body }})
 
 on:
   workflow_dispatch:
@@ -10,16 +10,19 @@ on:
         required: true
         type: string
         default: feature/models-dev-catalog-persistence
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: read
 
 concurrency:
-  group: models-dev-validation-${{ inputs.ref }}
+  group: models-dev-validation-${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.event.comment.body }}
   cancel-in-progress: false
 
 jobs:
   validate:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.number == 15 && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, '/validate-models-dev ')) }}
     name: Build, test and package selected ref
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -43,17 +46,45 @@ jobs:
       AI_GATEWAY_TEST_POSTGRES: Host=localhost;Port=5432;Database=ai_gateway_tests;Username=postgres;Password=postgres
 
     steps:
+      - name: Resolve requested ref
+        id: request
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REF: ${{ inputs.ref }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "issue_comment" ]]; then
+            if [[ ! "$COMMENT_BODY" =~ ^/validate-models-dev[[:space:]]+([0-9a-fA-F]{40})$ ]]; then
+              echo "Expected: /validate-models-dev <40-character commit SHA>" >&2
+              exit 1
+            fi
+            REF="${BASH_REMATCH[1]}"
+          else
+            REF="$INPUT_REF"
+          fi
+
+          if [[ -z "$REF" ]]; then
+            echo "A ref is required." >&2
+            exit 1
+          fi
+
+          echo "Requested ref: $REF"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
       - name: Checkout selected ref
         uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ steps.request.outputs.ref }}
           persist-credentials: false
 
       - name: Record exact checkout
         id: checkout
         shell: bash
         env:
-          REQUESTED_REF: ${{ inputs.ref }}
+          REQUESTED_REF: ${{ steps.request.outputs.ref }}
         run: |
           echo "Requested ref: $REQUESTED_REF"
           echo "Validated commit: $(git rev-parse HEAD)"
