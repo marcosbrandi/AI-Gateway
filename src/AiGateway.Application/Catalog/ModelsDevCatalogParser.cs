@@ -203,11 +203,12 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
 
             excludedProviderFieldCount += CountFields(provider, new HashSet<string>(StringComparer.Ordinal)
             {
-                "api", "env", "npm", "doc"
+                "api", "env", "npm"
             });
             unknownOptionalFieldCount += CountUnknownFields(provider, ProviderKnownFields);
 
-            providers.Add(new ExternalCatalogProviderImport(providerId, providerName));
+            var providerMetadata = CreateProviderMetadataProjection(provider, providerId);
+            providers.Add(new ExternalCatalogProviderImport(providerId, providerName, providerMetadata));
 
             foreach (var modelEntry in modelEntries)
             {
@@ -456,6 +457,17 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
             !string.Equals(uri.AbsolutePath, "/catalog.json", StringComparison.Ordinal) ||
             !string.Equals(uri.Query, "?type=all", StringComparison.Ordinal))
             throw new FormatException("Source URL must be https://models.dev/catalog.json?type=all.");
+    }
+
+    private static string? CreateProviderMetadataProjection(JsonElement provider, string providerId)
+    {
+        var documentation = OptionalString(
+            provider,
+            "doc",
+            $"Provider '{providerId}' doc must be a string or null.");
+        return documentation is null
+            ? null
+            : JsonSerializer.Serialize(new { doc = documentation });
     }
 
     private static JsonDocument ParseJson(ReadOnlyMemory<byte> payload, string description)
