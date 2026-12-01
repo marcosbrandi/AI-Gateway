@@ -5,7 +5,7 @@
 **Pull request:** [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) — open, Draft  
 **Target branch:** `integration/consolidated`  
 **PR #14 recorded base SHA:** `9e2e799701a646e3f4759c0193a7ae08d179dd6f`  
-**Live target HEAD at reconciliation:** `9e54b17deac7881487ec5600f5d0f60de4690d27`
+**Live target HEAD at reconciliation:** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`
 
 The target branch advanced after PR #14's recorded base snapshot. Re-evaluate the merge base and diff before any future review/integration. Do not rebase, retarget, merge or synchronize branches implicitly.
 
@@ -34,7 +34,8 @@ The existing `ProviderCreateEndpointTests.PostProvider_persists_provider_and_ref
 
 - [x] Deterministic test source added.
 - [x] M6 scope and validation boundary documented.
-- [ ] Exact-head CI for PR #14 SHA `062f460dc55a07f20213d6ae1ac2c204529ee8d4` — no workflow run was found during the 2026-11-30 reconciliation.
+- [ ] Exact-head CI for current PR #14 head `6babc96a35642e3af907adb4af18087b8c0cd8ac` — no exact-head workflow run was verified during the 2026-11-30 reconciliation.
+- [ ] No workflow run was found for original test commit `062f460dc55a07f20213d6ae1ac2c204529ee8d4`.
 - [ ] Review CI result for the updated documentation head before claiming the branch is validated.
 
 Build #1134 and other earlier consolidated-branch runs do not validate this PR head. Report CI only for the exact SHA it tested.
@@ -45,4 +46,4 @@ Verify the exact PR #14 head and base relationship, then obtain the required CI 
 
 ## Global memory
 
-The canonical global repository memory is `main/README.md`; governance and the required documentation synchronization process live in `main/docs/governance/`. Until PR #19 is merged, use its reviewed branch `governance/memory-workflow-recovery` for the pending global-memory changes.
+The canonical global repository memory is `main/README.md`; governance and the required documentation synchronization process live in `main/docs/governance/`. PR #19 is merged. Use the live `main/README.md` and `main/docs/governance/` as the canonical global authority.
