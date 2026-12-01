@@ -187,8 +187,10 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
         var excludedModelFieldCount = 0;
         var unknownOptionalFieldCount = 0;
         var unknownOptionalFieldNames = new List<string>();
-        unknownOptionalFieldNames.AddRange(GetUnknownFieldNames(
-            root, new HashSet<string>(["providers", "models"], StringComparer.Ordinal), "$"));
+        var rootUnknownFieldNames = GetUnknownFieldNames(
+            root, new HashSet<string>(["providers", "models"], StringComparer.Ordinal), "$").ToArray();
+        unknownOptionalFieldCount += rootUnknownFieldNames.Length;
+        unknownOptionalFieldNames.AddRange(rootUnknownFieldNames);
 
         foreach (var providerEntry in providerEntries)
         {
