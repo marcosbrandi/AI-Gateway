@@ -73,6 +73,26 @@ The common ancestor of PR #15 and `integration/consolidated` is `9e2e799701a646e
 
 The workflow/validator and documentation changes must be tested on the eventual reconciled head. The parser test-class and fixture changes require a full test build. This inventory is a reconciliation plan, not a merge, rebase, cherry-pick, retarget or claim that PR #15 is integrated.
 
+### Additional semantic gate: approved models.dev parser contract
+
+The eight-file inventory is not the whole integration risk. The two branches currently contain separate parsers for the same models.dev v1 source contract:
+
+- The consolidated target has `AiGateway.Infrastructure.ExternalCatalog.ModelsDev.ModelsDevCatalogParser`, with deterministic validation of the approved nested shapes and source-contract rules.
+- PR #15 adds `AiGateway.Application.Catalog.ModelsDevCatalogParser`, which implements manifest/hash validation, gzip-seed handling and the import DTO projection.
+
+A review of the PR #15 parser against the approved [M3 mapping contract](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/plans/models-dev-mapping-contract-v1.md) found material validation/projection gaps:
+
+| Contract area | Approved M3 / consolidated parser | PR #15 application parser |
+|---|---|---|
+| `modalities` | Requires both `input` and `output`; validates values against `text`, `audio`, `image`, `video`, `pdf` | Allows either array to be absent and accepts arbitrary strings |
+| `limit` | Requires `context`; supports optional `input`; requires `output` for provider-model records; accepts non-negative JSON numbers | Projects only `context` and `output`; omits `input`; requires integer values but does not enforce the approved required-member rules |
+| `weights` | Requires absolute URL; preserves optional `label`, `format`, and `quantization` | Projects only `label` and `url`; does not enforce the full approved URL/optional-member rules |
+| `cost` | Validates the approved cost, `context_over_200k`, and tier shapes and retains cost as reference metadata only | Excludes cost from the projection rather than retaining the approved reference metadata |
+| `reasoning_options` | Validates the source v1 discriminated variants and their relationship to `reasoning`, without persisting the field | The reviewed application parser does not implement the approved validation-only rules |
+
+Do not resolve this by merely renaming the duplicate test class. Preserve the PR #15 manifest/provenance and bounded gzip-seed responsibilities, but make its source payload pass through the approved strict parser/contract (or port the same complete validation without divergence) before mapping to persistence DTOs. Cost must remain reference metadata and must never update operational offers, internal economics, free/paid classification, quota or routing. Keep the existing source and synthetic fixtures and test both the strict parser and the import projection. This is a code-level integration gate, not an authorization to expand the catalog contract.
+
+
 ## Validation evidence and limits
 
 - PR #13 current head `25dc28f344f25215c35e4b247828769c1a828cc7`: Build #1423 passed on this exact head (GitHub Actions run [#46519244486](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46519244486)).
