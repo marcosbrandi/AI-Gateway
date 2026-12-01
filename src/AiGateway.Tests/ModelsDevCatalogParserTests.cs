@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using AiGateway.Application.Catalog;
 
 namespace AiGateway.Tests;
@@ -69,7 +70,7 @@ public sealed class ModelsDevCatalogParserTests
     }
 
     [Fact]
-    public void Metadata_projection_keeps_allowlisted_facts_and_excludes_cost_and_provider_configuration()
+    public void Metadata_projection_keeps_reference_cost_and_excludes_operational_provider_configuration()
     {
         var payload = File.ReadAllBytes(CatalogPath);
         var result = new ModelsDevCatalogParser().Parse(payload, CreateManifest(payload));
@@ -84,7 +85,8 @@ public sealed class ModelsDevCatalogParserTests
         Assert.Contains(
             metadata.RootElement.GetProperty("modalities").GetProperty("input").EnumerateArray(),
             value => value.GetString() == "text");
-        Assert.False(metadata.RootElement.TryGetProperty("cost", out _));
+        Assert.Equal(0.038, metadata.RootElement.GetProperty("cost").GetProperty("input").GetDouble());
+        Assert.Equal(0.1, metadata.RootElement.GetProperty("cost").GetProperty("output").GetDouble());
         Assert.False(metadata.RootElement.TryGetProperty("id", out _));
         Assert.False(metadata.RootElement.TryGetProperty("name", out _));
     }
@@ -107,6 +109,8 @@ public sealed class ModelsDevCatalogParserTests
                       "id": "m",
                       "name": "Model",
                       "family": "family-a",
+                      "modalities": { "input": ["text"], "output": ["text"] },
+                      "weights": [{ "url": "https://example.test/model.safetensors" }],
                       "futureModelField": { "nested": true },
                       "cost": { "input": 0, "output": 0 }
                     }
@@ -127,7 +131,8 @@ public sealed class ModelsDevCatalogParserTests
         using var providerModelMetadata = JsonDocument.Parse(result.ProviderModels.Single().MetadataJson!);
         Assert.Equal("family-a", providerModelMetadata.RootElement.GetProperty("family").GetString());
         Assert.False(providerModelMetadata.RootElement.TryGetProperty("futureModelField", out _));
-        Assert.False(providerModelMetadata.RootElement.TryGetProperty("cost", out _));
+        Assert.Equal(0, providerModelMetadata.RootElement.GetProperty("cost").GetProperty("input").GetDouble());
+        Assert.False(providerModelMetadata.RootElement.TryGetProperty("weights", out _));
         using var summary = JsonDocument.Parse(result.ValidationSummaryJson!);
         Assert.True(summary.RootElement.GetProperty("unknownOptionalFieldCount").GetInt32() >= 2);
         Assert.True(summary.RootElement.GetProperty("excludedProviderFieldCount").GetInt32() >= 2);
@@ -149,6 +154,134 @@ public sealed class ModelsDevCatalogParserTests
         Assert.Throws<FormatException>(() =>
             new ModelsDevCatalogParser().Parse(payload, CreateManifest(payload)));
     }
+
+    [Fact]
+    public void Strict_nested_projection_preserves_contract_fields_without_persisting_validation_only_members()
+    {
+        var payload = Encoding.UTF8.GetBytes(NestedContractPayload);
+        var result = new ModelsDevCatalogParser().Parse(payload, CreateManifest(payload));
+
+        using var providerMetadata = JsonDocument.Parse(result.ProviderModels.Single().MetadataJson!);
+        var provider = providerMetadata.RootElement;
+        Assert.Equal(128000.5, provider.GetProperty("limit").GetProperty("context").GetDouble());
+        Assert.Equal(64000.25, provider.GetProperty("limit").GetProperty("input").GetDouble());
+        Assert.Equal(0.3, provider.GetProperty("cost").GetProperty("reasoning").GetDouble());
+        Assert.Equal(0.5, provider.GetProperty("cost").GetProperty("context_over_200k").GetProperty("input").GetDouble());
+        Assert.Equal(400000, provider.GetProperty("cost").GetProperty("tiers")[1].GetProperty("tier").GetProperty("size").GetInt32());
+        Assert.False(provider.TryGetProperty("reasoning_options", out _));
+
+        using var independentMetadata = JsonDocument.Parse(result.IndependentModels.Single().MetadataJson!);
+        var independent = independentMetadata.RootElement;
+        var weight = Assert.Single(independent.GetProperty("weights").EnumerateArray());
+        Assert.Equal("Main", weight.GetProperty("label").GetString());
+        Assert.Equal("safetensors", weight.GetProperty("format").GetString());
+        Assert.Equal("Q4_K_M", weight.GetProperty("quantization").GetString());
+        Assert.Equal(8192.5, independent.GetProperty("limit").GetProperty("context").GetDouble());
+    }
+
+    [Theory]
+    [InlineData("wrong-limit-type")]
+    [InlineData("missing-modalities-member")]
+    [InlineData("unsupported-modality")]
+    [InlineData("negative-cost")]
+    [InlineData("malformed-weight-url")]
+    [InlineData("duplicate-tier-size")]
+    [InlineData("reasoning-cost-when-disabled")]
+    [InlineData("reasoning-options-required")]
+    [InlineData("invalid-reasoning-budget")]
+    [InlineData("missing-provider-output-limit")]
+    public void Rejects_invalid_models_dev_nested_contract_shapes(string mutation)
+    {
+        var root = JsonNode.Parse(NestedContractPayload)!.AsObject();
+        var providerModel = root["providers"]!["p"]!["models"]!["m"]!;
+        switch (mutation)
+        {
+            case "wrong-limit-type":
+                providerModel["limit"]!["context"] = "128000";
+                break;
+            case "missing-modalities-member":
+                providerModel["modalities"]!.AsObject().Remove("output");
+                break;
+            case "unsupported-modality":
+                providerModel["modalities"]!["input"]![0] = "spatial";
+                break;
+            case "negative-cost":
+                providerModel["cost"]!["input"] = -0.01;
+                break;
+            case "malformed-weight-url":
+                root["models"]!["i"]!["weights"]![0]!["url"] = "not a URL";
+                break;
+            case "duplicate-tier-size":
+                providerModel["cost"]!["tiers"]![1]!["tier"]!["size"] = 200000;
+                break;
+            case "reasoning-cost-when-disabled":
+                providerModel["reasoning"] = false;
+                break;
+            case "reasoning-options-required":
+                providerModel.AsObject().Remove("reasoning_options");
+                break;
+            case "invalid-reasoning-budget":
+                providerModel["reasoning_options"]![2]!["min"] = 5000;
+                break;
+            case "missing-provider-output-limit":
+                providerModel["limit"]!.AsObject().Remove("output");
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(mutation));
+        }
+
+        var payload = Encoding.UTF8.GetBytes(root.ToJsonString());
+        Assert.Throws<FormatException>(() =>
+            new ModelsDevCatalogParser().Parse(payload, CreateManifest(payload)));
+    }
+
+    private const string NestedContractPayload = """
+        {
+          "providers": {
+            "p": {
+              "id": "p",
+              "models": {
+                "m": {
+                  "id": "m",
+                  "reasoning": true,
+                  "reasoning_options": [
+                    { "type": "toggle" },
+                    { "type": "effort", "values": ["low", null] },
+                    { "type": "budget_tokens", "min": -1, "max": 4096 }
+                  ],
+                  "modalities": { "input": ["text", "image"], "output": ["text"] },
+                  "limit": { "context": 128000.5, "input": 64000.25, "output": 8192.5 },
+                  "cost": {
+                    "input": 0.1,
+                    "output": 0.2,
+                    "reasoning": 0.3,
+                    "context_over_200k": { "input": 0.5, "output": 0.6 },
+                    "tiers": [
+                      { "input": 0.7, "output": 0.8, "tier": { "type": "context", "size": 200000 } },
+                      { "input": 0.9, "output": 1.0, "tier": { "size": 400000 } }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "models": {
+            "i": {
+              "id": "i",
+              "modalities": { "input": ["text"], "output": ["text"] },
+              "limit": { "context": 8192.5, "input": 4096.25 },
+              "weights": [
+                {
+                  "url": "https://example.test/model.safetensors",
+                  "label": "Main",
+                  "format": "safetensors",
+                  "quantization": "Q4_K_M"
+                }
+              ]
+            }
+          }
+        }
+        """;
 
     [Fact]
     public void Gzip_seed_parser_verifies_compressed_artifact_and_bounds_decompression()
