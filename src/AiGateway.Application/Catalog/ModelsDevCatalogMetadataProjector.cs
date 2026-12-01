@@ -153,7 +153,7 @@ internal static class ModelsDevCatalogMetadataProjector
     }
 
     private static JsonElement ProjectLimit(
-        JsonElement value, string path, bool providerModel, ref int ignored)
+        JsonElement value, string path, bool providerModel, ref List<string> ignored)
     {
         RequireKind(value, JsonValueKind.Object, path);
         var properties = PropertyMap(value);
@@ -180,7 +180,7 @@ internal static class ModelsDevCatalogMetadataProjector
     }
 
     private static JsonElement ProjectWeights(
-        JsonElement value, string path, ref int ignored)
+        JsonElement value, string path, ref List<string> ignored)
     {
         RequireKind(value, JsonValueKind.Array, path);
         var projected = new List<Dictionary<string, JsonElement>>();
@@ -216,7 +216,7 @@ internal static class ModelsDevCatalogMetadataProjector
     }
 
     private static JsonElement ProjectCost(
-        JsonElement value, string path, ref int ignored)
+        JsonElement value, string path, ref List<string> ignored)
     {
         return ProjectCostObject(
             value, path, allowContextOver200k: true, allowTiers: true, ref ignored);
@@ -227,7 +227,7 @@ internal static class ModelsDevCatalogMetadataProjector
         string path,
         bool allowContextOver200k,
         bool allowTiers,
-        ref int ignored)
+        ref List<string> ignored)
     {
         RequireKind(value, JsonValueKind.Object, path);
         var properties = PropertyMap(value);
