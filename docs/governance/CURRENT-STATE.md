@@ -56,6 +56,23 @@ PR #14 and PR #15 still record base SHA `9e2e799701a646e3f4759c0193a7ae08d179dd6
 
 PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is `ca2ec53a886da3ca62b61534093bc53f2b6a5796`. This is base drift caused by documentation/workflow updates on PR #15. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
 
+## PR #15 integration conflict inventory
+
+The common ancestor of PR #15 and `integration/consolidated` is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live target is 35 commits ahead and PR #15 is 177 commits ahead. A file-level comparison identifies eight paths changed on both sides. These are the explicit reconciliation points; the remaining PR #15 paths are not file-level overlaps, but still require semantic review after the base drift is resolved.
+
+| Overlapping path | Reconciliation requirement |
+|---|---|
+| `.github/workflows/documentation-governance.yml` | Preserve the consolidated target's PR/push triggers and add the PR #15 feature branch and PR #16 stacked-child triggers. Do not replace one branch's workflow scope with the other's. |
+| `AGENTS.md` | Combine consolidated repository rules with PR #15/PR #16 preflight and stacked-branch safeguards. Remove stale wording that PR #19 is still pending; PR #19 is merged. |
+| `README.md` | Retain the consolidated root README/global-memory handoff and add a clearly labeled PR #15 feature summary. Do not replace the target README with the feature branch's shortened status-only version. |
+| `docs/plans/models-dev-catalog-ingestion.md` | Preserve the target's parser contract and historical implementation sections (§§17.13–17.17); append/reconcile PR #15's persistence/importer implementation evidence without erasing the parser history or changing its scope boundary. |
+| `docs/project-status.md` | Preserve the consolidated branch's current implementation status and add PR #15 as an in-progress, unmerged feature workstream. Do not present PR #15 implementation as already present in the target. |
+| `src/AiGateway.Tests/AiGateway.Tests.csproj` | Keep the target's source catalog and synthetic nested-shapes fixtures; add PR #15's compressed seed and manifest as additional content items. |
+| `src/AiGateway.Tests/ModelsDevCatalogParserTests.cs` | Keep the target's Infrastructure parser tests. PR #15 adds another class with the same `AiGateway.Tests.ModelsDevCatalogParserTests` name but tests `AiGateway.Application.Catalog.ModelsDevCatalogParser`; rename the PR #15 test class (for example, `ModelsDevCatalogApplicationParserTests`) so both parser suites remain. |
+| `tools/validation/Validate-DocumentationSync.ps1` | Preserve the target's `Active work branch` status contract while accepting the feature branch's `Owning feature branch` label; retain both preflight checks and implementation-to-status diff enforcement. |
+
+The workflow/validator and documentation changes must be tested on the eventual reconciled head. The parser test-class and fixture changes require a full test build. This inventory is a reconciliation plan, not a merge, rebase, cherry-pick, retarget or claim that PR #15 is integrated.
+
 ## Validation evidence and limits
 
 - PR #13 current head `25dc28f344f25215c35e4b247828769c1a828cc7`: Build #1423 passed on this exact head (GitHub Actions run [#46519244486](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46519244486)).
