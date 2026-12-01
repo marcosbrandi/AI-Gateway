@@ -1,40 +1,74 @@
-# Agent guidelines — PR #14 M6 branch
+# Agent guidelines
+
+## House rules
+
+- **Stop the processes you start.** This repository is often run locally with Aspire
+  (`aspire start` / `aspire run`) and attached to a debugger. If you start the stack,
+  a dev server, or any long-running process to verify work, stop it when that work is
+  done (`aspire stop --all --non-interactive`, then terminate leftover
+  `AiGateway.*` / `dcp` processes). Do not leave your own instance running over the
+  user's.
+- Before stopping anything the user may already have running, ask first.
 
 ## Mandatory preflight before every task or continuation
 
-This applies even when the user says only “Siga” or “continue”. The remote GitHub branch is the source of truth; conversation memory is not a substitute.
+This applies even when the user sends only “Siga”, “continue” or another short follow-up. Do not rely on the previous conversation as a substitute for checking repository memory.
 
-1. Read live global `main/README.md` and `main/docs/governance/`. PR #19 is merged. Use the live `main/README.md` and `main/docs/governance/` as the canonical global authority.
-2. Read the live HEAD of `integration/models-dev-catalog-m6`.
-3. Inspect PR #14 and its live base/head relationship with `integration/consolidated`; preserve the PR target.
-4. Verify review state and CI for the exact head SHA.
-5. Read this `AGENTS.md`, README, `docs/project-status.md`, and the M6 plan in `docs/plans/validation/2026-11-27-models-dev-m6-manual-discovery.md`.
-6. Verify the test and documentation claims against the exact remote SHA.
-7. Report base drift or any material conflict before dependent work.
+The global repository governance is maintained on `main`. This branch may not contain the latest global governance files because implementation and governance branches are intentionally separate.
+
+Before changing code, configuration, documentation, branches, commits or pull requests:
+
+1. Confirm the repository and requested task.
+2. Identify the task-owning branch explicitly; never assume `main` or the GitHub default branch is the implementation branch.
+3. Read the live remote branch ref and record its exact HEAD SHA. The remote GitHub branch is the source of truth.
+4. Inspect all open PRs involving the branch, including head/base, draft/open state, review state and CI for the exact head SHA. Preserve stacked PR relationships.
+5. Read this `AGENTS.md`, the branch README, `docs/project-status.md`, and the relevant architecture/plan documents from the remote branch.
+6. Read the global governance from remote `main`, not from this branch's possibly stale copy:
+   - `README.md`
+   - `docs/governance/CURRENT-STATE.md`
+   - `docs/governance/BRANCH-STRATEGY.md`
+   - `docs/governance/DEVELOPMENT-RULES.md`
+   - `docs/governance/DOCUMENTATION-SYNC.md`
+   - `docs/governance/DECISION-INDEX.md`
+   - applicable ADRs under `docs/decisions/`
+
+   Read these files directly from the live GitHub `main` ref (or use the reviewed governance PR if they have not yet been merged). Do not rely on a local checkout as the source of truth.
+7. Inspect relevant code, project files, package versions and CI workflows remotely. In particular, verify the current .NET and Aspire baseline rather than relying on memory or an old README.
+8. Report material discrepancies before proceeding.
 
 ## Remote-only operating model
 
-- Work against the explicitly assigned remote GitHub branch.
-- Do not require, request or infer the user's local branch, local HEAD, ahead/behind count, working-tree state or local modifications.
-- Do not ask for local Git commands as a precondition.
-- Never claim anything about the user's local checkout.
+- All repository work is performed against the explicitly designated remote GitHub branch.
+- Do not require, request or infer the user's local branch, local HEAD, ahead/behind count, working-tree state, untracked files or local modifications.
+- The user updates their local checkout only after the remote branch is ready and the assistant reports the exact branch and HEAD SHA.
+- Do not claim anything about the user's local checkout. Local synchronization is not a precondition for remote work.
+- If the remote branch SHA, PR relationships, global governance, CI evidence or approval state cannot be verified, stop before making dependent changes and ask for the missing remote evidence.
 
-## Scope and branch safety
+## Branch and change safety
 
-- This branch owns only the M6 manual-provider registration/discovery proof in PR #14.
-- Do not expand M6 into external catalog importer, persistence, deployment or operational provider-policy changes without separate authorization.
-- Do not merge, rebase, cherry-pick, retarget, close or delete branches/PRs without explicit authorization.
+- Work only on the explicitly assigned task branch.
+- Do not merge, rebase, cherry-pick, reset, force-push, retarget, close or delete another branch/PR without explicit authorization.
 - Do not synchronize divergent branches implicitly.
+- Keep global governance changes in a separately reviewable PR to `main`.
+- Preserve existing PR head/base relationships, especially stacked PRs.
 - A passing CI run applies only to the exact commit it tested.
-- No live provider credentials or production validation are part of M6.
+- An ADR marked `Approved` is not `Implemented` until code/configuration evidence confirms it.
+- When sources disagree, stop the dependent action, compare branch/SHA/ADR/PR/code evidence, classify the discrepancy and ask for clarification if approval or scope is ambiguous.
+- After a failed build or validation, investigate the root cause and wider impact before retrying. Do not repeat unchanged failing operations or add superficial catch-and-ignore behavior.
+- Defer validations requiring provider credentials, external services, production access or user-owned secrets to the designated real-validation phase.
 
 ## Mandatory documentation closeout
 
-- Update this branch's `docs/project-status.md` and M6 plan whenever scope, implementation, tests, validation or next steps change.
-- Keep the manual-provider discovery boundary distinct from external catalog importer isolation.
-- Update global memory through a separate reviewable PR to `main` when branch ownership, PR lineage or cross-branch status changes.
-- Before declaring work complete, follow `docs/governance/DOCUMENTATION-SYNC.md` from live `main`.
-- Report branch, exact resulting SHA, changed files, exact-SHA CI evidence and unresolved items.
+Before declaring any task complete:
+
+1. Update this branch's `docs/project-status.md` whenever implementation, scope, validation, work-package state or next steps materially change.
+2. Update the relevant plan/architecture document with detailed decisions and acceptance evidence; do not duplicate large implementation details into the global README.
+3. Record tests/CI only against the exact SHA they validated. Distinguish an earlier green code commit from a later documentation-only HEAD.
+4. Check whether branch ownership, global decisions, PR head/base relationships or cross-branch status changed. If so, create/update a separate reviewable PR to global `main` memory; do not copy commits or synchronize divergent histories implicitly.
+5. Verify links, filenames, PR references, status vocabulary and the branch README handoff to global governance.
+6. Report branch, exact resulting SHA, changed documentation, exact-SHA CI evidence and unresolved items.
+
+A task is not complete while its required documentation or global-memory impact is unresolved. If the relevant remote source cannot be verified, stop and report the limitation rather than guessing.
 
 ## Local execution safety
 
