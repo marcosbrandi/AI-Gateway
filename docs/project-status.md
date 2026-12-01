@@ -5,7 +5,7 @@
 The consolidated foundation is implemented on `integration/consolidated`. The multi-user provider access and external catalog work is implemented on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
 
 **Owning feature branch:** `feature/models-dev-catalog-persistence`  
-**Current PR #15 head:** `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`.  
+**Parser correction code SHA:** `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`. Documentation-only commits followed; query the live branch for the current HEAD.  
 **Last implementation SHA validated by CI before parser correction:** `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. The strict M3 parser correction is newer code and has no exact-head CI evidence yet; always query the live remote ref for the current HEAD.  
 **PR #15 target:** `integration/consolidated`; the PR's recorded base snapshot is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`, while the live target HEAD is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Re-evaluate the merge base before any future merge/rebase/review; do not assume the recorded base snapshot is current.  
 **Last pre-parser implementation CI:** [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217) passed on the exact HEAD above: build, 303 tests, research-script validation, production Compose validation, API image and Admin Web image. Build #1336 passed on earlier commit `9b91357c540f9947e06711d3e911082b1b9b49ea` and is historical, not the exact-head run.  
