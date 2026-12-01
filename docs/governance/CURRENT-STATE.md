@@ -68,25 +68,25 @@ The common ancestor of PR #15 and `integration/consolidated` is `9e2e799701a646e
 | `docs/plans/models-dev-catalog-ingestion.md` | Preserve the target's parser contract and historical implementation sections (§§17.13–17.17); append/reconcile PR #15's persistence/importer implementation evidence without erasing the parser history or changing its scope boundary. |
 | `docs/project-status.md` | Preserve the consolidated branch's current implementation status and add PR #15 as an in-progress, unmerged feature workstream. Do not present PR #15 implementation as already present in the target. |
 | `src/AiGateway.Tests/AiGateway.Tests.csproj` | Keep the target's source catalog and synthetic nested-shapes fixtures; add PR #15's compressed seed and manifest as additional content items. |
-| `src/AiGateway.Tests/ModelsDevCatalogParserTests.cs` | Keep the target's Infrastructure parser tests. PR #15 adds another class with the same `AiGateway.Tests.ModelsDevCatalogParserTests` name but tests `AiGateway.Application.Catalog.ModelsDevCatalogParser`; rename the PR #15 test class (for example, `ModelsDevCatalogApplicationParserTests`) so both parser suites remain. |
+| `src/AiGateway.Tests/ModelsDevCatalogParserTests.cs` | Keep the target's Infrastructure parser tests. PR #15's application parser test class has been renamed to `ModelsDevCatalogApplicationParserTests`, so both parser suites can coexist after deliberate fixture/project reconciliation. |
 | `tools/validation/Validate-DocumentationSync.ps1` | Preserve the target's `Active work branch` status contract while accepting the feature branch's `Owning feature branch` label; retain both preflight checks and implementation-to-status diff enforcement. |
 
 The workflow/validator and documentation changes must be tested on the eventual reconciled head. The parser test-class and fixture changes require a full test build. This inventory is a reconciliation plan, not a merge, rebase, cherry-pick, retarget or claim that PR #15 is integrated.
 
 ### Parser contract conformance correction on PR #15 branch
 
-The semantic gap identified in the prior review has now been addressed in the PR #15 branch `feature/models-dev-catalog-persistence`:
+The semantic gap identified in the prior review has been corrected in PR #15 branch `feature/models-dev-catalog-persistence`:
 
 - Added `AiGateway.Application.Catalog.ModelsDevCatalogMetadataProjector` to apply the approved M3 nested contract before persistence projection.
 - Provider-model `modalities` require both arrays and approved enum values; `limit` preserves non-negative JSON numbers (including fractions), requires `context`, and requires `output` for provider models.
-- Independent-model `weights` now preserve `url`, `label`, `format`, and `quantization`; provider-model weights remain excluded.
+- Independent-model `weights` preserve `url`, `label`, `format`, and `quantization`; provider-model weights remain excluded.
 - Provider-model `cost` is validated and retained as external reference metadata, including `context_over_200k` and unique tier sizes. Independent-model cost remains excluded. Cost never feeds operational offers/economics, free/paid classification, quota or routing.
 - Validation-only `reasoning_options` variants and their relationship to `reasoning` are checked but not persisted.
 - Provider `doc` is retained in source-scoped metadata; `api`, `env`, and `npm` remain excluded.
 - Unknown nested field paths are recorded in bounded validation-summary diagnostics.
 - PR #15's parser test class was renamed to `ModelsDevCatalogApplicationParserTests` to avoid the class-name collision with the Infrastructure parser tests on `integration/consolidated`.
 
-Deterministic tests were added for positive nested projection and invalid mutations, including fractional limits, cost tiers, full weight metadata, reasoning-option validation, provider docs, unknown nested members and wrong/missing nested shapes.
+Deterministic tests cover positive nested projection and invalid mutations, including fractional limits, cost tiers, full weight metadata, reasoning-option validation, provider docs, unknown nested members and wrong/missing nested shapes.
 
 **Validation remains pending:** no workflow run or commit status was found for PR #15 current head `be507adb94e44842690b7a94b5a969175f3fc93c`. The prior Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this correction and does not validate it. The full gzip seed test, solution build, all tests, research scripts, Compose validation and API/Admin image builds must pass on an exact current head.
 
