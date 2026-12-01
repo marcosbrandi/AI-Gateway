@@ -15,7 +15,7 @@
 | `integration/free-hosting-architecture` | `25dc28f344f25215c35e4b247828769c1a828cc7` | Head of PR #13 after branch-memory reconciliation |
 | `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` | Earlier hosting workstream/reference |
 | `integration/models-dev-catalog-m6` | `317d832580209795591f51dfa707877cba38d9a2` | PR #14 M6 proof; reconciled docs to current consolidated baseline |
-| `feature/models-dev-catalog-persistence` | `be507adb94e44842690b7a94b5a969175f3fc93c` | PR #15 head after strict M3 parser-contract correction; exact-head CI pending |
+| `feature/models-dev-catalog-persistence` | `1c9864a8555d97b2a3554209488b93a0e1a94b25` | PR #15 live head; strict M3 parser correction is included; exact-head CI pending |
 | `fix/pr15-review-followups` | `143fe31065e351ce076e06682a3ce0030f055b24` | PR #16 stacked follow-up; includes downgrade-guard correction for providers missing per-user settings |
 | `governance/post-merge-memory-snapshot` | `8f0592d5a9b8e0b446db526978c10de94383c9c7` | Completed PR #21 global snapshot correction; merged into `main` |
 | `governance/finalize-main-snapshot` | `0c2220e4e751f2c1924ac7d999dd3ef6b311563a` | Completed PR #22 global snapshot correction; merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a` |
@@ -54,7 +54,7 @@ PR #17 established the initial global governance layer. PR #18 added mandatory r
 
 PR #14 and PR #15 still record base SHA `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live `integration/consolidated` HEAD is now `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` after PR #20 merged. Both PRs have mergeability conflicts and require a fresh merge-base/diff analysis before further review or integration. Re-evaluate the merge base and diff before reviewing or changing either PR; do not assume the old base snapshot is current.
 
-PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is `be507adb94e44842690b7a94b5a969175f3fc93c`. The common ancestor remains `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; comparison shows PR #16 is 64 commits ahead and 39 commits behind the current PR #15 branch. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
+PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is `1c9864a8555d97b2a3554209488b93a0e1a94b25`. The common ancestor remains `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; comparison shows PR #16 is 64 commits ahead and 39 commits behind the current PR #15 branch. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
 
 ## PR #15 integration conflict inventory
 
@@ -88,7 +88,7 @@ The semantic gap identified in the prior review has been corrected in PR #15 bra
 
 Deterministic tests cover positive nested projection and invalid mutations, including fractional limits, cost tiers, full weight metadata, reasoning-option validation, provider docs, unknown nested members and wrong/missing nested shapes.
 
-**Validation remains pending:** no workflow run or commit status was found for PR #15 current head `be507adb94e44842690b7a94b5a969175f3fc93c`. The prior Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this correction and does not validate it. The full gzip seed test, solution build, all tests, research scripts, Compose validation and API/Admin image builds must pass on an exact current head.
+**Validation remains pending:** no workflow run or commit status was found for PR #15 current head `1c9864a8555d97b2a3554209488b93a0e1a94b25`. The prior Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this correction and does not validate it. The full gzip seed test, solution build, all tests, research scripts, Compose validation and API/Admin image builds must pass on an exact current head.
 
 The Infrastructure parser on `integration/consolidated` remains unchanged. During eventual integration, preserve its tests and the renamed Application parser tests; reconcile or share the validation implementation only after a deliberate review. Do not treat parser code alignment as proof of CI success or as authorization to merge PR #15/#16.
 
