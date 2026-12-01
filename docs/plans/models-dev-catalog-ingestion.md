@@ -1,12 +1,12 @@
 # models.dev Catalog Ingestion Plan
 
-**Status:** Planning and architecture decisions consolidated; implementation remains unauthorized. M0–M8 evidence/design work and decisions O03–O09 are recorded in §17. No importer, schema/migration, workflow, deployment, or runtime code has been implemented.
+**Status (reconciled 2026-11-30):** Architecture decisions and M0–M8 evidence/design work are recorded in §17. The isolated models.dev parser and deterministic validation foundation are implemented under the separate authorization recorded in §17.15. The importer workflow, persistence schema/migrations, online refresh, deployment/bootstrap and operational integration have not been implemented; those remain separate scope/authorization gates.
 **Owner branch for current planning changes:** `integration/consolidated`
 **Planning date:** 2026-10-12
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
 **Baseline rule:** all repository/codebase observations in this plan are provisional until revalidated immediately before implementation. The general architecture/consolidation work is actively changing the project, so do not treat the planning date, current branch snapshot, existing entity names, migrations, CI evidence, or assumptions in this document as the implementation baseline.
 
-**Latest baseline artifact:** [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md). The later local M0/M1/M2 evidence and complete decision set are consolidated in §17; the 2026-11-17 checkpoint is historical and is superseded where §17 records newer verified evidence.
+**Latest baseline/evidence:** the 2026-11-30 parser and deterministic validation implementation is recorded in §17.15, with the later documentation reconciliation in §17.16. The [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md) is historical and is superseded where §17 records newer verified evidence.
 
 ## 1. Purpose and intended outcome
 
@@ -629,14 +629,14 @@ Existing test patterns identified in the audited baseline include xUnit, ASP.NET
 
 The representative versioned fixture and deterministic fixture-integrity tests have been delivered on integration/consolidated. The recorded remote baseline is HEAD 68ffc48f061db8926c826004f8aca7ff80b491ec. Build [#1157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45861335994) completed successfully for this exact HEAD: 222 tests passed, zero failed and zero skipped; build reported zero warnings and zero errors, and research-script, Compose and production API/Admin image validation jobs were green.
 
-- **M0:** remote branch/HEAD and exact-HEAD CI evidence were revalidated. PR #13 remains open and unmerged. The local worktree state has not been confirmed in this review, so local clean/synchronized status remains an outstanding M0 check.
+- **M0:** remote branch/HEAD and exact-HEAD CI evidence were revalidated on 2026-11-30. The active branch is `integration/consolidated`, exact remote HEAD `f5737e6fc9d3aa30df23b171b9979dd38adfe1e3`; Build #1377 passed on that exact SHA. The underlying code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` was validated by Build #1166. PR #13 remains open and unmerged. Local checkout state is intentionally user-owned and is not part of M0.
 - **M1:** the static domain/data-flow audit was revisited against the consolidated implementation baseline. It is not live PostgreSQL or runtime validation.
 - **M2:** the complete original source capture and its provenance/hashes remain verified as recorded in §17.1.
 - **Fixture gate:** delivered. The representative fixture and manifest are checked in under docs/plans/validation/fixtures/models-dev/catalog-v1/; executable deterministic tests are in src/AiGateway.Tests/ModelsDevCatalogFixtureTests.cs. They validate fixture structure, map-key/record-ID consistency, canonical-ID edge cases, the unreferenced independent model, provider model entries, and fixture/manifest integrity.
 - **M3–M9:** design decisions and validation strategy have been analyzed and consolidated, but importer implementation, PostgreSQL integration tests, and execution of the future importer test matrix are not complete.
 - **M10:** the handoff into the general project plan is aligned by this documentation update. The offline-seed/bootstrap decision is specified in §17.12 and referenced in §17.3.
 
-The next technical gate is to obtain local M0 branch/HEAD/worktree confirmation, then perform a just-in-time review of the exact implementation baseline before separately authorizing importer implementation. Build #1157 does not validate code changes made after its exact HEAD.
+The next technical gate is a just-in-time review of the exact remote implementation baseline before separately authorizing importer implementation. Repository work and validation use the remote GitHub branch as source of truth; local checkout synchronization is user-owned and is not a gate. Build #1157 does not validate code changes made after its exact HEAD.
 
 ### 17.11 Fixture and deterministic-test delivery — 2026-11-27
 
@@ -708,24 +708,71 @@ A new Staging/Production installation must be able to initialize the external re
 - The packaged artifact is present in the exact Staging/Production deployment image or artifact consumed by the job.
 - Bootstrap failure does not block API liveness/readiness or operational provider functionality.
 
+### 17.13 M3 mapping-contract approval — 2026-11-30
 
-### 17.13 M6 manual registration and provider-discovery boundary — 2026-11-27
+The user approved the M3 mapping contract on 2026-11-30. The approved decision is recorded in [models-dev-mapping-contract-v1.md](models-dev-mapping-contract-v1.md).
 
-**Decision:** manual operational provider registration remains independent of external catalog membership. The existing Admin provider-creation path and provider-specific discovery pipeline remain the authority for operational registration and discovery. The external reference catalog is not a provider bootstrap source.
+The approval covers source-scoped identity, top-level field allowlists, ownership/precedence, canonical-reference handling, conflict policy, provenance requirements, and the deterministic test strategy. On 2026-11-30 the user subsequently gave separate explicit authorization to begin implementation. That authorization is being applied incrementally to the isolated parser/validation foundation described in §17.15; it does not by itself authorize persistence/schema/entities, migrations, API/Admin UI, CI/CD, deployment/bootstrap changes, recurring refresh, or operational provider/model/offer changes.
 
-**Implementation scope in this increment:**
-- Add a deterministic test using a provider ID that is absent from the checked-in models.dev representative fixture.
-- Construct that provider through the same `ProviderDefinitionMapper` used by the manual Admin create endpoint and seed loader, place it in the normal provider registry, and invoke the normal OpenAI-compatible provider discovery adapter.
-- Stub only the upstream HTTP response and credential store; do not call a real provider or require credentials.
-- Assert that discovery returns the provider's model under the manual provider ID and that the provider is absent from the external catalog fixture.
-- Keep the existing `ProviderCreateEndpointTests.PostProvider_persists_provider_and_refreshes_registry` as the proof that the Admin registration endpoint persists a manually created provider and refreshes the registry.
+**Implementation prerequisite still open:** the contract does not yet enumerate every nested member name and exact JSON type for `modalities`, `limit`, `cost`, and `weights`. Those shapes must be documented from source evidence and covered by deterministic positive/negative fixtures before importer implementation is authorized. No nested schema may be guessed.
 
-**Boundary:** this test proves the manual-registration/discovery path does not require external catalog membership. It does not claim importer isolation, because the external catalog importer is not implemented yet. A future importer test must separately prove that publishing an external snapshot does not create or enable operational providers.
+**Next gate:** revalidate the exact remote implementation baseline, complete the nested-shape specification, and obtain separate explicit user authorization for importer implementation. The current approval is a design decision only; no importer or persistence implementation has started.
 
-**Validation:** automated CI for the implementation commit is the execution gate. The local worktree was not inspected by the remote repository connection. No live provider call, credential validation, deployment, or OpenCode local interaction is part of M6.
+### 17.14 Nested-shape specification and synthetic fixture — 2026-11-30
 
-**Exit criteria:**
-1. Existing manual Admin registration test remains green.
-2. New absent-from-fixture provider discovery test is green.
-3. No production provider bootstrap, discovery, economics, credentials, or routing code changes are required for this boundary.
-4. The test uses deterministic fake upstream data and no secrets.
+The nested source shapes for `modalities`, `limit`, `cost`, and `weights` are now specified in §4.4 of [models-dev-mapping-contract-v1.md](models-dev-mapping-contract-v1.md). The specification is grounded in the models.dev v1 schema source file `packages/core/src/schema.ts` at commit `b24ad09df7cea2ec83feb1ecbb414ed1b1b5bfdd` (2026-10-07), blob SHA `eb51ccc5747a3f90491c0475e0da316a53770e19`. Repository history queried through 2026-11-28 showed this as the latest revision of that schema file before the 2026-11-27 catalog capture.
+
+Key shape distinctions recorded:
+
+- `modalities`: strict object with required `input` and `output` arrays; v1 values are `text`, `audio`, `image`, `video`, and `pdf`.
+- `limit`: `context` is required; `input` is optional; `output` is optional for independent models but required for provider-model entries. Values are non-negative JSON numbers; the source schema does not require integer values.
+- `cost`: provider-model only; `input` and `output` are required non-negative numbers; optional numeric members are `reasoning`, `cache_read`, `cache_write`, `input_audio`, and `output_audio`; optional nested members are `context_over_200k` and `tiers`. Tier entries carry a required non-negative integer `tier.size`, optional `tier.type` restricted to `context`, and the same cost scalar members. Duplicate tier sizes are invalid.
+- `weights`: independent-model only; optional array with required valid URL and optional non-empty `label`, `format`, and `quantization`.
+
+A synthetic positive fixture has been added at `docs/plans/validation/fixtures/models-dev/catalog-v1/nested-shapes-v1.json`. It covers the nested optional members not all represented by the source-derived `catalog.json` fixture. It is explicitly synthetic and must never be described as a live models.dev record. Its values are test data only.
+
+The official source schema has additional semantic refinements beyond primitive JSON types (including reasoning/cost consistency and unique cost-tier sizes); §4.4 and the future deterministic tests must preserve them. `reasoning_options` is a validation-only provider-model member: the adapter validates its discriminated variants and the source consistency rules, but does not persist it because it is outside the approved persistence allowlist. Unknown nested additive members follow the approved ignore-with-diagnostic policy and are never persisted. The adapter's approved mapping boundaries remain unchanged: cost stays reference metadata, weights belong only to independent models, and no operational offers or routing state are modified.
+
+**Implementation validation scope:** deterministic parser tests must validate the source-derived positive fixture and this synthetic nested-shape fixture, plus synthetic negative mutations for wrong primitive types, missing required nested members, unsupported modality values, negative numbers, malformed URLs, duplicate tier sizes, and unknown nested members (ignored with a diagnostic, never persisted). The first parser implementation and this validation suite are recorded in §17.15.
+
+
+### 17.15 Authorized parser and deterministic validation foundation — 2026-11-30
+
+Following the user's separate explicit authorization, implementation began on `integration/consolidated` with a deliberately narrow first slice:
+
+- Added `ModelsDevCatalogParser` under `AiGateway.Infrastructure/ExternalCatalog/ModelsDev`.
+- The parser reads UTF-8 JSON, validates source map keys against record IDs, distinguishes provider records, provider-model entries and independent models, and resolves canonical IDs only by exact ordinal lookup in the same parsed snapshot.
+- Provider `env`, `npm`, and `api` are not projected. Provider/model metadata is copied through explicit allowlists; unknown fields are diagnosed and excluded.
+- Nested validation covers modalities, limits, independent-model weights, provider-model costs and tiers, and validation-only reasoning options. Source absence is preserved; reasoning options are not projected into persisted metadata.
+- Duplicate JSON object members are rejected to avoid ambiguous source interpretation.
+- Added deterministic tests for the captured source fixture, the synthetic nested-shape fixture, allowlist/diagnostic behavior, canonical reference states, invalid nested values, and duplicate JSON members.
+
+**Validation evidence:** Build #1398 succeeded on exact branch HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9` (2026-11-30). Earlier intermediate runs #1395–#1397 failed during test/analyzer refinement; the subsequent #1398 run is green. This is CI evidence only; no live models.dev fetch, provider credential validation, database migration, persistence publication, API/UI, bootstrap, deployment or production validation was performed.
+
+**Current boundary:** this first slice is a deterministic parser/validation foundation, not the importer workflow. Persistence entities/schema, staging and atomic snapshot publication, provenance persistence, last-known-good activation, concurrency/lease handling, online fetching, manual Admin refresh, bootstrap and deployment wiring remain separate implementation slices and must follow the approved plan. No operational provider/model/offer data is changed by this parser.
+
+### 17.16 Documentation reconciliation — 2026-11-30
+
+This section resolves stale status wording in earlier planning checkpoints without deleting their historical context.
+
+- Sections 17.13 and 17.14 are retained as dated decision/specification records. Any earlier statement in those sections that parser implementation or its deterministic validation suite had not started is superseded by §17.15.
+- The parser and deterministic validation foundation were implemented on `integration/consolidated` in commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. Build #1398 passed for that exact commit: [workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878).
+- The live branch HEAD at this reconciliation is `9e54b17deac7881487ec5600f5d0f60de4690d27`. Later documentation commits followed the parser commit; no exact-HEAD CI run was verified. Build #1398 must not be represented as validation of the later HEAD.
+- The implemented slice is only parsing and deterministic validation. It does not implement the importer, persistence entities/schema, migrations, leases/publication, online source fetch, Admin API/UI, bootstrap, scheduling, deployment or operational provider/model/offer changes.
+- The separate explicit authorization required for importer/persistence work remains outstanding. The parser authorization in §17.15 must not be generalized to those later slices.
+- The branch's `docs/project-status.md` and README were reconciled to this status. Future changes must follow the repository-wide [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+
+This reconciliation supersedes stale summaries; it does not rewrite the historical decisions or expand the authorized implementation scope.
+
+### 17.17 M6 manual-provider registration and discovery proof — 2026-11-30
+
+The separate M6 work on branch `integration/models-dev-catalog-m6` (PR #14) adds deterministic adapter-level coverage that manual operational provider registration does not depend on membership in the external models.dev reference catalog.
+
+- Test: `ManualProviderDiscoveryIsolationTests.Provider_absent_from_external_catalog_can_be_manually_registered_and_discovered`.
+- The test confirms `manual-only-provider` is absent from the checked-in source fixture, maps a manual `ProviderDefinition`, registers it in `InMemoryProviderRegistry`, and invokes the normal `OpenAiCompatibleProviderDiscovery` adapter with fake HTTP and credentials.
+- It verifies the discovered model retains the manually registered provider ID and checks the expected models endpoint and bearer credential.
+- The existing `ProviderCreateEndpointTests.PostProvider_persists_provider_and_refreshes_registry` separately covers Admin endpoint persistence and registry refresh.
+
+**Scope boundary:** this is deterministic adapter-level evidence only. It does not call a live provider, implement catalog ingestion, or prove that a future external-catalog importer cannot create or enable operational providers. Importer isolation remains a separate test requirement. PR #14 remains open and Draft; the test is not part of `integration/consolidated` until integrated.
+
+**Validation state:** the branch contains the test and documentation. No exact-head CI run was verified for PR #14 head `6babc96a35642e3af907adb4af18087b8c0cd8ac`; the original code commit `062f460dc55a07f20213d6ae1ac2c204529ee8d4` also has no workflow run found. Earlier consolidated CI does not validate this branch.
