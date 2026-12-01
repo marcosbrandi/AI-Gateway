@@ -5,10 +5,11 @@
 The consolidated foundation is implemented on `integration/consolidated`. The multi-user provider access and external catalog work is implemented on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
 
 **Owning feature branch:** `feature/models-dev-catalog-persistence`  
-**Last implementation SHA validated by CI:** `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. The strict M3 parser correction is newer code and has no exact-head CI evidence yet; always query the live remote ref for the current HEAD.  
-**PR #15 target:** `integration/consolidated`; the PR's recorded base snapshot is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`, while the live target HEAD is `9e54b17deac7881487ec5600f5d0f60de4690d27`. Re-evaluate the merge base before any future merge/rebase/review; do not assume the recorded base snapshot is current.  
-**Exact-head implementation CI:** [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217) passed on the exact HEAD above: build, 303 tests, research-script validation, production Compose validation, API image and Admin Web image. Build #1336 passed on earlier commit `9b91357c540f9947e06711d3e911082b1b9b49ea` and is historical, not the exact-head run.  
-**Stacked dependency:** PR #16 (`fix/pr15-review-followups`) is a child of PR #15 and targets this branch. Its recorded base snapshot is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; this branch has since advanced with documentation-only updates. Re-evaluate the merge base before any future review/merge/rebase, and preserve the stacked relationship.
+**Current PR #15 head:** `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`.  
+**Last implementation SHA validated by CI before parser correction:** `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. The strict M3 parser correction is newer code and has no exact-head CI evidence yet; always query the live remote ref for the current HEAD.  
+**PR #15 target:** `integration/consolidated`; the PR's recorded base snapshot is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`, while the live target HEAD is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Re-evaluate the merge base before any future merge/rebase/review; do not assume the recorded base snapshot is current.  
+**Last pre-parser implementation CI:** [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217) passed on the exact HEAD above: build, 303 tests, research-script validation, production Compose validation, API image and Admin Web image. Build #1336 passed on earlier commit `9b91357c540f9947e06711d3e911082b1b9b49ea` and is historical, not the exact-head run.  
+**Stacked dependency:** PR #16 (`fix/pr15-review-followups`) is a child of PR #15 and targets this branch. Its recorded base snapshot is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; this branch has since advanced with parser code and documentation updates; PR #16 has not been rebased or synchronized. Re-evaluate the merge base before any future review/merge/rebase, and preserve the stacked relationship.
 
 ### Multi-user provider access, external API and Dashboard
 
@@ -63,7 +64,7 @@ The models.dev catalog ingestion lifecycle and multi-user provider access/Dashbo
 
 ## Current project status
 
-The pre-parser feature implementation passed its configured deterministic CI checks; the new strict M3 parser correction is awaiting exact-head CI. Upstream quota observations are also scoped to the credential owner in routing and internal quota diagnostics; historical unowned observations remain stored but are excluded from user routing. This confirms the code/build/test/configuration/image-build gates executed by that workflow; it does not prove real Google/GitHub OAuth, real upstream provider authentication, production PostgreSQL migration, production deployment, HTTPS, backup/restore or rollback.
+The pre-parser feature implementation passed its configured deterministic CI checks; the strict M3 parser correction at current head `7e0a6d1fd35d7370b8d886d67edf35f0702973cb` is awaiting exact-head CI. Upstream quota observations are also scoped to the credential owner in routing and internal quota diagnostics; historical unowned observations remain stored but are excluded from user routing. This confirms the code/build/test/configuration/image-build gates executed by that workflow; it does not prove real Google/GitHub OAuth, real upstream provider authentication, production PostgreSQL migration, production deployment, HTTPS, backup/restore or rollback.
 
 No production migration, merge or deployment has been performed. PR #15 remains open and Draft. The real-provider, external OAuth and production operations validation activities remain deferred.
 
