@@ -303,6 +303,11 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
         var unreferencedIndependentModels = independentModelIds.Count(id => !canonicalIds.Contains(id));
         var missingCanonicalModelIds = providerModels.Count(model => model.CanonicalModelId is null);
 
+        var distinctUnknownFieldNames = unknownOptionalFieldNames
+            .Distinct(StringComparer.Ordinal)
+            .OrderBy(name => name, StringComparer.Ordinal)
+            .ToArray();
+
         var summary = JsonSerializer.Serialize(new
         {
             providers = providers.Count,
@@ -317,10 +322,8 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
             excludedProviderFieldCount,
             excludedModelFieldCount,
             unknownOptionalFieldCount,
-            unknownOptionalFieldNames = unknownOptionalFieldNames
-                .Distinct(StringComparer.Ordinal)
-                .OrderBy(name => name, StringComparer.Ordinal)
-                .ToArray()
+            unknownOptionalFieldNames = distinctUnknownFieldNames.Take(64).ToArray(),
+            unknownOptionalFieldNamesTruncated = distinctUnknownFieldNames.Length > 64
         });
 
         return new ExternalCatalogSnapshotImport(
@@ -591,7 +594,11 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
         JsonElement value, HashSet<string> knownFields, string path) =>
         value.EnumerateObject()
             .Where(property => !knownFields.Contains(property.Name))
-            .Select(property => $"{path}.{property.Name}");
+            .Select(property =>
+            {
+                var fieldPath = $"{path}.{property.Name}";
+                return fieldPath.Length <= 512 ? fieldPath : fieldPath[..512];
+            });
 
     private static void ValidateSha256(string value)
     {
