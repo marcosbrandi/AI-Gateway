@@ -33,13 +33,19 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
         "id", "name", "models", "api", "env", "npm", "doc"
     };
 
-    private static readonly HashSet<string> ModelKnownFields = new(StringComparer.Ordinal)
+    private static readonly HashSet<string> ProviderModelKnownFields = new(StringComparer.Ordinal)
     {
-        "id", "name", "canonical_model_id", "cost",
-        "type", "description", "family", "knowledge", "release_date",
-        "last_updated", "status", "attachment", "reasoning",
-        "tool_call", "temperature", "open_weights", "modalities", "limit", "weights",
-        "reasoning_options"
+        "id", "name", "canonical_model_id", "type", "description", "family",
+        "knowledge", "release_date", "last_updated", "status", "attachment",
+        "reasoning", "tool_call", "temperature", "open_weights", "modalities",
+        "limit", "cost", "weights", "reasoning_options"
+    };
+
+    private static readonly HashSet<string> IndependentModelKnownFields = new(StringComparer.Ordinal)
+    {
+        "id", "name", "description", "family", "attachment", "reasoning",
+        "tool_call", "temperature", "knowledge", "release_date", "last_updated",
+        "modalities", "open_weights", "limit", "weights", "cost"
     };
 
     /// <summary>
@@ -249,10 +255,10 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
 
                 excludedModelFieldCount += CountFields(
                     model, new HashSet<string>(StringComparer.Ordinal) { "weights" });
-                unknownOptionalFieldCount += CountUnknownFields(model, ModelKnownFields)
+                unknownOptionalFieldCount += CountUnknownFields(model, ProviderModelKnownFields)
                     + nestedUnknownFieldNames.Count;
                 unknownOptionalFieldNames.AddRange(GetUnknownFieldNames(
-                    model, ModelKnownFields, metadataPath));
+                    model, ProviderModelKnownFields, metadataPath));
                 unknownOptionalFieldNames.AddRange(nestedUnknownFieldNames);
             }
         }
@@ -283,10 +289,10 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
 
             excludedModelFieldCount += CountFields(
                 model, new HashSet<string>(StringComparer.Ordinal) { "cost" });
-            unknownOptionalFieldCount += CountUnknownFields(model, ModelKnownFields)
+            unknownOptionalFieldCount += CountUnknownFields(model, IndependentModelKnownFields)
                 + nestedUnknownFieldNames.Count;
             unknownOptionalFieldNames.AddRange(GetUnknownFieldNames(
-                model, ModelKnownFields, metadataPath));
+                model, IndependentModelKnownFields, metadataPath));
             unknownOptionalFieldNames.AddRange(nestedUnknownFieldNames);
         }
 
