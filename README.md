@@ -18,11 +18,11 @@ This branch is the M6 manual-provider-discovery proof:
 
 `integration/models-dev-catalog-m6`
 
-PR #14 is open and Draft, targeting `integration/consolidated`. Its recorded base snapshot is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`; the live consolidated HEAD is `9e54b17deac7881487ec5600f5d0f60de4690d27`. Re-evaluate the merge base before review or integration; do not rebase/retarget implicitly.
+PR #14 is open and Draft, targeting `integration/consolidated`. Its recorded base snapshot remains `9e2e799701a646e3f4759c0193a7ae08d179dd6f`; the live consolidated HEAD is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` after PR #20 merged. Re-evaluate the merge base before review or integration; do not rebase/retarget implicitly.
 
-The M6 change proves that a manually registered provider absent from the checked-in models.dev fixture can still be discovered through the normal OpenAI-compatible adapter. It changes deterministic tests and documentation only; it does not modify the operational provider pipeline or make live provider calls.
+The M6 change proves that a manually registered provider absent from the checked-in models.dev fixture can still be discovered through the normal OpenAI-compatible adapter. It changes deterministic tests and documentation only; it does not modify the operational provider pipeline or make live provider calls. The test is present only on this branch until PR #14 is integrated.
 
-No workflow run was found for exact PR #14 head `062f460dc55a07f20213d6ae1ac2c204529ee8d4`. Build #1134 belongs to an older consolidated commit and is not evidence for this PR head.
+No exact-head workflow run was verified for PR #14's current head `6babc96a35642e3af907adb4af18087b8c0cd8ac`; no workflow run was found for its original code commit `062f460dc55a07f20213d6ae1ac2c204529ee8d4`. Build #1134 belongs to an older consolidated commit and is not evidence for this PR head.
 
 ### Current validation state
 
