@@ -134,6 +134,11 @@ public sealed class DatabaseMigrationTests
 
         var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
         Assert.Contains("Cannot downgrade user-owned provider credentials", guard.Sql);
+        Assert.Contains("provider.\\\"Enabled\\\" IS TRUE", guard.Sql);
+        Assert.Contains("NOT EXISTS", guard.Sql);
+        Assert.Contains("configuration.\\\"UserId\\\" = master_user_id", guard.Sql);
+        Assert.Contains("configuration.\\\"ProviderId\\\" = provider.\\\"Id\\\"", guard.Sql);
+        Assert.Contains("an enabled provider has no legacy master-user setting", guard.Sql);
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
 }
