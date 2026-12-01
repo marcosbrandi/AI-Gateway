@@ -49,9 +49,9 @@ internal static class ModelsDevCatalogMetadataProjector
         JsonElement source,
         bool providerModel,
         string path,
-        out int ignoredUnknownFieldCount)
+        out IReadOnlyCollection<string> ignoredUnknownFieldNames)
     {
-        ignoredUnknownFieldCount = 0;
+        var ignoredUnknownFieldNamesList = new List<string>();
         var allowed = providerModel ? ProviderFields : IndependentFields;
         var result = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         var properties = PropertyMap(source);
@@ -74,7 +74,7 @@ internal static class ModelsDevCatalogMetadataProjector
             }
             else if (name == "modalities")
             {
-                result[name] = ProjectModalities(value, $"{path}.modalities", ref ignoredUnknownFieldCount);
+                result[name] = ProjectModalities(value, $"{path}.modalities", ref ignoredUnknownFieldNamesList);
             }
             else if (name == "limit")
             {
@@ -119,11 +119,12 @@ internal static class ModelsDevCatalogMetadataProjector
         }
 
 
+        ignoredUnknownFieldNames = ignoredUnknownFieldNamesList;
         return result.Count == 0 ? null : JsonSerializer.Serialize(result);
     }
 
     private static JsonElement ProjectModalities(
-        JsonElement value, string path, ref int ignored)
+        JsonElement value, string path, ref List<string> ignored)
     {
         RequireKind(value, JsonValueKind.Object, path);
         var properties = PropertyMap(value);
@@ -143,7 +144,9 @@ internal static class ModelsDevCatalogMetadataProjector
             }
             projected[name] = array.Clone();
         }
-        ignored += properties.Keys.Count(name => name is not "input" and not "output");
+        ignored.AddRange(properties.Keys
+            .Where(name => name is not "input" and not "output")
+            .Select(name => $"{path}.{name}"));
         return JsonSerializer.SerializeToElement(projected);
     }
 
@@ -168,7 +171,9 @@ internal static class ModelsDevCatalogMetadataProjector
                 throw Invalid($"{path}.output", "Provider-model limits require output.");
             }
         }
-        ignored += properties.Keys.Count(name => name is not "context" and not "input" and not "output");
+        ignored.AddRange(properties.Keys
+            .Where(name => name is not "context" and not "input" and not "output")
+            .Select(name => $"{path}.{name}"));
         return JsonSerializer.SerializeToElement(projected);
     }
 
@@ -200,8 +205,9 @@ internal static class ModelsDevCatalogMetadataProjector
                     throw Invalid($"{itemPath}.{name}", "The value must not be empty.");
                 record[name] = optional.Clone();
             }
-            ignored += properties.Keys.Count(name =>
-                name is not "url" and not "label" and not "format" and not "quantization");
+            ignored.AddRange(properties.Keys
+                .Where(name => name is not "url" and not "label" and not "format" and not "quantization")
+                .Select(name => $"{itemPath}.{name}"));
             projected.Add(record);
         }
         return JsonSerializer.SerializeToElement(projected);
@@ -292,10 +298,13 @@ internal static class ModelsDevCatalogMetadataProjector
                         throw Invalid($"{tierPath}.tier.type", "Only the context tier type is supported.");
                     projectedTier["type"] = type.Clone();
                 }
-                ignored += tierMembers.Keys.Count(name => name is not "size" and not "type");
+                ignored.AddRange(tierMembers.Keys
+                    .Where(name => name is not "size" and not "type")
+                    .Select(name => $"{tierPath}.tier.{name}"));
                 tierCost["tier"] = JsonSerializer.SerializeToElement(projectedTier);
-                ignored += tierProperties.Keys.Count(name =>
-                    !CostScalarFields.Contains(name) && name != "tier");
+                ignored.AddRange(tierProperties.Keys
+                    .Where(name => !CostScalarFields.Contains(name) && name != "tier")
+                    .Select(name => $"{tierPath}.{name}"));
                 projectedTiers.Add(tierCost);
             }
             projected["tiers"] = JsonSerializer.SerializeToElement(projectedTiers);
@@ -304,7 +313,9 @@ internal static class ModelsDevCatalogMetadataProjector
         var recognized = new HashSet<string>(CostScalarFields, StringComparer.Ordinal);
         if (allowContextOver200k) recognized.Add("context_over_200k");
         if (allowTiers) recognized.Add("tiers");
-        ignored += properties.Keys.Count(name => !recognized.Contains(name));
+        ignored.AddRange(properties.Keys
+            .Where(name => !recognized.Contains(name))
+            .Select(name => $"{path}.{name}"));
         return JsonSerializer.SerializeToElement(projected);
     }
 
