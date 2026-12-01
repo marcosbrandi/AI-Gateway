@@ -125,7 +125,12 @@ public sealed class ModelsDevCatalogApplicationParserTests
                 }
               },
               "models": {
-                "m": { "id": "m", "name": "Model", "family": "family-a" }
+                "m": {
+                  "id": "m",
+                  "name": "Model",
+                  "family": "family-a",
+                  "cost": { "input": 0.25, "output": 0.5 }
+                }
               }
             }
             """;
@@ -149,7 +154,9 @@ public sealed class ModelsDevCatalogApplicationParserTests
             .EnumerateArray().Select(value => value.GetString()).ToArray();
         Assert.Contains("providers.p.models.m.modalities.future_modality_group", ignoredFields);
         Assert.True(summary.RootElement.GetProperty("excludedProviderFieldCount").GetInt32() >= 2);
-        Assert.True(summary.RootElement.GetProperty("excludedModelFieldCount").GetInt32() >= 1);
+        Assert.True(summary.RootElement.GetProperty("excludedModelFieldCount").GetInt32() >= 2);
+        using var independentModelMetadata = JsonDocument.Parse(result.IndependentModels.Single().MetadataJson!);
+        Assert.False(independentModelMetadata.RootElement.TryGetProperty("cost", out _));
     }
 
     [Theory]
