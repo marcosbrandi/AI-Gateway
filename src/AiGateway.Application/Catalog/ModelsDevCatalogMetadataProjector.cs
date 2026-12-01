@@ -342,13 +342,13 @@ internal static class ModelsDevCatalogMetadataProjector
                         throw Invalid(optionPath, "effort reasoning option accepts only type and values.");
                     break;
                 case "budget_tokens":
-                    if (properties.TryGetValue("min", out var min))
+                    var hasMin = properties.TryGetValue("min", out var min);
+                    var hasMax = properties.TryGetValue("max", out var max);
+                    if (hasMin)
                         RequireNumber(min, $"{optionPath}.min", -1);
-                    if (properties.TryGetValue("max", out var max))
+                    if (hasMax)
                         RequireNumber(max, $"{optionPath}.max", 0);
-                    if (min.ValueKind != JsonValueKind.Undefined &&
-                        max.ValueKind != JsonValueKind.Undefined &&
-                        min.GetDouble() > max.GetDouble())
+                    if (hasMin && hasMax && min.GetDouble() > max.GetDouble())
                         throw Invalid(optionPath, "budget_tokens min must not exceed max.");
                     if (properties.Keys.Any(name => name is not "type" and not "min" and not "max"))
                         throw Invalid(optionPath, "Unknown budget_tokens reasoning option member.");
@@ -371,14 +371,15 @@ internal static class ModelsDevCatalogMetadataProjector
     {
         if (!properties.TryGetValue(name, out var value))
             throw Invalid($"{path}.{name}", "Required property is missing.");
-        return RequireString(value, $"{path}.{name}").GetString()!;
+        var text = RequireString(value, $"{path}.{name}").GetString();
+        if (string.IsNullOrWhiteSpace(text))
+            throw Invalid($"{path}.{name}", "A non-empty string is required.");
+        return text!;
     }
 
     private static JsonElement RequireString(JsonElement value, string path)
     {
         RequireKind(value, JsonValueKind.String, path);
-        if (string.IsNullOrWhiteSpace(value.GetString()))
-            throw Invalid(path, "A non-empty string is required.");
         return value;
     }
 
