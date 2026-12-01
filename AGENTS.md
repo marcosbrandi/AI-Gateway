@@ -4,7 +4,7 @@
 
 This applies even when the user says only “Siga” or “continue”. The remote GitHub branch is the source of truth; conversation memory is not a substitute.
 
-1. Read live global `main/README.md` and `main/docs/governance/`. Until PR #19 is merged, use its reviewed branch `governance/memory-workflow-recovery` as the pending global governance source.
+1. Read live global `main/README.md` and `main/docs/governance/`. PR #19 is merged. Use live `main/README.md` and `main/docs/governance/` as the canonical global authority.
 2. Read the live HEAD of `feature/models-dev-catalog-persistence`.
 3. Inspect PR #15 and all PRs involving this branch. Preserve PR #16 as a stacked child whose base is this branch.
 4. Verify current PR head/base SHAs, review state and CI for the exact head SHA.
@@ -34,7 +34,7 @@ This applies even when the user says only “Siga” or “continue”. The remo
 - Update this branch's `docs/project-status.md` and relevant plans whenever implementation, scope, tests, validation or next steps change.
 - Distinguish this branch's implementation from work in its base or stacked child PR.
 - Update global memory through a separate reviewable PR to `main` when branch ownership, PR lineage, global decisions or cross-branch status changes.
-- Before declaring work complete, follow `docs/governance/DOCUMENTATION-SYNC.md` from live `main` (or reviewed PR #19 until merged).
+- Before declaring work complete, follow `docs/governance/DOCUMENTATION-SYNC.md` from live `main`.
 - Report branch, exact resulting SHA, changed files, exact-SHA CI evidence and unresolved items.
 
 ## Local execution safety
