@@ -172,3 +172,16 @@ This update supersedes the older PR #23/open-PR snapshot above. The live `main` 
 - The PR #15 → PR #16 stacked relationship is unchanged. Neither implementation PR was modified by PR #25.
 
 The live PR list and exact branch SHAs must still be rechecked before subsequent work. PR #25's workflow is manual-only and cannot be dispatched until the workflow file is present on the default branch.
+
+
+## Manual models.dev validation
+
+The selected-ref validation workflow can be started from PR #15 by the repository owner using a top-level conversation comment:
+
+```text
+/validate-models-dev <40-character-commit-SHA>
+```
+
+The command accepts a full commit SHA only. The workflow checks out that exact commit and runs the .NET restore/build, full gzip-seed test, complete test suite, PowerShell research-script checks, Docker Compose validation, and API/Admin image builds. The comment trigger is restricted to PR #15 and the repository owner's GitHub login. The workflow keeps read-only repository permissions and does not publish images or access provider credentials.
+
+The existing Actions `workflow_dispatch` entry point remains available for manual UI/API dispatch with a branch, tag, or SHA.
