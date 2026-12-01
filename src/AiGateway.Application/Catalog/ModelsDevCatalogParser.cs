@@ -28,24 +28,6 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
         CommentHandling = JsonCommentHandling.Disallow
     };
 
-    private static readonly HashSet<string> StringFields = new(StringComparer.Ordinal)
-    {
-        "type", "description", "family", "knowledge", "release_date",
-        "last_updated", "status", "license"
-    };
-
-    private static readonly HashSet<string> BooleanFields = new(StringComparer.Ordinal)
-    {
-        "attachment", "reasoning", "tool_call", "temperature", "open_weights"
-    };
-
-    private static readonly HashSet<string> ProjectionFields = new(StringComparer.Ordinal)
-    {
-        "type", "description", "family", "knowledge", "release_date",
-        "last_updated", "status", "license", "attachment", "reasoning",
-        "tool_call", "temperature", "open_weights", "modalities", "limit", "weights"
-    };
-
     private static readonly HashSet<string> ProviderKnownFields = new(StringComparer.Ordinal)
     {
         "id", "name", "models", "api", "env", "npm", "doc"
@@ -55,8 +37,9 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
     {
         "id", "name", "canonical_model_id", "cost",
         "type", "description", "family", "knowledge", "release_date",
-        "last_updated", "status", "license", "attachment", "reasoning",
-        "tool_call", "temperature", "open_weights", "modalities", "limit", "weights"
+        "last_updated", "status", "attachment", "reasoning",
+        "tool_call", "temperature", "open_weights", "modalities", "limit", "weights",
+        "reasoning_options"
     };
 
     /// <summary>
@@ -247,15 +230,19 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
                     "canonical_model_id",
                     $"Provider model '{providerId}/{modelId}' canonical_model_id must be a string or null.");
 
-                var metadata = CreateAllowlistedProjection(model);
+                var metadataPath = $"providers.{providerId}.models.{modelId}";
+                var metadata = ModelsDevCatalogMetadataProjector.Project(
+                    model, providerModel: true, metadataPath, out var nestedUnknownFieldCount);
                 providerModels.Add(new ExternalCatalogProviderModelImport(
                     providerId,
                     modelId,
                     canonicalModelId,
                     metadata));
 
-                excludedModelFieldCount += CountFields(model, new HashSet<string>(StringComparer.Ordinal) { "cost" });
-                unknownOptionalFieldCount += CountUnknownFields(model, ModelKnownFields);
+                excludedModelFieldCount += CountFields(
+                    model, new HashSet<string>(StringComparer.Ordinal) { "weights" });
+                unknownOptionalFieldCount += CountUnknownFields(model, ModelKnownFields)
+                    + nestedUnknownFieldCount;
             }
         }
 
@@ -275,13 +262,18 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
                 model,
                 "name",
                 $"Independent model '{modelId}' name must be a string or null.");
+            var metadataPath = $"models.{modelId}";
+            var metadata = ModelsDevCatalogMetadataProjector.Project(
+                model, providerModel: false, metadataPath, out var nestedUnknownFieldCount);
             independentModels.Add(new ExternalCatalogIndependentModelImport(
                 modelId,
                 name,
-                CreateAllowlistedProjection(model)));
+                metadata));
 
-            excludedModelFieldCount += CountFields(model, new HashSet<string>(StringComparer.Ordinal) { "cost" });
-            unknownOptionalFieldCount += CountUnknownFields(model, ModelKnownFields);
+            excludedModelFieldCount += CountFields(
+                model, new HashSet<string>(StringComparer.Ordinal) { "cost" });
+            unknownOptionalFieldCount += CountUnknownFields(model, ModelKnownFields)
+                + nestedUnknownFieldCount;
         }
 
         if (providers.Count == 0 || independentModels.Count == 0 || providerModels.Count == 0)
@@ -464,108 +456,6 @@ public sealed class ModelsDevCatalogParser : IExternalCatalogSourceParser
             !string.Equals(uri.AbsolutePath, "/catalog.json", StringComparison.Ordinal) ||
             !string.Equals(uri.Query, "?type=all", StringComparison.Ordinal))
             throw new FormatException("Source URL must be https://models.dev/catalog.json?type=all.");
-    }
-
-    private static string? CreateAllowlistedProjection(JsonElement source)
-    {
-        using var stream = new MemoryStream();
-        using (var writer = new Utf8JsonWriter(stream))
-        {
-            writer.WriteStartObject();
-            foreach (var property in source.EnumerateObject())
-            {
-                if (!ProjectionFields.Contains(property.Name) || property.Value.ValueKind == JsonValueKind.Null)
-                    continue;
-
-                if (StringFields.Contains(property.Name))
-                {
-                    RequireKind(property.Value, JsonValueKind.String, $"Field '{property.Name}' must be a string.");
-                    writer.WritePropertyName(property.Name);
-                    property.Value.WriteTo(writer);
-                }
-                else if (BooleanFields.Contains(property.Name))
-                {
-                    if (property.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
-                        throw new FormatException($"Field '{property.Name}' must be boolean.");
-                    writer.WritePropertyName(property.Name);
-                    property.Value.WriteTo(writer);
-                }
-                else if (property.Name == "modalities")
-                {
-                    WriteModalities(writer, property.Value);
-                }
-                else if (property.Name == "limit")
-                {
-                    WriteLimit(writer, property.Value);
-                }
-                else if (property.Name == "weights")
-                {
-                    WriteWeights(writer, property.Value);
-                }
-            }
-            writer.WriteEndObject();
-        }
-
-        if (stream.Length <= 2)
-            return null;
-        if (stream.Length > 65_536)
-            throw new FormatException("Allowlisted metadata projection exceeds 65536 bytes.");
-        return Encoding.UTF8.GetString(stream.ToArray());
-    }
-
-    private static void WriteModalities(Utf8JsonWriter writer, JsonElement value)
-    {
-        RequireKind(value, JsonValueKind.Object, "Field 'modalities' must be an object.");
-        writer.WriteStartObject("modalities");
-        foreach (var name in new[] { "input", "output" })
-        {
-            if (!value.TryGetProperty(name, out var items) || items.ValueKind == JsonValueKind.Null)
-                continue;
-            RequireKind(items, JsonValueKind.Array, $"Modalities '{name}' must be an array.");
-            writer.WriteStartArray(name);
-            foreach (var item in items.EnumerateArray())
-            {
-                RequireKind(item, JsonValueKind.String, $"Modalities '{name}' entries must be strings.");
-                writer.WriteStringValue(item.GetString());
-            }
-            writer.WriteEndArray();
-        }
-        writer.WriteEndObject();
-    }
-
-    private static void WriteLimit(Utf8JsonWriter writer, JsonElement value)
-    {
-        RequireKind(value, JsonValueKind.Object, "Field 'limit' must be an object.");
-        writer.WriteStartObject("limit");
-        foreach (var name in new[] { "context", "output" })
-        {
-            if (!value.TryGetProperty(name, out var limit) || limit.ValueKind == JsonValueKind.Null)
-                continue;
-            if (limit.ValueKind != JsonValueKind.Number || !limit.TryGetInt64(out var number) || number < 0)
-                throw new FormatException($"Limit '{name}' must be a non-negative integer.");
-            writer.WriteNumber(name, number);
-        }
-        writer.WriteEndObject();
-    }
-
-    private static void WriteWeights(Utf8JsonWriter writer, JsonElement value)
-    {
-        RequireKind(value, JsonValueKind.Array, "Field 'weights' must be an array.");
-        writer.WriteStartArray("weights");
-        foreach (var item in value.EnumerateArray())
-        {
-            RequireKind(item, JsonValueKind.Object, "Each weights entry must be an object.");
-            writer.WriteStartObject();
-            foreach (var name in new[] { "label", "url" })
-            {
-                if (!item.TryGetProperty(name, out var field) || field.ValueKind == JsonValueKind.Null)
-                    continue;
-                RequireKind(field, JsonValueKind.String, $"Weights '{name}' must be a string.");
-                writer.WriteString(name, field.GetString());
-            }
-            writer.WriteEndObject();
-        }
-        writer.WriteEndArray();
     }
 
     private static JsonDocument ParseJson(ReadOnlyMemory<byte> payload, string description)
