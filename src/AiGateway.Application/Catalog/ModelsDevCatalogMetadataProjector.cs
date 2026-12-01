@@ -9,6 +9,8 @@ namespace AiGateway.Application.Catalog;
 /// </summary>
 internal static class ModelsDevCatalogMetadataProjector
 {
+    private const int MaximumDiagnosticFieldPathLength = 512;
+
     private static readonly HashSet<string> Modalities =
         new(["text", "audio", "image", "video", "pdf"], StringComparer.Ordinal);
 
@@ -146,7 +148,7 @@ internal static class ModelsDevCatalogMetadataProjector
         }
         ignored.AddRange(properties.Keys
             .Where(name => name is not "input" and not "output")
-            .Select(name => $"{path}.{name}"));
+            .Select(name => LimitFieldPath($"{path}.{name}")));
         return JsonSerializer.SerializeToElement(projected);
     }
 
@@ -173,7 +175,7 @@ internal static class ModelsDevCatalogMetadataProjector
         }
         ignored.AddRange(properties.Keys
             .Where(name => name is not "context" and not "input" and not "output")
-            .Select(name => $"{path}.{name}"));
+            .Select(name => LimitFieldPath($"{path}.{name}")));
         return JsonSerializer.SerializeToElement(projected);
     }
 
@@ -207,7 +209,7 @@ internal static class ModelsDevCatalogMetadataProjector
             }
             ignored.AddRange(properties.Keys
                 .Where(name => name is not "url" and not "label" and not "format" and not "quantization")
-                .Select(name => $"{itemPath}.{name}"));
+                .Select(name => LimitFieldPath($"{itemPath}.{name}")));
             projected.Add(record);
         }
         return JsonSerializer.SerializeToElement(projected);
@@ -300,11 +302,11 @@ internal static class ModelsDevCatalogMetadataProjector
                 }
                 ignored.AddRange(tierMembers.Keys
                     .Where(name => name is not "size" and not "type")
-                    .Select(name => $"{tierPath}.tier.{name}"));
+                    .Select(name => LimitFieldPath($"{tierPath}.tier.{name}")));
                 tierCost["tier"] = JsonSerializer.SerializeToElement(projectedTier);
                 ignored.AddRange(tierProperties.Keys
                     .Where(name => !CostScalarFields.Contains(name) && name != "tier")
-                    .Select(name => $"{tierPath}.{name}"));
+                    .Select(name => LimitFieldPath($"{tierPath}.{name}")));
                 projectedTiers.Add(tierCost);
             }
             projected["tiers"] = JsonSerializer.SerializeToElement(projectedTiers);
@@ -315,7 +317,7 @@ internal static class ModelsDevCatalogMetadataProjector
         if (allowTiers) recognized.Add("tiers");
         ignored.AddRange(properties.Keys
             .Where(name => !recognized.Contains(name))
-            .Select(name => $"{path}.{name}"));
+            .Select(name => LimitFieldPath($"{path}.{name}")));
         return JsonSerializer.SerializeToElement(projected);
     }
 
@@ -369,6 +371,11 @@ internal static class ModelsDevCatalogMetadataProjector
             }
         }
     }
+
+    private static string LimitFieldPath(string path) =>
+        path.Length <= MaximumDiagnosticFieldPathLength
+            ? path
+            : path[..MaximumDiagnosticFieldPathLength];
 
     private static Dictionary<string, JsonElement> PropertyMap(JsonElement value)
     {
