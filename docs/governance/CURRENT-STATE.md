@@ -87,3 +87,26 @@ Always query CI for the exact live head before claiming it is green. External pr
 - Do not claim CI, implementation or documentation synchronization without exact evidence.
 
 See [Branch Strategy](BRANCH-STRATEGY.md), [Development Rules](DEVELOPMENT-RULES.md), [Documentation Sync Contract](DOCUMENTATION-SYNC.md), and [Decision Index](DECISION-INDEX.md).
+
+
+## Supplemental live state — 2026-11-30 (after PR #25 creation)
+
+This section supersedes conflicting branch/PR entries in the earlier snapshot above. It records only the changes and live references rechecked for this task; it is not a full replacement for the PR #24 reconciliation.
+
+| Ref / PR | Verified state |
+|---|---|
+| `main` | HEAD `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
+| PR #23 | Merged into `main` at `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
+| PR #24 | Open; `governance/post-pr23-memory-snapshot` → `main`; documentation-only |
+| `ci/manual-models-dev-validation` | HEAD `3ab4bf81b4c631800c56403258ab03dda69a1eef`; owns the manual selected-ref validation workflow |
+| PR #25 | Open, Draft; `ci/manual-models-dev-validation` → `main`; independent of PRs #15/#16 and does not change their stack |
+
+The live PR #15 head recorded during this task is `1c9864a8555d97b2a3554209488b93a0e1a94b25`; PR #16 remains `143fe31065e351ce076e06682a3ce0030f055b24`, stacked on PR #15. No changes were made to either branch.
+
+### PR #25 validation boundary
+
+- The workflow file is `.github/workflows/validate-selected-models-dev.yml`.
+- It is manual-only and becomes dispatchable after the workflow exists on the default branch. It has not been dispatched from this PR.
+- No CI run is claimed for PR #25 head `3ab4bf81b4c631800c56403258ab03dda69a1eef`.
+- The workflow validates the selected ref's .NET build, full test suite, the committed gzip seed test asserting 10,162 provider-model records, research scripts, Compose configuration, and API/Admin Docker image builds.
+- Provider credentials, OAuth, GHCR publication, production deployment, and production operational validation remain deferred.
