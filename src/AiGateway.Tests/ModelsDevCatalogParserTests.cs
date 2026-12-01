@@ -7,7 +7,7 @@ using AiGateway.Application.Catalog;
 
 namespace AiGateway.Tests;
 
-public sealed class ModelsDevCatalogParserTests
+public sealed class ModelsDevCatalogApplicationParserTests
 {
     private const string CatalogRelativePath = "Fixtures/ModelsDev/catalog-v1/catalog.json";
     private const string SeedRelativePath = "Fixtures/ModelsDev/Seed/catalog.json.gz";
@@ -101,6 +101,7 @@ public sealed class ModelsDevCatalogParserTests
                 "p": {
                   "id": "p",
                   "name": "Provider",
+                  "doc": "https://provider.example/docs",
                   "futureProviderField": "ignored",
                   "api": "https://not-imported.example/v1",
                   "env": ["NOT_IMPORTED"],
@@ -126,7 +127,9 @@ public sealed class ModelsDevCatalogParserTests
 
         var result = new ModelsDevCatalogParser().Parse(payload, CreateManifest(payload));
 
-        Assert.Single(result.Providers);
+        var importedProvider = Assert.Single(result.Providers);
+        using var providerMetadata = JsonDocument.Parse(importedProvider.MetadataJson!);
+        Assert.Equal("https://provider.example/docs", providerMetadata.RootElement.GetProperty("doc").GetString());
         Assert.Single(result.ProviderModels);
         using var providerModelMetadata = JsonDocument.Parse(result.ProviderModels.Single().MetadataJson!);
         Assert.Equal("family-a", providerModelMetadata.RootElement.GetProperty("family").GetString());
