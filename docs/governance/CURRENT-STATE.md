@@ -15,7 +15,7 @@
 | `integration/free-hosting-architecture` | `25dc28f344f25215c35e4b247828769c1a828cc7` | Head of PR #13 after branch-memory reconciliation |
 | `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` | Earlier hosting workstream/reference |
 | `integration/models-dev-catalog-m6` | `317d832580209795591f51dfa707877cba38d9a2` | PR #14 M6 proof; reconciled docs to current consolidated baseline |
-| `feature/models-dev-catalog-persistence` | `ca2ec53a886da3ca62b61534093bc53f2b6a5796` | Head of PR #15 after branch-specific documentation/guard updates |
+| `feature/models-dev-catalog-persistence` | `be507adb94e44842690b7a94b5a969175f3fc93c` | PR #15 head after strict M3 parser-contract correction; exact-head CI pending |
 | `fix/pr15-review-followups` | `143fe31065e351ce076e06682a3ce0030f055b24` | PR #16 stacked follow-up; includes downgrade-guard correction for providers missing per-user settings |
 | `governance/post-merge-memory-snapshot` | `8f0592d5a9b8e0b446db526978c10de94383c9c7` | Completed PR #21 global snapshot correction; merged into `main` |
 | `governance/finalize-main-snapshot` | `0c2220e4e751f2c1924ac7d999dd3ef6b311563a` | Completed PR #22 global snapshot correction; merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a` |
@@ -54,11 +54,11 @@ PR #17 established the initial global governance layer. PR #18 added mandatory r
 
 PR #14 and PR #15 still record base SHA `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live `integration/consolidated` HEAD is now `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` after PR #20 merged. Both PRs have mergeability conflicts and require a fresh merge-base/diff analysis before further review or integration. Re-evaluate the merge base and diff before reviewing or changing either PR; do not assume the old base snapshot is current.
 
-PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is `ca2ec53a886da3ca62b61534093bc53f2b6a5796`. This is base drift caused by documentation/workflow updates on PR #15. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
+PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is `be507adb94e44842690b7a94b5a969175f3fc93c`. The common ancestor remains `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; comparison shows PR #16 is 64 commits ahead and 39 commits behind the current PR #15 branch. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
 
 ## PR #15 integration conflict inventory
 
-The common ancestor of PR #15 and `integration/consolidated` is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live target is 35 commits ahead and PR #15 is 177 commits ahead. A file-level comparison identifies eight paths changed on both sides. These are the explicit reconciliation points; the remaining PR #15 paths are not file-level overlaps, but still require semantic review after the base drift is resolved.
+The common ancestor of PR #15 and `integration/consolidated` is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live target is 35 commits ahead and PR #15 is 205 commits ahead. A file-level comparison identifies eight paths changed on both sides. These are the explicit reconciliation points; the remaining PR #15 paths are not file-level overlaps, but still require semantic review after the base drift is resolved.
 
 | Overlapping path | Reconciliation requirement |
 |---|---|
@@ -73,24 +73,24 @@ The common ancestor of PR #15 and `integration/consolidated` is `9e2e799701a646e
 
 The workflow/validator and documentation changes must be tested on the eventual reconciled head. The parser test-class and fixture changes require a full test build. This inventory is a reconciliation plan, not a merge, rebase, cherry-pick, retarget or claim that PR #15 is integrated.
 
-### Additional semantic gate: approved models.dev parser contract
+### Parser contract conformance correction on PR #15 branch
 
-The eight-file inventory is not the whole integration risk. The two branches currently contain separate parsers for the same models.dev v1 source contract:
+The semantic gap identified in the prior review has now been addressed in the PR #15 branch `feature/models-dev-catalog-persistence`:
 
-- The consolidated target has `AiGateway.Infrastructure.ExternalCatalog.ModelsDev.ModelsDevCatalogParser`, with deterministic validation of the approved nested shapes and source-contract rules.
-- PR #15 adds `AiGateway.Application.Catalog.ModelsDevCatalogParser`, which implements manifest/hash validation, gzip-seed handling and the import DTO projection.
+- Added `AiGateway.Application.Catalog.ModelsDevCatalogMetadataProjector` to apply the approved M3 nested contract before persistence projection.
+- Provider-model `modalities` require both arrays and approved enum values; `limit` preserves non-negative JSON numbers (including fractions), requires `context`, and requires `output` for provider models.
+- Independent-model `weights` now preserve `url`, `label`, `format`, and `quantization`; provider-model weights remain excluded.
+- Provider-model `cost` is validated and retained as external reference metadata, including `context_over_200k` and unique tier sizes. Independent-model cost remains excluded. Cost never feeds operational offers/economics, free/paid classification, quota or routing.
+- Validation-only `reasoning_options` variants and their relationship to `reasoning` are checked but not persisted.
+- Provider `doc` is retained in source-scoped metadata; `api`, `env`, and `npm` remain excluded.
+- Unknown nested field paths are recorded in bounded validation-summary diagnostics.
+- PR #15's parser test class was renamed to `ModelsDevCatalogApplicationParserTests` to avoid the class-name collision with the Infrastructure parser tests on `integration/consolidated`.
 
-A review of the PR #15 parser against the approved [M3 mapping contract](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/plans/models-dev-mapping-contract-v1.md) found material validation/projection gaps:
+Deterministic tests were added for positive nested projection and invalid mutations, including fractional limits, cost tiers, full weight metadata, reasoning-option validation, provider docs, unknown nested members and wrong/missing nested shapes.
 
-| Contract area | Approved M3 / consolidated parser | PR #15 application parser |
-|---|---|---|
-| `modalities` | Requires both `input` and `output`; validates values against `text`, `audio`, `image`, `video`, `pdf` | Allows either array to be absent and accepts arbitrary strings |
-| `limit` | Requires `context`; supports optional `input`; requires `output` for provider-model records; accepts non-negative JSON numbers | Projects only `context` and `output`; omits `input`; requires integer values but does not enforce the approved required-member rules |
-| `weights` | Requires absolute URL; preserves optional `label`, `format`, and `quantization` | Projects only `label` and `url`; does not enforce the full approved URL/optional-member rules |
-| `cost` | Validates the approved cost, `context_over_200k`, and tier shapes and retains cost as reference metadata only | Excludes cost from the projection rather than retaining the approved reference metadata |
-| `reasoning_options` | Validates the source v1 discriminated variants and their relationship to `reasoning`, without persisting the field | The reviewed application parser does not implement the approved validation-only rules |
+**Validation remains pending:** no workflow run or commit status was found for PR #15 current head `be507adb94e44842690b7a94b5a969175f3fc93c`. The prior Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this correction and does not validate it. The full gzip seed test, solution build, all tests, research scripts, Compose validation and API/Admin image builds must pass on an exact current head.
 
-Do not resolve this by merely renaming the duplicate test class. Preserve the PR #15 manifest/provenance and bounded gzip-seed responsibilities, but make its source payload pass through the approved strict parser/contract (or port the same complete validation without divergence) before mapping to persistence DTOs. Cost must remain reference metadata and must never update operational offers, internal economics, free/paid classification, quota or routing. Keep the existing source and synthetic fixtures and test both the strict parser and the import projection. This is a code-level integration gate, not an authorization to expand the catalog contract.
+The Infrastructure parser on `integration/consolidated` remains unchanged. During eventual integration, preserve its tests and the renamed Application parser tests; reconcile or share the validation implementation only after a deliberate review. Do not treat parser code alignment as proof of CI success or as authorization to merge PR #15/#16.
 
 
 ## Validation evidence and limits
