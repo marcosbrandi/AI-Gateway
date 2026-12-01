@@ -110,7 +110,11 @@ public sealed class ModelsDevCatalogApplicationParserTests
                       "id": "m",
                       "name": "Model",
                       "family": "family-a",
-                      "modalities": { "input": ["text"], "output": ["text"] },
+                      "modalities": {
+                        "input": ["text"],
+                        "output": ["text"],
+                        "future_modality_group": true
+                      },
                       "weights": [{ "url": "https://example.test/model.safetensors" }],
                       "futureModelField": { "nested": true },
                       "cost": { "input": 0, "output": 0 }
@@ -135,9 +139,13 @@ public sealed class ModelsDevCatalogApplicationParserTests
         Assert.Equal("family-a", providerModelMetadata.RootElement.GetProperty("family").GetString());
         Assert.False(providerModelMetadata.RootElement.TryGetProperty("futureModelField", out _));
         Assert.Equal(0, providerModelMetadata.RootElement.GetProperty("cost").GetProperty("input").GetDouble());
+        Assert.False(providerModelMetadata.RootElement.GetProperty("modalities").TryGetProperty("future_modality_group", out _));
         Assert.False(providerModelMetadata.RootElement.TryGetProperty("weights", out _));
         using var summary = JsonDocument.Parse(result.ValidationSummaryJson!);
-        Assert.True(summary.RootElement.GetProperty("unknownOptionalFieldCount").GetInt32() >= 2);
+        Assert.True(summary.RootElement.GetProperty("unknownOptionalFieldCount").GetInt32() >= 3);
+        var ignoredFields = summary.RootElement.GetProperty("unknownOptionalFieldNames")
+            .EnumerateArray().Select(value => value.GetString()).ToArray();
+        Assert.Contains("providers.p.models.m.modalities.future_modality_group", ignoredFields);
         Assert.True(summary.RootElement.GetProperty("excludedProviderFieldCount").GetInt32() >= 2);
         Assert.True(summary.RootElement.GetProperty("excludedModelFieldCount").GetInt32() >= 1);
     }
