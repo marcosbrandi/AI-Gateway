@@ -18,11 +18,12 @@ This branch includes the PR #15 feature baseline plus these follow-up changes:
 - Routing eligibility resolves provider enablement, user-owned credential and health once per provider, then evaluates model-specific quota state.
 - Regression tests cover per-model latest quota selection, cross-user isolation and batched routing reads.
 - User-owned provider-credential migration downgrade now performs a preflight guard before destructive DDL and refuses to collapse account-owned credentials or per-user enablement into the legacy global schema when data cannot be represented safely.
+- The downgrade guard now also rejects a globally enabled provider when the legacy master Admin has no per-user configuration row. This handles providers created after the migration: their missing user setting is effectively disabled, while the old global schema would restore the enabled state. A regression assertion covers the SQL guard before destructive DDL.
 - Migration-ID compatibility preserves legacy eight-digit migration IDs while supporting the standard fourteen-digit format.
 - Public execution endpoints reject non-object JSON roots with a controlled bad-request response.
 - API Docker image package installation uses HTTPS Ubuntu repositories.
 
-The detailed design and migration boundaries remain in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md). The exact code SHA above passed deterministic CI. Real OAuth, upstream credentials, production migration/deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
+The detailed design and migration boundaries remain in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md). The exact code SHA above passed deterministic CI before this follow-up. The current branch includes a new migration-guard regression fix and must receive a fresh exact-head Build run before it can be reported green. Real OAuth, upstream credentials, production migration/deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
 
 ### Multi-user provider access, external API and Dashboard
 
