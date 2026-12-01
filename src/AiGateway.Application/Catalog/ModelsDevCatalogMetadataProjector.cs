@@ -10,6 +10,7 @@ namespace AiGateway.Application.Catalog;
 internal static class ModelsDevCatalogMetadataProjector
 {
     private const int MaximumDiagnosticFieldPathLength = 512;
+    private const int MaximumMetadataJsonLength = 65_536;
 
     private static readonly HashSet<string> Modalities =
         new(["text", "audio", "image", "video", "pdf"], StringComparer.Ordinal);
@@ -122,7 +123,13 @@ internal static class ModelsDevCatalogMetadataProjector
 
 
         ignoredUnknownFieldNames = ignoredUnknownFieldNamesList;
-        return result.Count == 0 ? null : JsonSerializer.Serialize(result);
+        if (result.Count == 0)
+            return null;
+
+        var json = JsonSerializer.Serialize(result);
+        if (json.Length > MaximumMetadataJsonLength)
+            throw Invalid(path, $"Allowlisted metadata projection exceeds {MaximumMetadataJsonLength} characters.");
+        return json;
     }
 
     private static JsonElement ProjectModalities(
@@ -218,8 +225,7 @@ internal static class ModelsDevCatalogMetadataProjector
     private static JsonElement ProjectCost(
         JsonElement value, string path, ref List<string> ignored)
     {
-        return ProjectCostObject(
-            value, path, allowContextOver200k: true, allowTiers: true, ref ignored);
+        return ProjectCostObject(value, path, true, true, ref ignored);
     }
 
     private static JsonElement ProjectCostObject(
@@ -250,8 +256,7 @@ internal static class ModelsDevCatalogMetadataProjector
             if (!allowContextOver200k)
                 throw Invalid($"{path}.context_over_200k", "Nested context_over_200k is not supported.");
             projected["context_over_200k"] = ProjectCostObject(
-                contextOver, $"{path}.context_over_200k",
-                allowContextOver200k: false, allowTiers: false, ref ignored);
+                contextOver, $"{path}.context_over_200k", false, false, ref ignored);
         }
 
         if (properties.TryGetValue("tiers", out var tiers))
