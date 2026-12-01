@@ -79,15 +79,15 @@ internal static class ModelsDevCatalogMetadataProjector
             else if (name == "limit")
             {
                 result[name] = ProjectLimit(
-                    value, $"{path}.limit", providerModel, ref ignoredUnknownFieldCount);
+                    value, $"{path}.limit", providerModel, ref ignoredUnknownFieldNamesList);
             }
             else if (name == "weights" && !providerModel)
             {
-                result[name] = ProjectWeights(value, $"{path}.weights", ref ignoredUnknownFieldCount);
+                result[name] = ProjectWeights(value, $"{path}.weights", ref ignoredUnknownFieldNamesList);
             }
             else if (name == "cost" && providerModel)
             {
-                result[name] = ProjectCost(value, $"{path}.cost", ref ignoredUnknownFieldCount);
+                result[name] = ProjectCost(value, $"{path}.cost", ref ignoredUnknownFieldNamesList);
             }
         }
 
