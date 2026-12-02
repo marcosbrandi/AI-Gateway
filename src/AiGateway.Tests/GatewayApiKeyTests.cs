@@ -22,6 +22,17 @@ public sealed class GatewayApiKeyTests
     }
 
     [Fact]
+    public void New_key_records_its_owner_and_can_be_renamed()
+    {
+        var ownerId = Guid.NewGuid();
+        var key = new GatewayApiKey("VS Code", "agw_test", "ABC123", ownerId);
+
+        Assert.Equal(ownerId, key.UserId);
+        key.Rename("OpenCode");
+        Assert.Equal("OpenCode", key.Name);
+    }
+
+    [Fact]
     public void Revoke_deactivates_key()
     {
         var key = new GatewayApiKey("Test Key", "agw_test", "ABC123");

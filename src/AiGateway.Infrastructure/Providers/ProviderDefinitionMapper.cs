@@ -22,13 +22,16 @@ public static class ProviderDefinitionMapper
         if (!string.IsNullOrWhiteSpace(definition.BaseUrl))
             baseUrl = new Uri(definition.BaseUrl.Trim(), UriKind.Absolute);
 
+        var websiteUrl = ParseWebsiteUrl(definition.WebsiteUrl);
+
         var provider = new Provider(
             definition.Id ?? string.Empty,
             definition.Name ?? string.Empty,
             category,
             protocol,
             baseUrl,
-            definition.CredentialReference);
+            definition.CredentialReference,
+            websiteUrl);
 
         provider.ConfigureEndpoints(
             definition.ModelsPath,
@@ -52,6 +55,15 @@ public static class ProviderDefinitionMapper
             provider.DisableDiscovery();
 
         return provider;
+    }
+
+    private static Uri? ParseWebsiteUrl(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            throw new UriFormatException("websiteUrl must be an absolute HTTP or HTTPS URL.");
+        return uri;
     }
 
     public static ProviderCategory ParseCategory(string? value) =>

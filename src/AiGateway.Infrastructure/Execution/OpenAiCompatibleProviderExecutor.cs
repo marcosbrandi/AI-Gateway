@@ -37,9 +37,12 @@ public sealed class OpenAiCompatibleProviderExecutor(
         if (provider.BaseUrl is null)
             throw new InvalidOperationException($"Provider '{provider.Id}' has no base URL.");
 
-        var credential = await credentials.GetAsync(provider.Id, cancellationToken);
+        if (request.UserId is not Guid userId || userId == Guid.Empty)
+            throw new InvalidOperationException("Authenticated user context is required for provider execution.");
 
-        if (string.IsNullOrWhiteSpace(credential))
+        var credential = await credentials.GetCredentialAsync(provider.Id, userId, cancellationToken);
+
+        if (credential is null || string.IsNullOrWhiteSpace(credential.Secret))
             throw new InvalidOperationException($"Credential for provider '{provider.Id}' is not configured.");
 
         var path = request.Protocol switch
@@ -61,7 +64,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
         using var message = new HttpRequestMessage(HttpMethod.Post, endpoint);
         message.Content = new ByteArrayContent(BuildRequestBody(request.Body, decision.ActualModel));
         message.Content.Headers.ContentType = new MediaTypeHeaderValue(request.ContentType);
-        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
+        message.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential.Secret);
 
         HttpResponseMessage? response = null;
         var responseOwnershipTransferred = false;
@@ -77,14 +80,20 @@ public sealed class OpenAiCompatibleProviderExecutor(
             await ObserveQuotaAsync(
                 provider.Id,
                 decision.ActualModel,
+                userId,
                 response,
                 cancellationToken);
 
             if ((int)response.StatusCode is >= 200 and < 400)
             {
                 await healthTracker.RecordSuccessAsync(provider.Id, cancellationToken);
+                await RecordCredentialOutcomeAsync(provider.Id, request.UserId, credential.Version, true, cancellationToken);
             }
-            else if (IsRetryable((int)response.StatusCode))
+            else if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                await RecordCredentialOutcomeAsync(provider.Id, request.UserId, credential.Version, false, cancellationToken);
+            }
+            else if (IsProviderHealthFailure((int)response.StatusCode))
             {
                 await healthTracker.RecordFailureAsync(
                     provider.Id,
@@ -137,9 +146,37 @@ public sealed class OpenAiCompatibleProviderExecutor(
         }
     }
 
+    private async Task RecordCredentialOutcomeAsync(
+        string providerId,
+        Guid? userId,
+        DateTimeOffset expectedCredentialVersion,
+        bool isValid,
+        CancellationToken cancellationToken)
+    {
+        if (userId is not Guid ownerId || ownerId == Guid.Empty)
+            return;
+
+        try
+        {
+            if (isValid)
+                await credentials.MarkValidAsync(providerId, ownerId, expectedCredentialVersion, cancellationToken);
+            else
+                await credentials.MarkInvalidAsync(
+                    providerId, ownerId, expectedCredentialVersion, "Provider rejected the API key (HTTP 401).", cancellationToken);
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(
+                "Provider credential status update failed for '{ProviderId}' ({ExceptionType}).",
+                providerId,
+                exception.GetType().Name);
+        }
+    }
+
     private async Task ObserveQuotaAsync(
         string providerId,
         string modelId,
+        Guid userId,
         HttpResponseMessage response,
         CancellationToken cancellationToken)
     {
@@ -148,6 +185,7 @@ public sealed class OpenAiCompatibleProviderExecutor(
             await quotaObserver.ObserveAsync(
                 providerId,
                 modelId,
+                userId,
                 response,
                 cancellationToken);
         }
@@ -181,6 +219,6 @@ public sealed class OpenAiCompatibleProviderExecutor(
         return body.ToArray();
     }
 
-    private static bool IsRetryable(int statusCode) =>
-        statusCode is 408 or 429 or >= 500;
+    private static bool IsProviderHealthFailure(int statusCode) =>
+        statusCode is 408 or >= 500;
 }

@@ -21,7 +21,8 @@ public sealed class ExternalIdentityNormalizerTests
             [
                 new Claim(ClaimTypes.NameIdentifier, subject),
                 new Claim(ClaimTypes.Email, email),
-                new Claim(ClaimTypes.Name, displayName)
+                new Claim(ClaimTypes.Name, displayName),
+                new Claim("ai_gateway_email_verified", "true")
             ]));
 
         var identity = ExternalIdentityNormalizer.Normalize(provider, principal);
@@ -40,7 +41,8 @@ public sealed class ExternalIdentityNormalizerTests
             new ClaimsIdentity(
             [
                 new Claim(ClaimTypes.NameIdentifier, "subject"),
-                new Claim(ClaimTypes.Email, "user@example.com")
+                new Claim(ClaimTypes.Email, "user@example.com"),
+                new Claim("ai_gateway_email_verified", "true")
             ]));
 
         var identity = ExternalIdentityNormalizer.Normalize("google", principal);

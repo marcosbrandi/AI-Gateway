@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace AiGateway.Infrastructure.Persistence;
 
@@ -13,6 +14,7 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AiG
 
         var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
             .UseNpgsql(connectionString)
+            .ReplaceService<IMigrationsIdGenerator, LegacyCompatibleMigrationsIdGenerator>()
             .Options;
 
         return new AiGatewayDbContext(options);

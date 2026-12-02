@@ -1,12 +1,12 @@
 # models.dev Catalog Ingestion Plan
 
-**Status (reconciled 2026-11-30):** Architecture decisions and M0–M8 evidence/design work are recorded in §17. The isolated models.dev parser and deterministic validation foundation are implemented under the separate authorization recorded in §17.15. The importer workflow, persistence schema/migrations, online refresh, deployment/bootstrap and operational integration have not been implemented; those remain separate scope/authorization gates.
-**Owner branch for current planning changes:** `integration/consolidated`
-**Planning date:** 2026-10-12
+**Status (2026-12-02):** The models.dev ingestion workstream is implemented on `feature/models-dev-catalog-persistence` through the authenticated Admin API and Admin UI. The implementation includes additive persistence, fenced durable runs and publication, parser/seed import, one-shot bootstrap, hosted queue worker and recovery. Review hardening for run-history pagination overflow and HTTP 408 transient retries is included. Long-lived catalog HTTP client connection recycling is validated by exact-commit CI #1245 on `0da4b412bc68d8969a390576e26a6a0b0e2053f9`; CI #1244 exposed an incorrect handler namespace, corrected in that commit. The PR remains open and Draft. The strict M3 parser-contract correction is now implemented on the branch and awaits exact-head CI before final review; no merge is authorized or performed. No production migration, merge or deployment has been performed.
+**Owner branch for current reconciliation candidate:** `integration/models-dev-catalog-reconciliation`
+**Planning date:** 2026-11-28
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
 **Baseline rule:** all repository/codebase observations in this plan are provisional until revalidated immediately before implementation. The general architecture/consolidation work is actively changing the project, so do not treat the planning date, current branch snapshot, existing entity names, migrations, CI evidence, or assumptions in this document as the implementation baseline.
 
-**Latest baseline/evidence:** the 2026-11-30 parser and deterministic validation implementation is recorded in §17.15, with the later documentation reconciliation in §17.16. The [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md) is historical and is superseded where §17 records newer verified evidence.
+**Latest baseline artifact:** [2026-11-17 M0/M1 refresh checkpoint](validation/2026-11-17-models-dev-m0-m1-refresh.md). The later local M0/M1/M2 evidence and complete decision set are consolidated in §17; the 2026-11-17 checkpoint is historical and is superseded where §17 records newer verified evidence.
 
 ## 1. Purpose and intended outcome
 
@@ -629,14 +629,14 @@ Existing test patterns identified in the audited baseline include xUnit, ASP.NET
 
 The representative versioned fixture and deterministic fixture-integrity tests have been delivered on integration/consolidated. The recorded remote baseline is HEAD 68ffc48f061db8926c826004f8aca7ff80b491ec. Build [#1157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/45861335994) completed successfully for this exact HEAD: 222 tests passed, zero failed and zero skipped; build reported zero warnings and zero errors, and research-script, Compose and production API/Admin image validation jobs were green.
 
-- **M0:** remote branch/HEAD and exact-HEAD CI evidence were revalidated on 2026-11-30. The active branch is `integration/consolidated`, exact remote HEAD `f5737e6fc9d3aa30df23b171b9979dd38adfe1e3`; Build #1377 passed on that exact SHA. The underlying code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` was validated by Build #1166. PR #13 remains open and unmerged. Local checkout state is intentionally user-owned and is not part of M0.
+- **M0:** remote branch/HEAD and exact-HEAD CI evidence were revalidated. PR #13 remains open and unmerged. The local worktree state has not been confirmed in this review, so local clean/synchronized status remains an outstanding M0 check.
 - **M1:** the static domain/data-flow audit was revisited against the consolidated implementation baseline. It is not live PostgreSQL or runtime validation.
 - **M2:** the complete original source capture and its provenance/hashes remain verified as recorded in §17.1.
 - **Fixture gate:** delivered. The representative fixture and manifest are checked in under docs/plans/validation/fixtures/models-dev/catalog-v1/; executable deterministic tests are in src/AiGateway.Tests/ModelsDevCatalogFixtureTests.cs. They validate fixture structure, map-key/record-ID consistency, canonical-ID edge cases, the unreferenced independent model, provider model entries, and fixture/manifest integrity.
 - **M3–M9:** design decisions and validation strategy have been analyzed and consolidated, but importer implementation, PostgreSQL integration tests, and execution of the future importer test matrix are not complete.
 - **M10:** the handoff into the general project plan is aligned by this documentation update. The offline-seed/bootstrap decision is specified in §17.12 and referenced in §17.3.
 
-The next technical gate is a just-in-time review of the exact remote implementation baseline before separately authorizing importer implementation. Repository work and validation use the remote GitHub branch as source of truth; local checkout synchronization is user-owned and is not a gate. Build #1157 does not validate code changes made after its exact HEAD.
+The next technical gate is to obtain local M0 branch/HEAD/worktree confirmation, then perform a just-in-time review of the exact implementation baseline before separately authorizing importer implementation. Build #1157 does not validate code changes made after its exact HEAD.
 
 ### 17.11 Fixture and deterministic-test delivery — 2026-11-27
 
@@ -708,58 +708,277 @@ A new Staging/Production installation must be able to initialize the external re
 - The packaged artifact is present in the exact Staging/Production deployment image or artifact consumed by the job.
 - Bootstrap failure does not block API liveness/readiness or operational provider functionality.
 
-### 17.13 M3 mapping-contract approval — 2026-11-30
 
-The user approved the M3 mapping contract on 2026-11-30. The approved decision is recorded in [models-dev-mapping-contract-v1.md](models-dev-mapping-contract-v1.md).
+### 17.14 M3 persistence model implementation — 2026-11-27
 
-The approval covers source-scoped identity, top-level field allowlists, ownership/precedence, canonical-reference handling, conflict policy, provenance requirements, and the deterministic test strategy. On 2026-11-30 the user subsequently gave separate explicit authorization to begin implementation. That authorization is being applied incrementally to the isolated parser/validation foundation described in §17.15; it does not by itself authorize persistence/schema/entities, migrations, API/Admin UI, CI/CD, deployment/bootstrap changes, recurring refresh, or operational provider/model/offer changes.
+**Status:** Initial additive EF Core persistence model and migration implemented on `feature/models-dev-catalog-persistence`; CI validation pending. No deployment or database migration has been executed.
 
-**Implementation prerequisite still open:** the contract does not yet enumerate every nested member name and exact JSON type for `modalities`, `limit`, `cost`, and `weights`. Those shapes must be documented from source evidence and covered by deterministic positive/negative fixtures before importer implementation is authorized. No nested schema may be guessed.
+**Tables added (seven):**
+- `external_catalog_sources`: source configuration, freshness threshold, timestamps and nullable active-snapshot pointer.
+- `external_catalog_snapshots`: immutable snapshot provenance, contract versions, hashes, independent population counts, validation summary and publication/failure state.
+- `external_catalog_sync_runs`: durable execution history and published/preserved snapshot references.
+- `external_catalog_sync_leases`: source-scoped owner, expiry and monotonically increasing fencing token.
+- `external_catalog_providers`: provider records scoped by snapshot.
+- `external_catalog_independent_models`: provider-independent model records scoped by snapshot.
+- `external_catalog_provider_models`: provider-specific model records scoped by snapshot and provider.
 
-**Next gate:** revalidate the exact remote implementation baseline, complete the nested-shape specification, and obtain separate explicit user authorization for importer implementation. The current approval is a design decision only; no importer or persistence implementation has started.
+**Identity and safety properties:**
+- External records have no relationship to operational `Provider`, `DiscoveredModel` or `ProviderOffer`.
+- Provider-model rows require a provider record in the same snapshot.
+- Canonical IDs are nullable, indexed for lookup, and deliberately have no FK to independent-model rows; unresolved and absent canonical references remain representable.
+- JSONB metadata columns are intended only for explicit allowlisted projections, never raw source payload retention.
+- The source's active pointer is nullable during initialization and constrained to a snapshot belonging to that same source.
+- The schema change is additive; no operational table, existing row, provider credential, economic value or routing policy is modified.
 
-### 17.14 Nested-shape specification and synthetic fixture — 2026-11-30
+**Implementation boundary:** this increment establishes persistence structure only. It does not yet implement source parsing, source adapters, snapshot staging/publication, distributed lease operations, Admin endpoints, bootstrap, retention or recovery.
 
-The nested source shapes for `modalities`, `limit`, `cost`, and `weights` are now specified in §4.4 of [models-dev-mapping-contract-v1.md](models-dev-mapping-contract-v1.md). The specification is grounded in the models.dev v1 schema source file `packages/core/src/schema.ts` at commit `b24ad09df7cea2ec83feb1ecbb414ed1b1b5bfdd` (2026-10-07), blob SHA `eb51ccc5747a3f90491c0475e0da316a53770e19`. Repository history queried through 2026-11-28 showed this as the latest revision of that schema file before the 2026-11-27 catalog capture.
-
-Key shape distinctions recorded:
-
-- `modalities`: strict object with required `input` and `output` arrays; v1 values are `text`, `audio`, `image`, `video`, and `pdf`.
-- `limit`: `context` is required; `input` is optional; `output` is optional for independent models but required for provider-model entries. Values are non-negative JSON numbers; the source schema does not require integer values.
-- `cost`: provider-model only; `input` and `output` are required non-negative numbers; optional numeric members are `reasoning`, `cache_read`, `cache_write`, `input_audio`, and `output_audio`; optional nested members are `context_over_200k` and `tiers`. Tier entries carry a required non-negative integer `tier.size`, optional `tier.type` restricted to `context`, and the same cost scalar members. Duplicate tier sizes are invalid.
-- `weights`: independent-model only; optional array with required valid URL and optional non-empty `label`, `format`, and `quantization`.
-
-A synthetic positive fixture has been added at `docs/plans/validation/fixtures/models-dev/catalog-v1/nested-shapes-v1.json`. It covers the nested optional members not all represented by the source-derived `catalog.json` fixture. It is explicitly synthetic and must never be described as a live models.dev record. Its values are test data only.
-
-The official source schema has additional semantic refinements beyond primitive JSON types (including reasoning/cost consistency and unique cost-tier sizes); §4.4 and the future deterministic tests must preserve them. `reasoning_options` is a validation-only provider-model member: the adapter validates its discriminated variants and the source consistency rules, but does not persist it because it is outside the approved persistence allowlist. Unknown nested additive members follow the approved ignore-with-diagnostic policy and are never persisted. The adapter's approved mapping boundaries remain unchanged: cost stays reference metadata, weights belong only to independent models, and no operational offers or routing state are modified.
-
-**Implementation validation scope:** deterministic parser tests must validate the source-derived positive fixture and this synthetic nested-shape fixture, plus synthetic negative mutations for wrong primitive types, missing required nested members, unsupported modality values, negative numbers, malformed URLs, duplicate tier sizes, and unknown nested members (ignored with a diagnostic, never persisted). The first parser implementation and this validation suite are recorded in §17.15.
+**Validation gate:** exact-commit CI must pass. PostgreSQL integration tests for additive migration and operational-data preservation remain a later M5 gate. Production migration and deployment are explicitly not performed here.
 
 
-### 17.15 Authorized parser and deterministic validation foundation — 2026-11-30
+### 17.15 M4 distributed lease foundation — 2026-11-27
 
-Following the user's separate explicit authorization, implementation began on `integration/consolidated` with a deliberately narrow first slice:
+**Status:** Initial implementation committed to `feature/models-dev-catalog-persistence`; exact-commit CI and PostgreSQL concurrency validation pending.
 
-- Added `ModelsDevCatalogParser` under `AiGateway.Infrastructure/ExternalCatalog/ModelsDev`.
-- The parser reads UTF-8 JSON, validates source map keys against record IDs, distinguishes provider records, provider-model entries and independent models, and resolves canonical IDs only by exact ordinal lookup in the same parsed snapshot.
-- Provider `env`, `npm`, and `api` are not projected. Provider/model metadata is copied through explicit allowlists; unknown fields are diagnosed and excluded.
-- Nested validation covers modalities, limits, independent-model weights, provider-model costs and tiers, and validation-only reasoning options. Source absence is preserved; reasoning options are not projected into persisted metadata.
-- Duplicate JSON object members are rejected to avoid ambiguous source interpretation.
-- Added deterministic tests for the captured source fixture, the synthetic nested-shape fixture, allowlist/diagnostic behavior, canonical reference states, invalid nested values, and duplicate JSON members.
+- Added the application contract `IExternalCatalogLeaseStore` and immutable `ExternalCatalogLease` capability.
+- Added a PostgreSQL implementation using a single atomic `INSERT ... ON CONFLICT ... WHERE ... RETURNING` statement. Only one executor can acquire an unexpired source lease; expired leases can be taken over.
+- The fencing token increments on every successful acquisition. Renewal requires matching source, owner, token and a lease that has not already expired.
+- Release expires the row instead of deleting it, preserving the fencing-token sequence and preventing token reuse after reacquisition.
+- Lease operations use the shared `IDbContextFactory<AiGatewayDbContext>` registration. Lease expiry, acquisition, renewal and release timestamps are generated and compared with PostgreSQL `clock_timestamp()`, avoiding replica-local clock skew.
+- The lease store does not yet publish snapshots or write sync-run state. Every later publication transaction must verify the current owner and fencing token in PostgreSQL in the same transaction as the active-snapshot pointer swap; merely holding an in-memory lease object is not sufficient.
+- No source adapter, retry policy, parser/importer, snapshot staging, Admin API, worker, bootstrap executable, or recurring scheduler is included in this increment.
+- Validation required before relying on this implementation: exact-commit CI; PostgreSQL tests with independent connections proving exclusive acquisition, expiry/takeover, monotonically increasing fencing tokens, renewal rejection after expiry/takeover, and stale-owner release rejection.
 
-**Validation evidence:** Build #1398 succeeded on exact branch HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9` (2026-11-30). Earlier intermediate runs #1395–#1397 failed during test/analyzer refinement; the subsequent #1398 run is green. This is CI evidence only; no live models.dev fetch, provider credential validation, database migration, persistence publication, API/UI, bootstrap, deployment or production validation was performed.
 
-**Current boundary:** this first slice is a deterministic parser/validation foundation, not the importer workflow. Persistence entities/schema, staging and atomic snapshot publication, provenance persistence, last-known-good activation, concurrency/lease handling, online fetching, manual Admin refresh, bootstrap and deployment wiring remain separate implementation slices and must follow the approved plan. No operational provider/model/offer data is changed by this parser.
+### 17.16 M4 durable synchronization-run lifecycle — 2026-11-27
 
-### 17.16 Documentation reconciliation — 2026-11-30
+**Status:** Persistence contracts and PostgreSQL implementation committed for CI validation. No importer, snapshot staging/publication, background worker, or Admin API is included.
 
-This section resolves stale status wording in earlier planning checkpoints without deleting their historical context.
+- Added `IExternalCatalogSyncRunStore` with fenced run creation/completion and interrupted-run recovery.
+- Run creation requires an enabled source and the current, unexpired lease owner/fencing token. A PostgreSQL transaction-scoped advisory lock serializes duplicate start requests for the same source; an active `Pending`/`Running` run blocks another start.
+- The lease row is locked and revalidated with `clock_timestamp()` during start and completion. This prevents a lease takeover from racing a run-state transition. All lease timestamps and expiration checks now use PostgreSQL's clock, not replica-local clocks or transaction-start `CURRENT_TIMESTAMP`.
+- A run records the active snapshot present at start as `PreservedSnapshotId`. Failure/cancellation updates run history and source error state without changing the active snapshot pointer.
+- Recovery marks sufficiently old `Pending`/`Running` runs as `Failed/Interrupted` only when no unexpired lease exists for that source. Lease acquisition, run start and recovery serialize on a source-scoped PostgreSQL advisory transaction lock; recovery rechecks and locks the lease row before closing runs, then updates source error state. It uses PostgreSQL time and preserves the active snapshot.
+- The run store does not yet mark a snapshot as published or change `ActiveSnapshotId`; that operation must be implemented separately as a single fenced transaction with snapshot publication.
+- Required validation still includes PostgreSQL integration tests for simultaneous starts, lease takeover races, stale-owner completion rejection, interruption recovery with and without a live lease, and active-snapshot preservation. Existing CI tests exercise EF model shape and DI registration only.
 
-- Sections 17.13 and 17.14 are retained as dated decision/specification records. Any earlier statement in those sections that parser implementation or its deterministic validation suite had not started is superseded by §17.15.
-- The parser and deterministic validation foundation were implemented on `integration/consolidated` in commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. Build #1398 passed for that exact commit: [workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878).
-- The live branch HEAD at this reconciliation is `9e54b17deac7881487ec5600f5d0f60de4690d27`. Later documentation commits followed the parser commit; no exact-HEAD CI run was verified. Build #1398 must not be represented as validation of the later HEAD.
-- The implemented slice is only parsing and deterministic validation. It does not implement the importer, persistence entities/schema, migrations, leases/publication, online source fetch, Admin API/UI, bootstrap, scheduling, deployment or operational provider/model/offer changes.
-- The separate explicit authorization required for importer/persistence work remains outstanding. The parser authorization in §17.15 must not be generalized to those later slices.
-- The branch's `docs/project-status.md` and README were reconciled to this status. Future changes must follow the repository-wide [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
 
-This reconciliation supersedes stale summaries; it does not rewrite the historical decisions or expand the authorized implementation scope.
+### 17.17 M4 fencing and PostgreSQL integration validation — 2026-11-27
+
+**Status:** Implemented on the PR branch; PostgreSQL integration tests and exact-commit CI pending.
+
+- Each durable run now stores the exact fencing token that created it. Completion requires both the currently valid lease and the same token persisted on that run; a replacement lease cannot complete an earlier run.
+- Lease acquisition, run start and interrupted-run recovery use the same source-scoped PostgreSQL advisory transaction lock. Recovery rechecks and locks any lease row before marking runs interrupted, including when no lease row existed when recovery began.
+- Recovery now updates the source last-error and update timestamps when it closes interrupted runs.
+- CI provisions PostgreSQL 17 and sets `AI_GATEWAY_TEST_POSTGRES` for integration tests.
+- Added isolated-schema integration tests that apply the real EF migrations and exercise lease takeover/fencing, concurrent run starts, stale completion rejection, interrupted-run recovery with and without a live lease, and preservation of the active snapshot after a failed run.
+- Each integration test creates and drops its own schema; no shared test data or production database is used.
+
+
+### 17.18 M4 fenced snapshot staging and atomic publication — 2026-11-27
+
+**Status:** Implemented on the PR branch; PostgreSQL integration validation pending.
+
+- Added an application contract separating staging from publication. Staging writes one immutable snapshot and its provider, independent-model and provider-model rows with status `Staging`; it does not modify the active pointer.
+- Staging validates source provenance hashes, contract versions, bounded metadata JSON projections, duplicate source identities and provider-model references before persistence. Canonical model references remain nullable/unresolved and are not required to match the independent-model list. Each synchronization run owns at most one staged snapshot; retries with identical hashes return the existing staged snapshot rather than duplicating catalog rows.
+- Both staging and publication require the current, unexpired lease owner and fencing token and the same token persisted on the Running synchronization run.
+- Publication is a single PostgreSQL transaction. It marks the staged snapshot Published, swaps the source active-snapshot pointer only if it still equals the run's preserved snapshot, updates source success/freshness state, and marks the run Succeeded with provenance and counts.
+- Any failed guard rolls the transaction back; the previous active snapshot remains unchanged. Staging failure also rolls back the new snapshot and its child rows.
+- The operation writes only `external_catalog_*` tables. It does not create or modify operational providers, discovered models, offers, credentials, pricing, availability or routing policy.
+- A staged snapshot abandoned after lease loss is not publishable by a replacement executor because its run and fencing token do not match. Retention/cleanup of abandoned staging snapshots is a separate recovery concern.
+
+### 17.19 Operational-data isolation test — 2026-11-27
+
+**Status:** Initial PostgreSQL persistence-boundary test added on the PR branch. This is partial M7 evidence, not completion of the full M7 gate.
+
+- The integration test seeds an independently managed operational provider, discovered model, provider offer with non-zero economics, and active encrypted credential.
+- It stages and publishes a separate external catalog snapshot for a distinct external provider/model identity.
+- It verifies that the operational provider's endpoint and credential reference, enablement, AUTO candidacy, paid-fallback policy, discovery flag, classification hints, discovered-model identity/classification, offer pricing/free classification, and encrypted credential remain unchanged.
+- It also verifies that the manual operational provider/model/offer/credential row counts remain unchanged and that the external provider identity is stored only in the external-catalog snapshot.
+- External metadata in the test is limited to benign allowlisted-style catalog facts. The persistence store is not a source parser and does not itself prove that a future parser will discard endpoint, credential, price, free-status, or policy fields.
+- **Remaining M7 gate:** once the source adapter/parser and shared ingestion service exist, add tests proving prohibited source fields are excluded from projections and cannot influence operational offers, economics, free classification, credentials, endpoint/auth configuration, discovery flags, or AUTO policy. Unknown prices must remain unknown. Do not treat this persistence-boundary test as sufficient evidence for that future mapping boundary.
+
+**CI evidence:**
+- Commit `119703e5be8da396e458d633a8a260375db351ec`, run [#1187](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46065441840), completed successfully across build, tests, research scripts, Compose validation, and both production images.
+- The test and documentation additions are in commit `8c6d3ee0959b68009b9147b644190a7f9d4abd80`; exact-commit run [#1189](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46065868334) is pending. Run [#1188](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46065804659) validates the intermediate test commit, not the latest documentation commit.
+
+### 17.20 models.dev parser, source transport and offline seed reader — 2026-11-27
+
+**Status:** Implemented on the PR branch; full parser/seed validation passed CI on the parser-only commit. The latest combined synchronization/seed-import commit is still being validated.
+
+- Added the shared `IExternalCatalogSourceParser` contract and registered the models.dev parser as a source-specific implementation.
+- The parser accepts only manifest version `1.0.0` and source contract version `1.0.0`, source id `models.dev`, complete captures, HTTP 200, JSON content type and the official `https://models.dev/catalog.json?type=all` requested/final URL.
+- Validates UTF-8 payload byte count and SHA-256, UTC retrieval timestamp, duplicate JSON property names, map key/record ID equality, required root maps and non-empty provider/independent/provider-model populations.
+- Preserves absent and unresolved `canonical_model_id` values. It does not infer canonical IDs from display names and does not discard unreferenced independent models.
+- Builds bounded allowlisted metadata projections only. Provider API, environment, package and documentation fields are not persisted as provider configuration; source cost fields are excluded. Nested modalities, limits and weights are projected field-by-field. Unknown optional fields are ignored and counted in validation summary.
+- When a manifest declares population counts, the parser checks them against the parsed catalog, including distinct/unresolved canonical IDs and unreferenced independent models.
+- Gzip seed handling verifies the compressed artifact SHA-256, declared compressed/uncompressed lengths and uncompressed SHA-256 before bounded decompression. Limits: 16 MiB compressed artifact, 32 MiB uncompressed payload and 256 KiB manifest.
+- Added the HTTP fetcher for the official combined catalog. It bounds the response at 32 MiB, requires JSON content type, records provenance, retries 429/5xx/network/timeouts up to four attempts, respects bounded Retry-After and uses exponential backoff with jitter. API HttpClient timeout is 30 seconds.
+- Added an offline seed loader with configurable seed/manifest paths. Relative paths resolve from `AppContext.BaseDirectory`; the default manifest is adjacent to the seed. It does not depend on the process working directory.
+- Parser tests include the committed full gzip seed and assert 328 providers, 661 independent models, 10,162 provider models, 69 unresolved canonical IDs and 51 unreferenced independent models. CI run [#1202](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46066818203) completed fully green for that parser/seed implementation.
+
+### 17.21 Shared synchronization orchestration — 2026-11-27
+
+**Status:** Application service implemented; PostgreSQL integration tests added.
+
+- Added `IExternalCatalogSynchronizationService` and a shared implementation used with a caller-supplied source-document loader. This permits online refresh and offline bootstrap to use the same lease/run/parse/stage/publish path.
+- The service resolves a parser by source ID, acquires a ten-minute PostgreSQL lease, starts a durable run, loads and parses the source document, stages the snapshot, and invokes the atomic publication transaction.
+- A held lease returns `AlreadyRunning` without invoking the source loader. Invalid payloads fail the durable run. Cancellation is recorded when possible. Lease release is attempted in all execution paths; an expired executor remains fenced by the persistence layer.
+- The service records source hash, record counts and retry count when available. Failure codes distinguish invalid payload, source unavailable, lease loss, publication rejection and general synchronization failures.
+- Added PostgreSQL tests for successful parse/stage/publish, failed source hash preserving the last-known-good active snapshot, and a busy source not being fetched.
+- Added a full offline-seed-to-PostgreSQL integration test that loads the committed gzip seed through the seed loader and the same synchronization service, checks all 328/661/10,162 catalog row counts, and verifies operational Provider, DiscoveredModel, ProviderOffer and ProviderCredential tables remain empty.
+- **Not yet implemented:** the one-shot bootstrap executable/Compose service, durable Pending-run queue and Admin API/worker. The source loader and shared service are prerequisites, not substitutes for those delivery components.
+
+### 17.22 Validation checkpoint — 2026-11-27
+
+- CI [#1203](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46066907330), [#1204](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46066994164), [#1205](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067165231), [#1206](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067226629), [#1207](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067462506), [#1208](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067521180) and [#1209](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46067619865) completed successfully at their respective commits.
+- Runs #1210, #1211 and #1212 failed during Build because `InfrastructureRegistration.cs` did not import the namespace containing `ModelsDevCatalogSeedLoader`. No tests ran in those attempts; the import was added in commit `d76fd0f9bac1153d8727ac868270546f9f7c65ed`.
+- Run #1213 and documentation follow-up run #1214 then failed during Build because `ModelsDevCatalogSeedLoaderTests.cs` lacked the `AiGateway.Application.Catalog` import for `ModelsDevCatalogParser`. Fixed in commit `9bf5e69a6ead84cf251381c74ae519e3f9875e33`.
+- Exact-code CI [#1215](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46068211746) is pending. The documentation-only follow-up at current branch HEAD also requires its exact-commit CI.
+- No production migration, merge, deployment or operational provider/model/economics mutation has been performed.
+
+
+### 17.23 Source-state query foundation — 2026-11-27
+
+**Status:** Implemented on the PR branch; exact-commit CI pending.
+
+- Added the read-only `IExternalCatalogSourceStateReader` application contract and PostgreSQL implementation.
+- The query returns source enablement, active snapshot provenance/counts, last attempt/success/error, and the latest synchronization run outcome.
+- Source, active snapshot and latest run are read in one SQL statement (including a lateral latest-run lookup), avoiding an application-side combination of independently timed reads.
+- Missing source IDs return null; a registered source with no active snapshot is represented explicitly and is distinguishable from a missing source.
+- Added PostgreSQL integration coverage for a source with no active snapshot and for a source with an active snapshot plus a running refresh. The reader is registered through infrastructure DI.
+- This is the read-side prerequisite for a one-shot bootstrap decision. It does not yet implement the bootstrap executable, Compose dependency ordering, or Admin endpoints.
+
+
+### 17.24 One-shot offline bootstrap and deployment packaging — 2026-11-27
+
+**Status:** Implemented and validated by exact-commit CI [#1219](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46075283790). No deployment executed.
+
+- Added a one-shot `--catalog-bootstrap` command to the API assembly. It runs as a separate process/container from the API host and uses the same registered PostgreSQL lease, durable run, parser, snapshot staging and atomic publication services.
+- The command reads source state first. It skips when an active snapshot already exists, fails closed for a missing or disabled source, and loads the packaged seed only when the source is enabled and has no active snapshot. A competing executor is treated as an idempotent no-op; synchronization failures return a non-zero exit code.
+- API database initialization now registers the `models.dev` source after migrations using `INSERT ... ON CONFLICT DO NOTHING`. Existing operator-controlled source enablement and freshness settings are not overwritten.
+- The seed gzip and manifest are copied to the API publish output and included in the API production image. The bootstrap command therefore consumes the same immutable release artifact as the API; it does not depend on a host-mounted seed path or process working directory.
+- Added a Compose `catalog-bootstrap` one-shot service using the API image. It waits for `api` to become healthy, then exits. The API does not depend on bootstrap, and the web service continues to depend only on API health; a failed bootstrap cannot block API startup or operational provider functionality.
+- Repeated Compose starts are safe: once an active snapshot exists, bootstrap exits successfully without re-importing or changing freshness. Concurrent bootstrap attempts are fenced by the existing PostgreSQL lease.
+- This is a one-shot initializer only. No recurring scheduler, online refresh schedule, Admin worker/API, production migration execution, merge or deployment is included.
+- **Validation:** exact-commit CI [#1219](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46075283790) completed successfully. Build, all tests (including PostgreSQL integration tests), research scripts, production Compose validation, API image build and Admin web image build all passed. This validates the packaged bootstrap artifact and deployment configuration; it does not represent a deployment or production migration.
+
+
+### 17.25 Durable Pending-run queue — status correction — 2026-11-27
+
+**Status:** Not implemented. The previous draft of this section incorrectly described queue persistence and claim primitives as implemented. A review of the exact PR head (d7ef64908c0beacacb2630884393420a86a589ff) found that the current IExternalCatalogSyncRunStore exposes only immediate start, completion and interrupted-run recovery. The PostgreSQL store creates runs directly as Running; there are no enqueue/claim methods, no queued timestamp, and no SKIP LOCKED claim path.
+
+- The Pending enum value exists in the persistence model, but its presence alone does not constitute a durable queue.
+- The current one-shot bootstrap uses the immediate synchronization path and is not a queue worker.
+- No Admin external-catalog status/history/enqueue endpoints are implemented.
+- The next implementation must add durable enqueue and atomic claim operations, distinguish queued and started timestamps, preserve per-source serialization and fencing, then add a hosted worker that executes a pre-claimed run through the shared parse/stage/publish pipeline.
+- PostgreSQL integration tests must cover duplicate enqueue, disabled/missing sources, competing workers, fencing-token assignment, worker interruption and recovery.
+- No production migration, merge or deployment executed.
+
+
+### 17.26 Authenticated external-catalog Admin API — 2026-11-28
+
+**Status:** Implemented and validated on the PR branch.
+
+- Added authenticated endpoints under `/internal/external-catalog`, all protected by the existing `Admin` authorization policy:
+  - `GET /internal/external-catalog` — source enablement, active snapshot, last attempt/success/error and latest-run summary.
+  - `GET /internal/external-catalog/runs` — paginated run history with optional source filter; page size is bounded to 100.
+  - `GET /internal/external-catalog/runs/{runId}` — run details, provenance, counts and failure information.
+  - `POST /internal/external-catalog/synchronize` — validates source existence, enablement and registered adapter, enqueues a durable run and returns `202 Accepted` with run ID and status URL.
+- Added the read-only PostgreSQL run reader. It uses no-tracking projections into application DTOs and stable ordering for pagination; it does not expose persistence entities.
+- Added endpoint tests for anonymous rejection, authenticated non-admin rejection, successful enqueue/202 response, missing/disabled/unsupported source rejection, pagination forwarding and invalid pagination.
+- Exact-commit CI [#1239](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46193207479) completed successfully: build, all tests, research-script validation, production Compose validation and both production images passed.
+
+### 17.27 External-catalog Admin UI — 2026-11-28
+
+**Status:** Implemented and validated on the PR branch.
+
+- Added the `/external-catalog` Blazor Admin page and a typed client contract for the source-state, run-history, run-detail and enqueue endpoints.
+- The page displays source enablement, active snapshot identity and counts, last attempt/success, last error, paginated synchronization history and selected run provenance/outcome details.
+- Administrators can enqueue a synchronization for an enabled source and manually refresh status/history. The UI does not introduce a recurring refresh timer or bypass the durable queue.
+- The existing provider catalog page links to the external-catalog page. The browser client uses the existing authenticated cookie-backed API client; authorization remains enforced by the API.
+- Updated Admin documentation to describe the new page and client methods.
+- Exact-commit CI [#1240](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46193606561) completed successfully: build, all tests, research-script validation, production Compose validation and both production images passed.
+- No production migration, merge or deployment has been performed.
+
+
+### 17.28 Review hardening — pagination bounds and HTTP 408 retry — 2026-11-29
+
+**Status:** Implemented and validated on the PR branch.
+
+- Run-history pagination now rejects offsets that exceed the supported Int32 range. The API validates the calculated offset using a wider integer before querying; the PostgreSQL reader independently enforces the same boundary so direct callers cannot bypass it.
+- The Admin API test matrix now covers page zero, page size zero, page size above the maximum, and an overflowing offset (`page=2147483647&pageSize=100`).
+- The models.dev HTTP fetcher now treats HTTP 408 Request Timeout as transient alongside HTTP 429 and 5xx responses, retaining the existing bounded retry policy and Retry-After/backoff behavior.
+- Added a deterministic test proving that HTTP 408 is retried and that the retry count is recorded.
+- Exact-commit CI [#1242](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46216912795) completed successfully on 419544d878dde354853475af5318e9c780422ca7: restore, build, all tests, research-script validation, production Compose validation, API image build and Admin Web image build passed.
+- No production migration, merge or deployment has been performed.
+
+
+### 17.29 Long-lived catalog HTTP client connection rotation — 2026-11-29
+
+**Status:** Implemented and validated by exact-commit CI [#1245](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46261082524) on `0da4b412bc68d8969a390576e26a6a0b0e2053f9`.
+
+- The queue worker is a singleton and retains its registered source fetchers, including the typed models.dev HttpClient. This is a long-lived client by design, so relying only on IHttpClientFactory handler rotation would not refresh the handler while the worker keeps the same client instance.
+- Configured the primary SocketsHttpHandler with a five-minute PooledConnectionLifetime. This periodically retires pooled connections and allows DNS changes to be observed without introducing per-poll scopes or repeatedly constructing fetchers.
+- The change is limited to the external catalog HTTP client; request timeout and retry behavior remain unchanged.
+- CI #1244 initially failed at Build because the handler namespace was incorrect. The reference was corrected to `System.Net.Http.SocketsHttpHandler` in commit `0da4b412bc68d8969a390576e26a6a0b0e2053f9`.
+- Exact-commit CI [#1245](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46261082524) completed successfully: restore, build, all tests, research-script validation, production Compose validation, API image build and Admin Web image build passed.
+- No production migration, merge or deployment has been performed.
+
+
+## Follow-up validation — 2026-11-29
+
+- CI run [#1247](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46262001959) passed on commit `464a9a850863c96cf1d282951f0cd0370b54237a`, including build, tests, research-script validation, production Compose validation, and API/Admin production image builds.
+- Added coverage for a rejected lease renewal cancelling the claimed execution and releasing its lease.
+- PR #15 remains open and draft; no merge or deployment was performed.
+
+## Provider website links follow-up
+
+- Provider records now have a dedicated optional `websiteUrl`, distinct from the API `baseUrl` and research/documentation `source`.
+- The provider seed schema, domain mapping, management API, credentials response, and Admin provider credentials view expose the website link.
+- Website URLs are restricted to absolute HTTP(S) URIs; providers without a verified site remain without a link rather than receiving a guessed destination.
+- A nullable database migration is included; it has not been applied to any environment.
+- Automated CI validation is pending for this follow-up commit.
+
+- The provider seed now supplies a website/account destination for all 36 registered providers; the seed-loader test asserts that every provider has one.
+
+
+## Provider enablement and credential filtering — follow-up
+
+- The Admin provider list filters providers by API-key state: all, configured, or missing. Filtering does not change provider configuration.
+- Each provider row exposes an enable/disable switch backed by the existing `Provider.Enabled` flag.
+- A top-level switch bulk-enables or bulk-disables all providers in one database save operation.
+- Both individual and bulk changes refresh the shared provider registry immediately.
+- Provider credential status includes the current enabled state.
+- Routing eligibility excludes disabled providers, even when previously discovered models, offers, and credentials remain stored. Model and offer discovery already restrict their work to enabled and discovery-enabled providers.
+- No new database column or migration is required for these controls.
+- CI validation for this follow-up is pending.
+
+### 17.30 Strict M3 parser-contract conformance — 2026-11-30
+
+**Status:** Implemented on PR #15 branch; exact-head CI pending.
+
+The application catalog parser now validates and projects the approved nested models.dev v1 contract before a source snapshot can be staged:
+
+- `modalities`: provider-model records require both `input` and `output`; both arrays contain only `text`, `audio`, `image`, `video`, or `pdf`. Independent-model modalities remain optional, but when present have the same complete shape.
+- `limit`: requires non-negative JSON numbers, not integer-only values. `context` is required; `input` is optional; `output` is required only for provider-model records. Original JSON numeric values are preserved.
+- `weights`: accepted only on independent model definitions; each entry requires an absolute URL and preserves optional non-empty `label`, `format`, and `quantization`.
+- `cost`: accepted only on provider-specific model entries; validates required non-negative `input`/`output`, optional scalar costs, `context_over_200k`, tier structures and unique non-negative integer tier sizes. The approved reference fields are retained in external-catalog metadata only.
+- `reasoning_options`: validates the `toggle`, `effort`, and `budget_tokens` variants and the relationship to the provider model's `reasoning` flag, but is not persisted.
+- Unknown nested members are omitted and their source paths are included in the bounded validation-summary diagnostics. Unknown top-level fields are also listed; the count remains exact and the path sample is capped to avoid exceeding the persistence JSON size limit.
+- Provider `doc` is retained in the provider's source-scoped metadata. Provider `api`, `env`, and `npm` remain excluded. No provider endpoint, credential, SDK configuration, operational enablement, offer, quota or routing policy is imported.
+
+The application parser's test class is named `ModelsDevCatalogApplicationParserTests` to avoid colliding with the consolidated Infrastructure parser's `ModelsDevCatalogParserTests` during later branch reconciliation.
+
+Deterministic tests now cover fractional limits, full weights metadata, retained reference cost, validation-only reasoning options, nested unknown-field diagnostics, provider documentation metadata and invalid nested mutations (wrong types, missing members, unsupported modalities, negative cost, malformed weight URL, duplicate tier sizes and reasoning-option inconsistencies).
+
+**Important boundary:** cost remains external reference metadata. It must never populate `ProviderOffer`, internal economics, free/paid classification, quota, routing or operational provider state. This parser change does not alter provider discovery or runtime behavior.
+
+**Validation:** no CI result is claimed for this implementation yet. The previous Build #1339 evidence on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this parser change and does not validate it. The full seed parser test, solution build, all tests, research-script validation, Compose validation and API/Admin image builds must pass on the final exact head before this work is considered validated.
+
+**Parser correction code SHA:** `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`. Subsequent documentation-only commits advanced the branch; query the live remote ref for its current HEAD. The earlier Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates the strict M3 parser correction and must not be cited as validation of it.
+
+## 18. M3 mapping contract and reconciliation — 2026-12-02
+
+The approved [Models.dev mapping contract v1](models-dev-mapping-contract-v1.md) is preserved as the normative source-mapping decision. Its synthetic nested-shape fixture is included in the test output and exercised by the Application parser tests. The Application parser in `AiGateway.Application.Catalog` is the single runtime parser; the earlier Infrastructure prototype was removed to avoid duplicate implementations.
+
+The user authorized implementation after approving the M3 mapping decision. The parser, provenance manifest, bounded gzip seed validation, metadata projection, source-scoped persistence, fenced synchronization/publication, offline bootstrap, Admin API and Admin UI remain the implemented workstream described in §§17.15–17.30. Operational provider/model/offer state remains isolated from the external reference catalog. The current two-parent reconciliation candidate is not validated until CI passes on its exact HEAD.

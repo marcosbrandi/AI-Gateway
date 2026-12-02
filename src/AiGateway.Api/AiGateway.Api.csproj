@@ -20,5 +20,13 @@
              Link="providers.json"
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\data\external-catalog\models-dev\2026-11-27\catalog.json.gz"
+             Link="data/external-catalog/models-dev/2026-11-27/catalog.json.gz"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\data\external-catalog\models-dev\2026-11-27\manifest.json"
+             Link="data/external-catalog/models-dev/2026-11-27/manifest.json"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

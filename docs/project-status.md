@@ -1,11 +1,47 @@
-# AI Gateway — Project Status
+# AI Gateway — Consolidated Integration Status
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-02
 
-Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
-**Active work branch:** `integration/consolidated`  
-**Live remote HEAD at this reconciliation (2026-11-30):** `9e54b17deac7881487ec5600f5d0f60de4690d27`.  
-**Latest relevant successful CI evidence:** [Build #1398](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878) passed on parser implementation commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. Documentation commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` followed; no CI run for the exact live HEAD was verified. [Build #1384](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46501482220) passed on earlier commit `63e603b502843f4b1902284a8d3bae601e5b5b4b`; it is historical evidence, not validation of the current HEAD. [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) validated earlier code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` with 222 tests and build, research, Compose and production-image checks. Do not attribute any of these runs to a different SHA.
+This status belongs to the reconciliation candidate `integration/models-dev-catalog-reconciliation`. It combines the current consolidated implementation baseline with the validated PR #15 + PR #16 implementation. PR #15 and PR #16 remain open and Draft; their source branches and original stacked relationship are unchanged. This branch has not been merged back into `integration/consolidated`.
+
+**Active work branch:** `integration/models-dev-catalog-reconciliation`  
+**First parent / consolidated baseline:** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
+**Second parent / PR #15 + PR #16 integration:** `0a273ff34d34dbe6302503897941e91afda79f33`  
+**PR #15 source HEAD:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
+**PR #16 source HEAD:** `143fe31065e351ce076e06682a3ce0030f055b24`  
+**Inherited exact-SHA evidence:** combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). The docs-only source-branch HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). None of those runs validates this new two-parent commit; exact-HEAD CI is pending.  
+**Production boundary:** no production migration, GHCR publication or deployment was performed.
+
+### PR #16 follow-up implementation
+
+This branch includes the PR #15 feature baseline plus these follow-up changes:
+
+- A batched quota-read contract and PostgreSQL query for multiple model IDs, retaining user isolation and latest-per-model/scope/unit semantics.
+- Routing eligibility resolves provider enablement, user-owned credential and health once per provider, then evaluates model-specific quota state.
+- Regression tests cover per-model latest quota selection, cross-user isolation and batched routing reads.
+- User-owned provider-credential migration downgrade now performs a preflight guard before destructive DDL and refuses to collapse account-owned credentials or per-user enablement into the legacy global schema when data cannot be represented safely.
+- Both `UserScopedQuotaObservations.Down` and `UserOwnedProviderCredentials.Down` now reject a globally enabled provider when the legacy master Admin has no per-user configuration row. This handles providers created after the ownership migration: their missing user setting is effectively disabled, while the old global schema would restore the enabled state. The newest migration performs this check in its preflight before any destructive DDL, preventing the earlier migration guard from failing after a partial rollback. A regression assertion verifies the new guard clauses.
+- Migration-ID compatibility preserves legacy eight-digit migration IDs while supporting the standard fourteen-digit format.
+- Public execution endpoints reject non-object JSON roots with a controlled bad-request response.
+- API Docker image package installation uses HTTPS Ubuntu repositories.
+
+The detailed design and migration boundaries remain in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md). PR #16's exact source HEAD passed Build #1442. The combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref validation #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562), including all 336 tests and both production image builds. Real OAuth, upstream credentials, production migration/deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
+
+### Multi-user provider access, external API and Dashboard
+
+The current feature work implements the multi-user model described in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md):
+
+- Each user owns independent upstream provider credentials and per-provider Enabled settings.
+- Upstream quota observations are scoped to the user/credential that produced them; provider-wide health remains a separate shared signal.
+- Each user may create Gateway API keys for VS Code and other external clients. A Gateway key identifies its owner; it is not an upstream provider key and does not grant Admin access.
+- Playground and external inference share the same user-scoped eligibility rules: globally enabled provider, enabled by that user, and that user's own configured credential.
+- `/v1/models`, Chat Completions and Responses derive the user from the validated Gateway API key; Playground derives the user from the browser session.
+- Dashboard public provider/model totals are based on the active models.dev snapshot; operational totals and invalid-key details are scoped to the signed-in user. Each of the five indicators has a detail popup.
+- Provider credential validity is observed during normal upstream execution; saving a key sets its status to Unknown and does not trigger a live validation request.
+- Cookie-authenticated state-changing browser requests are restricted to the API origin or configured Admin origins; production/staging cookies always use the Secure attribute.
+- Public `/v1/models` and browser Playground model lists deduplicate by the same public model ID when multiple providers expose it.
+
+**Validation boundary:** the current CI is deterministic automated validation. Real Google/GitHub OAuth, real upstream credential checks, production migration, deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
 
 ### Environment and authentication policy
 
@@ -34,55 +70,68 @@ Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle
 - [x] Automatic research issue updates based on semantic deltas
 
 
-## Planned workstream — models.dev catalog ingestion
+## Completed workstreams — catalog ingestion and multi-user access
 
-**Execution phase:** isolated implementation slices are underway on this branch after the architecture/consolidation work and before the consolidated real-world validation phase. The parser/validation foundation is implemented; importer and persistence slices remain separately gated.
+The models.dev catalog ingestion lifecycle and multi-user provider access/Dashboard are implemented on PR #15. The catalog remains global reference data; operational provider credentials, enablement, model eligibility and Gateway API keys are user-scoped.
 
-Follow the standalone [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for all scope, dependencies, work packages, technical decisions, tests, and acceptance gates. This project-status entry is intentionally only a pointer; the standalone plan is authoritative. Implementation still requires its stated pre-implementation gates and explicit authorization.
-
-Latest evidence and work-package status are maintained in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), especially §§17.10–17.15. The source-derived representative fixture, deterministic fixture-integrity tests, committed offline snapshot/manifest, nested-shape specification, synthetic nested fixture, and isolated parser/validation foundation are delivered. The 2026-11-30 M3 mapping contract is approved as a design decision. The parser implementation and deterministic tests are recorded in plan §17.15 and were validated by Build #1398 on exact code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. This does not validate the later documentation-only branch HEAD. No importer workflow, persistence entities/schema, migrations, PostgreSQL integration, source registry, Admin API/UI, online refresh, deployment bootstrap, recurring scheduler or operational provider/model/offer changes have been implemented. Importer/persistence implementation remains a separate authorization and acceptance gate. The offline-seed policy remains: import the repository seed only when no active snapshot exists, then attempt online refresh; never overwrite an existing active snapshot with the packaged seed. The seed's original capture time controls freshness. Remote-only preflight remains in force; local checkout state is user-owned and is not a gate.
+- The models.dev ingestion workstream includes the committed offline seed, parser, source-scoped persistence, durable synchronization queue, PostgreSQL leases/fencing, atomic publication, one-shot bootstrap packaging, Admin API and Admin UI. The authoritative design and implementation history remain in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md).
+- The multi-user workstream includes user-owned Gateway API keys and upstream credentials, per-user provider enablement, shared Playground/external inference eligibility, account management and five Dashboard metrics with detail dialogs. See [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md).
+- Implementation CI #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`: 303 tests, research scripts, production Compose validation and both production image builds.
 
 ## Current project status
 
-The foundation includes offer-aware routing, model-level execution protocol eligibility, provider-specific discovery adapters where required, public OpenAI-compatible API slices, PostgreSQL persistence foundations, and the FreeLLM discovery/diff pipeline. The consolidated implementation targets .NET 11 / Aspire 17. H1-H4 hardening is implemented: streamed request bodies are bounded, upstream HTTP response ownership is explicit, liveness is independent from database readiness, and local/Compose PostgreSQL configuration is aligned on pinned version 18.7. These deterministic code/configuration changes do not replace deferred runtime and production validation.
+The source branches each have successful deterministic CI evidence for their respective exact SHAs. The combined integration code tree at `abee87f245b9e561d8179f9c881ee5c1d62f2d33` is also validated by exact-SHA selected-ref run #46990997388 and Build #46990982562: all 336 tests, the 10,162-model gzip seed, research scripts, Compose and both images passed. Upstream quota observations are scoped to the credential owner in routing and internal quota diagnostics; historical unowned observations remain stored but are excluded from user routing. Deterministic CI does not prove real Google/GitHub OAuth, real upstream provider authentication, production PostgreSQL migration, production deployment, HTTPS, backup/restore or rollback.
+
+No production migration, merge or deployment has been performed. PR #15 remains open and Draft. The real-provider, external OAuth and production operations validation activities remain deferred.
 
 Credential-dependent runtime validation remains consolidated under GitHub issue #8. Antseed buyer-proxy runtime validation remains separate because it can be performed locally without a provider API key when the buyer environment is available.
 
+## Strict models.dev parser-contract correction inherited from PR #15 — 2026-11-30
+
+**State:** Implemented on PR #15; exact selected-ref validation passed for `1c9864a8555d97b2a3554209488b93a0e1a94b25` in [run #46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671).
+
+The application parser was aligned with the approved M3 mapping contract:
+
+- Provider documentation reference `doc` is retained as external provider metadata; `api`, `env`, and `npm` remain excluded.
+- Provider-model `cost` is validated and retained only as external reference metadata; it does not feed operational offers/economics, free classification, quota or routing.
+- `modalities`, `limit`, `weights`, cost tiers, and validation-only `reasoning_options` now follow the approved nested schema. Numeric limits preserve non-negative JSON numbers, including fractional values.
+- Unknown nested members are omitted and reported by source path in bounded validation diagnostics.
+- The application parser tests are renamed to avoid the class-name collision with the Infrastructure parser tests in `integration/consolidated`.
+
+New deterministic positive and negative cases cover the nested contract, including malformed types, required members, modality enums, cost bounds/tier uniqueness, weight URL/metadata and reasoning-option rules.
+
+**CI:** The PR #15 selected-ref validation [run #46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671) passed on exact SHA `1c9864a8555d97b2a3554209488b93a0e1a94b25`, including the full 10,162-model gzip seed, complete test suite, research scripts, production Compose and both production image builds.
+
+**Stack:** PR #16 remains a child of PR #15. Its branch has not been rebased or synchronized to these new commits.
+
+
+## Resolved review finding — migration downgrade preflight
+
+**Status:** Fixed in `6df9a654`, with test assertion corrected in `7ceb3eaa` and final validated code at `abee87f245b9e561d8179f9c881ee5c1d62f2d33`.
+
+`UserScopedQuotaObservations.Down` now performs the same enabled-provider/missing-master-user-setting preflight as `UserOwnedProviderCredentials.Down`. It rejects a globally enabled provider when the legacy master Admin is absent or has no `user_provider_configurations` row for that provider. This check runs inside the newest migration's preflight SQL before the foreign key, index or `UserId` column are dropped, so the subsequent migration guard cannot be the first place this condition is detected. `DatabaseMigrationTests.User_scoped_quota_downgrade_checks_data_safety_before_destructive_ddl` asserts the enabled-provider predicate, the missing-row condition, the matching user/provider keys, the exception message and that the guard precedes destructive DDL.
+
+**Validation:** exact checkout `abee87f245b9e561d8179f9c881ee5c1d62f2d33`; [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) passed all 336 tests, the 10,162-model gzip seed, research scripts, production Compose and both production images. [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562) also passed on the same SHA. No production downgrade or migration was executed.
+
 ## Immediate next steps
 
-1. Continue Group 2 provider/model validation. Deterministic duplicate model/offer identity handling is covered; credential-dependent upstream checks remain a separate, explicitly deferred activity.
-2. Continue the authorized models.dev implementation in isolated slices, beginning from the deterministic parser/validation foundation recorded in plan §17.15. Before expanding into persistence/publication, verify the existing persistence conventions and preserve the external-catalog/operational-catalog boundary.
-3. Keep image packaging, bootstrap executable, PostgreSQL integration job, Admin API/UI, online refresh and deployment wiring as later explicit implementation slices.
-4. Keep external Google/GitHub OAuth validation deferred until its dedicated phase.
-5. Keep GHCR publication, Contabo deployment, production HTTPS/browser checks, and rollback validation deferred to Group 3.
-6. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-7. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
-8. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
+1. Complete the independent code review of cross-user isolation, migration safety, auth boundaries and equivalence of Playground and external inference eligibility.
+2. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
+3. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
+4. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
+5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
+6. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+7. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
 
-The README and deployment checklist are the operational references for phase order and detailed validation criteria. The current branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); its historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
+The README and deployment checklist remain the operational references for phase order and detailed validation criteria. The branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
 
 
-## Consolidated branch and approved product architecture
 
-The active working branch is `integration/consolidated`, created from `integration/free-hosting-architecture` and extended with the cloud-platform evaluation research from `deployment/free-hosting`. The research document was added without modifying its contents. The previous source branches remain intact. PR #13 remains open against `foundation/architecture` from the predecessor branch; it has not been merged or closed.
+## Consolidated foundation and branch history
 
-The consolidated branch includes implementation and hardening work beyond the original documentation-only branch creation. Historical CI evidence includes Build #1138 on `4cc43192293f29756ae7c13b1603d8080b5a4b0a`, Build #1157 on `68ffc48f061db8926c826004f8aca7ff80b491ec`, and Build #1166 on `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd`. Later parser implementation was validated by Build #1398 on exact code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The live branch HEAD at this reconciliation is `9e54b17deac7881487ec5600f5d0f60de4690d27`; later documentation commits followed the parser commit, and no exact-HEAD CI run was verified. None of these CI runs establishes real provider credentials, external OAuth, PostgreSQL runtime persistence, production deployment, HTTPS, backups, or rollback.
+The active feature branch is based on the consolidated foundation in `integration/consolidated`. Earlier source branches and PR #13 remain historical repository context; they are not the active implementation target for PR #15.
 
-The multi-user product architecture has been approved but is not implemented yet. The target includes public ordinary-user registration, a configured non-demotable master administrator, user-owned Gateway API keys and upstream provider credentials, Admin-only provider homologation, user-scoped model visibility/routing/credential resolution, and no billing or per-user quota enforcement. See [Architecture](architecture.md), [Security](security.md), [Provider and Model Discovery](provider-model.md), [Model Availability](model-availability.md), [Routing](routing.md), and [Quota and Policy](quota-policy.md) for the target details. Do not report these as delivered until code, migrations and tests establish them.
-
-### Current vs. target implementation boundary
-
-| Capability | Current baseline | Approved target |
-|---|---|---|
-| Identity | Admin-oriented identity model | Multi-user identities with stable external provider/subject links |
-| Admin bootstrap | Existing first-user/bootstrap implementation | Master configured by `AdminUser:Email`; public registration never grants Admin |
-| Gateway API keys | No user ownership in current schema | Every key owned by one user; legacy keys assigned to master |
-| Provider credentials | Global provider credential store | One active user-owned credential per provider/user pair |
-| Provider governance | Operational flags only | Separate Admin-only homologation state |
-| Model visibility | Global catalog behavior | Filtered by authenticated user's own provider credentials |
-| Quotas | Provider/model observations | Upstream-account scoped; no per-user Gateway quotas |
-| Playground / Developer Portal | Not delivered as approved public-user flows | Public user-scoped Playground and API-key Developer Portal |
-
+The multi-user architecture described in [Architecture](architecture.md) and [Security](security.md) is implemented in the current feature branch. Admin-only provider homologation and an Admin user-promotion UI are not included. There is no billing, subscription, per-user quota or entitlement layer.
 
 ## Project rules
 
@@ -101,8 +150,17 @@ The multi-user product architecture has been approved but is not implemented yet
 - Do not mark CI green without a successful workflow for the current code state.
 
 
-## Models.dev implementation update — 2026-11-30
+## Active workstream — multi-user provider access and Dashboard
 
-The user explicitly authorized implementation after approval of the M3 mapping contract and completion of the nested-shape specification. The first implementation slice is now present on `integration/consolidated`: deterministic UTF-8 catalog parsing, source-scoped provider/model identities, exact same-snapshot canonical reference resolution, allowlisted metadata projection, nested shape validation and diagnostics for ignored fields. Deterministic tests cover the source-derived fixture, synthetic nested-shape fixture and representative invalid payloads.
+**Status:** Implemented in PR #15; implementation CI #1336 passed. See [Multi-user Provider Access and Dashboard Plan](plans/multi-user-provider-access.md) for the authoritative scope, sequence, migration safety and acceptance criteria.
 
-Build #1398 passed on exact HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The parser does not fetch the live source, persist snapshots, alter operational providers/models/offers, or implement Admin/API/UI, bootstrap, scheduling or deployment. Those remain subsequent slices under the approved architecture and validation gates.
+The implementation includes user-owned Gateway API keys, encrypted upstream credentials owned by `(UserId, ProviderId)`, per-user provider enablement, shared Playground/external inference eligibility, user-scoped quota observations, Dashboard metrics/details and account management. Credential validation outcomes are conditional on the credential version used by the request, so an old in-flight response cannot mark a newly rotated key Valid or Invalid. No global or cross-user credential/quota fallback exists. HTTP 429 remains request-retryable but does not change shared provider health; provider-wide infrastructure failures remain a separate signal.
+
+Legacy Gateway keys, provider credentials and quota observations are assigned to the oldest existing Admin where their former instance-wide ownership can be preserved. Historical quota observations remain unowned if no Admin exists and are excluded from routing. New quota observations require an authenticated user ID.
+
+The configured CI passed 303 automated tests, research scripts, production Compose validation and both production image builds. Real Google/GitHub OAuth browser validation, real upstream credential/inference validation, production migrations, deployment, HTTPS, backup/restore and rollback remain deferred. Do not apply production migrations, merge PR #15 or deploy without explicit authorization.
+
+
+## M3 mapping contract reconciliation
+
+The approved [Models.dev mapping contract v1](plans/models-dev-mapping-contract-v1.md) and its synthetic nested-shape fixture are preserved from the consolidated baseline. The Application-layer `ModelsDevCatalogParser` is the single implementation used by ingestion. The earlier Infrastructure-layer parser prototype and its duplicate test class were removed; the Application parser test suite now consumes the retained synthetic fixture. This avoids two competing parsers while preserving positive nested-shape coverage. Reference cost remains external metadata only and cannot change operational offers, internal economics, free/paid classification, quotas or routing.
