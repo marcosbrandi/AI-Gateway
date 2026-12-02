@@ -93,9 +93,11 @@ Its main advantage is operational tooling rather than raw price/resource ratio.
 
 ---
 
-## Shortlist comparison
+## Historical shortlist comparison — reviewed 2026-10-02
 
-| Rank | Provider | Plan | CPU | RAM | Storage | Network / transfer | **Monthly** | Billing | Main strength | Main limitation |
+> This table records the earlier comparison only. It is not the current global ranking; see the 2026-12-02 market review at the end of this document.
+
+| Historical rank | Provider | Plan | CPU | RAM | Storage | Network / transfer | **Historical monthly quote** | Billing | Main strength | Main limitation |
 |---:|---|---|---:|---:|---:|---|---:|---|---|---|
 | **1** | **Contabo** | **Cloud VPS 4** | **4 vCPU** | **8 GB** | **100 GB SSD** | 200 Mbps / unlimited inbound* | **R$34,37** | **Monthly** | **Best current fit for our target** | SSD rather than NVMe |
 | **2** | **ServerCheap** | NVMe-KVM-10GB | 4 vCPU | **10 GB** | 80 GB NVMe | 4 TB | **R$35,41** | **Monthly** | NVMe + 10 GB RAM | 20 GB less storage |
@@ -120,7 +122,7 @@ For Contabo Core VPS, the provider currently advertises **unlimited traffic***, 
 | 80+ GB storage | ✅ | ✅ | ✅ | ❌ | ✅ |
 | Monthly billing | **✅** | **✅** | **✅** | **✅** | **✅** |
 | Low monthly cost | **Excellent** | **Excellent** | Good | Good | Good |
-| Brazil location | ❌ | ❌ | ❌ | **✅** | ❌ |
+| Measured location advantage | Not measured | Not measured | Not measured | Not measured | Not measured |
 | Root access | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Docker / Compose | ✅ | ✅ | ✅ | ✅ | ✅ |
 | PostgreSQL | ✅ | ✅ | ✅ | ✅ | **Excellent tooling** |
@@ -515,7 +517,7 @@ Re-evaluate the VPS decision if:
 - ServerCheap becomes significantly cheaper;
 - NVMe becomes important for PostgreSQL workload performance;
 - we need more than 8 GB RAM;
-- we need Brazilian server location;
+- measured latency, throughput or service requirements show a material advantage for a particular location;
 - we need managed database services;
 - we need stronger backup/SLA guarantees;
 - the VPS must host substantially more personal applications.
