@@ -1,15 +1,30 @@
-# AI Gateway — Project Status
+# AI Gateway — PR #15 + PR #16 Integration Status
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-02
 
-The consolidated foundation is implemented on `integration/consolidated`. The multi-user provider access and external catalog work is implemented on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
+This status belongs only to the temporary branch `integration/pr15-pr16-reconciliation`. It combines PR #15 HEAD `1c9864a8555d97b2a3554209488b93a0e1a94b25` with PR #16 HEAD `143fe31065e351ce076e06682a3ce0030f055b24`. Both source PRs remain open and Draft; their original branches, heads and base relationship are unchanged. No production migration or deployment has been performed.
 
-**Owning feature branch:** `feature/models-dev-catalog-persistence`  
-**Parser correction code SHA:** `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`. Documentation-only commits followed; query the live branch for the current HEAD.  
-**Last implementation SHA validated by CI before parser correction:** `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. The strict M3 parser correction is newer code and has no exact-head CI evidence yet; always query the live remote ref for the current HEAD.  
-**PR #15 target:** `integration/consolidated`; the PR's recorded base snapshot is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`, while the live target HEAD is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Re-evaluate the merge base before any future merge/rebase/review; do not assume the recorded base snapshot is current.  
-**Last pre-parser implementation CI:** [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217) passed on the exact HEAD above: build, 303 tests, research-script validation, production Compose validation, API image and Admin Web image. Build #1336 passed on earlier commit `9b91357c540f9947e06711d3e911082b1b9b49ea` and is historical, not the exact-head run.  
-**Stacked dependency:** PR #16 (`fix/pr15-review-followups`) is a child of PR #15 and targets this branch. Its recorded base snapshot is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; this branch has since advanced with parser code and documentation updates; PR #16 has not been rebased or synchronized. Re-evaluate the merge base before any future review/merge/rebase, and preserve the stacked relationship.
+**Owning branch:** `integration/pr15-pr16-reconciliation`  
+**Integration base / first parent:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
+**PR #16 source / second parent:** `143fe31065e351ce076e06682a3ce0030f055b24`  
+**Combined integration validation:** Pending; run the full validation workflow against the exact merge commit before considering the reconciliation validated.  
+**Parent evidence:** PR #15 exact selected-ref run [#46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671) passed for `1c9864a8555d97b2a3554209488b93a0e1a94b25`. PR #16 [Build #1442](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242376) and [Documentation Governance #18](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242493) passed for `143fe31065e351ce076e06682a3ce0030f055b24`. Parent results do not validate this combined tree.  
+**Stacked base drift:** Both source branches diverged from `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; PR #15 advanced 42 commits and PR #16 advanced 64 commits from that common ancestor. This branch reconciles those heads without rewriting them.
+
+### PR #16 follow-up implementation
+
+This branch includes the PR #15 feature baseline plus these follow-up changes:
+
+- A batched quota-read contract and PostgreSQL query for multiple model IDs, retaining user isolation and latest-per-model/scope/unit semantics.
+- Routing eligibility resolves provider enablement, user-owned credential and health once per provider, then evaluates model-specific quota state.
+- Regression tests cover per-model latest quota selection, cross-user isolation and batched routing reads.
+- User-owned provider-credential migration downgrade now performs a preflight guard before destructive DDL and refuses to collapse account-owned credentials or per-user enablement into the legacy global schema when data cannot be represented safely.
+- The downgrade guard now also rejects a globally enabled provider when the legacy master Admin has no per-user configuration row. This handles providers created after the migration: their missing user setting is effectively disabled, while the old global schema would restore the enabled state. A regression assertion covers the SQL guard before destructive DDL.
+- Migration-ID compatibility preserves legacy eight-digit migration IDs while supporting the standard fourteen-digit format.
+- Public execution endpoints reject non-object JSON roots with a controlled bad-request response.
+- API Docker image package installation uses HTTPS Ubuntu repositories.
+
+The detailed design and migration boundaries remain in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md). PR #16's exact source HEAD passed Build #1442; this combined integration commit still requires a fresh exact-SHA Build and Documentation Governance run. Real OAuth, upstream credentials, production migration/deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
 
 ### Multi-user provider access, external API and Dashboard
 
@@ -64,20 +79,40 @@ The models.dev catalog ingestion lifecycle and multi-user provider access/Dashbo
 
 ## Current project status
 
-The pre-parser feature implementation passed its configured deterministic CI checks; the strict M3 parser correction at current head `7e0a6d1fd35d7370b8d886d67edf35f0702973cb` is awaiting exact-head CI. Upstream quota observations are also scoped to the credential owner in routing and internal quota diagnostics; historical unowned observations remain stored but are excluded from user routing. This confirms the code/build/test/configuration/image-build gates executed by that workflow; it does not prove real Google/GitHub OAuth, real upstream provider authentication, production PostgreSQL migration, production deployment, HTTPS, backup/restore or rollback.
+The source branches each have successful deterministic CI evidence for their respective exact SHAs. This combined integration tree is not yet validated. Upstream quota observations are scoped to the credential owner in routing and internal quota diagnostics; historical unowned observations remain stored but are excluded from user routing. Deterministic CI does not prove real Google/GitHub OAuth, real upstream provider authentication, production PostgreSQL migration, production deployment, HTTPS, backup/restore or rollback.
 
 No production migration, merge or deployment has been performed. PR #15 remains open and Draft. The real-provider, external OAuth and production operations validation activities remain deferred.
 
 Credential-dependent runtime validation remains consolidated under GitHub issue #8. Antseed buyer-proxy runtime validation remains separate because it can be performed locally without a provider API key when the buyer environment is available.
 
+## Strict models.dev parser-contract correction inherited from PR #15 — 2026-11-30
+
+**State:** Implemented on this PR #15 branch; exact-head CI pending.
+
+The application parser was aligned with the approved M3 mapping contract:
+
+- Provider documentation reference `doc` is retained as external provider metadata; `api`, `env`, and `npm` remain excluded.
+- Provider-model `cost` is validated and retained only as external reference metadata; it does not feed operational offers/economics, free classification, quota or routing.
+- `modalities`, `limit`, `weights`, cost tiers, and validation-only `reasoning_options` now follow the approved nested schema. Numeric limits preserve non-negative JSON numbers, including fractional values.
+- Unknown nested members are omitted and reported by source path in bounded validation diagnostics.
+- The application parser tests are renamed to avoid the class-name collision with the Infrastructure parser tests in `integration/consolidated`.
+
+New deterministic positive and negative cases cover the nested contract, including malformed types, required members, modality enums, cost bounds/tier uniqueness, weight URL/metadata and reasoning-option rules.
+
+**CI:** The prior Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this implementation and is not evidence for it. Exact-head Build is pending. The full gzip seed test is included in the required validation.
+
+**Stack:** PR #16 remains a child of PR #15. Its branch has not been rebased or synchronized to these new commits.
+
+
 ## Immediate next steps
 
-1. Complete a final independent code review of PR #15, focusing on cross-user isolation, migration safety, auth boundaries and the equivalence of Playground and external inference eligibility.
-2. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
-3. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
-4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-5. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
-6. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
+1. Run and inspect full exact-SHA CI for this combined integration commit, including build, complete tests, gzip seed, research scripts, Compose and both production images.
+2. Complete a final independent code review of the combined changes, focusing on cross-user isolation, migration safety, auth boundaries and equivalence of Playground and external inference eligibility.
+3. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
+4. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
+5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
+6. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+7. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
 
 The README and deployment checklist remain the operational references for phase order and detailed validation criteria. The branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
 
@@ -115,21 +150,3 @@ The implementation includes user-owned Gateway API keys, encrypted upstream cred
 Legacy Gateway keys, provider credentials and quota observations are assigned to the oldest existing Admin where their former instance-wide ownership can be preserved. Historical quota observations remain unowned if no Admin exists and are excluded from routing. New quota observations require an authenticated user ID.
 
 The configured CI passed 303 automated tests, research scripts, production Compose validation and both production image builds. Real Google/GitHub OAuth browser validation, real upstream credential/inference validation, production migrations, deployment, HTTPS, backup/restore and rollback remain deferred. Do not apply production migrations, merge PR #15 or deploy without explicit authorization.
-
-## Strict models.dev parser-contract correction — 2026-11-30
-
-**State:** Implemented on this PR #15 branch; exact-head CI pending.
-
-The application parser was aligned with the approved M3 mapping contract:
-
-- Provider documentation reference `doc` is retained as external provider metadata; `api`, `env`, and `npm` remain excluded.
-- Provider-model `cost` is validated and retained only as external reference metadata; it does not feed operational offers/economics, free classification, quota or routing.
-- `modalities`, `limit`, `weights`, cost tiers, and validation-only `reasoning_options` now follow the approved nested schema. Numeric limits preserve non-negative JSON numbers, including fractional values.
-- Unknown nested members are omitted and reported by source path in bounded validation diagnostics.
-- The application parser tests are renamed to avoid the class-name collision with the Infrastructure parser tests in `integration/consolidated`.
-
-New deterministic positive and negative cases cover the nested contract, including malformed types, required members, modality enums, cost bounds/tier uniqueness, weight URL/metadata and reasoning-option rules.
-
-**CI:** The prior Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this implementation and is not evidence for it. Exact-head Build is pending. The full gzip seed test is included in the required validation.
-
-**Stack:** PR #16 remains a child of PR #15. Its branch has not been rebased or synchronized to these new commits.

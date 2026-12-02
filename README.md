@@ -10,17 +10,19 @@ A client should not need to know which upstream provider or model is serving a r
 
 ## Repository memory and branch handoff
 
-The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch owns the implementation details and status for PR #15. Before every task or continuation, verify the live branch SHA, PR #15 base/head and stacked PR #16 relationship, then read this branch's `AGENTS.md`, README, project status and plan. Update these documents as the branch changes. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This temporary integration branch combines the verified PR #15 implementation baseline with the PR #16 follow-up changes for reconciliation and validation only. It does not replace or modify either source branch. Before every continuation, verify both source PR heads and this branch's exact SHA, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
 
 ## Current status
 
-The active implementation is on:
+This is a temporary validation branch:
 
-`feature/models-dev-catalog-persistence`
+`integration/pr15-pr16-reconciliation`
 
-PR #15 is open and remains **Draft**. It has not been merged. No production migration or deployment has been performed.
+It is based on PR #15 HEAD `1c9864a8555d97b2a3554209488b93a0e1a94b25` and incorporates PR #16 HEAD `143fe31065e351ce076e06682a3ce0030f055b24` as a second parent. PR #15 and PR #16 remain open and Draft, with their original head/base relationships and source branches unchanged. No production migration or deployment has been performed.
 
-The previously completed foundation and models.dev catalog work is preserved. The current PR adds multi-user identity, user-owned Gateway API keys, user-owned provider credentials and enablement, shared user-scoped inference eligibility, the browser Playground, Dashboard detail dialogs, and account key management.
+The original PR #16 base snapshot was `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; PR #15 advanced 42 commits from that point and PR #16 contains 64 commits from the same merge base. This branch reconciles their current exact heads without rewriting either source history.
+
+This branch contains the PR #15 multi-user/catalog implementation plus follow-up changes for batched user-scoped quota reads, provider-level eligibility checks, guarded migration downgrade, migration-ID compatibility, malformed JSON root validation and HTTPS package repository access in the API Docker build.
 
 ### Current validation state
 
@@ -32,11 +34,15 @@ The previously completed foundation and models.dev catalog work is preserved. Th
 | User-owned provider credentials and Enabled settings | ✅ Implemented in code |
 | Shared eligibility for Playground and external API | ✅ Implemented in code |
 | Home Dashboard and detail popups | ✅ Implemented in code |
-| Last exact code validation before parser-contract correction | ✅ Build #1339 passed on `68ff254` (303 tests, research scripts, Compose and both production images); this predates the current parser correction |
-| Dedicated real-provider validation | ⏸️ Deferred |
+| PR #15 exact selected-ref validation | ✅ Run #46628659671 validated `1c9864a` (build, full tests, 10,162-model gzip seed, scripts, Compose and both production images) |
+| Combined PR #15 + PR #16 integration validation | ⏳ Pending exact-SHA CI on this branch |\n| Dedicated real-provider validation | ⏸️ Deferred |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
-Last pre-parser exact-head CI, [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217), passed on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, including restore, build, 303 automated tests, research-script validation, production Compose validation and both production image builds. This run predates the strict M3 parser correction and does not validate the current code. Earlier Build #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`; it is historical and not the current branch-head run. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
+PR #16 exact-head validation passed on `143fe31065e351ce076e06682a3ce0030f055b24`: [Build #1442](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242376) passed restore, build, tests, research scripts, production Compose and both image builds; [Documentation Governance #18](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242493) also passed. PR #15's exact selected-ref validation passed on `1c9864a8555d97b2a3554209488b93a0e1a94b25` in [run #46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671). These are parent-branch results, not validation of this combined tree. The combined integration commit requires a fresh exact-SHA run. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
+
+## Parser contract conformance follow-up
+
+The application models.dev parser has been aligned with the approved M3 mapping contract on this branch. The correction preserves provider `doc`, source-reference provider-model `cost`, complete independent-model `weights`, fractional non-negative limits, strict modality/cost/reasoning-option validation and bounded unknown-field path diagnostics. `reasoning_options` is validation-only; cost remains reference metadata and never affects operational offers, internal economics, free/paid classification, quota or routing. Deterministic positive/negative tests were added. Parser correction code SHA is `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`; later documentation-only commits advanced the branch. Exact-head CI is pending for the live branch head. The earlier Build #1339 does not validate this follow-up.
 
 ## Product, identity and inference architecture
 
@@ -850,7 +856,3 @@ Operational Hardening
 ```
 
 Each stage must provide evidence before the next stage begins.
-
-## Parser contract conformance follow-up
-
-The application models.dev parser has been aligned with the approved M3 mapping contract on this branch. The correction preserves provider `doc`, source-reference provider-model `cost`, complete independent-model `weights`, fractional non-negative limits, strict modality/cost/reasoning-option validation and bounded unknown-field path diagnostics. `reasoning_options` is validation-only; cost remains reference metadata and never affects operational offers, internal economics, free/paid classification, quota or routing. Deterministic positive/negative tests were added. Parser correction code SHA is `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`; later documentation-only commits advanced the branch. Exact-head CI is pending for the live branch head. The earlier Build #1339 does not validate this follow-up.

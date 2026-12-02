@@ -1,9 +1,10 @@
 # Multi-user Provider Access and Dashboard
 
 **Status:** Implementation/test commit `9b91357` passed CI #1336 (303 tests and both production images). The latest documentation-only changes are undergoing CI separately. Real OAuth, upstream-provider and production validation remain deferred.
-**Branch:** feature/models-dev-catalog-persistence
+**Feature branch:** feature/models-dev-catalog-persistence (PR #15)  
+**Follow-up branch:** fix/pr15-review-followups (PR #16)
 **PR:** #15 — open, Draft, not merged.
-**Last updated:** 2026-11-29.
+**Last updated:** 2026-11-30.
 
 ## 1. Objective
 
@@ -64,7 +65,7 @@ Each user-owned provider credential has Unknown, Valid or Invalid state.
 ## 2.6 Upstream-account quota isolation
 
 - Quota headers observed during execution are persisted with the authenticated user ID that owns the upstream credential.
-- Routing eligibility and internal quota diagnostics read only observations for that user/provider/model.
+- Routing eligibility and internal quota diagnostics read only observations for that user/provider/model. Eligibility loads the quota state for all models of one provider in a single user-scoped query; the latest observation is selected independently per model/scope/unit.
 - Historical observations are assigned to the oldest existing Admin when one exists, because legacy execution used the instance-wide credential migrated to that account. If no Admin exists, historical rows remain unowned and are excluded from routing.
 - Provider-wide infrastructure health remains shared; account-specific authentication failures and quota state are not shared.
 - This does not add Gateway per-user quotas, billing, subscriptions or entitlements.
@@ -113,7 +114,7 @@ Implemented migrations:
 2. 20261129_AddGatewayApiKeyOwners: adds Gateway API-key owner identity and backfills legacy keys to the oldest existing Admin account. Unowned keys fail closed in validation.
 3. 20261129_UserOwnedProviderCredentials: changes provider credential uniqueness to (UserId, ProviderId), adds validation state and creates per-user provider configuration. Existing global credentials are assigned to the oldest existing Admin account; encrypted bytes are not decrypted/re-encrypted by the migration. The previous global Provider.Enabled values are copied into that account's user settings.
 
-The provider-credential migration fails if legacy credentials exist but there is no Admin account to own them. A fresh install does not create an unowned usable Gateway key: bootstrap skips key creation until the master account exists, after which the user can create a key in the account UI.
+The provider-credential migration fails if legacy credentials exist but there is no Admin account to own them. Its downgrade performs a preflight guard and refuses to collapse credentials or per-user enablement into the legacy global provider model unless all rows still belong to the legacy master Admin and all settings match the global Provider.Enabled values. A rollback after multi-user customization therefore requires a deliberate data-reconciliation/backup procedure; it is not an automatic reversible migration. A fresh install does not create an unowned usable Gateway key: bootstrap skips key creation until the master account exists, after which the user can create a key in the account UI. The downgrade guard also checks for globally enabled providers that lack a configuration row for the legacy master Admin. This covers providers created after the migration: the Admin provider-creation endpoint persists the provider but does not create a per-user setting, and a missing setting is effectively disabled for users. Without this additional guard, dropping the user-scoped table could restore the globally enabled state and change access during rollback.
 
 No migration has been applied to production.
 

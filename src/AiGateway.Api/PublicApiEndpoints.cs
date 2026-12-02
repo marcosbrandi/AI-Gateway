@@ -152,6 +152,18 @@ public static class PublicApiEndpoints
 
         using var ownedDocument = document;
 
+        if (ownedDocument.RootElement.ValueKind != JsonValueKind.Object)
+        {
+            return Results.BadRequest(new
+            {
+                error = new
+                {
+                    message = "request body must be a JSON object",
+                    type = "invalid_request_error"
+                }
+            });
+        }
+
         if (!ownedDocument.RootElement.TryGetProperty("model", out var modelElement) ||
             modelElement.ValueKind != JsonValueKind.String ||
             string.IsNullOrWhiteSpace(modelElement.GetString()))

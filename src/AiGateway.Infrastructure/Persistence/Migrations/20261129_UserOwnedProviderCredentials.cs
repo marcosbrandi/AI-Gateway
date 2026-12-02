@@ -106,6 +106,64 @@ public partial class UserOwnedProviderCredentials : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
+        // The pre-multi-user schema cannot represent credentials owned by
+        // different users or per-user enablement. Refuse the downgrade before
+        // any DDL rather than collapsing account boundaries or losing settings.
+        migrationBuilder.Sql(
+            """
+            DO $$
+            DECLARE master_user_id uuid;
+            BEGIN
+                SELECT "Id" INTO master_user_id
+                FROM admin_users
+                WHERE "IsAdmin" = TRUE
+                ORDER BY "CreatedAt", "Id"
+                LIMIT 1;
+
+                IF EXISTS (
+                    SELECT 1
+                    FROM provider_credentials
+                    WHERE "UserId" IS DISTINCT FROM master_user_id
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade user-owned provider credentials: credentials exist outside the legacy master administrator account.';
+                END IF;
+
+                IF EXISTS (
+                    SELECT 1
+                    FROM user_provider_configurations configuration
+                    LEFT JOIN providers provider ON provider."Id" = configuration."ProviderId"
+                    WHERE configuration."UserId" IS DISTINCT FROM master_user_id
+                       OR provider."Id" IS NULL
+                       OR configuration."IsEnabled" IS DISTINCT FROM provider."Enabled"
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade user-owned provider credentials: per-user provider settings differ from the legacy global provider settings.';
+                END IF;
+
+                -- A provider may have been created after this migration. The
+                -- Admin create endpoint persists the provider but does not
+                -- create a user_provider_configurations row. Missing rows are
+                -- effectively disabled for users; if the global platform gate
+                -- is enabled, dropping user settings would restore an enabled
+                -- legacy provider and silently change effective access.
+                IF EXISTS (
+                    SELECT 1
+                    FROM providers provider
+                    WHERE provider."Enabled" IS TRUE
+                      AND (
+                          master_user_id IS NULL
+                          OR NOT EXISTS (
+                              SELECT 1
+                              FROM user_provider_configurations configuration
+                              WHERE configuration."UserId" = master_user_id
+                                AND configuration."ProviderId" = provider."Id"
+                          )
+                      )
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade user-owned provider credentials: an enabled provider has no legacy master-user setting, so its effective per-user state cannot be preserved.';
+                END IF;
+            END $$;
+            """);
+
         migrationBuilder.DropForeignKey(
             name: "FK_provider_credentials_admin_users_UserId",
             table: "provider_credentials");
