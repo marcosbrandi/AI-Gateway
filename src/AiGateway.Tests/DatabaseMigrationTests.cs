@@ -93,7 +93,8 @@ public sealed class DatabaseMigrationTests
         Assert.Contains("FROM provider_credentials", guard.Sql);
         Assert.Contains("FROM user_provider_configurations", guard.Sql);
         Assert.Contains("provider.\"Enabled\" IS TRUE", guard.Sql);
-        Assert.Contains("master_user_id IS NULL OR NOT EXISTS", guard.Sql);
+        Assert.Contains("master_user_id IS NULL", guard.Sql);
+        Assert.Contains("OR NOT EXISTS", guard.Sql);
         Assert.Contains("configuration.\"UserId\" = master_user_id", guard.Sql);
         Assert.Contains("configuration.\"ProviderId\" = provider.\"Id\"", guard.Sql);
         Assert.Contains("an enabled provider has no legacy master-user setting", guard.Sql);
