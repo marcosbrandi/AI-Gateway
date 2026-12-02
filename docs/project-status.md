@@ -9,7 +9,7 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 **Second parent / PR #15 + PR #16 integration:** `0a273ff34d34dbe6302503897941e91afda79f33`  
 **PR #15 source HEAD:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
 **PR #16 source HEAD:** `143fe31065e351ce076e06682a3ce0030f055b24`  
-**Inherited exact-SHA evidence:** combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). The docs-only source-branch HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). None of those runs validates this new two-parent commit; exact-HEAD CI is pending.  
+**Inherited exact-SHA evidence:** combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). The docs-only source-branch HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). The new two-parent code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA [Build #1452](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335719) and [Documentation Governance #50](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335745). Build #1452 passed restore/build, 337 tests, research scripts, production Compose validation and both production image builds. The PostgreSQL integration service ran 18.7, matching production Compose.  
 **Production boundary:** no production migration, GHCR publication or deployment was performed.
 
 ### PR #16 follow-up implementation
@@ -160,6 +160,10 @@ Legacy Gateway keys, provider credentials and quota observations are assigned to
 
 The configured CI passed 303 automated tests, research scripts, production Compose validation and both production image builds. Real Google/GitHub OAuth browser validation, real upstream credential/inference validation, production migrations, deployment, HTTPS, backup/restore and rollback remain deferred. Do not apply production migrations, merge PR #15 or deploy without explicit authorization.
 
+
+## Reconciliation validation and database baseline
+
+The combined code tree passed on exact SHA `9df7060ff1a7c0cec4d6ed2599b7384918334a9c`. Build #1452 reported 337 passed, 0 failed and 0 skipped tests. Restore, build (0 warnings / 0 errors), PowerShell research-script validation, production Compose validation, API image build and Admin Web image build all succeeded. The test service ran PostgreSQL 18.7, aligned with the production Compose database version.
 
 ## M3 mapping contract reconciliation
 
