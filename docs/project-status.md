@@ -7,7 +7,7 @@ This status belongs only to the temporary branch `integration/pr15-pr16-reconcil
 **Owning branch:** `integration/pr15-pr16-reconciliation`  
 **Integration base / first parent:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
 **PR #16 source / second parent:** `143fe31065e351ce076e06682a3ce0030f055b24`  
-**Combined integration validation:** Pending; run the full validation workflow against the exact merge commit before considering the reconciliation validated.  
+**Combined integration validation:** Passed on code SHA `80738a60ac7581a48e25f198fcd870783c35c592`: [selected-ref run #46988691746](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46988691746) passed build, gzip seed, all 336 tests, scripts, Compose and both images; [Build #1445](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46988623430) also passed on that exact SHA. The latest follow-up commit is documentation-only and does not alter the validated code tree.  
 **Parent evidence:** PR #15 exact selected-ref run [#46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671) passed for `1c9864a8555d97b2a3554209488b93a0e1a94b25`. PR #16 [Build #1442](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242376) and [Documentation Governance #18](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242493) passed for `143fe31065e351ce076e06682a3ce0030f055b24`. Parent results do not validate this combined tree.  
 **Stacked base drift:** Both source branches diverged from `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; PR #15 advanced 42 commits and PR #16 advanced 64 commits from that common ancestor. This branch reconciles those heads without rewriting them.
 
@@ -104,10 +104,16 @@ New deterministic positive and negative cases cover the nested contract, includi
 **Stack:** PR #16 remains a child of PR #15. Its branch has not been rebased or synchronized to these new commits.
 
 
+## Review finding — migration downgrade preflight
+
+**Status:** Unresolved; no code change made in this reconciliation.
+
+`UserOwnedProviderCredentials.Down` rejects downgrade when a provider is globally enabled but has no per-user configuration row for the legacy master Admin. However, the preceding `UserScopedQuotaObservations.Down` preflight checks account-owned credentials, API keys, quota observations and existing user-provider configuration rows, but does not check that same enabled-provider/missing-row case. A provider can be created after the user-ownership migration without a `user_provider_configurations` row. If it is globally enabled, the newest migration's guard may pass and the next migration's guard may reject, potentially leaving a partially downgraded schema if EF applies the migration transactions independently. The existing migration test asserts the current SQL guard but does not cover this missing-row case. Add the equivalent preflight to the newest migration and a regression assertion before any downgrade can be considered safe. This is a static review finding; no production downgrade was run.
+
 ## Immediate next steps
 
-1. Run and inspect full exact-SHA CI for this combined integration commit, including build, complete tests, gzip seed, research scripts, Compose and both production images.
-2. Complete a final independent code review of the combined changes, focusing on cross-user isolation, migration safety, auth boundaries and equivalence of Playground and external inference eligibility.
+1. Resolve the migration downgrade preflight gap above in an explicitly authorized follow-up change, then add a regression test and rerun exact-SHA CI.
+2. Complete the independent code review of cross-user isolation, migration safety, auth boundaries and equivalence of Playground and external inference eligibility.
 3. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
 4. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
 5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
