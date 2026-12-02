@@ -95,6 +95,28 @@ public partial class UserScopedQuotaObservations : Migration
                     RAISE EXCEPTION 'Cannot downgrade multi-user ownership: provider credentials exist outside the legacy master administrator account.';
                 END IF;
 
+                -- Match the preflight in UserOwnedProviderCredentials.Down.
+                -- A provider can be created after that migration without a
+                -- user_provider_configurations row. If it is globally enabled,
+                -- reverting this migration first would otherwise succeed and the
+                -- next migration's guard would reject the same downgrade later.
+                IF EXISTS (
+                    SELECT 1
+                    FROM providers provider
+                    WHERE provider."Enabled" IS TRUE
+                      AND (
+                          master_user_id IS NULL
+                          OR NOT EXISTS (
+                              SELECT 1
+                              FROM user_provider_configurations configuration
+                              WHERE configuration."UserId" = master_user_id
+                                AND configuration."ProviderId" = provider."Id"
+                          )
+                      )
+                ) THEN
+                    RAISE EXCEPTION 'Cannot downgrade multi-user ownership: an enabled provider has no legacy master-user setting, so its effective per-user state cannot be preserved.';
+                END IF;
+
                 IF EXISTS (
                     SELECT 1
                     FROM user_provider_configurations configuration
