@@ -27,7 +27,7 @@ The remote GitHub repository is the source of truth. This applies even when the 
 - Do not ask for local Git commands as a precondition.
 - Never claim anything about the user's local checkout.
 
-## Documentation closeout
+## Mandatory documentation closeout
 
 - Update this branch's `docs/project-status.md` and relevant plans whenever implementation, scope, tests, validation or next steps change.
 - Keep PR #15 parser-contract work and PR #16 multi-user follow-ups separately identified while documenting the combined tree.

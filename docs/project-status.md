@@ -87,7 +87,7 @@ Credential-dependent runtime validation remains consolidated under GitHub issue 
 
 ## Strict models.dev parser-contract correction inherited from PR #15 — 2026-11-30
 
-**State:** Implemented on this PR #15 branch; exact-head CI pending.
+**State:** Implemented on PR #15; exact selected-ref validation passed for `1c9864a8555d97b2a3554209488b93a0e1a94b25` in [run #46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671).
 
 The application parser was aligned with the approved M3 mapping contract:
 
@@ -99,7 +99,7 @@ The application parser was aligned with the approved M3 mapping contract:
 
 New deterministic positive and negative cases cover the nested contract, including malformed types, required members, modality enums, cost bounds/tier uniqueness, weight URL/metadata and reasoning-option rules.
 
-**CI:** The prior Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this implementation and is not evidence for it. Exact-head Build is pending. The full gzip seed test is included in the required validation.
+**CI:** The PR #15 selected-ref validation [run #46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671) passed on exact SHA `1c9864a8555d97b2a3554209488b93a0e1a94b25`, including the full 10,162-model gzip seed, complete test suite, research scripts, production Compose and both production image builds.
 
 **Stack:** PR #16 remains a child of PR #15. Its branch has not been rebased or synchronized to these new commits.
 
