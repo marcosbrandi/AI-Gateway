@@ -7,7 +7,7 @@ This status belongs only to the temporary branch `integration/pr15-pr16-reconcil
 **Owning branch:** `integration/pr15-pr16-reconciliation`  
 **Integration base / first parent:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
 **PR #16 source / second parent:** `143fe31065e351ce076e06682a3ce0030f055b24`  
-**Combined integration validation:** Passed on code SHA `80738a60ac7581a48e25f198fcd870783c35c592`: [selected-ref run #46988691746](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46988691746) passed build, gzip seed, all 336 tests, scripts, Compose and both images; [Build #1445](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46988623430) also passed on that exact SHA. The latest follow-up commit is documentation-only and does not alter the validated code tree.  
+**Combined integration validation:** Passed on exact code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33`: [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) passed build, full 10,162-model gzip seed, all 336 tests, research scripts, production Compose and both production images. [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562) also passed on the same exact SHA.  
 **Parent evidence:** PR #15 exact selected-ref run [#46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671) passed for `1c9864a8555d97b2a3554209488b93a0e1a94b25`. PR #16 [Build #1442](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242376) and [Documentation Governance #18](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242493) passed for `143fe31065e351ce076e06682a3ce0030f055b24`. Parent results do not validate this combined tree.  
 **Stacked base drift:** Both source branches diverged from `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; PR #15 advanced 42 commits and PR #16 advanced 64 commits from that common ancestor. This branch reconciles those heads without rewriting them.
 
@@ -19,12 +19,12 @@ This branch includes the PR #15 feature baseline plus these follow-up changes:
 - Routing eligibility resolves provider enablement, user-owned credential and health once per provider, then evaluates model-specific quota state.
 - Regression tests cover per-model latest quota selection, cross-user isolation and batched routing reads.
 - User-owned provider-credential migration downgrade now performs a preflight guard before destructive DDL and refuses to collapse account-owned credentials or per-user enablement into the legacy global schema when data cannot be represented safely.
-- The downgrade guard now also rejects a globally enabled provider when the legacy master Admin has no per-user configuration row. This handles providers created after the migration: their missing user setting is effectively disabled, while the old global schema would restore the enabled state. A regression assertion covers the SQL guard before destructive DDL.
+- Both `UserScopedQuotaObservations.Down` and `UserOwnedProviderCredentials.Down` now reject a globally enabled provider when the legacy master Admin has no per-user configuration row. This handles providers created after the ownership migration: their missing user setting is effectively disabled, while the old global schema would restore the enabled state. The newest migration performs this check in its preflight before any destructive DDL, preventing the earlier migration guard from failing after a partial rollback. A regression assertion verifies the new guard clauses.
 - Migration-ID compatibility preserves legacy eight-digit migration IDs while supporting the standard fourteen-digit format.
 - Public execution endpoints reject non-object JSON roots with a controlled bad-request response.
 - API Docker image package installation uses HTTPS Ubuntu repositories.
 
-The detailed design and migration boundaries remain in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md). PR #16's exact source HEAD passed Build #1442; this combined integration commit still requires a fresh exact-SHA Build and Documentation Governance run. Real OAuth, upstream credentials, production migration/deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
+The detailed design and migration boundaries remain in [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md). PR #16's exact source HEAD passed Build #1442. The combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref validation #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562), including all 336 tests and both production image builds. Real OAuth, upstream credentials, production migration/deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
 
 ### Multi-user provider access, external API and Dashboard
 
@@ -79,7 +79,7 @@ The models.dev catalog ingestion lifecycle and multi-user provider access/Dashbo
 
 ## Current project status
 
-The source branches each have successful deterministic CI evidence for their respective exact SHAs. This combined integration tree is not yet validated. Upstream quota observations are scoped to the credential owner in routing and internal quota diagnostics; historical unowned observations remain stored but are excluded from user routing. Deterministic CI does not prove real Google/GitHub OAuth, real upstream provider authentication, production PostgreSQL migration, production deployment, HTTPS, backup/restore or rollback.
+The source branches each have successful deterministic CI evidence for their respective exact SHAs. The combined integration code tree at `abee87f245b9e561d8179f9c881ee5c1d62f2d33` is also validated by exact-SHA selected-ref run #46990997388 and Build #46990982562: all 336 tests, the 10,162-model gzip seed, research scripts, Compose and both images passed. Upstream quota observations are scoped to the credential owner in routing and internal quota diagnostics; historical unowned observations remain stored but are excluded from user routing. Deterministic CI does not prove real Google/GitHub OAuth, real upstream provider authentication, production PostgreSQL migration, production deployment, HTTPS, backup/restore or rollback.
 
 No production migration, merge or deployment has been performed. PR #15 remains open and Draft. The real-provider, external OAuth and production operations validation activities remain deferred.
 
@@ -104,16 +104,18 @@ New deterministic positive and negative cases cover the nested contract, includi
 **Stack:** PR #16 remains a child of PR #15. Its branch has not been rebased or synchronized to these new commits.
 
 
-## Review finding — migration downgrade preflight
+## Resolved review finding — migration downgrade preflight
 
-**Status:** Unresolved; no code change made in this reconciliation.
+**Status:** Fixed in `6df9a654`, with test assertion corrected in `7ceb3eaa` and final validated code at `abee87f245b9e561d8179f9c881ee5c1d62f2d33`.
 
-`UserOwnedProviderCredentials.Down` rejects downgrade when a provider is globally enabled but has no per-user configuration row for the legacy master Admin. However, the preceding `UserScopedQuotaObservations.Down` preflight checks account-owned credentials, API keys, quota observations and existing user-provider configuration rows, but does not check that same enabled-provider/missing-row case. A provider can be created after the user-ownership migration without a `user_provider_configurations` row. If it is globally enabled, the newest migration's guard may pass and the next migration's guard may reject, potentially leaving a partially downgraded schema if EF applies the migration transactions independently. The existing migration test asserts the current SQL guard but does not cover this missing-row case. Add the equivalent preflight to the newest migration and a regression assertion before any downgrade can be considered safe. This is a static review finding; no production downgrade was run.
+`UserScopedQuotaObservations.Down` now performs the same enabled-provider/missing-master-user-setting preflight as `UserOwnedProviderCredentials.Down`. It rejects a globally enabled provider when the legacy master Admin is absent or has no `user_provider_configurations` row for that provider. This check runs inside the newest migration's preflight SQL before the foreign key, index or `UserId` column are dropped, so the subsequent migration guard cannot be the first place this condition is detected. `DatabaseMigrationTests.User_scoped_quota_downgrade_checks_data_safety_before_destructive_ddl` asserts the enabled-provider predicate, the missing-row condition, the matching user/provider keys, the exception message and that the guard precedes destructive DDL.
+
+**Validation:** exact checkout `abee87f245b9e561d8179f9c881ee5c1d62f2d33`; [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) passed all 336 tests, the 10,162-model gzip seed, research scripts, production Compose and both production images. [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562) also passed on the same SHA. No production downgrade or migration was executed.
 
 ## Immediate next steps
 
-1. Resolve the migration downgrade preflight gap above in an explicitly authorized follow-up change, then add a regression test and rerun exact-SHA CI.
-2. Complete the independent code review of cross-user isolation, migration safety, auth boundaries and equivalence of Playground and external inference eligibility.
+1. Complete the independent code review of cross-user isolation, migration safety, auth boundaries and equivalence of Playground and external inference eligibility.
+2. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
 3. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
 4. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
 5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
