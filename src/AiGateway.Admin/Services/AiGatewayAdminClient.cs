@@ -7,18 +7,37 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
     public async Task<IReadOnlyList<PlaygroundModel>> GetPlaygroundModelsAsync(CancellationToken cancellationToken = default) =>
         await httpClient.GetFromJsonAsync<List<PlaygroundModel>>("account/playground/models", cancellationToken) ?? [];
 
-    public async Task<string> ExecutePlaygroundAsync(string model, string prompt, CancellationToken cancellationToken = default)
+    public async Task<string> ExecutePlaygroundAsync(
+        string model,
+        IReadOnlyList<PlaygroundChatMessage> messages,
+        CancellationToken cancellationToken = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(model);
+        ArgumentNullException.ThrowIfNull(messages);
+
         using var response = await httpClient.PostAsJsonAsync(
             "account/playground/chat/completions",
             new
             {
                 model,
-                messages = new[] { new { role = "user", content = prompt } },
+                messages = messages.Select(message => new
+                {
+                    role = message.Role,
+                    content = message.Content
+                }),
                 stream = false
             },
             cancellationToken);
-        response.EnsureSuccessStatusCode();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var detail = await response.Content.ReadAsStringAsync(cancellationToken);
+            throw new HttpRequestException(
+                $"Playground request failed with HTTP {(int)response.StatusCode}: {detail}",
+                null,
+                response.StatusCode);
+        }
+
         return await response.Content.ReadAsStringAsync(cancellationToken);
     }
 

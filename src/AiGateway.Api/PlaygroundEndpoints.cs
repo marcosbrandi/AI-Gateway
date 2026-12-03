@@ -5,11 +5,22 @@ using AiGateway.Application.Execution;
 using AiGateway.Application.Routing;
 using AiGateway.Domain.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 
 namespace AiGateway.Api;
 
 public static class PlaygroundEndpoints
 {
+    private const long DefaultMaxRequestBytes = 4 * 1024 * 1024;
+    private static readonly HashSet<string> SupportedMessageRoles =
+        new(StringComparer.Ordinal)
+        {
+            "system",
+            "developer",
+            "user",
+            "assistant"
+        };
+
     public static IEndpointRouteBuilder MapPlaygroundEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/account/playground").RequireAuthorization();
@@ -44,26 +55,99 @@ public static class PlaygroundEndpoints
             HttpRequest request,
             ClaimsPrincipal principal,
             [FromServices] IAutoExecutionService executionService,
+            [FromServices] IConfiguration configuration,
             CancellationToken cancellationToken) =>
         {
             if (!TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
-            using var document = await JsonDocument.ParseAsync(
-                request.Body,
-                cancellationToken: cancellationToken);
-            var root = document.RootElement;
-            if (root.ValueKind != JsonValueKind.Object ||
-                !root.TryGetProperty("model", out var modelElement) ||
+            var maxRequestBytes = configuration.GetValue<long?>("AI_GATEWAY_MAX_REQUEST_BYTES")
+                ?? DefaultMaxRequestBytes;
+
+            if (maxRequestBytes <= 0)
+            {
+                return Results.Problem(
+                    "Gateway request-size limit is not configured correctly.",
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+
+            if (request.ContentLength > maxRequestBytes)
+                return PayloadTooLarge();
+
+            JsonDocument document;
+
+            try
+            {
+                await using var limitedBody = new LimitedReadStream(
+                    request.Body,
+                    maxRequestBytes);
+
+                document = await JsonDocument.ParseAsync(
+                    limitedBody,
+                    cancellationToken: cancellationToken);
+            }
+            catch (RequestBodyTooLargeException)
+            {
+                return PayloadTooLarge();
+            }
+            catch (JsonException)
+            {
+                return InvalidRequest("Request body must contain valid JSON.");
+            }
+
+            using var ownedDocument = document;
+            var root = ownedDocument.RootElement;
+
+            if (root.ValueKind != JsonValueKind.Object)
+                return InvalidRequest("Request body must be a JSON object.");
+
+            if (!root.TryGetProperty("model", out var modelElement) ||
                 modelElement.ValueKind != JsonValueKind.String ||
-                string.IsNullOrWhiteSpace(modelElement.GetString()) ||
-                !root.TryGetProperty("messages", out var messages) ||
-                messages.ValueKind != JsonValueKind.Array)
-                return Results.BadRequest(new { error = "A model and messages array are required." });
+                string.IsNullOrWhiteSpace(modelElement.GetString()))
+            {
+                return InvalidRequest("A non-empty model is required.");
+            }
+
+            if (!root.TryGetProperty("messages", out var messages) ||
+                messages.ValueKind != JsonValueKind.Array ||
+                messages.GetArrayLength() == 0)
+            {
+                return InvalidRequest("A non-empty messages array is required.");
+            }
+
+            var messageIndex = 0;
+            foreach (var message in messages.EnumerateArray())
+            {
+                if (message.ValueKind != JsonValueKind.Object)
+                    return InvalidRequest($"Message at index {messageIndex} must be an object.");
+
+                if (!message.TryGetProperty("role", out var roleElement) ||
+                    roleElement.ValueKind != JsonValueKind.String ||
+                    !SupportedMessageRoles.Contains(roleElement.GetString() ?? string.Empty))
+                {
+                    return InvalidRequest(
+                        $"Message at index {messageIndex} must have a supported role: system, developer, user, or assistant.");
+                }
+
+                if (!message.TryGetProperty("content", out var contentElement) ||
+                    contentElement.ValueKind != JsonValueKind.String ||
+                    string.IsNullOrWhiteSpace(contentElement.GetString()))
+                {
+                    return InvalidRequest(
+                        $"Message at index {messageIndex} must have non-empty string content.");
+                }
+
+                messageIndex++;
+            }
 
             if (root.TryGetProperty("stream", out var streamElement) &&
-                streamElement.ValueKind == JsonValueKind.True)
-                return Results.BadRequest(new { error = "Streaming is not supported by the browser Playground yet." });
+                streamElement.ValueKind is not JsonValueKind.False)
+            {
+                return InvalidRequest(
+                    streamElement.ValueKind == JsonValueKind.True
+                        ? "Streaming is not supported by the browser Playground yet."
+                        : "The stream property must be a boolean set to false.");
+            }
 
             var model = modelElement.GetString()!;
             var body = JsonSerializer.SerializeToUtf8Bytes(root);
@@ -75,6 +159,7 @@ public static class PlaygroundEndpoints
                     UserId: userId),
                 new ProviderExecutionRequest(
                     body,
+                    request.ContentType ?? "application/json",
                     Protocol: ExecutionProtocol.OpenAiChatCompletions,
                     UserId: userId),
                 cancellationToken);
@@ -82,6 +167,7 @@ public static class PlaygroundEndpoints
             await using var response = new MemoryStream();
             await result.Content.CopyToAsync(response, cancellationToken);
             var content = Encoding.UTF8.GetString(response.ToArray());
+
             return Results.Content(
                 content,
                 result.ContentType ?? "application/json",
@@ -91,6 +177,30 @@ public static class PlaygroundEndpoints
         return endpoints;
     }
 
-    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
-        Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
+    private static IResult InvalidRequest(string message) =>
+        Results.BadRequest(new
+        {
+            error = new
+            {
+                message,
+                type = "invalid_request_error"
+            }
+        });
+
+    private static IResult PayloadTooLarge() =>
+        Results.Problem(
+            "Request body exceeds the configured gateway limit.",
+            statusCode: StatusCodes.Status413PayloadTooLarge);
+
+    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId)
+    {
+        if (Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out userId) &&
+            userId != Guid.Empty)
+        {
+            return true;
+        }
+
+        userId = Guid.Empty;
+        return false;
+    }
 }
