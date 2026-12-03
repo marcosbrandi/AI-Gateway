@@ -159,7 +159,6 @@ public static class PlaygroundEndpoints
                     UserId: userId),
                 new ProviderExecutionRequest(
                     body,
-                    request.ContentType ?? "application/json",
                     Protocol: ExecutionProtocol.OpenAiChatCompletions,
                     UserId: userId),
                 cancellationToken);
