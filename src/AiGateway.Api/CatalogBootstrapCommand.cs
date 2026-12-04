@@ -60,7 +60,7 @@ public static class CatalogBootstrapCommand
                 }
 
                 Console.WriteLine(
-                    $"External catalog '{sourceId}' has a valid offline baseline snapshot {state.ActiveSnapshotId}; attempting online refresh.");
+                    $"External catalog '{sourceId}' has active snapshot {state.ActiveSnapshotId}; attempting online refresh.");
             }
             else
             {

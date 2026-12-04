@@ -1,7 +1,7 @@
 @implements IAsyncDisposable
 @inject IAiGatewayAdminClient GatewayClient
 
-<MudOverlay Visible="@(!_ready)" DarkBackground="true" LockScroll="true" ZIndex="2000">
+<MudOverlay Visible="@(!_ready)" DarkBackground="true" LockScroll="true" ZIndex="2000" Class="d-flex align-center justify-center">
     <MudPaper Class="pa-6" Elevation="8" Style="width:min(92vw, 440px);">
         <MudStack AlignItems="AlignItems.Center" Spacing="3">
             <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
@@ -10,7 +10,7 @@
             @if (_requestFailed || _status is "failed" or "unavailable")
             {
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="RefreshAsync">
-                    Tentar novamente
+                    Verificar novamente
                 </MudButton>
             }
         </MudStack>
