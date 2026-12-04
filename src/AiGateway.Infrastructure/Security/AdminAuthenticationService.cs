@@ -79,7 +79,16 @@ public sealed class AdminAuthenticationService(
             if (!user.IsActive)
                 return null;
             if (isConfiguredMaster)
+            {
+                var anotherIdentityUsesMasterEmail = await db.AdminUsers.AnyAsync(
+                    item => item.Id != user.Id &&
+                            item.Email.ToUpper() == masterEmail!.Trim().ToUpperInvariant(),
+                    cancellationToken);
+                if (anotherIdentityUsesMasterEmail)
+                    return null;
+
                 user.PromoteToAdmin();
+            }
             user.RecordLogin(DateTimeOffset.UtcNow);
             await db.SaveChangesAsync(cancellationToken);
             if (masterTransaction is not null)

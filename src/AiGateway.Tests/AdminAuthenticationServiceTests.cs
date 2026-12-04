@@ -95,6 +95,35 @@ public sealed class AdminAuthenticationServiceTests
     }
 
     [Fact]
+    public async Task Configured_master_does_not_promote_an_identity_when_email_is_ambiguous()
+    {
+        var options = CreateDbOptions();
+        await using (var seedDb = new AiGatewayDbContext(options))
+        {
+            seedDb.AdminUsers.AddRange(
+                new AdminUser("master@example.com", "Google Master", "google", "google-subject"),
+                new AdminUser("master@example.com", "GitHub Master", "github", "github-subject"));
+            await seedDb.SaveChangesAsync();
+        }
+
+        var service = CreateService(options, new Dictionary<string, string?>
+        {
+            ["AI_GATEWAY_ADMIN_EMAIL"] = "master@example.com"
+        });
+
+        var google = await service.AuthenticateExternalAsync(
+            "Google", Principal("google-subject", "master@example.com", "Google Master"), CancellationToken.None);
+        var github = await service.AuthenticateExternalAsync(
+            "GitHub", Principal("github-subject", "master@example.com", "GitHub Master"), CancellationToken.None);
+
+        Assert.Null(google);
+        Assert.Null(github);
+
+        await using var verify = new AiGatewayDbContext(options);
+        Assert.All(await verify.AdminUsers.ToListAsync(), user => Assert.False(user.IsAdmin));
+    }
+
+    [Fact]
     public async Task External_authentication_rejects_missing_required_claims()
     {
         var options = CreateDbOptions();
