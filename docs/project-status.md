@@ -1,6 +1,6 @@
 # AI Gateway — Consolidated Integration Status
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-04
 
 This status belongs to the reconciliation candidate `integration/models-dev-catalog-reconciliation`. It combines the current consolidated implementation baseline with the validated PR #15 + PR #16 implementation. PR #15 and PR #16 remain open and Draft; their source branches and original stacked relationship are unchanged. This branch has not been merged back into `integration/consolidated`.
 
@@ -10,6 +10,8 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 **PR #15 source HEAD:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
 **PR #16 source HEAD:** `143fe31065e351ce076e06682a3ce0030f055b24`  
 **Inherited exact-SHA evidence:** combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). The docs-only source-branch HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). The new two-parent code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA [Build #1452](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335719) and [Documentation Governance #50](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335745). Build #1452 passed restore/build, 337 tests, research scripts, production Compose validation and both production image builds. The PostgreSQL integration service ran 18.7, matching production Compose.  
+**Current PR #29 head:** `666bd5e79c405ba2ee5ecffb14594de8a285770f` on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. Corrective Build and Documentation Governance workflows are running; no merge, GHCR publication, production migration or deployment was performed.
+
 **Production boundary:** no production migration, GHCR publication or deployment was performed.
 
 ### PR #16 follow-up implementation
@@ -72,10 +74,11 @@ Development bypass is not evidence that Google/GitHub OAuth, real-user lifecycle
 
 ## Completed workstreams — catalog ingestion and multi-user access
 
-The models.dev catalog ingestion lifecycle and multi-user provider access/Dashboard are implemented on PR #15. The catalog remains global reference data; operational provider credentials, enablement, model eligibility and Gateway API keys are user-scoped.
+The models.dev catalog ingestion lifecycle and multi-user provider access/Dashboard are implemented in the reconciled integration candidate. PR #29 additionally implements the multi-turn Playground and corrective lifecycle/bootstrap/authentication safeguards. The catalog remains global reference data; operational provider credentials, enablement, model eligibility and Gateway API keys are user-scoped.
 
 - The models.dev ingestion workstream includes the committed offline seed, parser, source-scoped persistence, durable synchronization queue, PostgreSQL leases/fencing, atomic publication, one-shot bootstrap packaging, Admin API and Admin UI. The authoritative design and implementation history remain in [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md).
 - The multi-user workstream includes user-owned Gateway API keys and upstream credentials, per-user provider enablement, shared Playground/external inference eligibility, account management and five Dashboard metrics with detail dialogs. See [Multi-user Provider Access and Dashboard](plans/multi-user-provider-access.md).
+- PR #29 adds the authenticated multi-turn Playground, full conversation-history forwarding, explicit non-streaming MVP validation, a public non-sensitive catalog-initialization status endpoint and a MudBlazor blocking overlay. Its corrective commit also hardens bootstrap, snapshot terminal states and configured-master concurrency.
 - Implementation CI #1336 passed on `9b91357c540f9947e06711d3e911082b1b9b49ea`: 303 tests, research scripts, production Compose validation and both production image builds.
 
 ## Current project status
@@ -115,13 +118,12 @@ New deterministic positive and negative cases cover the nested contract, includi
 
 ## Immediate next steps
 
-1. Complete the independent code review of cross-user isolation, migration safety, auth boundaries and equivalence of Playground and external inference eligibility.
+1. Complete exact-HEAD CI and review the corrective implementation in PR #29 before changing its Draft status.
 2. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
-3. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
-4. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
-5. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-6. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
-7. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
+3. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
+4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
+5. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+6. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
 
 The README and deployment checklist remain the operational references for phase order and detailed validation criteria. The branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
 

@@ -1,6 +1,6 @@
 # models.dev Catalog Ingestion Plan
 
-**Status (2026-12-02):** The models.dev ingestion workstream is implemented on `feature/models-dev-catalog-persistence` through the authenticated Admin API and Admin UI. The implementation includes additive persistence, fenced durable runs and publication, parser/seed import, one-shot bootstrap, hosted queue worker and recovery. Review hardening for run-history pagination overflow and HTTP 408 transient retries is included. Long-lived catalog HTTP client connection recycling is validated by exact-commit CI #1245 on `0da4b412bc68d8969a390576e26a6a0b0e2053f9`; CI #1244 exposed an incorrect handler namespace, corrected in that commit. The PR remains open and Draft. The strict M3 parser-contract correction is now implemented on the branch and awaits exact-head CI before final review; no merge is authorized or performed. No production migration, merge or deployment has been performed.
+**Status (2026-12-04):** The models.dev ingestion workstream is implemented in the reconciliation candidate `integration/models-dev-catalog-reconciliation`, including additive persistence, fenced durable runs/publication, parser and offline seed import, one-shot bootstrap, online refresh attempt, hosted queue worker/recovery, authenticated Admin API and Admin UI. PR #29 also includes the account-scoped multi-turn Playground. Corrective hardening at HEAD `666bd5e79c405ba2ee5ecffb14594de8a285770f` addresses queue/lease contention, terminal snapshot lifecycle, configured-master identity concurrency, public initialization status and the Blazor blocking overlay. Exact-head Build and Documentation Governance validation are pending. PR #29 remains open and Draft; no merge, production migration or deployment has been performed.
 **Owner branch for current reconciliation candidate:** `integration/models-dev-catalog-reconciliation`
 **Planning date:** 2026-11-28
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
@@ -546,6 +546,7 @@ This section is the current authoritative decision addendum. Where earlier secti
 - External catalog status/readiness is reported independently. `NeverSynchronized`, `Stale`, or a latest failed run does not remove the API from service. If no valid snapshot exists, the catalog itself is unavailable/not ready; if a previous valid snapshot exists, it remains available even when stale or when the latest refresh failed.
 - Initial staleness threshold is **7 days**, configurable per source in application settings/environment configuration. Staleness is calculated from the last successfully published snapshot; stale data remains available and is not automatically discarded.
 - Bootstrap is a **separate deployment job**, executed after database migrations. It invokes the same application synchronization service used by manual Admin refresh and must not run independently in every API replica. The API can start independently of the job.
+- The Admin frontend initializes independently of bootstrap but displays a blocking modal overlay until the public initialization-status endpoint confirms an active snapshot. This does not change API liveness/readiness or delay Web startup.
 - The repository carries a versioned offline initial snapshot for each configured source. For models.dev, this is the reviewed combined capture described in §17.12. The deployment image must include the snapshot and provenance manifest; bootstrap resolves its path from explicit configuration or a stable application-relative default, never from the process working directory.
 - If a source has **no active snapshot**, bootstrap validates and imports the repository snapshot first, preserving its original source-capture timestamp and content hash. It then attempts an online refresh. If the online refresh succeeds and passes all validation/publication gates, it becomes active; if it fails or is unavailable, the offline snapshot remains active.
 - If an active snapshot already exists, bootstrap **never imports or republishes the repository snapshot over it**, regardless of the packaged file's age. It attempts the normal online refresh; failure preserves the active last-known-good snapshot.
@@ -854,12 +855,12 @@ A new Staging/Production installation must be able to initialize the external re
 **Status:** Implemented and validated by exact-commit CI [#1219](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46075283790). No deployment executed.
 
 - Added a one-shot `--catalog-bootstrap` command to the API assembly. It runs as a separate process/container from the API host and uses the same registered PostgreSQL lease, durable run, parser, snapshot staging and atomic publication services.
-- The command reads source state first. It skips when an active snapshot already exists, fails closed for a missing or disabled source, and loads the packaged seed only when the source is enabled and has no active snapshot. A competing executor is treated as an idempotent no-op; synchronization failures return a non-zero exit code.
+- The command reads source state first and fails closed for a missing or disabled source. If no active snapshot exists, it imports the packaged seed through the shared synchronization service before attempting an online refresh. If an active snapshot already exists, it never republishes the packaged seed and attempts online refresh only. A competing executor is retried with a bounded wait; it is not reported as success unless an active snapshot is observed.
 - API database initialization now registers the `models.dev` source after migrations using `INSERT ... ON CONFLICT DO NOTHING`. Existing operator-controlled source enablement and freshness settings are not overwritten.
 - The seed gzip and manifest are copied to the API publish output and included in the API production image. The bootstrap command therefore consumes the same immutable release artifact as the API; it does not depend on a host-mounted seed path or process working directory.
 - Added a Compose `catalog-bootstrap` one-shot service using the API image. It waits for `api` to become healthy, then exits. The API does not depend on bootstrap, and the web service continues to depend only on API health; a failed bootstrap cannot block API startup or operational provider functionality.
-- Repeated Compose starts are safe: once an active snapshot exists, bootstrap exits successfully without re-importing or changing freshness. Concurrent bootstrap attempts are fenced by the existing PostgreSQL lease.
-- This is a one-shot initializer only. No recurring scheduler, online refresh schedule, Admin worker/API, production migration execution, merge or deployment is included.
+- Repeated Compose starts are safe: once an active snapshot exists, bootstrap never re-imports the packaged seed. A failed/unavailable online refresh preserves the active last-known-good snapshot. Concurrent bootstrap attempts are fenced by the existing PostgreSQL lease.
+- This is a one-shot initializer with one online refresh attempt per invocation, not a recurring scheduler. The API queue worker handles only explicitly enqueued Admin refreshes. No periodic refresh schedule, production migration execution, merge or deployment is included.
 - **Validation:** exact-commit CI [#1219](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46075283790) completed successfully. Build, all tests (including PostgreSQL integration tests), research scripts, production Compose validation, API image build and Admin web image build all passed. This validates the packaged bootstrap artifact and deployment configuration; it does not represent a deployment or production migration.
 
 
@@ -982,3 +983,30 @@ Deterministic tests now cover fractional limits, full weights metadata, retained
 The approved [Models.dev mapping contract v1](models-dev-mapping-contract-v1.md) is preserved as the normative source-mapping decision. Its synthetic nested-shape fixture is included in the test output and exercised by the Application parser tests. The Application parser in `AiGateway.Application.Catalog` is the single runtime parser; the earlier Infrastructure prototype was removed to avoid duplicate implementations.
 
 The user authorized implementation after approving the M3 mapping decision. The parser, provenance manifest, bounded gzip seed validation, metadata projection, source-scoped persistence, fenced synchronization/publication, offline bootstrap, Admin API and Admin UI remain the implemented workstream described in §§17.15–17.30. Operational provider/model/offer state remains isolated from the external reference catalog. The two-parent reconciliation code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA Build #1452 (337 tests, research scripts, Compose and both production images) and Documentation Governance #50. CI used PostgreSQL 18.7, aligned with production Compose.
+
+
+## 19. Corrective hardening and Playground — 2026-12-04
+
+**Implementation commit:** `666bd5e79c405ba2ee5ecffb14594de8a285770f` on `integration/models-dev-catalog-reconciliation`; PR #29 remains Draft.
+
+### Catalog synchronization and bootstrap
+
+- The queue worker now checks for an enabled Pending run before acquiring a source lease. An empty queue no longer transiently blocks the separate deployment bootstrap job.
+- Failure and cancellation completion update any Staging snapshot associated with the same run in the same fenced PostgreSQL transaction. Snapshot statuses are terminal `Failed` or `Cancelled`, with the run's failure details.
+- Interrupted-run recovery marks associated Staging snapshots `Failed` with `Interrupted` provenance before completing the run. An executor that has lost its lease still cannot mutate its snapshot; recovery performs cleanup only after the old lease is no longer live.
+- Bootstrap imports the packaged offline seed only when no active snapshot exists, then attempts an online refresh through the same synchronization service. When an active snapshot already exists, the seed is never republished; online refresh is attempted directly. Failed online refresh preserves the last-known-good snapshot.
+- A competing executor is not considered successful merely because it owns the lease. Bootstrap waits for an active snapshot or for the lease to become available, with a bounded 15-minute wait.
+
+### Initialization UI and authorization
+
+- Added anonymous `GET /catalog/initialization-status`, exposing only one of `ready`, `initializing`, `failed`, or `unavailable`; it does not expose run diagnostics or source errors.
+- The Blazor Admin application polls this endpoint every five seconds and presents a MudBlazor blocking overlay until an active snapshot exists. Web startup and API readiness remain independent of catalog bootstrap.
+- The External Catalog page now gives authenticated non-Admin users an explicit access-denied presentation; server-side Admin authorization remains authoritative.
+- Configured-master identity creation is serialized with a transaction-scoped PostgreSQL advisory lock keyed by normalized master email. External identities remain keyed by `(provider, subject)`; matching email does not link identities.
+
+### Playground and regression coverage
+
+- PR #29 includes a multi-turn browser Playground. The full conversation history is forwarded on each request; streaming, multimodal content arrays and tool calls remain outside the MVP.
+- Added deterministic tests for public initialization status and queue lease behavior, plus PostgreSQL integration tests for failed/cancelled snapshot completion, interrupted-run recovery and concurrent configured-master identity registration.
+
+**Validation:** exact-HEAD Build and Documentation Governance for this corrective commit are pending. No production migration, GHCR publication, deployment, real OAuth validation or credential-dependent provider validation was performed.

@@ -22,7 +22,7 @@ It was created from `integration/consolidated` HEAD `dc7aab2c81b2b666cdb2bdbe8b6
 
 The original PR #16 base snapshot was `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; PR #15 advanced 42 commits from that point and PR #16 contains 64 commits from the same merge base. This branch reconciles their current exact heads without rewriting either source history.
 
-This branch contains the PR #15 multi-user/catalog implementation plus follow-up changes for batched user-scoped quota reads, provider-level eligibility checks, guarded migration downgrade, migration-ID compatibility, malformed JSON root validation and HTTPS package repository access in the API Docker build.
+This branch contains the reconciled PR #15/#16 multi-user and catalog implementation, plus the account-scoped multi-turn Playground, API request validation, and corrective hardening for catalog bootstrap concurrency, snapshot lifecycle, configured-admin identity registration, and frontend initialization gating.
 
 ### Current validation state
 
@@ -33,11 +33,16 @@ This branch contains the PR #15 multi-user/catalog implementation plus follow-up
 | User-owned Gateway API keys | ✅ Implemented in code |
 | User-owned provider credentials and Enabled settings | ✅ Implemented in code |
 | Shared eligibility for Playground and external API | ✅ Implemented in code |
+| Multi-turn Playground chat | ✅ Implemented in PR #29; full history forwarded, streaming/multimodal/tool calls deferred |
+| Catalog bootstrap and initialization hardening | ⏳ Implemented in PR #29 corrective commit; exact-head CI pending |
 | Home Dashboard and detail popups | ✅ Implemented in code |
 | PR #15 exact selected-ref validation | ✅ Run #46628659671 validated `1c9864a` (build, full tests, 10,162-model gzip seed, scripts, Compose and both production images) |
 | Combined PR #15 + PR #16 integration validation | ✅ Exact-SHA run #46990997388 passed on `abee87f` (336 tests, 10,162-model gzip seed, scripts, Compose and both images); Build #46990982562 also passed |
 | Dedicated real-provider validation | ⏸️ Deferred |
+| PR #29 current head | `666bd5e79c405ba2ee5ecffb14594de8a285770f`; PR remains open and Draft |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
+
+PR #29 is the active reconciliation candidate and remains Draft; its latest corrective commit is `666bd5e79c405ba2ee5ecffb14594de8a285770f`. The corrective Build and Documentation Governance workflows are pending. Prior PR #15/#16 and reconciliation evidence below is historical evidence for those exact SHAs, not validation of the latest head.
 
 PR #16 exact-head validation passed on `143fe31065e351ce076e06682a3ce0030f055b24`: [Build #1442](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242376) passed restore, build, tests, research scripts, production Compose and both image builds; [Documentation Governance #18](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242493) also passed. PR #15's exact selected-ref validation passed on `1c9864a8555d97b2a3554209488b93a0e1a94b25` in [run #46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671). The combined code tree at `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed exact-SHA selected-ref validation [run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388), including all 336 tests, the 10,162-model gzip seed, research scripts, production Compose and both production images. The independent branch Build [#46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562) also passed on the same SHA. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
 
