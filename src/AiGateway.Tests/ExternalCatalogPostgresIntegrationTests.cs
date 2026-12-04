@@ -52,8 +52,8 @@ public sealed class ExternalCatalogPostgresIntegrationTests
             service.AuthenticateExternalAsync("Google", Principal("google-master"), default),
             service.AuthenticateExternalAsync("GitHub", Principal("github-master"), default));
 
-        Assert.Single(results.Where(user => user is not null));
-        Assert.Single(results.Where(user => user?.IsAdmin == true));
+        Assert.Single(results, user => user is not null);
+        Assert.Single(results, user => user?.IsAdmin == true);
 
         await using var verify = await database.CreateContextAsync();
         var users = await verify.AdminUsers.ToListAsync();
