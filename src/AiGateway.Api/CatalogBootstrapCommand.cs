@@ -119,6 +119,12 @@ public static class CatalogBootstrapCommand
                 string.Equals(result.FailureCode, "SynchronizationFailed", StringComparison.Ordinal) &&
                 transientFailureAttempts < MaximumSeedAttempts - 1)
             {
+                var stateAfterFailure = await stateReader.GetAsync(sourceId, CancellationToken.None);
+                if (stateAfterFailure?.ActiveSnapshotId is not null)
+                    return (result, true);
+                if (stateAfterFailure is null || !stateAfterFailure.Enabled)
+                    return (result, false);
+
                 transientFailureAttempts++;
                 await Task.Delay(
                     TimeSpan.FromTicks(SeedRetryDelay.Ticks * transientFailureAttempts),
