@@ -119,6 +119,26 @@ public sealed class ExternalCatalogPostgresIntegrationTests
     }
 
     [PostgresFact]
+    public async Task Pending_queue_probe_only_reports_pending_runs_for_enabled_sources()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var store = database.CreateRunStore();
+
+        Assert.False(await store.HasPendingAsync("models.dev", default));
+        Assert.NotNull(await store.EnqueueAsync("models.dev", default));
+        Assert.True(await store.HasPendingAsync("models.dev", default));
+
+        await using (var db = await database.CreateContextAsync())
+        {
+            var source = await db.ExternalCatalogSources.SingleAsync(x => x.Id == "models.dev");
+            source.Enabled = false;
+            await db.SaveChangesAsync();
+        }
+
+        Assert.False(await store.HasPendingAsync("models.dev", default));
+    }
+
+    [PostgresFact]
     public async Task Synchronization_service_parses_stages_and_publishes_one_valid_snapshot()
     {
         await using var database = await TestDatabase.CreateAsync();

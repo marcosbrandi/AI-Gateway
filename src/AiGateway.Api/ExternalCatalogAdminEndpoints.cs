@@ -19,15 +19,17 @@ public static class ExternalCatalogAdminEndpoints
             var state = await reader.GetAsync(
                 ModelsDevCatalogParser.SourceId, cancellationToken);
 
-            var status = state is null || !state.Enabled
+            var status = state is null
                 ? "unavailable"
                 : state.ActiveSnapshotId is not null
                     ? "ready"
-                    : state.LatestRunStatus is "Pending" or "Running"
-                        ? "initializing"
-                        : state.LatestRunStatus is "Failed" or "Cancelled"
-                            ? "failed"
-                            : "initializing";
+                    : !state.Enabled
+                        ? "unavailable"
+                        : state.LatestRunStatus is "Pending" or "Running"
+                            ? "initializing"
+                            : state.LatestRunStatus is "Failed" or "Cancelled"
+                                ? "failed"
+                                : "initializing";
 
             return Results.Ok(new { status });
         }).AllowAnonymous().WithName("GetCatalogInitializationStatus");

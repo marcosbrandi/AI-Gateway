@@ -36,6 +36,7 @@ public sealed class ExternalCatalogAdminEndpointTests
     [InlineData("initializing", false, "Running", true)]
     [InlineData("failed", false, "Failed", true)]
     [InlineData("unavailable", false, null, false)]
+    [InlineData("ready", true, null, false)]
     public async Task Initialization_status_is_public_and_reports_only_safe_state(
         string expectedStatus,
         bool hasActiveSnapshot,

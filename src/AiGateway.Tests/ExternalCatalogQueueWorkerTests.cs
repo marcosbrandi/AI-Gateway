@@ -8,7 +8,7 @@ namespace AiGateway.Tests;
 public sealed class ExternalCatalogQueueWorkerTests
 {
     [Fact]
-    public async Task ProcessPendingAsync_WhenNoRunIsPending_ReleasesLeaseWithoutFetching()
+    public async Task ProcessPendingAsync_WhenNoRunIsPending_DoesNotAcquireLease()
     {
         var lease = CreateLease();
         var leaseStore = new FakeLeaseStore(lease);
