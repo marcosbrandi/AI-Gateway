@@ -101,8 +101,8 @@ public sealed class AdminAuthenticationServiceTests
         await using (var seedDb = new AiGatewayDbContext(options))
         {
             seedDb.AdminUsers.AddRange(
-                new AdminUser("master@example.com", "Google Master", "google", "google-subject"),
-                new AdminUser("master@example.com", "GitHub Master", "github", "github-subject"));
+                new AdminUser("master@example.com", "Google Master", "google", "google-subject", isAdmin: false),
+                new AdminUser("master@example.com", "GitHub Master", "github", "github-subject", isAdmin: false));
             await seedDb.SaveChangesAsync();
         }
 
