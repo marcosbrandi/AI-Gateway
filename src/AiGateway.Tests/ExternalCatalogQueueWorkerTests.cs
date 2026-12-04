@@ -25,7 +25,9 @@ public sealed class ExternalCatalogQueueWorkerTests
         Assert.Equal(0, runStore.StartCount);
         Assert.Equal(1, runStore.RecoveryCount);
         Assert.Equal(TimeSpan.FromMinutes(15), runStore.LastRecoveryMinimumAge);
-        Assert.Equal(1, leaseStore.ReleaseCount);
+        Assert.Equal(0, leaseStore.AcquireCount);
+        Assert.Equal(0, leaseStore.ReleaseCount);
+        Assert.Equal(1, runStore.HasPendingCheckCount);
     }
 
     [Fact]
@@ -49,7 +51,9 @@ public sealed class ExternalCatalogQueueWorkerTests
         Assert.Equal(0, runStore.StartCount);
         Assert.Equal(1, runStore.RecoveryCount);
         Assert.Equal(TimeSpan.FromMinutes(15), runStore.LastRecoveryMinimumAge);
+        Assert.Equal(1, leaseStore.AcquireCount);
         Assert.Equal(1, leaseStore.ReleaseCount);
+        Assert.Equal(1, runStore.HasPendingCheckCount);
     }
 
     [Fact]
@@ -123,6 +127,7 @@ public sealed class ExternalCatalogQueueWorkerTests
         ExternalCatalogLease lease,
         bool renewalsSucceed = true) : IExternalCatalogLeaseStore
     {
+        public int AcquireCount { get; private set; }
         public int ReleaseCount { get; private set; }
         public int RenewalCount { get; private set; }
 
@@ -130,8 +135,11 @@ public sealed class ExternalCatalogQueueWorkerTests
             string sourceId,
             string ownerId,
             TimeSpan duration,
-            CancellationToken cancellationToken) =>
-            Task.FromResult<ExternalCatalogLease?>(lease with { SourceId = sourceId, OwnerId = ownerId });
+            CancellationToken cancellationToken)
+        {
+            AcquireCount++;
+            return Task.FromResult<ExternalCatalogLease?>(lease with { SourceId = sourceId, OwnerId = ownerId });
+        }
 
         public Task<bool> TryRenewAsync(
             ExternalCatalogLease currentLease,
@@ -155,10 +163,17 @@ public sealed class ExternalCatalogQueueWorkerTests
     {
         public int StartCount { get; private set; }
         public int RecoveryCount { get; private set; }
+        public int HasPendingCheckCount { get; private set; }
         public TimeSpan? LastRecoveryMinimumAge { get; private set; }
 
         public Task<Guid?> EnqueueAsync(string sourceId, CancellationToken cancellationToken) =>
             Task.FromResult<Guid?>(null);
+
+        public Task<bool> HasPendingAsync(string sourceId, CancellationToken cancellationToken)
+        {
+            HasPendingCheckCount++;
+            return Task.FromResult(claimedRunId is not null);
+        }
 
         public Task<Guid?> TryClaimPendingAsync(
             ExternalCatalogLease lease,

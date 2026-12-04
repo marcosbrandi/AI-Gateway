@@ -12,6 +12,26 @@ public static class ExternalCatalogAdminEndpoints
     public static IEndpointRouteBuilder MapExternalCatalogAdmin(
         this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet("/catalog/initialization-status", async (
+            [FromServices] IExternalCatalogSourceStateReader reader,
+            CancellationToken cancellationToken) =>
+        {
+            var state = await reader.GetAsync(
+                ModelsDevCatalogParser.SourceId, cancellationToken);
+
+            var status = state is null || !state.Enabled
+                ? "unavailable"
+                : state.ActiveSnapshotId is not null
+                    ? "ready"
+                    : state.LatestRunStatus is "Pending" or "Running"
+                        ? "initializing"
+                        : state.LatestRunStatus is "Failed" or "Cancelled"
+                            ? "failed"
+                            : "initializing";
+
+            return Results.Ok(new { status });
+        }).AllowAnonymous().WithName("GetCatalogInitializationStatus");
+
         var catalog = endpoints.MapGroup("/internal/external-catalog")
             .RequireAuthorization();
         var admin = endpoints.MapGroup("/internal/external-catalog")

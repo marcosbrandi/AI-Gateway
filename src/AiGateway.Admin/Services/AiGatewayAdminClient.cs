@@ -226,6 +226,12 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
             cancellationToken);
     }
 
+    public async Task<CatalogInitializationStatus> GetCatalogInitializationStatusAsync(
+        CancellationToken cancellationToken = default) =>
+        await httpClient.GetFromJsonAsync<CatalogInitializationStatus>(
+            "catalog/initialization-status", cancellationToken)
+        ?? new CatalogInitializationStatus("unavailable");
+
     public async Task<ExternalCatalogEnqueueResponse> EnqueueExternalCatalogSynchronizationAsync(
         string sourceId,
         CancellationToken cancellationToken = default)

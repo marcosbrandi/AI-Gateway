@@ -2,6 +2,7 @@ using System.Security.Claims;
 using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
 
 namespace AiGateway.Infrastructure.Security;
@@ -52,6 +53,23 @@ public sealed class AdminAuthenticationService(
             string.Equals(masterEmail.Trim(), identity.Email, StringComparison.OrdinalIgnoreCase);
 
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        await using var masterTransaction =
+            isConfiguredMaster && db.Database.ProviderName == "Npgsql.EntityFrameworkCore.PostgreSQL"
+                ? await db.Database.BeginTransactionAsync(cancellationToken)
+                : null;
+
+        if (masterTransaction is not null)
+        {
+            await using var masterLock = db.Database.GetDbConnection().CreateCommand();
+            masterLock.Transaction = masterTransaction.GetDbTransaction();
+            masterLock.CommandText = "SELECT pg_advisory_xact_lock(hashtextextended(@email, 0));";
+            var emailParameter = masterLock.CreateParameter();
+            emailParameter.ParameterName = "email";
+            emailParameter.Value = masterEmail!.Trim().ToUpperInvariant();
+            masterLock.Parameters.Add(emailParameter);
+            await masterLock.ExecuteScalarAsync(cancellationToken);
+        }
+
         var user = await db.AdminUsers.SingleOrDefaultAsync(
             item => item.ExternalProvider == identity.Provider &&
                     item.ExternalSubject == identity.Subject, cancellationToken);
@@ -64,6 +82,8 @@ public sealed class AdminAuthenticationService(
                 user.PromoteToAdmin();
             user.RecordLogin(DateTimeOffset.UtcNow);
             await db.SaveChangesAsync(cancellationToken);
+            if (masterTransaction is not null)
+                await masterTransaction.CommitAsync(cancellationToken);
             return user;
         }
 
@@ -78,6 +98,8 @@ public sealed class AdminAuthenticationService(
             identity.Provider, identity.Subject, isAdmin: isConfiguredMaster);
         db.AdminUsers.Add(user);
         await db.SaveChangesAsync(cancellationToken);
+        if (masterTransaction is not null)
+            await masterTransaction.CommitAsync(cancellationToken);
         return user;
     }
 }

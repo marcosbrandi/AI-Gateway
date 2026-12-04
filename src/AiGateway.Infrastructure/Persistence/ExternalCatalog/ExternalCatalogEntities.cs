@@ -4,7 +4,8 @@ public enum ExternalCatalogSnapshotStatus
 {
     Staging,
     Published,
-    Failed
+    Failed,
+    Cancelled
 }
 
 public enum ExternalCatalogSyncRunStatus

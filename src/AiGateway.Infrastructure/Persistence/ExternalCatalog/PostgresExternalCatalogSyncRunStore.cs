@@ -67,6 +67,26 @@ public sealed class PostgresExternalCatalogSyncRunStore(
         return result is Guid runId ? runId : null;
     }
 
+    public async Task<bool> HasPendingAsync(string sourceId, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceId);
+        await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
+        await db.Database.OpenConnectionAsync(cancellationToken);
+        await using var command = db.Database.GetDbConnection().CreateCommand();
+        command.CommandText = """
+            SELECT EXISTS (
+                SELECT 1
+                FROM external_catalog_sync_runs AS run
+                INNER JOIN external_catalog_sources AS source ON source."Id" = run."SourceId"
+                WHERE run."SourceId" = @sourceId
+                  AND run."Status" = 'Pending'
+                  AND source."Enabled" = TRUE
+            );
+            """;
+        AddParameter(command, "sourceId", sourceId);
+        return Convert.ToBoolean(await command.ExecuteScalarAsync(cancellationToken));
+    }
+
     public async Task<Guid?> TryClaimPendingAsync(
         ExternalCatalogLease lease,
         CancellationToken cancellationToken)
@@ -315,6 +335,28 @@ public sealed class PostgresExternalCatalogSyncRunStore(
         if (await command.ExecuteNonQueryAsync(cancellationToken) != 1)
             return false;
 
+        if (outcome is ExternalCatalogRunOutcome.Failed or ExternalCatalogRunOutcome.Cancelled)
+        {
+            await using var snapshotUpdate = connection.CreateCommand();
+            snapshotUpdate.Transaction = transaction.GetDbTransaction();
+            snapshotUpdate.CommandText = """
+                UPDATE external_catalog_snapshots
+                SET "Status" = @snapshotStatus,
+                    "FailureCode" = @failureCode,
+                    "FailureMessage" = @failureMessage
+                WHERE "SourceId" = @sourceId
+                  AND "SyncRunId" = @runId
+                  AND "Status" = 'Staging';
+                """;
+            AddParameter(snapshotUpdate, "snapshotStatus",
+                outcome == ExternalCatalogRunOutcome.Cancelled ? "Cancelled" : "Failed");
+            AddParameter(snapshotUpdate, "failureCode", (object?)failureCode ?? DBNull.Value);
+            AddParameter(snapshotUpdate, "failureMessage", (object?)failureMessage ?? DBNull.Value);
+            AddParameter(snapshotUpdate, "sourceId", lease.SourceId);
+            AddParameter(snapshotUpdate, "runId", runId);
+            await snapshotUpdate.ExecuteNonQueryAsync(cancellationToken);
+        }
+
         await using var sourceUpdate = connection.CreateCommand();
         sourceUpdate.Transaction = transaction.GetDbTransaction();
         sourceUpdate.CommandText = """
@@ -388,6 +430,29 @@ public sealed class PostgresExternalCatalogSyncRunStore(
                 AddParameter(liveLease, "sourceId", sourceId);
                 if (await liveLease.ExecuteScalarAsync(cancellationToken) is not null)
                     continue;
+            }
+
+            await using (var recoverSnapshots = connection.CreateCommand())
+            {
+                recoverSnapshots.Transaction = transaction.GetDbTransaction();
+                recoverSnapshots.CommandText = """
+                    UPDATE external_catalog_snapshots
+                    SET "Status" = 'Failed',
+                        "FailureCode" = 'Interrupted',
+                        "FailureMessage" = 'Execution ended without a terminal state; no unexpired source lease remains.'
+                    WHERE "SourceId" = @sourceId
+                      AND "Status" = 'Staging'
+                      AND "SyncRunId" IN (
+                          SELECT "Id"
+                          FROM external_catalog_sync_runs
+                          WHERE "SourceId" = @sourceId
+                            AND "Status" = 'Running'
+                            AND "StartedAtUtc" <= clock_timestamp() - @minimumAge
+                      );
+                    """;
+                AddParameter(recoverSnapshots, "sourceId", sourceId);
+                AddParameter(recoverSnapshots, "minimumAge", minimumAge);
+                await recoverSnapshots.ExecuteNonQueryAsync(cancellationToken);
             }
 
             await using var recover = connection.CreateCommand();

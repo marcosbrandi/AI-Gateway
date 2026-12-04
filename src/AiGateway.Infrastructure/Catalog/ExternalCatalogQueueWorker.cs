@@ -100,6 +100,11 @@ public sealed class ExternalCatalogQueueWorker(
         IExternalCatalogSourceFetcher fetcher,
         CancellationToken stoppingToken)
     {
+        // Do not acquire a source lease merely to discover that the durable queue
+        // is empty. Bootstrap uses the same lease for direct synchronization.
+        if (!await runStore.HasPendingAsync(fetcher.SourceId, stoppingToken))
+            return false;
+
         var lease = await leaseStore.TryAcquireAsync(
             fetcher.SourceId,
             ownerId,

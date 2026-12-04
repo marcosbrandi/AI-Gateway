@@ -21,6 +21,16 @@
         </MudPaper>
     </MudContainer>
 }
+else if (_user.Role != "Admin")
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6">
+        <MudPaper Class="pa-6">
+            <MudText Typo="Typo.h5" GutterBottom="true">Administrator access required</MudText>
+            <MudText>You are signed in, but your account does not have permission to view external catalog administration.</MudText>
+            <MudButton Variant="Variant.Outlined" Class="mt-4" Href="/catalog">Return to provider configuration</MudButton>
+        </MudPaper>
+    </MudContainer>
+}
 else
 {
     <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">

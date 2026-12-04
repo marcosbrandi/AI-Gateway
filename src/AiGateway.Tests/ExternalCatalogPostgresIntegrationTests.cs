@@ -1,5 +1,6 @@
 using AiGateway.Application.Catalog;
 using System.Security.Cryptography;
+using System.Security.Claims;
 using System.Text.Json;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
@@ -11,6 +12,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using AiGateway.Infrastructure.Catalog;
+using AiGateway.Infrastructure.Security;
 using Xunit;
 
 namespace AiGateway.Tests;
@@ -26,6 +28,39 @@ public sealed class PostgresFactAttribute : FactAttribute
 
 public sealed class ExternalCatalogPostgresIntegrationTests
 {
+    [PostgresFact]
+    public async Task Concurrent_configured_master_registration_admits_only_one_external_identity()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["AI_GATEWAY_ADMIN_EMAIL"] = "master@example.test"
+            })
+            .Build();
+        var service = new AdminAuthenticationService(database.ContextFactory, configuration);
+
+        static ClaimsPrincipal Principal(string subject) => new(new ClaimsIdentity(
+        [
+            new Claim(ClaimTypes.NameIdentifier, subject),
+            new Claim(ClaimTypes.Email, "master@example.test"),
+            new Claim(ClaimTypes.Name, "Master"),
+            new Claim("ai_gateway_email_verified", "true")
+        ]));
+
+        var results = await Task.WhenAll(
+            service.AuthenticateExternalAsync("Google", Principal("google-master"), default),
+            service.AuthenticateExternalAsync("GitHub", Principal("github-master"), default));
+
+        Assert.Single(results.Where(user => user is not null));
+        Assert.Single(results.Where(user => user?.IsAdmin == true));
+
+        await using var verify = await database.CreateContextAsync();
+        var users = await verify.AdminUsers.ToListAsync();
+        Assert.Single(users);
+        Assert.True(users[0].IsAdmin);
+    }
+
     [PostgresFact]
     public async Task User_owned_credential_migration_assigns_legacy_secret_to_admin_without_reencryption()
     {
@@ -686,6 +721,82 @@ public sealed class ExternalCatalogPostgresIntegrationTests
     }
 
     [PostgresFact]
+    public async Task Terminal_run_completion_terminates_staged_snapshots_for_failure_and_cancellation()
+    {
+        foreach (var outcome in new[]
+        {
+            ExternalCatalogRunOutcome.Failed,
+            ExternalCatalogRunOutcome.Cancelled
+        })
+        {
+            await using var database = await TestDatabase.CreateAsync();
+            var lease = await database.CreateLeaseStore()
+                .TryAcquireAsync("models.dev", "terminal-state-test", TimeSpan.FromMinutes(1), default);
+            Assert.NotNull(lease);
+            var runs = database.CreateRunStore();
+            var runId = await runs.TryStartAsync(lease!, default);
+            Assert.NotNull(runId);
+            var import = CreateValidImport();
+            var snapshotId = await database.CreateSnapshotStore()
+                .TryStageAsync(lease!, runId!.Value, import, default);
+            Assert.NotNull(snapshotId);
+
+            var failureCode = outcome == ExternalCatalogRunOutcome.Cancelled ? "Cancelled" : "TestFailure";
+            var failureMessage = "The synchronization did not publish this staged snapshot.";
+            var completed = await runs.TryCompleteAsync(
+                lease!,
+                runId.Value,
+                outcome,
+                import.SourceSha256,
+                import.Providers.Count,
+                import.IndependentModels.Count,
+                import.ProviderModels.Count,
+                0,
+                failureCode,
+                failureMessage,
+                default);
+
+            Assert.True(completed);
+            await using var verify = await database.CreateContextAsync();
+            var snapshot = await verify.ExternalCatalogSnapshots.SingleAsync(x => x.Id == snapshotId);
+            var run = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == runId);
+            Assert.Equal(
+                outcome == ExternalCatalogRunOutcome.Cancelled
+                    ? ExternalCatalogSnapshotStatus.Cancelled
+                    : ExternalCatalogSnapshotStatus.Failed,
+                snapshot.Status);
+            Assert.Equal(run.FailureCode, snapshot.FailureCode);
+            Assert.Equal(run.FailureMessage, snapshot.FailureMessage);
+        }
+    }
+
+    [PostgresFact]
+    public async Task Interrupted_run_recovery_marks_its_staged_snapshot_failed()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var lease = await database.CreateLeaseStore()
+            .TryAcquireAsync("models.dev", "interrupted-run-test", TimeSpan.FromSeconds(1), default);
+        Assert.NotNull(lease);
+        var runs = database.CreateRunStore();
+        var runId = await runs.TryStartAsync(lease!, default);
+        Assert.NotNull(runId);
+        var snapshotId = await database.CreateSnapshotStore()
+            .TryStageAsync(lease!, runId!.Value, CreateValidImport(), default);
+        Assert.NotNull(snapshotId);
+
+        await Task.Delay(TimeSpan.FromMilliseconds(1_200));
+        var recovered = await runs.RecoverInterruptedAsync(TimeSpan.FromMilliseconds(1), default);
+
+        Assert.Equal(1, recovered);
+        await using var verify = await database.CreateContextAsync();
+        var snapshot = await verify.ExternalCatalogSnapshots.SingleAsync(x => x.Id == snapshotId);
+        var run = await verify.ExternalCatalogSyncRuns.SingleAsync(x => x.Id == runId);
+        Assert.Equal(ExternalCatalogSnapshotStatus.Failed, snapshot.Status);
+        Assert.Equal("Interrupted", snapshot.FailureCode);
+        Assert.Equal(ExternalCatalogSyncRunStatus.Failed, run.Status);
+    }
+
+    [PostgresFact]
     public async Task Snapshot_validation_rejects_duplicate_provider_model_identity_before_writing()
     {
         await using var database = await TestDatabase.CreateAsync();
@@ -906,6 +1017,9 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         public Task<AiGatewayDbContext> CreateContextAsync() =>
             _services.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
                 .CreateDbContextAsync();
+
+        public IDbContextFactory<AiGatewayDbContext> ContextFactory =>
+            _services.GetRequiredService<IDbContextFactory<AiGatewayDbContext>>();
 
         public IExternalCatalogLeaseStore CreateLeaseStore() =>
             new PostgresExternalCatalogLeaseStore(

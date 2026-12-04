@@ -31,6 +31,31 @@ public sealed class ExternalCatalogAdminEndpointTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("ready", true, null, true)]
+    [InlineData("initializing", false, "Running", true)]
+    [InlineData("failed", false, "Failed", true)]
+    [InlineData("unavailable", false, null, false)]
+    public async Task Initialization_status_is_public_and_reports_only_safe_state(
+        string expectedStatus,
+        bool hasActiveSnapshot,
+        string? latestRunStatus,
+        bool enabled)
+    {
+        var source = SourceState(
+            enabled,
+            hasActiveSnapshot ? Guid.NewGuid() : null,
+            latestRunStatus);
+        await using var app = CreateApp(sourceReader: new FakeSourceStateReader(source));
+        using var client = app.GetTestClient();
+
+        using var response = await client.GetAsync("/catalog/initialization-status");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal(expectedStatus, json.RootElement.GetProperty("status").GetString());
+    }
+
     [Fact]
     public async Task Admin_routes_reject_authenticated_non_admin_users()
     {
@@ -177,9 +202,12 @@ public sealed class ExternalCatalogAdminEndpointTests
         return app;
     }
 
-    private static ExternalCatalogSourceState SourceState(bool enabled = true) => new(
-        "models.dev", enabled, null, null, null, null, null, null,
-        null, null, null, null, null, null, null, null, null, null, null);
+    private static ExternalCatalogSourceState SourceState(
+        bool enabled = true,
+        Guid? activeSnapshotId = null,
+        string? latestRunStatus = null) => new(
+        "models.dev", enabled, activeSnapshotId, null, null, null, null, null,
+        null, null, null, null, latestRunStatus, null, null, null, null, null, null);
 
     private sealed class TestAuthenticationHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
@@ -225,6 +253,8 @@ public sealed class ExternalCatalogAdminEndpointTests
             return Task.FromResult(EnqueuedRunId);
         }
 
+        public Task<bool> HasPendingAsync(string sourceId, CancellationToken cancellationToken) =>
+            Task.FromResult(false);
         public Task<Guid?> TryClaimPendingAsync(ExternalCatalogLease lease, CancellationToken cancellationToken) =>
             Task.FromResult<Guid?>(null);
         public Task<Guid?> TryStartAsync(ExternalCatalogLease lease, CancellationToken cancellationToken) =>

@@ -1,4 +1,5 @@
 using AiGateway.Application.Catalog;
+using AiGateway.Infrastructure.Catalog;
 using AiGateway.Infrastructure.Persistence;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -7,16 +8,30 @@ namespace AiGateway.Api;
 
 public static class CatalogBootstrapCommand
 {
+    private static readonly TimeSpan CompetingRunWaitLimit = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan CompetingRunPollInterval = TimeSpan.FromSeconds(2);
+
     public static async Task<int> RunAsync()
     {
         try
         {
             var builder = Host.CreateApplicationBuilder(Array.Empty<string>());
             builder.Services.AddPersistence(builder.Configuration);
+            builder.Services.AddHttpClient<IExternalCatalogSourceFetcher, ModelsDevCatalogHttpFetcher>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("AI-Gateway");
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler
+            {
+                PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+            });
+
             using var host = builder.Build();
 
             var stateReader = host.Services.GetRequiredService<IExternalCatalogSourceStateReader>();
             var seedLoader = host.Services.GetRequiredService<IExternalCatalogSourceSeedLoader>();
+            var fetcher = host.Services.GetRequiredService<IExternalCatalogSourceFetcher>();
             var synchronization = host.Services.GetRequiredService<IExternalCatalogSynchronizationService>();
             var sourceId = seedLoader.SourceId;
             var state = await stateReader.GetAsync(sourceId, CancellationToken.None);
@@ -25,32 +40,86 @@ public static class CatalogBootstrapCommand
                 throw new InvalidOperationException($"External catalog source '{sourceId}' is not registered. API initialization must complete first.");
             if (!state.Enabled)
                 throw new InvalidOperationException($"External catalog source '{sourceId}' is disabled; bootstrap will not override that decision.");
-            if (state.ActiveSnapshotId is not null)
-            {
-                Console.WriteLine($"External catalog '{sourceId}' already has active snapshot {state.ActiveSnapshotId}; bootstrap skipped.");
-                return 0;
-            }
 
             var ownerId = $"bootstrap-{Environment.MachineName}-{Guid.NewGuid():N}";
-            var result = await synchronization.SynchronizeAsync(sourceId, ownerId, seedLoader.LoadAsync, CancellationToken.None);
-            if (result.Status == ExternalCatalogSynchronizationStatus.Succeeded)
+            if (state.ActiveSnapshotId is null)
             {
-                Console.WriteLine($"External catalog '{sourceId}' initialized with snapshot {result.SnapshotId} (run {result.RunId}).");
-                return 0;
+                var seedAttempt = await SynchronizeUntilNotBusyAsync(
+                    stateReader, synchronization, sourceId, ownerId, seedLoader.LoadAsync);
+
+                state = await stateReader.GetAsync(sourceId, CancellationToken.None);
+                if (state?.ActiveSnapshotId is null)
+                {
+                    var result = seedAttempt.Result;
+                    Console.Error.WriteLine(
+                        $"External catalog offline bootstrap failed: {result.FailureCode ?? result.Status.ToString()}: {result.FailureMessage ?? "No valid snapshot was published."}");
+                    return 1;
+                }
+
+                Console.WriteLine(
+                    $"External catalog '{sourceId}' has a valid offline baseline snapshot {state.ActiveSnapshotId}; attempting online refresh.");
             }
-            if (result.Status == ExternalCatalogSynchronizationStatus.AlreadyRunning)
+            else
             {
-                Console.WriteLine($"External catalog '{sourceId}' is already being initialized by another executor; no duplicate work started.");
+                Console.WriteLine(
+                    $"External catalog '{sourceId}' already has active snapshot {state.ActiveSnapshotId}; packaged seed will not replace it. Attempting online refresh.");
+            }
+
+            var onlineAttempt = await SynchronizeUntilNotBusyAsync(
+                stateReader, synchronization, sourceId, ownerId, fetcher.FetchAsync);
+            state = await stateReader.GetAsync(sourceId, CancellationToken.None);
+
+            if (onlineAttempt.Result.Status == ExternalCatalogSynchronizationStatus.Succeeded &&
+                state?.ActiveSnapshotId is not null)
+            {
+                Console.WriteLine(
+                    $"External catalog '{sourceId}' online refresh published snapshot {state.ActiveSnapshotId} (run {onlineAttempt.Result.RunId}).");
                 return 0;
             }
 
-            Console.Error.WriteLine($"External catalog bootstrap failed: {result.FailureCode ?? result.Status.ToString()}: {result.FailureMessage ?? "No failure details were recorded."}");
+            if (state?.ActiveSnapshotId is not null)
+            {
+                Console.Error.WriteLine(
+                    $"Online refresh did not replace the last-known-good snapshot. Snapshot {state.ActiveSnapshotId} remains active. Result: {onlineAttempt.Result.FailureCode ?? onlineAttempt.Result.Status.ToString()}.");
+                return 0;
+            }
+
+            Console.Error.WriteLine(
+                $"External catalog online bootstrap failed: {onlineAttempt.Result.FailureCode ?? onlineAttempt.Result.Status.ToString()}: {onlineAttempt.Result.FailureMessage ?? "No valid snapshot is active."}");
             return 1;
         }
         catch (Exception exception)
         {
             Console.Error.WriteLine($"External catalog bootstrap failed: {exception.Message}");
             return 1;
+        }
+    }
+
+    private static async Task<(ExternalCatalogSynchronizationResult Result, bool ActiveSnapshotObserved)>
+        SynchronizeUntilNotBusyAsync(
+            IExternalCatalogSourceStateReader stateReader,
+            IExternalCatalogSynchronizationService synchronization,
+            string sourceId,
+            string ownerId,
+            Func<CancellationToken, Task<ExternalCatalogSourceDocument>> loadSourceAsync)
+    {
+        var deadline = DateTimeOffset.UtcNow + CompetingRunWaitLimit;
+        while (true)
+        {
+            var result = await synchronization.SynchronizeAsync(
+                sourceId, ownerId, loadSourceAsync, CancellationToken.None);
+
+            if (result.Status != ExternalCatalogSynchronizationStatus.AlreadyRunning)
+                return (result, false);
+
+            var state = await stateReader.GetAsync(sourceId, CancellationToken.None);
+            if (state?.ActiveSnapshotId is not null)
+                return (result, true);
+
+            if (DateTimeOffset.UtcNow >= deadline)
+                return (result, false);
+
+            await Task.Delay(CompetingRunPollInterval, CancellationToken.None);
         }
     }
 }

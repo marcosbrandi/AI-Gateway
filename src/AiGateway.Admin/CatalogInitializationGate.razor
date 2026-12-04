@@ -1,0 +1,89 @@
+@implements IAsyncDisposable
+@inject IAiGatewayAdminClient GatewayClient
+
+<MudOverlay Visible="@(!_ready)" DarkBackground="true" LockScroll="true" ZIndex="2000">
+    <MudPaper Class="pa-6" Elevation="8" Style="width:min(92vw, 440px);">
+        <MudStack AlignItems="AlignItems.Center" Spacing="3">
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
+            <MudText Typo="Typo.h6" Align="Align.Center">AI-Gateway está preparando o catálogo</MudText>
+            <MudText Typo="Typo.body2" Align="Align.Center">@StatusMessage</MudText>
+            @if (_requestFailed || _status is "failed" or "unavailable")
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="RefreshAsync">
+                    Tentar novamente
+                </MudButton>
+            }
+        </MudStack>
+    </MudPaper>
+</MudOverlay>
+
+@code {
+    private readonly CancellationTokenSource _pollingCancellation = new();
+    private Task _pollingTask = Task.CompletedTask;
+    private string _status = "initializing";
+    private bool _ready;
+    private bool _requestFailed;
+
+    private string StatusMessage => _requestFailed
+        ? "Não foi possível consultar o estado do catálogo. A verificação será repetida automaticamente."
+        : _status switch
+        {
+            "failed" => "A última inicialização falhou. O sistema continuará verificando até existir um catálogo válido.",
+            "unavailable" => "O catálogo ainda não está disponível ou sua fonte está desabilitada.",
+            _ => "Aguarde enquanto verificamos e carregamos uma versão válida do catálogo."
+        };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await RefreshAsync();
+        _pollingTask = PollUntilReadyAsync(_pollingCancellation.Token);
+    }
+
+    private async Task RefreshAsync()
+    {
+        try
+        {
+            var status = await GatewayClient.GetCatalogInitializationStatusAsync();
+            _status = status.Status;
+            _ready = status.IsReady;
+            _requestFailed = false;
+        }
+        catch
+        {
+            _status = "unavailable";
+            _ready = false;
+            _requestFailed = true;
+        }
+    }
+
+    private async Task PollUntilReadyAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        try
+        {
+            while (!_ready && await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await RefreshAsync();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The component is being disposed.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _pollingCancellation.CancelAsync();
+        try
+        {
+            await _pollingTask;
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected during disposal.
+        }
+        _pollingCancellation.Dispose();
+    }
+}

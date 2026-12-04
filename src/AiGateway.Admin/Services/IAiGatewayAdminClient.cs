@@ -28,6 +28,7 @@ public interface IAiGatewayAdminClient
         string? sourceId, int page, int pageSize, CancellationToken cancellationToken = default);
     Task<ExternalCatalogSyncRunDetails?> GetExternalCatalogRunAsync(
         Guid runId, CancellationToken cancellationToken = default);
+    Task<CatalogInitializationStatus> GetCatalogInitializationStatusAsync(CancellationToken cancellationToken = default);
     Task<ExternalCatalogEnqueueResponse> EnqueueExternalCatalogSynchronizationAsync(
         string sourceId, CancellationToken cancellationToken = default);
 }
@@ -126,6 +127,11 @@ public sealed record ExternalCatalogSyncRunPage(
     int Page,
     int PageSize,
     int TotalCount);
+
+public sealed record CatalogInitializationStatus(string Status)
+{
+    public bool IsReady => string.Equals(Status, "ready", StringComparison.OrdinalIgnoreCase);
+}
 
 public sealed record ExternalCatalogEnqueueResponse(
     Guid RunId,

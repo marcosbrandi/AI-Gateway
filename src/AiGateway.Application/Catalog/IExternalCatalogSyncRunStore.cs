@@ -4,6 +4,7 @@ namespace AiGateway.Application.Catalog;
 public interface IExternalCatalogSyncRunStore
 {
     Task<Guid?> EnqueueAsync(string sourceId, CancellationToken cancellationToken);
+    Task<bool> HasPendingAsync(string sourceId, CancellationToken cancellationToken);
     Task<Guid?> TryClaimPendingAsync(ExternalCatalogLease lease, CancellationToken cancellationToken);
 
     Task<Guid?> TryStartAsync(
