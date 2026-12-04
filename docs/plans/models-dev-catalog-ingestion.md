@@ -1,6 +1,6 @@
 # models.dev Catalog Ingestion Plan
 
-**Status (2026-12-04):** The models.dev ingestion workstream is implemented in the reconciliation candidate `integration/models-dev-catalog-reconciliation`, including additive persistence, fenced durable runs/publication, parser and offline seed import, one-shot bootstrap, online refresh attempt, hosted queue worker/recovery, authenticated Admin API and Admin UI. PR #29 also includes the account-scoped multi-turn Playground. Corrective hardening at HEAD `666bd5e79c405ba2ee5ecffb14594de8a285770f` addresses queue/lease contention, terminal snapshot lifecycle, configured-master identity concurrency, public initialization status and the Blazor blocking overlay. Exact-head Build and Documentation Governance validation are pending. PR #29 remains open and Draft; no merge, production migration or deployment has been performed.
+**Status (2026-12-04):** The models.dev ingestion workstream is implemented in the reconciliation candidate `integration/models-dev-catalog-reconciliation`, including additive persistence, fenced durable runs/publication, parser and offline seed import, one-shot bootstrap, online refresh attempt, hosted queue worker/recovery, authenticated Admin API and Admin UI. PR #29 also includes the account-scoped multi-turn Playground. Corrective hardening is implemented at validated code HEAD `f7486843122a1e8279200e1ea04f436eec9af98a`. Exact-SHA Build #47379378474 passed 382 tests, research scripts, production Compose validation and both production image builds; Documentation Governance #47379366254 also passed. PR #29 remains open and Draft; no merge, production migration or deployment has been performed.
 **Owner branch for current reconciliation candidate:** `integration/models-dev-catalog-reconciliation`
 **Planning date:** 2026-11-28
 **Authoritative plan:** this file. The general project plan should link here rather than duplicate this plan's details.
@@ -860,19 +860,17 @@ A new Staging/Production installation must be able to initialize the external re
 - The seed gzip and manifest are copied to the API publish output and included in the API production image. The bootstrap command therefore consumes the same immutable release artifact as the API; it does not depend on a host-mounted seed path or process working directory.
 - Added a Compose `catalog-bootstrap` one-shot service using the API image. It waits for `api` to become healthy, then exits. The API does not depend on bootstrap, and the web service continues to depend only on API health; a failed bootstrap cannot block API startup or operational provider functionality.
 - Repeated Compose starts are safe: once an active snapshot exists, bootstrap never re-imports the packaged seed. A failed/unavailable online refresh preserves the active last-known-good snapshot. Concurrent bootstrap attempts are fenced by the existing PostgreSQL lease.
-- This is a one-shot initializer with one online refresh attempt per invocation, not a recurring scheduler. The API queue worker handles only explicitly enqueued Admin refreshes. No periodic refresh schedule, production migration execution, merge or deployment is included.
+- This is a one-shot initializer with one online refresh attempt per invocation, not a recurring scheduler. Bootstrap is separate from the API queue worker, which processes only explicitly enqueued Admin refreshes. No periodic refresh schedule, production migration execution, merge or deployment is included.
 - **Validation:** exact-commit CI [#1219](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46075283790) completed successfully. Build, all tests (including PostgreSQL integration tests), research scripts, production Compose validation, API image build and Admin web image build all passed. This validates the packaged bootstrap artifact and deployment configuration; it does not represent a deployment or production migration.
 
 
 ### 17.25 Durable Pending-run queue — status correction — 2026-11-27
 
-**Status:** Not implemented. The previous draft of this section incorrectly described queue persistence and claim primitives as implemented. A review of the exact PR head (d7ef64908c0beacacb2630884393420a86a589ff) found that the current IExternalCatalogSyncRunStore exposes only immediate start, completion and interrupted-run recovery. The PostgreSQL store creates runs directly as Running; there are no enqueue/claim methods, no queued timestamp, and no SKIP LOCKED claim path.
+**Historical status at reviewed commit `d7ef64908c0beacacb2630884393420a86a589ff` (2026-11-27):** Not implemented at that point. This was a correction to an earlier draft that had overstated queue support. The durable Pending-run queue, Admin endpoints and hosted worker were implemented in subsequent sections of this plan and are present in the current PR #29 candidate.
 
-- The Pending enum value exists in the persistence model, but its presence alone does not constitute a durable queue.
-- The current one-shot bootstrap uses the immediate synchronization path and is not a queue worker.
-- No Admin external-catalog status/history/enqueue endpoints are implemented.
-- The next implementation must add durable enqueue and atomic claim operations, distinguish queued and started timestamps, preserve per-source serialization and fencing, then add a hosted worker that executes a pre-claimed run through the shared parse/stage/publish pipeline.
-- PostgreSQL integration tests must cover duplicate enqueue, disabled/missing sources, competing workers, fencing-token assignment, worker interruption and recovery.
+- At the reviewed commit, the Pending enum value alone did not constitute a durable queue; the store had no enqueue/claim operations or queued timestamp.
+- Subsequent implementation added durable enqueue and atomic claim operations, queued/started timestamps, per-source serialization and fencing, Admin status/history/enqueue endpoints, and the hosted queue worker. See the following implementation sections.
+- Current PostgreSQL integration coverage includes pending-queue probing, disabled sources, lease contention, fencing, worker interruption and recovery.
 - No production migration, merge or deployment executed.
 
 
@@ -987,7 +985,7 @@ The user authorized implementation after approving the M3 mapping decision. The 
 
 ## 19. Corrective hardening and Playground — 2026-12-04
 
-**Implementation commit:** `666bd5e79c405ba2ee5ecffb14594de8a285770f` on `integration/models-dev-catalog-reconciliation`; PR #29 remains Draft.
+**Validated code HEAD:** `f7486843122a1e8279200e1ea04f436eec9af98a` on `integration/models-dev-catalog-reconciliation`; PR #29 remains Draft.
 
 ### Catalog synchronization and bootstrap
 
@@ -996,17 +994,18 @@ The user authorized implementation after approving the M3 mapping decision. The 
 - Interrupted-run recovery marks associated Staging snapshots `Failed` with `Interrupted` provenance before completing the run. An executor that has lost its lease still cannot mutate its snapshot; recovery performs cleanup only after the old lease is no longer live.
 - Bootstrap imports the packaged offline seed only when no active snapshot exists, then attempts an online refresh through the same synchronization service. When an active snapshot already exists, the seed is never republished; online refresh is attempted directly. Failed online refresh preserves the last-known-good snapshot.
 - A competing executor is not considered successful merely because it owns the lease. Bootstrap waits for an active snapshot or for the lease to become available, with a bounded 15-minute wait.
+- When no active snapshot exists, generic seed synchronization failures are retried at most three times with bounded delays. Payload validation, lease-loss and publication-guard failures are not blindly retried. Before a seed retry, bootstrap rechecks that the source remains enabled and no other executor has published an active snapshot.
 
 ### Initialization UI and authorization
 
 - Added anonymous `GET /catalog/initialization-status`, exposing only one of `ready`, `initializing`, `failed`, or `unavailable`; it does not expose run diagnostics or source errors.
 - The Blazor Admin application polls this endpoint every five seconds and presents a MudBlazor blocking overlay until an active snapshot exists. Web startup and API readiness remain independent of catalog bootstrap.
 - The External Catalog page now gives authenticated non-Admin users an explicit access-denied presentation; server-side Admin authorization remains authoritative.
-- Configured-master identity creation is serialized with a transaction-scoped PostgreSQL advisory lock keyed by normalized master email. External identities remain keyed by `(provider, subject)`; matching email does not link identities.
+- Configured-master identity creation is serialized with a transaction-scoped PostgreSQL advisory lock keyed by normalized master email. Existing ambiguous email ownership fails closed. External identities remain keyed by `(provider, subject)`; matching email does not link identities.
 
 ### Playground and regression coverage
 
 - PR #29 includes a multi-turn browser Playground. The full conversation history is forwarded on each request; streaming, multimodal content arrays and tool calls remain outside the MVP.
-- Added deterministic tests for public initialization status and queue lease behavior, plus PostgreSQL integration tests for failed/cancelled snapshot completion, interrupted-run recovery and concurrent configured-master identity registration.
+- Added deterministic tests for public initialization status, queue lease behavior and ambiguous master-email ownership, plus PostgreSQL integration tests for pending-queue probing, failed/cancelled snapshot completion, interrupted-run recovery and concurrent configured-master identity registration.
 
-**Validation:** exact-HEAD Build and Documentation Governance for this corrective commit are pending. No production migration, GHCR publication, deployment, real OAuth validation or credential-dependent provider validation was performed.
+**Validation:** exact-code-HEAD Build [#47379378474](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47379378474) passed 382 tests, research scripts, production Compose validation, API image build and Admin Web image build. Documentation Governance [#47379366254](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47379366254) passed on the same code SHA. No production migration, GHCR publication, deployment, real OAuth validation or credential-dependent provider validation was performed.

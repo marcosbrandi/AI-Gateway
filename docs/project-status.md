@@ -10,7 +10,7 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 **PR #15 source HEAD:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
 **PR #16 source HEAD:** `143fe31065e351ce076e06682a3ce0030f055b24`  
 **Inherited exact-SHA evidence:** combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). The docs-only source-branch HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). The new two-parent code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA [Build #1452](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335719) and [Documentation Governance #50](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335745). Build #1452 passed restore/build, 337 tests, research scripts, production Compose validation and both production image builds. The PostgreSQL integration service ran 18.7, matching production Compose.  
-**Current PR #29 head:** `666bd5e79c405ba2ee5ecffb14594de8a285770f` on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. Corrective Build and Documentation Governance workflows are running; no merge, GHCR publication, production migration or deployment was performed.
+**PR #29 validated code SHA:** `f7486843122a1e8279200e1ea04f436eec9af98a` on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. Build #47379378474 passed all 382 tests, research scripts, production Compose validation and both production image builds. Documentation Governance #47379366254 passed. No merge, GHCR publication, production migration or deployment was performed.
 
 **Production boundary:** no production migration, GHCR publication or deployment was performed.
 
@@ -118,7 +118,7 @@ New deterministic positive and negative cases cover the nested contract, includi
 
 ## Immediate next steps
 
-1. Complete exact-HEAD CI and review the corrective implementation in PR #29 before changing its Draft status.
+1. Perform the independent review of the completed corrective implementation in PR #29; keep it Draft until review is complete and a separate decision authorizes changing its status.
 2. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
 3. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
 4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
@@ -170,3 +170,18 @@ The combined code tree passed on exact SHA `9df7060ff1a7c0cec4d6ed2599b738491833
 ## M3 mapping contract reconciliation
 
 The approved [Models.dev mapping contract v1](plans/models-dev-mapping-contract-v1.md) and its synthetic nested-shape fixture are preserved from the consolidated baseline. The Application-layer `ModelsDevCatalogParser` is the single implementation used by ingestion. The earlier Infrastructure-layer parser prototype and its duplicate test class were removed; the Application parser test suite now consumes the retained synthetic fixture. This avoids two competing parsers while preserving positive nested-shape coverage. Reference cost remains external metadata only and cannot change operational offers, internal economics, free/paid classification, quotas or routing.
+
+
+## PR #29 — Playground and corrective hardening
+
+**Status:** Implemented on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. The validated code SHA is `f7486843122a1e8279200e1ea04f436eec9af98a`.
+
+- Multi-turn Playground preserves and forwards the full conversation history through the account-scoped execution pipeline. Streaming, multimodal content arrays and tool calls remain outside the MVP.
+- Failed and cancelled synchronization runs now terminate associated staged snapshots; interrupted-run recovery closes abandoned staged snapshots only after the source lease is no longer live.
+- The queue worker probes for enabled Pending work before acquiring a source lease, avoiding empty-queue contention with deployment bootstrap.
+- Bootstrap imports the packaged offline seed only when no active snapshot exists, then attempts an online refresh. Existing active snapshots are never replaced by the packaged seed; failed online refresh preserves the last-known-good snapshot. Generic seed synchronization failures receive at most three bounded attempts, and retries stop if another executor publishes an active snapshot.
+- Configured-master identity registration uses a transaction-scoped PostgreSQL advisory lock keyed by normalized master email. Ambiguous existing email ownership fails closed; external identities are not linked by email.
+- Added a public status-only initialization endpoint and a MudBlazor blocking overlay. The Admin frontend starts independently and polls until an active snapshot is available; API readiness and Web startup are not coupled to bootstrap completion.
+- The External Catalog page presents an explicit access-denied state for authenticated non-Admin users; server-side authorization remains authoritative.
+
+**Validation:** [Build #47379378474](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47379378474) passed restore, build, **382 tests (0 failed, 0 skipped)**, research scripts, production Compose validation, API image build and Admin Web image build. [Documentation Governance #47379366254](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47379366254) passed on the same code SHA. These are CI/build validations only; no production migration, GHCR publication, deployment, real OAuth or credential-dependent provider validation was performed.
