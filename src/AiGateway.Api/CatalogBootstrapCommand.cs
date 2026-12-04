@@ -8,6 +8,8 @@ namespace AiGateway.Api;
 
 public static class CatalogBootstrapCommand
 {
+    private const int MaximumSeedAttempts = 3;
+    private static readonly TimeSpan SeedRetryDelay = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan CompetingRunWaitLimit = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan CompetingRunPollInterval = TimeSpan.FromSeconds(2);
 
@@ -45,7 +47,8 @@ public static class CatalogBootstrapCommand
             if (state.ActiveSnapshotId is null)
             {
                 var seedAttempt = await SynchronizeUntilNotBusyAsync(
-                    stateReader, synchronization, sourceId, ownerId, seedLoader.LoadAsync);
+                    stateReader, synchronization, sourceId, ownerId, seedLoader.LoadAsync,
+                    retryTransientFailures: true);
 
                 state = await stateReader.GetAsync(sourceId, CancellationToken.None);
                 if (state?.ActiveSnapshotId is null)
@@ -101,13 +104,27 @@ public static class CatalogBootstrapCommand
             IExternalCatalogSynchronizationService synchronization,
             string sourceId,
             string ownerId,
-            Func<CancellationToken, Task<ExternalCatalogSourceDocument>> loadSourceAsync)
+            Func<CancellationToken, Task<ExternalCatalogSourceDocument>> loadSourceAsync,
+            bool retryTransientFailures = false)
     {
         var deadline = DateTimeOffset.UtcNow + CompetingRunWaitLimit;
+        var transientFailureAttempts = 0;
         while (true)
         {
             var result = await synchronization.SynchronizeAsync(
                 sourceId, ownerId, loadSourceAsync, CancellationToken.None);
+
+            if (result.Status == ExternalCatalogSynchronizationStatus.Failed &&
+                retryTransientFailures &&
+                string.Equals(result.FailureCode, "SynchronizationFailed", StringComparison.Ordinal) &&
+                transientFailureAttempts < MaximumSeedAttempts - 1)
+            {
+                transientFailureAttempts++;
+                await Task.Delay(
+                    TimeSpan.FromTicks(SeedRetryDelay.Ticks * transientFailureAttempts),
+                    CancellationToken.None);
+                continue;
+            }
 
             if (result.Status != ExternalCatalogSynchronizationStatus.AlreadyRunning)
                 return (result, false);
