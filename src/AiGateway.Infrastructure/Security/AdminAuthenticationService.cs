@@ -88,6 +88,7 @@ public sealed class AdminAuthenticationService(
                     return null;
 
                 user.PromoteToAdmin();
+                await AssignLegacyGatewayApiKeysToMasterAsync(db, user.Id, cancellationToken);
             }
             user.RecordLogin(DateTimeOffset.UtcNow);
             await db.SaveChangesAsync(cancellationToken);
@@ -106,9 +107,26 @@ public sealed class AdminAuthenticationService(
         user = new AdminUser(identity.Email, identity.DisplayName,
             identity.Provider, identity.Subject, isAdmin: isConfiguredMaster);
         db.AdminUsers.Add(user);
+
+        if (isConfiguredMaster)
+            await AssignLegacyGatewayApiKeysToMasterAsync(db, user.Id, cancellationToken);
+
         await db.SaveChangesAsync(cancellationToken);
         if (masterTransaction is not null)
             await masterTransaction.CommitAsync(cancellationToken);
         return user;
+    }
+
+    private static async Task AssignLegacyGatewayApiKeysToMasterAsync(
+        AiGatewayDbContext db,
+        Guid masterUserId,
+        CancellationToken cancellationToken)
+    {
+        var ownerlessKeys = await db.GatewayApiKeys
+            .Where(key => key.UserId == null)
+            .ToListAsync(cancellationToken);
+
+        foreach (var key in ownerlessKeys)
+            key.AssignToUser(masterUserId);
     }
 }

@@ -36,6 +36,16 @@ public sealed class GatewayApiKey
     public DateTimeOffset? LastUsedAt { get; private set; }
     public DateTimeOffset? RevokedAt { get; private set; }
 
+    public void AssignToUser(Guid userId)
+    {
+        if (userId == Guid.Empty)
+            throw new ArgumentException("User id cannot be empty.", nameof(userId));
+        if (UserId is not null)
+            throw new InvalidOperationException("A Gateway API key owner cannot be replaced.");
+
+        UserId = userId;
+    }
+
     public void RecordUse(DateTimeOffset now) => LastUsedAt = now;
 
     public void Rename(string name)

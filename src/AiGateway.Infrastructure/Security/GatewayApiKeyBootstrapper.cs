@@ -50,8 +50,26 @@ public sealed class GatewayApiKeyBootstrapper(
             return;
         }
 
-        if (await db.GatewayApiKeys.AnyAsync(item => item.KeyHash == hash, cancellationToken))
+        var existingKey = await db.GatewayApiKeys.SingleOrDefaultAsync(
+            item => item.KeyHash == hash, cancellationToken);
+
+        if (existingKey is not null)
+        {
+            if (existingKey.UserId is null)
+            {
+                existingKey.AssignToUser(master.Id);
+                await db.SaveChangesAsync(cancellationToken);
+                logger.LogInformation(
+                    "An existing ownerless bootstrap Gateway API key was assigned to the configured master account.");
+            }
+            else if (existingKey.UserId != master.Id)
+            {
+                logger.LogWarning(
+                    "The configured bootstrap Gateway API key already belongs to another account; its ownership was not changed.");
+            }
+
             return;
+        }
 
         db.GatewayApiKeys.Add(
             new GatewayApiKey(

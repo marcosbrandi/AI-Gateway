@@ -50,9 +50,57 @@ public sealed class AdminAuthenticationServiceTests
     }
 
     [Fact]
-    public async Task Non_master_external_identity_registers_as_an_ordinary_user()
+    public async Task Configured_master_registration_assigns_ownerless_legacy_keys_without_changing_key_data()
     {
         var options = CreateDbOptions();
+        var legacyKey = new GatewayApiKey("Legacy Bootstrap", "legacy-prefix", "LEGACYHASH");
+        var lastUsedAt = DateTimeOffset.UtcNow.AddDays(-2);
+        var revokedAt = DateTimeOffset.UtcNow.AddDays(-1);
+        legacyKey.RecordUse(lastUsedAt);
+        legacyKey.Revoke(revokedAt);
+
+        await using (var seedDb = new AiGatewayDbContext(options))
+        {
+            seedDb.GatewayApiKeys.Add(legacyKey);
+            await seedDb.SaveChangesAsync();
+        }
+
+        var service = CreateService(options, new Dictionary<string, string?>
+        {
+            ["AdminUser:Email"] = "master@example.com"
+        });
+
+        var master = await service.AuthenticateExternalAsync(
+            "GitHub", Principal("master-subject", "master@example.com", "Master"), CancellationToken.None);
+
+        Assert.NotNull(master);
+        Assert.True(master.IsAdmin);
+
+        await using var verifyDb = new AiGatewayDbContext(options);
+        var persistedKey = await verifyDb.GatewayApiKeys.SingleAsync();
+        Assert.Equal(legacyKey.Id, persistedKey.Id);
+        Assert.Equal(master.Id, persistedKey.UserId);
+        Assert.Equal("Legacy Bootstrap", persistedKey.Name);
+        Assert.Equal("legacy-prefix", persistedKey.KeyPrefix);
+        Assert.Equal("LEGACYHASH", persistedKey.KeyHash);
+        Assert.False(persistedKey.IsActive);
+        Assert.Equal(legacyKey.CreatedAt, persistedKey.CreatedAt);
+        Assert.Equal(lastUsedAt, persistedKey.LastUsedAt);
+        Assert.Equal(revokedAt, persistedKey.RevokedAt);
+    }
+
+    [Fact]
+    public async Task Ordinary_user_registration_does_not_claim_ownerless_legacy_keys()
+    {
+        var options = CreateDbOptions();
+        var legacyKey = new GatewayApiKey("Legacy Bootstrap", "legacy-prefix", "LEGACYHASH");
+
+        await using (var seedDb = new AiGatewayDbContext(options))
+        {
+            seedDb.GatewayApiKeys.Add(legacyKey);
+            await seedDb.SaveChangesAsync();
+        }
+
         var service = CreateService(options, new Dictionary<string, string?>
         {
             ["AdminUser:Email"] = "master@example.com"
@@ -64,8 +112,9 @@ public sealed class AdminAuthenticationServiceTests
         Assert.NotNull(user);
         Assert.False(user.IsAdmin);
 
-        await using var verificationDb = new AiGatewayDbContext(options);
-        Assert.Single(await verificationDb.AdminUsers.ToListAsync());
+        await using var verifyDb = new AiGatewayDbContext(options);
+        var persistedKey = await verifyDb.GatewayApiKeys.SingleAsync();
+        Assert.Null(persistedKey.UserId);
     }
 
     [Fact]
