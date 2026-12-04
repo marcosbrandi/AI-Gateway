@@ -174,9 +174,10 @@ The approved [Models.dev mapping contract v1](plans/models-dev-mapping-contract-
 
 ## PR #29 — Playground and corrective hardening
 
-**Status:** Implemented on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. The validated code SHA is `f7486843122a1e8279200e1ea04f436eec9af98a`.
+**Status:** Implemented on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. The previously validated code SHA is `f7486843122a1e8279200e1ea04f436eec9af98a`. Legacy Gateway API-key ownership recovery was added at `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`; exact-HEAD Build #1479 is in progress and Documentation Governance #77 passed.
 
 - Multi-turn Playground preserves and forwards the full conversation history through the account-scoped execution pipeline. Streaming, multimodal content arrays and tool calls remain outside the MVP.
+- Legacy Gateway API keys left ownerless when the ownership migration ran without an Admin are now assigned only to the configured master: on the master's first verified external sign-in, or by the startup bootstrapper when the master already exists. Assignment is one-way (ownerless to master only); already-owned keys are never transferred. Existing key IDs, hashes, prefixes, names, active/revoked state and timestamps are preserved. Regression tests cover later master registration, ordinary-user isolation and bootstrap recovery.
 - Failed and cancelled synchronization runs now terminate associated staged snapshots; interrupted-run recovery closes abandoned staged snapshots only after the source lease is no longer live.
 - The queue worker probes for enabled Pending work before acquiring a source lease, avoiding empty-queue contention with deployment bootstrap.
 - Bootstrap imports the packaged offline seed only when no active snapshot exists, then attempts an online refresh. Existing active snapshots are never replaced by the packaged seed; failed online refresh preserves the last-known-good snapshot. Generic seed synchronization failures receive at most three bounded attempts, and retries stop if another executor publishes an active snapshot.

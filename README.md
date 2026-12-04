@@ -39,7 +39,7 @@ This branch contains the reconciled PR #15/#16 multi-user and catalog implementa
 | PR #15 exact selected-ref validation | ✅ Run #46628659671 validated `1c9864a` (build, full tests, 10,162-model gzip seed, scripts, Compose and both production images) |
 | Combined PR #15 + PR #16 integration validation | ✅ Exact-SHA run #46990997388 passed on `abee87f` (336 tests, 10,162-model gzip seed, scripts, Compose and both images); Build #46990982562 also passed |
 | Dedicated real-provider validation | ⏸️ Deferred |
-| PR #29 validated code SHA | `f7486843122a1e8279200e1ea04f436eec9af98a`; PR remains open and Draft |
+| PR #29 current code HEAD | `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`; ownership-recovery correction committed; exact-HEAD Build in progress; PR remains open and Draft |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
 PR #29 is the active reconciliation candidate and remains Draft. The corrective implementation at code SHA `f7486843122a1e8279200e1ea04f436eec9af98a` passed [Build #47379378474](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47379378474), including 382 tests, research scripts, production Compose validation and both production image builds. [Documentation Governance #47379366254](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47379366254) also passed on that code SHA. Prior PR #15/#16 and reconciliation evidence below is historical evidence for those exact SHAs, not validation of the latest code state.
