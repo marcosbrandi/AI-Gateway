@@ -6,7 +6,7 @@ Reference documentation for the AI Gateway architecture and behavior.
 
 | Document | Contents |
 |---|---|
-| [architecture.md](architecture.md) | Logical layers, project responsibilities, architectural rules and the runtime startup sequence |
+| [architecture.md](architecture.md) | Logical layers, project responsibilities, architectural rules and the runtime startup sequence |\n| [development-environment.md](development-environment.md) | Accepted Aspire + Docker DEV baseline and current containerization gap |
 | [routing.md](routing.md) | Routing and the `auto` model, eligibility and fallback |
 | [provider-model.md](provider-model.md) | Provider and model discovery, metadata parsing and model identity |
 | [model-availability.md](model-availability.md) | The Provider × Model availability catalog |
