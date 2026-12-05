@@ -87,7 +87,7 @@ The authoritative implementation sequence, migration behavior, API contracts, wo
           +---- HTTP-API -----+
 ```
 
-Aspire is the local orchestration boundary. The Admin application is Blazor WebAssembly and communicates with the API.
+Aspire is the mandatory local orchestration boundary. Docker is mandatory for the API, Admin frontend and PostgreSQL workloads. **Current gap:** this branch's AppHost still uses AddDotnetProject for API and Admin, which launches them as host processes; only PostgreSQL is currently containerized. The Docker-only application runtime is therefore not yet implemented. See [Development Environment — Aspire + Docker](docs/development-environment.md).
 
 ### Production target
 
