@@ -45,6 +45,14 @@ The current feature work implements the multi-user model described in [Multi-use
 
 **Validation boundary:** the current CI is deterministic automated validation. Real Google/GitHub OAuth, real upstream credential checks, production migration, deployment and rollback remain deferred. No production migration, merge or deployment has been performed.
 
+### DEV environment policy — Aspire + Docker
+
+The accepted cross-project DEV baseline requires .NET Aspire for orchestration and Docker for application/infrastructure execution. See [Development Environment](development-environment.md).
+
+**Current compliance gap:** the AppHost currently starts PostgreSQL as a container but uses AddDotnetProject for API and Admin, so both application processes run on the host. This does not yet meet the Docker-only application runtime requirement. Existing API and Admin Dockerfiles are candidate build definitions; AppHost container integration, Development configuration, Nginx/API routing and container-based build/test/migration workflows remain to be implemented and validated.
+
+The integrated DEV workflow must eventually share one PostgreSQL container with Auth-Gateway and Rockpedia, using separate databases and login roles. Integrated AppHost ownership remains a cross-repository decision. HML and PRD hosting decisions are deferred.
+
 ### Environment and authentication policy
 
 | Environment | Admin authentication | Credential encryption |
