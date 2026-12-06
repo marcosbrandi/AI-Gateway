@@ -46,8 +46,7 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
             .Select(user => new { user.IsActive, user.IsAdmin })
             .SingleOrDefaultAsync(context.HttpContext.RequestAborted);
 
-        if (account is null || !account.IsActive ||
-            context.Principal?.Identity is not ClaimsIdentity identity)
+        if (account is null || !account.IsActive)
         {
             Reject(context);
             return;
