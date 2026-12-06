@@ -64,15 +64,20 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 
 ## 4. Pull requests and lineage
 
-The authoritative live snapshot is [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
+The authoritative, dated live snapshot is [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md). It lists every live branch, active PR, exact head/base relationship and validation boundary. Recheck GitHub before every action; this document is a snapshot, not a substitute for live refs.
 
-Important relationship:
-- PR #15: `feature/models-dev-catalog-persistence` → `integration/consolidated`.
-- PR #16: `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence`.
+Active implementation/review chain:
+- PR #29: `integration/models-dev-catalog-reconciliation` → `integration/consolidated`. It reconciles the Models.dev catalog, multi-user provider access, Dashboard and multi-turn Playground. It remains open and Draft.
+- PR #30: `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`. It prepares the consumer-side identity mapping/provisioning for Auth-Gateway. It remains open and Draft and is **stacked on PR #29**.
+- PR #30's recorded base SHA is `516549730905e9b9f9a73ffd0c81918a765acbc5`; PR #29 has since advanced to `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9) with a status-only documentation commit. This is documented base drift. Preserve the stack; do not rebase or retarget implicitly.
+- PR #31: `governance/auth-gateway-integration-memory` → `main`. It updates this global memory and the repository-wide maintenance rules; it is documentation-only.
+- PR #15 → PR #16 remains a separate historical stacked chain. PR #16 targets the PR #15 branch, not `integration/consolidated`.
+- PR #14 is a separate manual-provider-discovery workstream; PR #13 is a separate free-hosting architecture review against `foundation/architecture`.
+- PR #24 is an older global-memory snapshot PR whose recorded base is behind current `main`; PR #27 is the VPS market-review PR.
 
-**PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
+Merged governance/history PRs: #17, #18, #19, #20, #21, #22 and #23. Merged CI workflow PRs: #25 and #26. PR #28 reconciled PR #16 follow-ups into the reconciliation workstream. Their branches remain in the repository as history; do not treat them as active implementation targets merely because they still exist.
 
-PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17, PR #18, PR #19 and PR #20 are already merged governance changes, not open review gates. PR #19 established the global memory and synchronization contract; PR #20 activated the documentation validator/workflow on `integration/consolidated`. PR #21 reconciled the global snapshot after those merges and is itself merged into `main`. PR #22 recorded the resulting `main` merge SHA and closed the self-referential snapshot gap; it merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a`. No workflow run was found for its exact head or merge commit; it is not CI-verified. PR #23 is the current documentation-only reconciliation PR for the resulting `main` state.
+Never merge, rebase, cherry-pick, retarget, close or delete branches/PRs without explicit authorization. Preserve all stacked relationships and report base drift before any dependent action.
 
 ## 5. Technology and architecture baseline
 
@@ -139,15 +144,17 @@ Before **every** task or continuation, including a one-word instruction:
 6. Inspect relevant code, configuration, package versions and workflows. Treat the code at the verified SHA as implementation evidence.
 7. Report material discrepancies and stop dependent work until they are resolved.
 
-During and after work:
+During and after work — mandatory persistent-memory maintenance from every development branch:
 1. Change only the assigned branch.
-2. Update that branch's project status and relevant plan/architecture docs whenever implementation, validation, scope or next steps change.
-3. Review whether the change affects global decisions, branch ownership, PR lineage, cross-branch status or repository-wide rules.
-4. If global memory changes, create a separate reviewable PR to `main`; do not silently copy commits or files between divergent branches.
-5. Verify links, references, status wording and exact-SHA CI evidence.
-6. Report branch, resulting SHA, changed files, CI evidence and unresolved items. Do not say documentation is synchronized unless it was actually checked.
+2. Update that branch's `docs/project-status.md` and relevant plan/architecture docs whenever implementation, validation, scope or next steps change.
+3. At every meaningful milestone, before handing off, before switching workstreams and before declaring a task complete, assess the effect on global memory. This rule applies regardless of which branch is being developed; no implementation branch is exempt.
+4. When a branch's implementation state, exact HEAD, CI evidence, pending/deferred work, ownership, dependency, PR state or head/base relationship materially changes, update the canonical global memory on a separate governance branch/PR targeting `main`. Update `README.md` for navigation/rules and `docs/governance/CURRENT-STATE.md` for the dated branch/PR/SHA snapshot. Keep detailed implementation facts in the owning branch's status/plan and link to them from global memory.
+5. If the global memory PR is already open, update that PR when it is the correct workstream; otherwise create a new separate governance PR. Never silently copy commits or files between divergent branches.
+6. Preserve unmerged work as in progress; a green build or open PR does not make its implementation part of the target branch.
+7. Verify links, references, status wording and exact-SHA CI evidence. State clearly when a docs-only commit has advanced a branch beyond the code SHA tested by CI.
+8. Report branch, resulting SHA, changed files, global-memory PR, CI evidence and unresolved items. Do not say documentation is synchronized unless it was actually checked.
 
-**A task is not complete while its required branch documentation or global-memory impact remains unresolved.** If a source is unavailable or contradictory, record the limitation and stop rather than guessing.
+**A task is not complete while its branch memory and required global-memory propagation remain unresolved.** If a source is unavailable or contradictory, record the limitation and stop rather than guessing.
 
 ## 8. Governance and authoritative documents
 
