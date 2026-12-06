@@ -47,7 +47,7 @@ The consumer mapping is stored in admin_user_identities:
 
 Current cardinality is one-to-one: unique (Issuer, Subject) and unique AdminUserId. This prevents one central identity from resolving to multiple local accounts and prevents an implicit local-account merge.
 
-The new ai_gateway_user_id claim carries the resolved local GUID inside AI-Gateway. Account-scoped endpoints consume this claim through CurrentUserClaims; they do not parse OIDC sub as a GUID. AdminUserClaimsTransformation reads the validated issuer plus opaque subject (raw sub, or NameIdentifier only when an issuer is present), strips any central role/local-user claims, resolves the exact mapping and projects only the local user ID and local Admin role. The BFF must preserve issuer and subject in the server-side principal; they need not be exposed in the browser session response.
+The new ai_gateway_user_id claim carries the resolved local GUID inside AI-Gateway. Account-scoped endpoints consume this claim through CurrentUserClaims; they do not parse OIDC sub as a GUID. AdminUserClaimsTransformation reads the issuer only when it exactly matches AuthGateway:Authority, plus the opaque subject (raw sub, or NameIdentifier only when an issuer is present), strips any central role/local-user claims, resolves the exact mapping and projects only the local user ID and local Admin role. AuthGatewayConsumerOptions binds Authority, ClientId and Providers from the consumer-safe AuthGateway configuration section. The BFF must preserve issuer and subject in the server-side principal; they need not be exposed in the browser session response.
 
 ### Existing accounts
 
@@ -105,7 +105,7 @@ The Auth-Gateway provider setup wizard defines three separate controls:
 
 The effective provider set is the intersection of globally enabled/operational instances, the OIDC client's server-side allowlist, and the provider keys configured by AI-Gateway. The local list is a UI preference, not a security grant. Provider-selection hints from the browser must be revalidated by Auth-Gateway.
 
-The Auth-Gateway wizard generates consumer-safe JSON with the public Authority, ClientId and Providers values. The consumer configuration section is AuthGateway:Authority, AuthGateway:ClientId and AuthGateway:Providers. It contains no upstream client IDs, client secrets, API keys, access tokens or signing keys. For Blazor WebAssembly, every value is public. A confidential client credential must never be placed in WASM configuration.
+The Auth-Gateway wizard generates consumer-safe JSON with the public Authority, ClientId and Providers values. The consumer configuration section is AuthGateway:Authority, AuthGateway:ClientId and AuthGateway:Providers, bound by AuthGatewayConsumerOptions. It contains no upstream client IDs, client secrets, API keys, access tokens or signing keys. For Blazor WebAssembly, every value is public. A confidential client credential, if required by the BFF client registration, must remain server-side and must never be placed in WASM configuration.
 
 Provider keys identify configured instances, not hard-coded provider brands. AI-Gateway must not introduce Google/GitHub boolean switches or a provider enum. The provider-agnostic Blazor integration direction is the AuthGateway.Blazor package and an AuthGateway component that renders the intersection of the server-permitted set and the consumer's local provider list.
 
