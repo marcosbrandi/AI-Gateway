@@ -19,7 +19,8 @@ Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Kee
 - Registered the identity store in the API.
 - Introduced the consumer-local ai_gateway_user_id claim. Account-scoped endpoints resolve the local GUID from this claim instead of treating OIDC sub as a GUID.
 - Added a compatibility path for existing AI-Gateway cookies only. It upgrades the old local NameIdentifier into the explicit local-user claim; the fallback is restricted to the legacy AiGateway.Admin authentication scheme.
-- Added tests for exact issuer/subject resolution, uniqueness, no email-based linking, local claim resolution and legacy-cookie compatibility.
+- Added AdminUserClaimsTransformation to resolve validated central (iss, sub) into the local GUID and project local IsAdmin; central role claims and supplied local-user claims are stripped before local resolution.
+- Added tests for exact issuer/subject resolution, uniqueness, no email-based linking, local claim resolution, legacy-cookie compatibility and central/local role separation.
 - Added the additive EF Core migrations for central identity mapping and nullable legacy identity fields, with a downgrade guard; updated the model snapshot.
 - Made legacy ExternalProvider / ExternalSubject optional so a future central-identity-created local user does not need a fabricated legacy provider identity.
 

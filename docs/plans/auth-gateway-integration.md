@@ -86,6 +86,22 @@ The browser receives only an opaque Secure, HttpOnly session cookie and minimal 
 
 The BFF public route proposal includes /bff/login, /bff/session, /bff/csrf and /bff/logout. These names remain subject to the compiled package API; consumer code must not invent a parallel contract.
 
+### OIDC client and provider selection
+
+AI-Gateway is a confidential web/BFF consumer. Use one OIDC client registration per application/environment, not one client per end user. The intended interactive flow is Authorization Code + PKCE. The client ID is public; any confidential-client credential remains exclusively in server-side configuration.
+
+The Auth-Gateway provider setup wizard defines three separate controls:
+1. Auth-Gateway global provider registry: administrators configure, test and enable provider instances.
+2. Per-client provider allowlist: an authorized Client Manager selects which globally enabled instances the OIDC client may offer. Auth-Gateway enforces this server-side.
+3. AI-Gateway consumer configuration: a local list of stable provider-instance keys that can narrow the UI choices but cannot grant access to a provider.
+
+The effective provider set is the intersection of globally enabled/operational instances, the OIDC client's server-side allowlist, and the provider keys configured by AI-Gateway. The local list is a UI preference, not a security grant. Provider-selection hints from the browser must be revalidated by Auth-Gateway.
+
+The Auth-Gateway wizard generates consumer-safe JSON with the public Authority, ClientId and Providers values. The consumer configuration section is AuthGateway:Authority, AuthGateway:ClientId and AuthGateway:Providers. It contains no upstream client IDs, client secrets, API keys, access tokens or signing keys. For Blazor WebAssembly, every value is public. A confidential client credential must never be placed in WASM configuration.
+
+Provider keys identify configured instances, not hard-coded provider brands. AI-Gateway must not introduce Google/GitHub boolean switches or a provider enum. The provider-agnostic Blazor integration direction is the AuthGateway.Blazor package and an AuthGateway component that renders the intersection of the server-permitted set and the consumer's local provider list.
+
+
 ## 5. API trust boundary
 
 An ID Token proves the authentication result to the OIDC client; it is not an API access token.
@@ -116,11 +132,12 @@ Completed:
 - Added AdminUserIdentity and the additive admin_user_identities migration.
 - Made legacy ExternalProvider / ExternalSubject columns nullable with a downgrade guard, allowing future central-identity provisioning without sentinel values.
 - Enforced unique central identity and local-user mapping.
-- Added IAdminUserIdentityStore exact lookup and explicit verified-link operation.
+- Added IAdminUserIdentityStore exact lookup, full local-user resolution and explicit verified-link operation.
+- Added AdminUserClaimsTransformation to resolve validated issuer/subject claims to local identity and local Admin role, while discarding central role/local-user claims.
 - Added the ai_gateway_user_id claim contract.
 - Updated account-scoped endpoints to consume the local-user claim.
 - Added a compatibility path for existing AiGateway.Admin cookies only; the legacy local GUID is projected into the explicit claim.
-- Added tests for identity lookup, uniqueness, no email matching, local-claim resolution and legacy-cookie compatibility.
+- Added tests for identity lookup, uniqueness, no email matching, local-claim resolution, legacy-cookie compatibility and central/local role separation.
 
 Intentionally not changed yet:
 - Direct Google/GitHub OAuth remains active as the temporary login path.
