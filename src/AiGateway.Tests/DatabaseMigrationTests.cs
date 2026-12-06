@@ -69,7 +69,7 @@ public sealed class DatabaseMigrationTests
         var migrations = db.Database.GetMigrations().ToArray();
 
         Assert.Equal(
-            "20261205_AddAdminUserIdentities",
+            "20261205_AllowCentralIdentityProvisioning",
             migrations[^1]);
     }
 
@@ -147,4 +147,21 @@ public sealed class DatabaseMigrationTests
         Assert.Contains("an enabled provider has no legacy master-user setting", guard.Sql);
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
+    [Fact]
+    public void Admin_user_legacy_external_identity_columns_are_optional()
+    {
+        var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
+            .UseNpgsql(
+                "Host=unused;Database=unused;Username=unused;Password=unused",
+                options => options.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
+            .Options;
+
+        using var db = new AiGatewayDbContext(options);
+        var entityType = db.Model.FindEntityType(typeof(AiGateway.Domain.Security.AdminUser));
+
+        Assert.NotNull(entityType);
+        Assert.True(entityType!.FindProperty(nameof(AiGateway.Domain.Security.AdminUser.ExternalProvider))!.IsNullable);
+        Assert.True(entityType.FindProperty(nameof(AiGateway.Domain.Security.AdminUser.ExternalSubject))!.IsNullable);
+    }
+
 }
