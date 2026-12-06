@@ -13,32 +13,48 @@ public sealed class AdminUserClaimsTransformation(
     {
         ArgumentNullException.ThrowIfNull(principal);
 
-        if (!principal.Identities.Any(identity => identity.IsAuthenticated))
+        var identities = principal.Identities.ToArray();
+        var authenticatedIdentities = identities
+            .Where(identity => identity.IsAuthenticated)
+            .ToArray();
+
+        if (authenticatedIdentities.Length == 0 ||
+            !identities.Any(identity => identity.HasClaim(claim => claim.Type == "iss")))
             return principal;
 
-        var issuer = principal.FindFirst("iss")?.Value;
-        if (string.IsNullOrWhiteSpace(issuer))
-            return principal;
-
-        // Jwt/OIDC handlers may preserve "sub" or map it to NameIdentifier.
-        // In either case it remains an opaque string; it is never parsed as a GUID.
-        var subject = principal.FindFirst("sub")?.Value
-            ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-        // Claims supplied by the central issuer are not consumer authorization.
-        // Remove any client-local identity and role claims before resolving the
-        // exact central identity against AI-Gateway's own database.
-        var configuredAuthority = authGatewayOptions.Value.Authority;
-        var isConfiguredAuthGateway =
-            !string.IsNullOrWhiteSpace(configuredAuthority) &&
-            string.Equals(configuredAuthority, issuer, StringComparison.Ordinal);
-        foreach (var identity in principal.Identities)
+        // Once an issuer claim is present, treat this as an OIDC-shaped principal:
+        // remove all supplied consumer identity/authorization claims first. This
+        // also prevents claims on secondary identities from surviving the mapping.
+        foreach (var identity in identities)
         {
             RemoveClaims(identity, AiGatewayClaimTypes.LocalUserId);
             RemoveClaims(identity, ClaimTypes.Role);
             RemoveClaims(identity, "role");
             RemoveClaims(identity, "roles");
         }
+
+        // Never combine iss from one ClaimsIdentity with sub/NameIdentifier from
+        // another. The trusted issuer and opaque subject must belong to exactly
+        // one authenticated identity. Multiple issuer-bearing identities fail closed.
+        var issuerIdentities = authenticatedIdentities
+            .Where(identity => !string.IsNullOrWhiteSpace(identity.FindFirst("iss")?.Value))
+            .ToArray();
+
+        if (issuerIdentities.Length != 1)
+            return principal;
+
+        var centralIdentity = issuerIdentities[0];
+        var issuer = centralIdentity.FindFirst("iss")!.Value;
+
+        // Jwt/OIDC handlers may preserve "sub" or map it to NameIdentifier.
+        // In either case it remains an opaque string; it is never parsed as a GUID.
+        var subject = centralIdentity.FindFirst("sub")?.Value
+            ?? centralIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        var configuredAuthority = authGatewayOptions.Value.Authority;
+        var isConfiguredAuthGateway =
+            !string.IsNullOrWhiteSpace(configuredAuthority) &&
+            string.Equals(configuredAuthority, issuer, StringComparison.Ordinal);
 
         if (!isConfiguredAuthGateway || string.IsNullOrWhiteSpace(subject))
             return principal;
@@ -47,17 +63,12 @@ public sealed class AdminUserClaimsTransformation(
         if (localUser is null || !localUser.IsActive)
             return principal;
 
-        var authenticatedIdentity = principal.Identities
-            .FirstOrDefault(identity => identity.IsAuthenticated);
-        if (authenticatedIdentity is not ClaimsIdentity claimsIdentity)
-            return principal;
-
-        claimsIdentity.AddClaim(new Claim(
+        centralIdentity.AddClaim(new Claim(
             AiGatewayClaimTypes.LocalUserId,
             localUser.UserId.ToString()));
 
         if (localUser.IsAdmin)
-            claimsIdentity.AddClaim(new Claim(ClaimTypes.Role, "Admin"));
+            centralIdentity.AddClaim(new Claim(ClaimTypes.Role, "Admin"));
 
         return principal;
     }
