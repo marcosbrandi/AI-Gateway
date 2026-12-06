@@ -10,19 +10,17 @@ A client should not need to know which upstream provider or model is serving a r
 
 ## Repository memory and branch handoff
 
-The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This integration branch combines the verified PR #15 implementation baseline and PR #16 follow-up with the current consolidated architecture baseline. It preserves the original PR #15 → PR #16 stacked relationship and leaves both source branches and PRs unchanged. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch (`feature/auth-gateway-integration`, PR #30) carries the PR #29 catalog/Playground reconciliation baseline and the Auth-Gateway consumer integration. Its merge commit preserves PR #30's prior history as first parent and PR #29's exact reconciled HEAD as second parent. Both PRs remain open and Draft; neither PR has been merged. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
 
 ## Current status
 
-This is the consolidated reconciliation branch:
+This is the Auth-Gateway consumer integration branch:
 
-`integration/models-dev-catalog-reconciliation`
+`feature/auth-gateway-integration`
 
-It was created from `integration/consolidated` HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; its second parent is the validated PR #15 + PR #16 reconciliation tree `0a273ff34d34dbe6302503897941e91afda79f33`. The first-parent architecture, hosting and governance changes are preserved. PR #15 and PR #16 remain open and Draft, with their original head/base relationships and source branches unchanged. This branch is a candidate integration tree; it has not been merged back into `integration/consolidated`. No production migration or deployment has been performed.
+PR #30 includes PR #29's exact reconciled HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` as its second parent. Merge commit: `91580b5d4fbd7f02689d400e7885e4a23a807599`; PR #30's pre-merge HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf` is its first parent. Both histories are preserved without rebasing or force-pushing. PR #29 and PR #30 remain open and Draft; neither PR has been merged. No production migration, publication or deployment has been performed.
 
-The original PR #16 base snapshot was `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; PR #15 advanced 42 commits from that point and PR #16 contains 64 commits from the same merge base. This branch reconciles their current exact heads without rewriting either source history.
-
-This branch contains the reconciled PR #15/#16 multi-user and catalog implementation, plus the account-scoped multi-turn Playground, API request validation, and corrective hardening for catalog bootstrap concurrency, snapshot lifecycle, configured-admin identity registration, and frontend initialization gating.
+The branch contains the reconciled multi-user/catalog/Playground baseline plus Auth-Gateway identity mapping, provisioning and security preparation. Reusable BFF browser/session integration and end-to-end validation remain pending.
 
 ### Current validation state
 
