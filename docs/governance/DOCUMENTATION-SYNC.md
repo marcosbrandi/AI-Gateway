@@ -41,6 +41,21 @@ A branch must not claim another branch's work as implemented. A feature PR being
 
 This applies even when the user says only “Siga”, “continue” or gives a short follow-up. A previous conversation summary is not a substitute for this preflight.
 
+## 2.1 Mandatory propagation from every development branch
+
+The synchronization contract is triggered by work on **any active development branch**, not only by merges or changes made directly on `main`.
+
+For every meaningful implementation or validation milestone, the task owner must:
+1. Update the owning branch's status/plan with the verified branch SHA and evidence.
+2. Re-read the live global memory and compare it with the new branch state.
+3. Update global `README.md` and/or `docs/governance/CURRENT-STATE.md` through a separate PR to `main` whenever the active workstream, branch/PR map, exact SHA, CI evidence, dependencies, review state, validation boundary or next safe step materially changes.
+4. If the existing global-memory PR is the correct active governance workstream, update it; otherwise create a dedicated governance branch from the current `main`.
+5. Keep the global snapshot concise and link to branch-owned status/plan documents for detail.
+
+This applies before a handoff, before switching to another workstream, before pausing a task and before reporting completion. A branch does not become exempt because it is a feature branch, a stacked PR, a research branch, a governance branch, or because no automated guard is installed there.
+
+If no global change is required, record that the comparison was performed and why the existing global memory remains accurate. Do not create empty or repetitive snapshot commits. Never merge/copy divergent implementation histories as a substitute for documenting them.
+
 ## 3. Change-to-document mapping
 
 | Change made | Required documentation review/update |
