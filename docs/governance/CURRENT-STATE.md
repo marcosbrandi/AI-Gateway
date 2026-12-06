@@ -107,3 +107,75 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 - Do not merge, rebase, cherry-pick, retarget, close or delete branches/PRs without explicit authorization. Do not synchronize divergent implementation histories implicitly.
 - Always verify exact SHA before claiming CI or implementation status.
 
+## Full live repository snapshot — 2026-12-06
+
+Snapshot captured after the 12:11 UTC updates to PRs #29 and #30. Source: all live GitHub branch refs, open PR metadata and Actions runs. Coverage: all 23 branches returned by GitHub and every open PR. This section supersedes earlier branch/PR snapshots in this file.
+
+### All live branches
+
+| Branch | Verified HEAD | Role / relationship |
+|---|---|---|
+| ci/comment-command-validation | 205bd57a5d107354c3d3b9b880f7bf7d1c89e5bb | Comment-triggered selected-ref validation |
+| ci/manual-models-dev-validation | b8056ee41faf3eae1dbb222ee61020346c92b957 | Manual selected-ref validation |
+| deployment/free-hosting | d02eec2981d8fe23c5885ae7ab041267456668bd | Earlier hosting workstream |
+| feature/auth-gateway-integration | e1eda98706265db038c1eb8cf7b1b529b7b693be | PR #30 head |
+| feature/models-dev-catalog-m6 | 5f8f2d28db4ae91da8ffff0d051c34152f16df70 | Additional M6 branch; no open PR observed |
+| feature/models-dev-catalog-persistence | 1c9864a8555d97b2a3554209488b93a0e1a94b25 | PR #15 head |
+| fix/pr15-review-followups | 143fe31065e351ce076e06682a3ce0030f055b24 | PR #16 head; stacked on PR #15 |
+| foundation/architecture | 7fee494ef7e74d1fa0ec9817aed9210e131b5543 | PR #13 base |
+| governance/agent-preflight | 79a4c906082143c8ff175b4e3f5b2e09c775f8dd | Merged governance history, PR #18 |
+| governance/auth-gateway-integration-memory | Self-updating; query live ref | PR #31; this global-memory branch |
+| governance/consolidated-memory-sync | 0fa3580f39fbc28abe4a77afe60ef447173adda7 | Merged governance history, PR #20 |
+| governance/finalize-main-snapshot | 0c2220e4e751f2c1924ac7d999dd3ef6b311563a | Merged governance history, PR #22 |
+| governance/global-memory | ffbd73fb50b887a1cf1029b7c015c15938f0ee6e | Merged governance history, PR #17 |
+| governance/memory-workflow-recovery | 8f8871255e74f0d975775be0128759d1bd11ce22 | Merged governance history, PR #19 |
+| governance/post-merge-memory-snapshot | 8f0592d5a9b8e0b446db526978c10de94383c9c7 | Merged governance history, PR #21 |
+| governance/post-pr22-memory-snapshot | f701b9a0f0b5023aa46db59a1f0f738ae4e84b2e | Merged governance history, PR #23 |
+| governance/post-pr23-memory-snapshot | c4380a10b892c574d11d72e46736f10049ecab75 | PR #24 head; stale base SHA |
+| integration/consolidated | dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421 | Consolidated implementation; PR #29 base |
+| integration/free-hosting-architecture | 25dc28f344f25215c35e4b247828769c1a828cc7 | PR #13 head |
+| integration/models-dev-catalog-m6 | 317d832580209795591f51dfa707877cba38d9a2 | PR #14 head |
+| integration/models-dev-catalog-reconciliation | dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9 | PR #29 head; PR #30 target |
+| integration/pr15-pr16-reconciliation | 0a273ff34d34dbe6302503897941e91afda79f33 | Earlier PR #15/#16 reconciliation |
+| main | b501f75a924e857982564e590e13c7a4aad9a9cb | Canonical global memory |
+| research/vps-market-review-2026-12-02 | 2aa58cea70c1bb7067fee3dbc79ac62538835d71 | PR #27 hosting review |
+
+### All open pull requests
+
+| PR | Head → base | State | Verified detail |
+|---|---|---|---|
+| #13 | integration/free-hosting-architecture → foundation/architecture | Open, ready | Separate hosting architecture review |
+| #14 | integration/models-dev-catalog-m6 → integration/consolidated | Open, Draft | M6 manual discovery work |
+| #15 | feature/models-dev-catalog-persistence → integration/consolidated | Open, Draft | Catalog persistence and multi-user work |
+| #16 | fix/pr15-review-followups → feature/models-dev-catalog-persistence | Open, Draft | Stacked child of PR #15 |
+| #24 | governance/post-pr23-memory-snapshot → main | Open, ready | Recorded base SHA 91618b3dbac9bf3c5badc6149a7faed519b1c8a5 is behind current main b501f75a924e857982564e590e13c7a4aad9a9cb; base-drift review required |
+| #27 | research/vps-market-review-2026-12-02 → main | Open, ready | Base matches current main |
+| #29 | integration/models-dev-catalog-reconciliation → integration/consolidated | Open, Draft | Head dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9; base dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421 |
+| #30 | feature/auth-gateway-integration → integration/models-dev-catalog-reconciliation | Open, Draft | Head e1eda98706265db038c1eb8cf7b1b529b7b693be; PR metadata reports base SHA 516549730905e9b9f9a73ffd0c81918a765acbc5, behind current PR #29 head; stack reconciliation required |
+| #31 | governance/auth-gateway-integration-memory → main | Open, ready | This global-memory PR; its head changes as this update is committed |
+
+### Latest exact-head validation
+
+- PR #29 current head dba1e039...: Build #1528 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47647845718) was in progress when queried. Documentation Governance #94 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47647845657) passed on that exact head. Do not claim full build success until #1528 completes.
+- PR #29 previous head 516549730...: Build #1494 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47591838179) and Documentation Governance #92 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47591838283) passed on that previous SHA. Historical evidence only.
+- PR #30 current head e1eda987...: no pull-request workflow run was found for this exact SHA at snapshot time.
+- PR #30 previous validated SHA 01ccec60...: Build #1526 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47644752811) passed on that previous SHA, including compilation, 412 automated tests (zero failed, zero skipped), research-script validation, production Compose validation and both production image builds. This does not validate current head e1eda987...
+- CI evidence must always be tied to the exact SHA tested. A green run on an ancestor is historical evidence, not current-head validation.
+
+### Implementation state and boundaries
+
+PR #29 contains the reconciled Models.dev catalog and multi-user work from PRs #15/#16, plus account-scoped multi-turn Playground, API request validation and catalog bootstrap/snapshot lifecycle hardening. It remains open and Draft; it is not merged into integration/consolidated.
+
+PR #30 adds the Auth-Gateway consumer identity foundation: strict issuer/subject mapping, local-user provisioning, separation of central identity claims from local authorization, additive identity-link migrations and preservation of the legacy Google/GitHub login path. BFF OIDC callback/session integration, explicit existing-account linking, reusable AuthGateway.Bff package integration, browser same-origin BFF boundary, Data Protection/session persistence, resource-server trust validation and real end-to-end OAuth remain pending. It is not merged into PR #29 or the consolidated base.
+
+Development environment: current project status identifies a gap between the Docker-first DEV requirement and the existing Aspire AppHost use of host processes for API/Admin while PostgreSQL runs in a container. Do not describe DEV as fully Docker-only until API, Admin and dependencies are orchestrated as required and validated.
+
+Real-world validation remains separate: real OAuth/browser sessions, upstream provider credentials/inference, applying migrations to a real database, GHCR publication, VPS deployment, HTTPS, backup/restore and rollback have not been proven by these CI builds.
+
+### Required next steps
+
+1. Let PR #29 Build #1528 finish and record its result against exact head dba1e039...
+2. Reconcile PR #30's base against the current PR #29 head without changing the stack automatically; inspect diff/merge-base before any rebase or retarget.
+3. Run and verify full CI on PR #30's exact current head e1eda987...
+4. Synchronize branch-specific project status, README, plans and AGENTS on PR #29 and PR #30 so they do not retain stale SHAs or validation claims.
+5. Refresh this global snapshot whenever any active branch or PR changes.
