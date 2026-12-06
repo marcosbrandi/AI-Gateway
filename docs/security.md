@@ -54,6 +54,10 @@ The Admin/Account UI uses a secure cookie. It is separate from both Gateway API 
 - Linking is explicit and requires an already authenticated local account plus independent proof of control of the central identity. The identity store rejects a central identity already linked elsewhere and rejects linking a second central identity to the same local user.
 - Existing Google/GitHub provider-subject columns are retained for the transition and are nullable for new central-identity-backed local users. Existing values are preserved; no synthetic provider/subject values are introduced. They are not migrated to central identities by matching email or by assuming that an upstream provider subject equals Auth-Gateway sub.
 - AI-Gateway continues to own local account activation, Admin privileges, permissions and resource ownership. Auth-Gateway authentication does not grant AI-Gateway Admin privileges.
+- AdminUserClaimsTransformation treats issuer/subject as the central identity key, removes any incoming consumer-local user ID and central role claims, then resolves the exact mapping. It adds the local user ID and Admin role only from the AI-Gateway database; inactive or unmapped users receive neither.
+- The transformation accepts raw sub or an opaque NameIdentifier only when an issuer claim is present. It never parses a central subject as a GUID.
+- First-time provisioning is governed by AI-Gateway-local settings. Verified email is required by default; self-registration defaults to the existing AI-Gateway behavior but can be disabled. An email collision with an unmapped local account raises an explicit-link-required result and never creates an automatic link.
+- The initial AI-Gateway administrator is identified only by a configured exact issuer/subject pair. Email and Auth-Gateway roles cannot grant local Admin privileges.
 
 ## Browser request integrity
 
