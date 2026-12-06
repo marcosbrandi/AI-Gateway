@@ -827,17 +827,14 @@ Real validation is intentionally not mixed into the consolidation work.
 
 Current working branch:
 
-`integration/consolidated`
+`feature/auth-gateway-integration`
 
-Historical source branches:
+Upstream integration baseline:
 
-- `foundation/architecture`
-- `deployment/free-hosting`
-- `integration/free-hosting-architecture` (immediate parent)
+- `integration/models-dev-catalog-reconciliation` (PR #29; remains open and Draft)
+- `integration/consolidated` (PR #29 base)
 
-The new branch preserves the prior integration baseline and adds the cloud-platform evaluation research. PR #13 still points from the predecessor branch to `foundation/architecture`; it remains an open review gate and has not been merged or closed. Do not merge, close, or delete branches without explicit authorization.
-
-The next authorized implementation/validation work should continue from `integration/consolidated`.
+This branch contains PR #29's exact head as its second parent and retains its own pre-merge history as the first parent. PR #30 remains open and Draft against PR #29. The branch merge did not merge either PR. Continue Auth-Gateway consumer work here unless the repository owner explicitly selects another workstream. Do not merge, close, rebase, retarget or delete branches without explicit authorization.
 
 ## Guiding principle
 
@@ -878,5 +875,5 @@ The consumer uses Auth-Gateway's reusable BFF libraries for browser authenticati
 - [Current integration status](docs/project-status.md)
 - [Security invariants](docs/security.md)
 
-This work is kept in a separate feature branch stacked on PR #29. It does not replace the existing Google/GitHub login until the BFF contract, browser topology and end-to-end validation are ready. No production migration, deployment or merge is implied by this preparation work.
+This work is kept in the separate feature branch `feature/auth-gateway-integration`, based on PR #29 through an explicit merge commit. It does not replace the existing Google/GitHub login until the BFF contract, browser topology and end-to-end validation are ready. No pull request merge, production migration or deployment has been performed.
 
