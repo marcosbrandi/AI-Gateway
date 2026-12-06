@@ -71,6 +71,60 @@ public sealed class AdminUserClaimsTransformationTests
         Assert.False(transformed.IsInRole("Admin"));
     }
 
+    [Fact]
+    public async Task Oidc_name_identifier_is_resolved_as_an_opaque_subject_not_as_a_local_guid()
+    {
+        var factory = CreateFactory();
+        var user = await CreateUserAsync(factory, isAdmin: false);
+        var store = new AdminUserIdentityStore(factory);
+        var guidShapedSubject = Guid.NewGuid().ToString();
+        await store.LinkVerifiedIdentityAsync(
+            user.Id,
+            "https://identity.example.test/",
+            guidShapedSubject);
+        var transformation = new AdminUserClaimsTransformation(store);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim("iss", "https://identity.example.test/"),
+                new Claim(ClaimTypes.NameIdentifier, guidShapedSubject)
+            ],
+            "AuthGateway.Bff"));
+
+        var transformed = await transformation.TransformAsync(principal);
+
+        Assert.True(CurrentUserClaims.TryGetLocalUserId(transformed, out var localUserId));
+        Assert.Equal(user.Id, localUserId);
+        Assert.NotEqual(Guid.Parse(guidShapedSubject), localUserId);
+    }
+
+    [Fact]
+    public async Task Inactive_local_user_does_not_receive_a_local_identity_or_admin_role()
+    {
+        var factory = CreateFactory();
+        var user = await CreateUserAsync(factory, isAdmin: true);
+        var store = new AdminUserIdentityStore(factory);
+        await store.LinkVerifiedIdentityAsync(
+            user.Id,
+            "https://identity.example.test/",
+            "inactive-subject");
+
+        await using (var db = await factory.CreateDbContextAsync())
+        {
+            var persisted = await db.AdminUsers.SingleAsync(item => item.Id == user.Id);
+            persisted.Deactivate();
+            await db.SaveChangesAsync();
+        }
+
+        var transformation = new AdminUserClaimsTransformation(store);
+        var transformed = await transformation.TransformAsync(
+            CreateCentralPrincipal(
+                "inactive-subject",
+                new Claim(ClaimTypes.Role, "Admin")));
+
+        Assert.False(CurrentUserClaims.TryGetLocalUserId(transformed, out _));
+        Assert.False(transformed.IsInRole("Admin"));
+    }
+
     private static ClaimsPrincipal CreateCentralPrincipal(
         string subject,
         params Claim[] additionalClaims)
