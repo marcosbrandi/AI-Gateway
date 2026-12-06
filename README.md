@@ -197,20 +197,16 @@ The command accepts a full commit SHA only. The workflow checks out that exact c
 The existing Actions `workflow_dispatch` entry point remains available for manual UI/API dispatch with a branch, tag, or SHA.
 
 
-## Supplemental live state — 2026-12-06 (Auth-Gateway consumer integration)
+## Supplemental live state — 2026-12-06 (verified repository snapshot)
 
-This section supersedes conflicting branch and PR entries in earlier snapshots above. It is a focused update to the live workstreams verified for the Auth-Gateway consumer integration; recheck refs and checks before future work.
+The full live inventory, all 23 branch HEADs, open PR relationships, base drift, exact-SHA CI evidence and remaining validation boundaries are maintained in [docs/governance/CURRENT-STATE.md](docs/governance/CURRENT-STATE.md). That file supersedes stale branch/PR snapshots elsewhere in this README; always query live refs before acting.
 
-| Ref / PR | Verified state |
-|---|---|
-| `main` | HEAD `b501f75a924e857982564e590e13c7a4aad9a9cb` |
-| `integration/consolidated` | HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` |
-| PR #24 | Open, ready for review; `governance/post-pr23-memory-snapshot` → `main`; recorded base SHA `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` is behind current main |
-| PR #27 | Open, ready for review; `research/vps-market-review-2026-12-02` → `main`; base matches current main |
-| PR #29 | Open, Draft; `integration/models-dev-catalog-reconciliation` → `integration/consolidated`; head `516549730905e9b9f9a73ffd0c81918a765acbc5`; Build and Documentation Contract checks passed on this exact head |
-| PR #30 | Open, Draft; `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`; head `0688d02687540db608be7872da7404fbcc517b57`; stacked child of PR #29 |
-| PR #31 | Open, ready for review; `governance/auth-gateway-integration-memory` → `main`; documentation-only update of this live branch/PR snapshot |
+Current implementation chain:
+- **PR #29:** `integration/models-dev-catalog-reconciliation` → `integration/consolidated`, open/Draft. Current HEAD `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9` is a status-only documentation update. Its preceding code SHA `516549730905e9b9f9a73ffd0c81918a765acbc5` passed Build #1494 (384 tests) and Documentation Governance #92.
+- **PR #30:** `feature/auth-gateway-integration` → PR #29 branch, open/Draft and stacked. Current HEAD `e1eda98706265db038c1eb8cf7b1b529b7b693be` is a status-only documentation update. Its preceding code SHA `01ccec60b88b600bf558612dc58129faac131ea6` passed Build #1526 (412 tests). Its recorded base SHA `516549730905e9b9f9a73ffd0c81918a765acbc5` is behind PR #29's current branch HEAD; preserve the stack and do not rebase/retarget implicitly.
+- **PR #31:** `governance/auth-gateway-integration-memory` → `main`, open/ready. Documentation-only global memory and process-rule update. Its head is self-updating while this PR changes these files; query the live ref.
 
-PR #30 is a separate consumer-integration workstream. It preserves PR #29's Models.dev/Playground scope and uses PR #29's current head as its base. The PR #30 branch must remain stacked until the repository owner chooses the consolidation sequence. Do not merge, rebase or retarget either PR implicitly.
+The Auth-Gateway branch implements identity mapping/provisioning foundations, but the BFF callback/session, explicit account linking, real OIDC/browser validation and migration execution remain pending. The PR #29 branch still has a DEV compliance gap: API/Admin run as host processes while PostgreSQL runs in Docker, so Docker-only application execution remains pending.
 
-For PR #30, Build #1513 passed compilation, tests, research-script validation and production Compose validation on implementation head `2e6c5ae9afe4a80444bfcf78c4964ae103c31f40`; the API/Admin image build steps were still running. Build #1514 passed compilation, automated tests, research-script validation and production Compose validation on implementation head `5f4089fd7e64c21b0486e07a11a52b7f9a211266`; its API image build was still running. The current head `0688d02687540db608be7872da7404fbcc517b57` adds a documentation clarification separating provider-wizard JSON from BFF runtime settings; Build #1516 has not yet completed on that exact head. Exact-head full CI is not yet complete.
+**Repository-wide mandatory rule:** work on any active development branch must update that branch's status/plan and assess global-memory impact at each meaningful milestone, before handoff/workstream switches and before completion. Material changes to branch state, HEAD, CI, PR lineage, dependencies, validation or next steps must be propagated through a separate reviewable PR to `main`. The global memory is a concise map linking to branch-owned implementation detail; never copy divergent code histories. See [DEVELOPMENT-RULES.md](docs/governance/DEVELOPMENT-RULES.md) and [DOCUMENTATION-SYNC.md](docs/governance/DOCUMENTATION-SYNC.md).
+
