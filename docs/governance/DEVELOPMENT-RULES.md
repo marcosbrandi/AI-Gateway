@@ -77,3 +77,16 @@ This requirement applies to **every branch under active development**, every con
 On a mismatch, stop the dependent action, gather branch/SHA/file/ADR/PR/code evidence, classify the discrepancy, and propose the smallest safe correction. Ask for clarification if approval or scope is ambiguous.
 
 After a failed validation, diagnose the failing layer and wider impact before retrying. Retry only after a concrete correction or a justified transient-failure determination. Never repeat an unchanged failing operation blindly.
+
+## Mandatory cross-branch memory synchronization
+
+This rule applies to every branch under development, not only the branch currently assigned to the task.
+
+- At preflight, enumerate live repository branches and all open PRs; identify every branch whose HEAD, PR relationship or validation state changed since the latest global snapshot.
+- Whenever work changes code, configuration, documentation, tests, plans, CI or PR metadata on any branch, update that branch's README/AGENTS/project status and relevant plan as appropriate, recording the resulting exact SHA and exact-SHA validation evidence.
+- In the same task/continuation, assess and update global README.md and docs/governance/CURRENT-STATE.md for material branch HEAD changes, active workstreams, PR head/base relationships, draft/open/merged states and latest exact-SHA CI status.
+- Do not wait for the user to ask for a memory refresh. Do not defer required synchronization to a later conversation or treat it as optional cleanup.
+- Use an existing open global-memory PR when it is the correct review vehicle; otherwise create one dedicated documentation/governance branch from current main and a PR to main. Avoid duplicate or orphan governance PRs.
+- Never merge, rebase, cherry-pick, retarget, force-push, close or delete implementation branches/PRs as a side effect of documentation synchronization.
+- If a build is still running, record it as in progress; if no exact-head run exists, record that fact. Never infer current validation from an earlier SHA.
+- A task is not complete until the owning branch documentation and required global-memory synchronization are committed to reviewable remote branches and their PRs are linked.
