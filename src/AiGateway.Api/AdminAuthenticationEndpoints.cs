@@ -132,7 +132,6 @@ public static class AdminAuthenticationEndpoints
 
         endpoints.MapGet("/admin/auth/me", (ClaimsPrincipal user) =>
         {
-            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
             var email = user.FindFirstValue(ClaimTypes.Email);
             var name = user.FindFirstValue(ClaimTypes.Name);
 
