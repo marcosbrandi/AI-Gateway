@@ -43,6 +43,8 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 |---|---|---|
 | `main` | Global memory, governance, ADR index and repository-wide rules | Not the default implementation branch |
 | `integration/consolidated` | Consolidated product/deployment implementation workstream | Owns its own code, CI evidence, README, AGENTS.md and project status |
+| `integration/models-dev-catalog-reconciliation` | Models.dev catalog / Playground reconciliation and multi-user integration baseline | PR #29 targets `integration/consolidated`; current head is the base of stacked PR #30 |
+| `feature/auth-gateway-integration` | Prepare AI-Gateway as an Auth-Gateway consumer | PR #30 is stacked on PR #29; do not retarget or merge independently without review |
 | `foundation/architecture` | Foundation architecture review baseline | PR #13 targets this branch |
 | `integration/free-hosting-architecture` | Free-hosting architecture review work | PR #13 head; do not merge/retarget implicitly |
 | `deployment/free-hosting` | Earlier hosting research/workstream | Historical source; preserve as reference |
@@ -185,3 +187,21 @@ The selected-ref validation workflow can be started from PR #15 by the repositor
 The command accepts a full commit SHA only. The workflow checks out that exact commit and runs the .NET restore/build, full gzip-seed test, complete test suite, PowerShell research-script checks, Docker Compose validation, and API/Admin image builds. The comment trigger is restricted to PR #15 and the repository owner's GitHub login. The workflow keeps read-only repository permissions and does not publish images or access provider credentials.
 
 The existing Actions `workflow_dispatch` entry point remains available for manual UI/API dispatch with a branch, tag, or SHA.
+
+
+## Supplemental live state — 2026-12-06 (Auth-Gateway consumer integration)
+
+This section supersedes conflicting branch and PR entries in earlier snapshots above. It is a focused update to the live workstreams verified for the Auth-Gateway consumer integration; recheck refs and checks before future work.
+
+| Ref / PR | Verified state |
+|---|---|
+| `main` | HEAD `b501f75a924e857982564e590e13c7a4aad9a9cb` |
+| `integration/consolidated` | HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` |
+| PR #24 | Open, ready for review; `governance/post-pr23-memory-snapshot` → `main`; recorded base SHA `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` is behind current main |
+| PR #27 | Open, ready for review; `research/vps-market-review-2026-12-02` → `main`; base matches current main |
+| PR #29 | Open, Draft; `integration/models-dev-catalog-reconciliation` → `integration/consolidated`; head `516549730905e9b9f9a73ffd0c81918a765acbc5`; Build and Documentation Contract checks passed on this exact head |
+| PR #30 | Open, Draft; `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`; head `7941eda35b946603df2617d3a7a8a41cbbe48edc`; stacked child of PR #29 |
+
+PR #30 is a separate consumer-integration workstream. It preserves PR #29's Models.dev/Playground scope and uses PR #29's current head as its base. The PR #30 branch must remain stacked until the repository owner chooses the consolidation sequence. Do not merge, rebase or retarget either PR implicitly.
+
+For PR #30, Build #1499 was still in progress on earlier head `584ac2617e536fa711d3fdcd1034e9e13baa95a3` when this snapshot was prepared; it is not evidence for current head `7941eda35b946603df2617d3a7a8a41cbbe48edc`. Exact-head CI must be checked before calling the branch validated.

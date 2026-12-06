@@ -120,3 +120,34 @@ The live PR #15 head recorded during this task is `1c9864a8555d97b2a3554209488b9
 - Existing workflow validation steps are retained: .NET restore/build, full gzip-seed provenance test, complete test suite, PowerShell script checks, Compose configuration, and API/Admin Docker builds.
 - No provider credentials, OAuth, GHCR publishing or production deployment are introduced.
 - Implementation is on `ci/comment-command-validation`; PR and exact head SHA must be read from live GitHub metadata before claiming it is integrated or validated.
+
+
+## Supplemental live state — 2026-12-06 (Auth-Gateway consumer integration)
+
+This section supersedes conflicting branch and PR entries in earlier snapshots above. The refs below were queried live on 2026-12-06.
+
+### Relevant branch heads
+
+| Ref | Verified HEAD | Role |
+|---|---|---|
+| `main` | `b501f75a924e857982564e590e13c7a4aad9a9cb` | Global memory / governance |
+| `integration/consolidated` | `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` | Consolidated implementation |
+| `integration/models-dev-catalog-reconciliation` | `516549730905e9b9f9a73ffd0c81918a765acbc5` | PR #29 head and base of PR #30 |
+| `feature/auth-gateway-integration` | `7941eda35b946603df2617d3a7a8a41cbbe48edc` | PR #30 head; Auth-Gateway consumer preparation |
+
+### Relevant open pull requests
+
+| PR | Head → base | State | Relationship / validation |
+|---|---|---|---|
+| [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | `governance/post-pr23-memory-snapshot` → `main` | Open, ready | Recorded base SHA `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` is behind current main `b501f75a924e857982564e590e13c7a4aad9a9cb`; re-evaluate base drift before review |
+| [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | `research/vps-market-review-2026-12-02` → `main` | Open, ready | Base matches current main |
+| [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | `integration/models-dev-catalog-reconciliation` → `integration/consolidated` | Open, Draft | Build and Documentation Contract checks passed on exact head `516549730905e9b9f9a73ffd0c81918a765acbc5` |
+| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | Stacked child of PR #29; current head `7941eda35b946603df2617d3a7a8a41cbbe48edc` |
+
+### Stacked relationship
+
+PR #30 is intentionally based on PR #29's current head. PR #29 remains based on `integration/consolidated`. PR #30 isolates Auth-Gateway consumer integration and must not be folded into PR #29's catalog/Playground scope. Preserve the stack and do not merge, rebase or retarget implicitly.
+
+### Validation boundary
+
+Build #1499 was still in progress on PR #30's earlier head `584ac2617e536fa711d3fdcd1034e9e13baa95a3` when this snapshot was prepared. That run is not exact-head validation for `7941eda35b946603df2617d3a7a8a41cbbe48edc`. Query CI for the exact live PR #30 head before claiming it is green.
