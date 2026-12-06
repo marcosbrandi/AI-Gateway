@@ -156,7 +156,7 @@ Snapshot captured after the 12:11 UTC updates to PRs #29 and #30. Source: all li
 
 ### Latest exact-head validation
 
-- PR #29 current head dba1e039...: Build #1528 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47647845718) was in progress when queried. Documentation Governance #94 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47647845657) passed on that exact head. Do not claim full build success until #1528 completes.
+- PR #29 current head dba1e039...: Build #1528 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47647845718) completed successfully on this exact head. Documentation Governance #94 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47647845657) also passed on the same SHA. Both current-head checks are green.
 - PR #29 previous head 516549730...: Build #1494 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47591838179) and Documentation Governance #92 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47591838283) passed on that previous SHA. Historical evidence only.
 - PR #30 current head e1eda987...: no pull-request workflow run was found for this exact SHA at snapshot time.
 - PR #30 previous validated SHA 01ccec60...: Build #1526 (run https://github.com/marcosbrandi/AI-Gateway/actions/runs/47644752811) passed on that previous SHA, including compilation, 412 automated tests (zero failed, zero skipped), research-script validation, production Compose validation and both production image builds. This does not validate current head e1eda987...
