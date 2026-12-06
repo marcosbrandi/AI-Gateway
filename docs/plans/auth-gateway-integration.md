@@ -47,7 +47,7 @@ The consumer mapping is stored in admin_user_identities:
 
 Current cardinality is one-to-one: unique (Issuer, Subject) and unique AdminUserId. This prevents one central identity from resolving to multiple local accounts and prevents an implicit local-account merge.
 
-The new ai_gateway_user_id claim carries the resolved local GUID inside AI-Gateway. Account-scoped endpoints consume this claim through CurrentUserClaims; they do not parse OIDC sub as a GUID.
+The new ai_gateway_user_id claim carries the resolved local GUID inside AI-Gateway. Account-scoped endpoints consume this claim through CurrentUserClaims; they do not parse OIDC sub as a GUID. AdminUserClaimsTransformation reads the validated issuer plus opaque subject (raw sub, or NameIdentifier only when an issuer is present), strips any central role/local-user claims, resolves the exact mapping and projects only the local user ID and local Admin role. The BFF must preserve issuer and subject in the server-side principal; they need not be exposed in the browser session response.
 
 ### Existing accounts
 
@@ -61,9 +61,17 @@ A conflict must fail closed. Account merging is not part of this integration.
 
 ### First sign-in and local provisioning
 
-The policy for a central identity that has no local mapping must be explicit. The consumer may create a new local user only under its own registration/activation policy. Auth-Gateway account creation alone is not sufficient authorization.
+The consumer implements this policy in AdminUserProvisioningService, controlled by the AI-Gateway-local configuration section AiGateway:Authentication:Provisioning:
 
-The current product behavior allows ordinary users to register, but the final first-sign-in policy must be confirmed in the consumer implementation. Until then, an unmapped central identity must not silently inherit another user's data or privileges.
+- AllowSelfRegistration defaults to true to preserve the current AI-Gateway first-login registration behavior; setting it to false blocks ordinary unmapped identities.
+- RequireVerifiedEmail defaults to true, preserving the current verified-email requirement.
+- An email is required as local profile data, but it is never used as the identity key.
+- If an unmapped central identity presents an email already used by a local AI-Gateway account, the service throws AdminUserIdentityLinkRequiredException. It does not link or merge accounts.
+- A previously mapped identity resolves to the same local user even if the email changes. An inactive local account is denied and is never reactivated by login.
+- A new local account is created without legacy ExternalProvider/ExternalSubject values and is linked to the exact central (iss, sub) in the same SaveChanges operation.
+- The initial local administrator is bootstrapped only when both configured BootstrapIssuer and BootstrapSubject exactly match the validated central identity. Email and central roles never grant AI-Gateway Admin.
+
+Auth-Gateway account creation alone is not sufficient authorization; the consumer's local registration and activation policy remains authoritative.
 
 ### Administrator bootstrap
 
@@ -80,7 +88,7 @@ The agreed consumer-facing package direction is:
 | AuthGateway.Templates | Consumer project templates; not a runtime dependency |
 | AuthGateway.Blazor | Optional sign-in/provider-selection UI component, if its contract fits the consumer UI |
 
-The consumer owns its BFF instance, session store, Data Protection key lifecycle, database resources and local authorization. AI-Gateway must not share BFF sessions, cookies, ticket tables or token caches with Auth-Gateway or another consumer.
+The consumer owns its BFF instance, session store, Data Protection key lifecycle, database resources and local authorization. AI-Gateway must not share BFF sessions, cookies, ticket tables or token caches with Auth-Gateway or another consumer. BFF session persistence must use a dedicated AI-Gateway BFF database or, at minimum, a separately owned schema and database principal; it must not use the Auth-Gateway issuer database or AI-Gateway business tables. Data Protection keys must be durable, protected and available to every BFF replica. The admin_user_identities mapping remains in the AI-Gateway business database because it is consumer-owned identity/authorization data.
 
 The browser receives only an opaque Secure, HttpOnly session cookie and minimal presentation data. Access and refresh tokens remain server-side. State-changing cookie-authenticated requests require antiforgery protection; SameSite alone is insufficient. The BFF must not become an open proxy.
 
@@ -134,6 +142,7 @@ Completed:
 - Enforced unique central identity and local-user mapping.
 - Added IAdminUserIdentityStore exact lookup, full local-user resolution and explicit verified-link operation.
 - Added AdminUserClaimsTransformation to resolve validated issuer/subject claims to local identity and local Admin role, while discarding central role/local-user claims.
+- Added AdminUserProvisioningService with local self-registration and verified-email policy, explicit-link-required handling for existing email accounts and exact issuer/subject administrator bootstrap.
 - Added the ai_gateway_user_id claim contract.
 - Updated account-scoped endpoints to consume the local-user claim.
 - Added a compatibility path for existing AiGateway.Admin cookies only; the legacy local GUID is projected into the explicit claim.
