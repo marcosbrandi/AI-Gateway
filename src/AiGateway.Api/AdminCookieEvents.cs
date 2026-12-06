@@ -25,14 +25,14 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
     public override async Task ValidatePrincipal(CookieValidatePrincipalContext context)
     {
         var identity = context.Principal?.Identity as ClaimsIdentity;
-        var userIdValue = identity?.FindFirstValue(AiGatewayClaimTypes.LocalUserId);
+        var userIdValue = identity?.FindFirst(AiGatewayClaimTypes.LocalUserId)?.Value;
 
         // Upgrade existing AI-Gateway cookies that predate the explicit local-user claim.
         // The NameIdentifier fallback is restricted to this legacy cookie scheme; an
         // Auth-Gateway OIDC subject is never interpreted as an AI-Gateway GUID.
         if (string.IsNullOrWhiteSpace(userIdValue) &&
             string.Equals(identity?.AuthenticationType, AdminAuthenticationEndpoints.CookieScheme, StringComparison.Ordinal))
-            userIdValue = identity?.FindFirstValue(ClaimTypes.NameIdentifier);
+            userIdValue = identity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
         if (!Guid.TryParse(userIdValue, out var userId) || userId == Guid.Empty || identity is null)
         {
@@ -60,12 +60,12 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
 
         if (localUserClaim is not null)
             identity.RemoveClaim(localUserClaim);
-        identity.AddClaim(new Claim(AiGatewayClaimTypes.LocalUserId, userId.ToString()));
+        identity.AddClaim(new System.Security.Claims.Claim(AiGatewayClaimTypes.LocalUserId, userId.ToString()));
 
         foreach (var claim in identity.FindAll(ClaimTypes.Role).ToArray())
             identity.RemoveClaim(claim);
         if (account.IsAdmin)
-            identity.AddClaim(new Claim(ClaimTypes.Role, "Admin"));
+            identity.AddClaim(new System.Security.Claims.Claim(ClaimTypes.Role, "Admin"));
 
         context.ReplacePrincipal(new ClaimsPrincipal(identity));
         context.ShouldRenew = true;
