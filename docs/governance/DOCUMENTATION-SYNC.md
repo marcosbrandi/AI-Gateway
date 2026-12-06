@@ -134,3 +134,29 @@ The policy applies repository-wide. Automated enforcement is being introduced br
 - **PR #14:** its target is `integration/consolidated`; it is covered by the consolidated guard after PR #20 is merged. Its branch-specific README, status and `AGENTS.md` were reconciled, but its exact updated head still requires CI.
 
 The presence of a workflow file is not evidence that it ran. Always verify the run and exact commit. Until a guard is present in the PR's base branch and a successful run is visible, use the manual checklist as mandatory.
+
+## 9. Mandatory cross-branch synchronization trigger
+
+The global memory is a live repository-wide record, not a snapshot of only the currently assigned branch. This section applies to every implementation, research, CI and governance branch.
+
+### Trigger
+
+Synchronization is mandatory whenever, on any branch:
+- a branch HEAD advances with meaningful code, configuration, test, documentation, plan or workflow changes;
+- a branch is created, becomes active, is retired, or changes ownership;
+- a PR is opened, updated, stacked, retargeted, converted between Draft/ready, merged or closed;
+- exact-head CI changes from pending to success/failure, or a validation boundary is discovered;
+- a branch dependency, base SHA, merge base or cross-branch relationship changes.
+
+### Required actions in the same task
+
+1. Update the owning branch's README, AGENTS, docs/project-status.md and relevant plan/architecture document as appropriate.
+2. Re-query all repository branch refs and open PRs; never update global memory using only conversation memory or a partial branch list.
+3. Update global README.md and docs/governance/CURRENT-STATE.md with material current branch heads, PR head/base relationships, state/draft status, validation evidence and pending work.
+4. Record CI against exact SHAs only. Distinguish current-head validation from historical ancestor validation and in-progress runs.
+5. Commit global changes on a dedicated governance branch and keep them reviewable in a PR to main. Prefer extending an appropriate existing open governance PR rather than creating duplicate memory PRs.
+6. Verify new remote commits, changed files, PR metadata and links before reporting completion.
+
+### No silent deferral
+
+The agent must not say done while owning-branch docs or global memory remain stale. If a branch cannot be inspected, explicitly list it as unverified and explain why. Never invent a SHA, CI result or PR relationship. Documentation synchronization does not authorize merging or rewriting implementation history.
