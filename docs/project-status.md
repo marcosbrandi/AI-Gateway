@@ -4,7 +4,7 @@
 **Base branch:** integration/models-dev-catalog-reconciliation  
 **Base PR:** [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29), open and Draft  
 **Base SHA:** 516549730905e9b9f9a73ffd0c81918a765acbc5  
-**Current branch SHA at this documentation update:** 8081182411bf234c7ccf1ae6d2787b84262725fe  
+**Current branch SHA at this documentation update:** fa117ec053df74c67191e27688f7e529b12a3b1f  
 **Feature PR:** not created yet; this branch is intended to be reviewed as a separate stacked workstream.
 
 ## Scope
@@ -20,7 +20,8 @@ Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Kee
 - Introduced the consumer-local ai_gateway_user_id claim. Account-scoped endpoints resolve the local GUID from this claim instead of treating OIDC sub as a GUID.
 - Added a compatibility path for existing AI-Gateway cookies only. It upgrades the old local NameIdentifier into the explicit local-user claim; the fallback is restricted to the legacy AiGateway.Admin authentication scheme.
 - Added tests for exact issuer/subject resolution, uniqueness, no email-based linking, local claim resolution and legacy-cookie compatibility.
-- Added the additive EF Core migration and updated the model snapshot.
+- Added the additive EF Core migrations for central identity mapping and nullable legacy identity fields, with a downgrade guard; updated the model snapshot.
+- Made legacy ExternalProvider / ExternalSubject optional so a future central-identity-created local user does not need a fabricated legacy provider identity.
 
 ## Intentionally unchanged
 
@@ -44,7 +45,7 @@ Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Kee
 
 ## Validation
 
-- No CI run has yet been confirmed for the current feature branch commits.
+- CI for the current exact head has not yet reported a check run.
 - New automated tests have been added but have not yet been executed in this environment.
 - Real Auth-Gateway login, session persistence, token lifecycle, browser validation and database migration execution remain pending.
 - PR #29 remains unchanged and unmerged. No production migration, publication or deployment has been performed.

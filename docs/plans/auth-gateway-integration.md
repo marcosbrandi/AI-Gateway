@@ -51,7 +51,7 @@ The new ai_gateway_user_id claim carries the resolved local GUID inside AI-Gatew
 
 ### Existing accounts
 
-Existing AdminUser records and all their GUID-based relationships remain intact. The old ExternalProvider and ExternalSubject fields remain during transition.
+Existing AdminUser records and all their GUID-based relationships remain intact. The old ExternalProvider and ExternalSubject fields remain during transition and are now nullable. A new local account created from a central identity does not need a fabricated legacy provider or subject.
 
 No migration may infer a central identity from email, Google subject or GitHub subject. Existing users must link their existing local account through an explicit flow that proves both:
 1. control of the already authenticated AI-Gateway local account; and
@@ -114,6 +114,7 @@ The exact host arrangement—integrating the BFF into the existing API host or i
 
 Completed:
 - Added AdminUserIdentity and the additive admin_user_identities migration.
+- Made legacy ExternalProvider / ExternalSubject columns nullable with a downgrade guard, allowing future central-identity provisioning without sentinel values.
 - Enforced unique central identity and local-user mapping.
 - Added IAdminUserIdentityStore exact lookup and explicit verified-link operation.
 - Added the ai_gateway_user_id claim contract.

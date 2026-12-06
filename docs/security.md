@@ -52,7 +52,7 @@ The Admin/Account UI uses a secure cookie. It is separate from both Gateway API 
 - The local ai_gateway_user_id claim is the only claim consumed by account-scoped AI-Gateway endpoints. OIDC sub remains an opaque string and is never interpreted as a local GUID.
 - The current legacy cookie path may temporarily recover a GUID NameIdentifier only when the authentication scheme is AiGateway.Admin; it upgrades that ticket with the explicit local-user claim. This compatibility path is not used for Auth-Gateway OIDC identities.
 - Linking is explicit and requires an already authenticated local account plus independent proof of control of the central identity. The identity store rejects a central identity already linked elsewhere and rejects linking a second central identity to the same local user.
-- Existing Google/GitHub provider-subject columns are retained for the transition. They are not migrated to central identities by matching email or by assuming that an upstream provider subject equals Auth-Gateway sub.
+- Existing Google/GitHub provider-subject columns are retained for the transition and are nullable for new central-identity-backed local users. Existing values are preserved; no synthetic provider/subject values are introduced. They are not migrated to central identities by matching email or by assuming that an upstream provider subject equals Auth-Gateway sub.
 - AI-Gateway continues to own local account activation, Admin privileges, permissions and resource ownership. Auth-Gateway authentication does not grant AI-Gateway Admin privileges.
 
 ## Browser request integrity
