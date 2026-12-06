@@ -263,7 +263,7 @@ All **24 live branches** and all **9 open PRs** were re-queried from GitHub afte
 | `ci/comment-command-validation` | `205bd57a5d107354c3d3b9b880f7bf7d1c89e5bb` |
 | `ci/manual-models-dev-validation` | `b8056ee41faf3eae1dbb222ee61020346c92b957` |
 | `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` |
-| `feature/auth-gateway-integration` | `5f53687c48895540a92d5a39cbbb372e34d6474e` |
+| `feature/auth-gateway-integration` | `00239fe6aec61088cba01d4b674f685d65baa12e` |
 | `feature/models-dev-catalog-m6` | `5f8f2d28db4ae91da8ffff0d051c34152f16df70` |
 | `feature/models-dev-catalog-persistence` | `1c9864a8555d97b2a3554209488b93a0e1a94b25` |
 | `fix/pr15-review-followups` | `143fe31065e351ce076e06682a3ce0030f055b24` |
@@ -296,7 +296,7 @@ All **24 live branches** and all **9 open PRs** were re-queried from GitHub afte
 | #24 | `governance/post-pr23-memory-snapshot → main` | Open, ready | Recorded base `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` behind main |
 | #27 | `research/vps-market-review-2026-12-02 → main` | Open, ready | Base matches live main |
 | #29 | `integration/models-dev-catalog-reconciliation → integration/consolidated` | Open, Draft | HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`; Build #1536 and Documentation Governance #102 passed exact SHA |
-| #30 | `feature/auth-gateway-integration → integration/models-dev-catalog-reconciliation` | Open, Draft | HEAD `5f53687c48895540a92d5a39cbbb372e34d6474e`; mergeable true; Build #1539 is in progress on prior docs-only SHA `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`; latest HEAD has no exact-SHA run |
+| #30 | `feature/auth-gateway-integration → integration/models-dev-catalog-reconciliation` | Open, Draft | HEAD `00239fe6aec61088cba01d4b674f685d65baa12e`; mergeable true; Build #1539 is in progress on prior docs-only SHA `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`; latest HEAD has no exact-SHA run |
 | #31 | `governance/auth-gateway-integration-memory → main` | Open, ready | This global-memory PR; self-updating branch |
 
 ### PR #29 → PR #30 branch integration
@@ -307,5 +307,5 @@ All **24 live branches** and all **9 open PRs** were re-queried from GitHub afte
 - Second parent: PR #29 exact HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`.
 - Documentation follow-ups on PR #30 reconciled `README.md` and `docs/project-status.md`; current exact branch HEAD is `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`.
 - PR #30 is open/Draft and GitHub reports `mergeable=true`; compare confirms PR #29 HEAD is an ancestor (46 commits ahead, 0 behind). PR #29 remains open/Draft and unchanged.
-- PR #30 Build #1539 ([run #47650145472](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47650145472)) is in progress on docs-only SHA `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`. The latest branch HEAD `5f53687c48895540a92d5a39cbbb372e34d6474e` has no exact-head Build or Documentation Governance result yet. PR #29's Build #1536 and Governance #102 are historical evidence for its exact pre-merge HEAD only.
+- PR #30 Build #1539 ([run #47650145472](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47650145472)) is in progress on docs-only SHA `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`. The latest branch HEAD `00239fe6aec61088cba01d4b674f685d65baa12e` has no exact-head Build or Documentation Governance result yet. PR #29's Build #1536 and Governance #102 are historical evidence for its exact pre-merge HEAD only.
 - No production/local database migration, image publication, deployment, PR merge, branch deletion, rebase or force-push was performed. `main` remains unchanged.
