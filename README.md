@@ -210,3 +210,10 @@ The Auth-Gateway branch implements identity mapping/provisioning foundations, bu
 
 **Repository-wide mandatory rule:** work on any active development branch must update that branch's status/plan and assess global-memory impact at each meaningful milestone, before handoff/workstream switches and before completion. Material changes to branch state, HEAD, CI, PR lineage, dependencies, validation or next steps must be propagated through a separate reviewable PR to `main`. The global memory is a concise map linking to branch-owned implementation detail; never copy divergent code histories. See [DEVELOPMENT-RULES.md](docs/governance/DEVELOPMENT-RULES.md) and [DOCUMENTATION-SYNC.md](docs/governance/DOCUMENTATION-SYNC.md).
 
+## Supplemental repository-wide synchronization rule — 2026-12-06
+
+This is a mandatory operating rule for every active branch. Any meaningful work on any branch triggers an update to that branch's own status/plan documentation and, in the same task, a refresh of global README.md and docs/governance/CURRENT-STATE.md for material branch, PR, dependency and exact-SHA CI changes. Do not wait for a request or defer this to a later conversation. Use an appropriate existing governance PR where possible; otherwise open a dedicated PR to main. Never merge or rewrite implementation branches as a side effect. The detailed enforcement contract is in docs/governance/DOCUMENTATION-SYNC.md and docs/governance/DEVELOPMENT-RULES.md.
+
+## Latest full repository snapshot — 2026-12-06
+
+The complete 23-branch inventory, all open PRs, current PR #29/#30 heads, exact-SHA CI evidence, stack drift and remaining validation boundaries are recorded in docs/governance/CURRENT-STATE.md under “Full live repository snapshot — 2026-12-06”. At capture time, PR #29 Build #1528 was still running; Documentation Governance #94 passed. PR #30 current head e1eda987... had no exact-head run; Build #1526 passed only on previous SHA 01ccec60.... PR #30's recorded base SHA also lagged the live PR #29 head.
