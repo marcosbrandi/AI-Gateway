@@ -24,6 +24,14 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
 
     public override async Task ValidatePrincipal(CookieValidatePrincipalContext context)
     {
+        // This cookie scheme is reserved for legacy local AI-Gateway sessions.
+        // Auth-Gateway OIDC principals must use the BFF's separate scheme.
+        if (context.Principal?.FindFirst("iss") is not null)
+        {
+            Reject(context);
+            return;
+        }
+
         var identity = context.Principal?.Identity as ClaimsIdentity;
         var userIdValue = identity?.FindFirst(AiGatewayClaimTypes.LocalUserId)?.Value;
 
