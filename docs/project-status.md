@@ -4,7 +4,7 @@
 **Base branch:** integration/models-dev-catalog-reconciliation  
 **Base PR:** [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29), open and Draft  
 **Base SHA:** 516549730905e9b9f9a73ffd0c81918a765acbc5  
-**Current branch HEAD (2026-12-06):** `e1eda98706265db038c1eb8cf7b1b529b7b693be`  
+**Current branch HEAD (2026-12-06):** `9b3253e603eee288828eb4b1c7d99b4d8c977080`  
 **Feature PR:** [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30), open and Draft; stacked on PR #29. The PR #30 base remains at `516549730905e9b9f9a73ffd0c81918a765acbc5`, while PR #29 has advanced to `60ff283ecc4eeadfde1c1101b268fd1e33eee173`; the stack has base drift. No retarget or rebase has been performed.
 
 ## Scope
