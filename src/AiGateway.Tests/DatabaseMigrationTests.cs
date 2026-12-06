@@ -164,4 +164,22 @@ public sealed class DatabaseMigrationTests
         Assert.True(entityType.FindProperty(nameof(AiGateway.Domain.Security.AdminUser.ExternalSubject))!.IsNullable);
     }
 
+    [Fact]
+    public void Admin_user_identity_downgrade_checks_for_existing_links_before_dropping_the_table()
+    {
+        var builder = new MigrationBuilder("Npgsql");
+        var migration = new AddAdminUserIdentities();
+        var down = typeof(AddAdminUserIdentities).GetMethod(
+            "Down",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        Assert.NotNull(down);
+        down!.Invoke(migration, [builder]);
+
+        var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
+        Assert.Contains("Cannot downgrade while Auth-Gateway identity links exist", guard.Sql);
+        Assert.Contains("FROM admin_user_identities", guard.Sql);
+        Assert.IsType<DropTableOperation>(builder.Operations[1]);
+    }
+
 }
