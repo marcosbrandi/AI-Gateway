@@ -155,4 +155,4 @@ PR #30 is intentionally based on PR #29's current head. PR #29 remains based on 
 
 ### Validation boundary
 
-Build #1513 passed compilation and was running the automated tests on implementation head `2e6c5ae9afe4a80444bfcf78c4964ae103c31f40` when checked. Current PR #30 head `5f4089fd7e64c21b0486e07a11a52b7f9a211266` adds the corresponding security/integration documentation; no completed exact-head CI result is recorded here. Query CI for the exact live head before claiming the branch is fully green.
+Build #1513 passed compilation, tests, research-script validation and production Compose validation on implementation head `2e6c5ae9afe4a80444bfcf78c4964ae103c31f40`; API/Admin image builds were still running. Build #1514 compiled the exact current PR #30 head `5f4089fd7e64c21b0486e07a11a52b7f9a211266` and was running tests when this snapshot was prepared. Exact-head full CI is not yet complete.
