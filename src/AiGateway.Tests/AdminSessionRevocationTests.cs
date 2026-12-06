@@ -123,8 +123,8 @@ public sealed class AdminSessionRevocationTests
         builder.Services.AddScoped<AdminCookieEvents>();
 
         builder.Services
-            .AddAuthentication("Admin")
-            .AddCookie("Admin", options =>
+            .AddAuthentication(AdminAuthenticationEndpoints.CookieScheme)
+            .AddCookie(AdminAuthenticationEndpoints.CookieScheme, options =>
             {
                 options.Cookie.Name = "ai-gateway-admin";
                 options.EventsType = typeof(AdminCookieEvents);
@@ -165,8 +165,8 @@ public sealed class AdminSessionRevocationTests
                 claims.Add(new Claim(ClaimTypes.Role, "Admin"));
 
             await httpContext.SignInAsync(
-                "Admin",
-                new ClaimsPrincipal(new ClaimsIdentity(claims, "Admin")));
+                AdminAuthenticationEndpoints.CookieScheme,
+                new ClaimsPrincipal(new ClaimsIdentity(claims, AdminAuthenticationEndpoints.CookieScheme)));
 
             return Results.Ok();
         });

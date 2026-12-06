@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using AiGateway.Api;
+using AiGateway.Application.Security;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Routing;
 using Microsoft.AspNetCore.Authentication;
@@ -367,7 +368,7 @@ public sealed class PlaygroundEndpointsTests
             }
 
             var identity = new ClaimsIdentity(
-                [new Claim(ClaimTypes.NameIdentifier, TestUserId.ToString())],
+                [new Claim(ClaimTypes.NameIdentifier, TestUserId.ToString()), new Claim(AiGatewayClaimTypes.LocalUserId, TestUserId.ToString())],
                 Scheme.Name);
             var principal = new ClaimsPrincipal(identity);
             var ticket = new AuthenticationTicket(principal, Scheme.Name);
