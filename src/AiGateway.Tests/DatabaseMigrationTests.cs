@@ -69,7 +69,7 @@ public sealed class DatabaseMigrationTests
         var migrations = db.Database.GetMigrations().ToArray();
 
         Assert.Equal(
-            "20261129_UserScopedQuotaObservations",
+            "20261205_AddAdminUserIdentities",
             migrations[^1]);
     }
 

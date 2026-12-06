@@ -8,6 +8,7 @@ using AiGateway.Infrastructure.Health;
 using AiGateway.Infrastructure.Models;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Security;
+using AiGateway.Application.Security;
 using AiGateway.Infrastructure.Providers;
 using AiGateway.Infrastructure.Quota;
 using AiGateway.Infrastructure.Routing;
@@ -210,6 +211,7 @@ builder.Services.AddHttpClient<IExternalCatalogSourceFetcher, ModelsDevCatalogHt
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
 builder.Services.AddSingleton<AdminAuthenticationService>();
+builder.Services.AddScoped<IAdminUserIdentityStore, AdminUserIdentityStore>();
 builder.Services.AddScoped<AdminCookieEvents>();
 builder.Services.AddExternalAuthenticationProviders();
 
