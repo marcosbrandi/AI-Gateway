@@ -2,13 +2,12 @@
 
 **Last updated:** 2026-12-06
 
-This status belongs to the reconciliation candidate `integration/models-dev-catalog-reconciliation`. It combines the current consolidated implementation baseline with the validated PR #15 + PR #16 implementation. PR #15 and PR #16 remain open and Draft; their source branches and original stacked relationship are unchanged. This branch has not been merged back into `integration/consolidated`.
+This status belongs to `feature/auth-gateway-integration` (PR #30). It carries forward the PR #29 reconciliation baseline and adds the Auth-Gateway consumer integration. PR #29 and PR #30 remain open and Draft; neither pull request has been merged.
 
-**Active work branch:** `integration/models-dev-catalog-reconciliation`  
-**First parent / consolidated baseline:** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
-**Second parent / PR #15 + PR #16 integration:** `0a273ff34d34dbe6302503897941e91afda79f33`  
-**PR #15 source HEAD:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
-**PR #16 source HEAD:** `143fe31065e351ce076e06682a3ce0030f055b24`  
+**Active work branch:** `feature/auth-gateway-integration`  
+**PR #30:** open and Draft; merge commit `91580b5d4fbd7f02689d400e7885e4a23a807599`  
+**Merge parents:** PR #30 pre-merge HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf` (first), PR #29 HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` (second)  
+**PR #29:** open and Draft; its exact HEAD is now an ancestor of PR #30  
 **Inherited exact-SHA evidence:** combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). The docs-only source-branch HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). The new two-parent code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA [Build #1452](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335719) and [Documentation Governance #50](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335745). Build #1452 passed restore/build, 337 tests, research scripts, production Compose validation and both production image builds. The PostgreSQL integration service ran 18.7, matching production Compose.  
 **PR #29 live checkpoint (2026-12-06):** branch `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft, targeting `integration/consolidated` at base SHA `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Current PR head after documentation closeout: `20f3dc7b1feb061d6e6edcc389c770fdcf84f2fa`. Build #1533 is in progress on this exact SHA; [Documentation Governance #99](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648732525) passed on the exact SHA. Build #1530 / Documentation Governance #96 apply to the immediately preceding head `60ff283ecc4eeadfde1c1101b268fd1e33eee173` and are historical for the current head. The earlier Build #1528 / Documentation Governance #94 evidence applies to `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9` and is also historical. Legacy Gateway API-key ownership recovery remains implemented at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`. No merge, GHCR publication, production migration or deployment was performed.
 
@@ -194,7 +193,7 @@ The approved [Models.dev mapping contract v1](plans/models-dev-mapping-contract-
 - The External Catalog page presents an explicit access-denied state for authenticated non-Admin users; server-side authorization remains authoritative.
 
 
-## Auth-Gateway consumer integration — carried forward from PR #30
+## Auth-Gateway consumer integration
 
 ### Scope
 
