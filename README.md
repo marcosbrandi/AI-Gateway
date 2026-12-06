@@ -216,4 +216,4 @@ This is a mandatory operating rule for every active branch. Any meaningful work 
 
 ## Latest full repository snapshot — 2026-12-06
 
-The complete 23-branch inventory, all open PRs, current PR #29/#30 heads, exact-SHA CI evidence, stack drift and remaining validation boundaries are recorded in docs/governance/CURRENT-STATE.md under “Full live repository snapshot — 2026-12-06”. At capture time, PR #29 Build #1528 was still running; Documentation Governance #94 passed. PR #30 current head e1eda987... had no exact-head run; Build #1526 passed only on previous SHA 01ccec60.... PR #30's recorded base SHA also lagged the live PR #29 head.
+The complete 23-branch inventory, all open PRs, current PR #29/#30 heads, exact-SHA CI evidence, stack drift and remaining validation boundaries are recorded in docs/governance/CURRENT-STATE.md under “Full live repository snapshot — 2026-12-06”. PR #29 Build #1528 and Documentation Governance #94 both passed on exact current head dba1e039.... PR #30 current head e1eda987... had no exact-head run; Build #1526 passed only on previous SHA 01ccec60.... PR #30's recorded base SHA also lagged the live PR #29 head.
