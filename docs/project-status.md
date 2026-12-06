@@ -4,7 +4,7 @@
 **Base branch:** integration/models-dev-catalog-reconciliation  
 **Base PR:** [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29), open and Draft  
 **Base SHA:** 516549730905e9b9f9a73ffd0c81918a765acbc5  
-**Current branch SHA at this documentation update:** fa117ec053df74c67191e27688f7e529b12a3b1f  
+**Current branch SHA at this documentation update:** 8dfdd9ba129abb47ff2b858d9d01d10571a2e4a1  
 **Feature PR:** [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30), open and Draft; stacked on PR #29.
 
 ## Scope
@@ -48,9 +48,11 @@ Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Kee
 
 ## Validation
 
-- CI for the current exact head has not yet reported a check run.
-- New automated tests have been added but have not yet been executed in this environment.
+- Build #1516 passed on implementation head 0688d02687540db608be7872da7404fbcc517b57: build, all 410 automated tests (0 failed), research-script validation, production Compose validation, API production image build and Admin web production image build.
+- The current branch head 8dfdd9ba129abb47ff2b858d9d01d10571a2e4a1 adds the explicit BFF callback/provisioning order and existing-account linking sequence to the integration plan. CI for this documentation-only head is still pending.
 - Real Auth-Gateway login, session persistence, token lifecycle, browser validation and database migration execution remain pending.
+- The BFF callback must call the local provisioning service only after OIDC protocol validation and before issuing a consumer session; the exact package extension hook remains pending until AuthGateway.Bff exposes its supported public contract.
+- Explicit account linking is specified as a one-time server-side transaction bound to the already authenticated local user/session; no public endpoint accepts raw issuer/subject values.
 - PR #29 remains unchanged and unmerged. No production migration, publication or deployment has been performed.
 
 Detailed decisions and acceptance criteria: [Auth-Gateway Integration Plan](plans/auth-gateway-integration.md).
