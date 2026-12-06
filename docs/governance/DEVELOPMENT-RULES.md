@@ -52,6 +52,26 @@ These rules apply before every task or continuation, including short instruction
 - Before declaring a task complete, perform the documentation synchronization closeout in `DOCUMENTATION-SYNC.md`.
 - Conversation summaries and assistant memory are discovery hints, not authoritative project state.
 
+## Persistent-memory maintenance from every development branch
+
+This requirement applies to **every branch under active development**, every contributor/agent and every task continuation. It is not limited to `integration/consolidated`, the default branch, or a branch that already has an automated documentation guard.
+
+1. Treat persistent-memory maintenance as part of the task, not optional cleanup.
+2. Update the owning branch's `docs/project-status.md` and relevant plan/architecture documents as implementation, scope, validation, decisions or next steps change.
+3. At each meaningful milestone, before handing work to another branch/person, before switching workstreams, and before declaring a task complete, compare the branch's verified state with global memory.
+4. If the active workstream, branch HEAD, exact-SHA validation, PR state, head/base relationship, dependency, ownership, pending/deferred work or cross-branch status has materially changed, update global memory through a **separate reviewable PR targeting `main`**. The PR must update:
+   - `README.md` when global navigation, branch ownership, repository rules or active workstream descriptions change;
+   - `docs/governance/CURRENT-STATE.md` when branch refs/SHAs, PR metadata/lineage, CI evidence or validation boundaries change;
+   - `DEVELOPMENT-RULES.md` or `DOCUMENTATION-SYNC.md` when the repository-wide process itself changes.
+5. Keep implementation detail in its owning branch. Global memory is a concise index and cross-branch snapshot; link to branch status/plans rather than duplicating implementation manuals.
+6. An unmerged branch/PR must be labeled as in progress. Never imply its code is present in the PR base or `main`.
+7. If an appropriate global-memory PR is already open, update that PR after verifying its base/head and scope; otherwise create a dedicated governance branch from the current `main`. Do not combine global governance changes with unrelated implementation.
+8. Do not merge, rebase, cherry-pick, retarget, close or delete branches/PRs, or synchronize divergent source histories, without explicit authorization.
+9. Record the exact code SHA tested. If a later docs-only commit moves the branch HEAD, state that CI validates the earlier code SHA and do not call the new HEAD fully validated until its own checks pass.
+10. If global memory is already current, record that the comparison was performed and no global change was needed. Do not create meaningless snapshot churn.
+
+**Completion gate:** no task is complete until branch-specific documentation is current and the global-memory impact has either been propagated through a reviewable PR or explicitly recorded as no change required.
+
 ## Conflict and retry protocol
 
 On a mismatch, stop the dependent action, gather branch/SHA/file/ADR/PR/code evidence, classify the discrepancy, and propose the smallest safe correction. Ask for clarification if approval or scope is ambiguous.
