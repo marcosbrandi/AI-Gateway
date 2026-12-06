@@ -142,7 +142,7 @@ This section supersedes conflicting branch and PR entries in earlier snapshots a
 | [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | `governance/post-pr23-memory-snapshot` → `main` | Open, ready | Recorded base SHA `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` is behind current main `b501f75a924e857982564e590e13c7a4aad9a9cb`; re-evaluate base drift before review |
 | [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | `research/vps-market-review-2026-12-02` → `main` | Open, ready | Base matches current main |
 | [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | `integration/models-dev-catalog-reconciliation` → `integration/consolidated` | Open, Draft | Build and Documentation Contract checks passed on exact head `516549730905e9b9f9a73ffd0c81918a765acbc5` |
-| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | Stacked child of PR #29; current head `5f4089fd7e64c21b0486e07a11a52b7f9a211266` |
+| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | Stacked child of PR #29; current head `99ca9eb60fa468f86faa45c42fe05caa61a67869` |
 | [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open, ready | This documentation-only PR updates this snapshot; its own moving head is intentionally not duplicated here |
 
 ### Governance memory update
@@ -155,4 +155,4 @@ PR #30 is intentionally based on PR #29's current head. PR #29 remains based on 
 
 ### Validation boundary
 
-Build #1513 passed compilation, tests, research-script validation and production Compose validation on implementation head `2e6c5ae9afe4a80444bfcf78c4964ae103c31f40`; API/Admin image builds were still running. Build #1514 passed compilation, automated tests, research-script validation and production Compose validation on exact current PR #30 head `5f4089fd7e64c21b0486e07a11a52b7f9a211266`; the API image build was still running and the Admin image build had not started. Exact-head full CI is not yet complete.
+Build #1513 passed compilation, tests, research-script validation and production Compose validation on implementation head `2e6c5ae9afe4a80444bfcf78c4964ae103c31f40`; API/Admin image builds were still running. Build #1514 passed compilation, automated tests, research-script validation and production Compose validation on implementation head `5f4089fd7e64c21b0486e07a11a52b7f9a211266`; its API image build was still running. Current PR #30 head `99ca9eb60fa468f86faa45c42fe05caa61a67869` contains the updated project-status record; Build #1515 is in progress on that exact head. Exact-head full CI is not yet complete.
