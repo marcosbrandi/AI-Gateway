@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using AiGateway.Infrastructure.Persistence;
+using AiGateway.Application.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -23,8 +24,17 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
 
     public override async Task ValidatePrincipal(CookieValidatePrincipalContext context)
     {
-        var userIdValue = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!Guid.TryParse(userIdValue, out var userId))
+        var identity = context.Principal?.Identity as ClaimsIdentity;
+        var userIdValue = identity?.FindFirstValue(AiGatewayClaimTypes.LocalUserId);
+
+        // Upgrade existing AI-Gateway cookies that predate the explicit local-user claim.
+        // The NameIdentifier fallback is restricted to this legacy cookie scheme; an
+        // Auth-Gateway OIDC subject is never interpreted as an AI-Gateway GUID.
+        if (string.IsNullOrWhiteSpace(userIdValue) &&
+            string.Equals(identity?.AuthenticationType, AdminAuthenticationEndpoints.CookieScheme, StringComparison.Ordinal))
+            userIdValue = identity?.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (!Guid.TryParse(userIdValue, out var userId) || userId == Guid.Empty || identity is null)
         {
             Reject(context);
             return;
@@ -44,8 +54,14 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
         }
 
         var currentAdminClaim = identity.HasClaim(ClaimTypes.Role, "Admin");
-        if (currentAdminClaim == account.IsAdmin)
+        var localUserClaim = identity.FindFirst(AiGatewayClaimTypes.LocalUserId);
+        if (currentAdminClaim == account.IsAdmin &&
+            localUserClaim?.Value == userId.ToString())
             return;
+
+        if (localUserClaim is not null)
+            identity.RemoveClaim(localUserClaim);
+        identity.AddClaim(new Claim(AiGatewayClaimTypes.LocalUserId, userId.ToString()));
 
         foreach (var claim in identity.FindAll(ClaimTypes.Role).ToArray())
             identity.RemoveClaim(claim);

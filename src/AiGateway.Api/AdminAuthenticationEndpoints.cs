@@ -138,7 +138,7 @@ public static class AdminAuthenticationEndpoints
 
             return Results.Ok(new
             {
-                id = userId,
+                id = CurrentUserClaims.TryGetLocalUserId(user, out var localUserId) ? localUserId.ToString() : null,
                 email,
                 name,
                 role = user.IsInRole("Admin") ? "Admin" : "User",
@@ -165,6 +165,7 @@ public static class AdminAuthenticationEndpoints
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(AiGatewayClaimTypes.LocalUserId, user.Id.ToString()),
             new(ClaimTypes.Name, user.DisplayName),
             new(ClaimTypes.Email, user.Email)
         };
