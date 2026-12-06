@@ -6,6 +6,7 @@ using AiGateway.Infrastructure.Persistence;
 using AiGateway.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Options;
 
 namespace AiGateway.Tests;
 
@@ -18,7 +19,7 @@ public sealed class AdminUserClaimsTransformationTests
         var user = await CreateUserAsync(factory, isAdmin: false);
         var store = new AdminUserIdentityStore(factory);
         await store.LinkVerifiedIdentityAsync(user.Id, "https://identity.example.test/", "opaque-subject");
-        var transformation = new AdminUserClaimsTransformation(store);
+        var transformation = CreateTransformation(store);
         var forgedLocalId = Guid.NewGuid();
 
         var principal = CreateCentralPrincipal(
@@ -124,6 +125,40 @@ public sealed class AdminUserClaimsTransformationTests
         Assert.False(CurrentUserClaims.TryGetLocalUserId(transformed, out _));
         Assert.False(transformed.IsInRole("Admin"));
     }
+
+    [Fact]
+    public async Task Untrusted_issuer_cannot_resolve_a_central_identity_or_retain_admin_role()
+    {
+        var factory = CreateFactory();
+        var user = await CreateUserAsync(factory, isAdmin: true);
+        var store = new AdminUserIdentityStore(factory);
+        await store.LinkVerifiedIdentityAsync(
+            user.Id,
+            "https://identity.example.test/",
+            "subject");
+        var transformation = CreateTransformation(store);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim("iss", "https://untrusted.example.test/"),
+                new Claim("sub", "subject"),
+                new Claim(ClaimTypes.Role, "Admin")
+            ],
+            "UntrustedOidc"));
+
+        var transformed = await transformation.TransformAsync(principal);
+
+        Assert.False(CurrentUserClaims.TryGetLocalUserId(transformed, out _));
+        Assert.False(transformed.IsInRole("Admin"));
+    }
+
+    private static AdminUserClaimsTransformation CreateTransformation(
+        IAdminUserIdentityStore store) =>
+        new(
+            store,
+            Options.Create(new AuthGatewayConsumerOptions
+            {
+                Authority = "https://identity.example.test/"
+            }));
 
     private static ClaimsPrincipal CreateCentralPrincipal(
         string subject,

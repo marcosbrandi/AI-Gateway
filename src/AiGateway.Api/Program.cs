@@ -213,6 +213,8 @@ builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
 builder.Services.AddSingleton<AdminAuthenticationService>();
 builder.Services.AddScoped<IAdminUserIdentityStore, AdminUserIdentityStore>();
 builder.Services.AddScoped<IClaimsTransformation, AdminUserClaimsTransformation>();
+builder.Services.Configure<AuthGatewayConsumerOptions>(
+    builder.Configuration.GetSection(AuthGatewayConsumerOptions.SectionName));
 builder.Services.Configure<AdminUserProvisioningOptions>(
     builder.Configuration.GetSection(AdminUserProvisioningOptions.SectionName));
 builder.Services.AddScoped<IAdminUserProvisioningService, AdminUserProvisioningService>();

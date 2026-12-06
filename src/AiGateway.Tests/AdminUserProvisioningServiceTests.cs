@@ -145,6 +145,21 @@ public sealed class AdminUserProvisioningServiceTests
     }
 
     [Fact]
+    public async Task Provisioning_rejects_an_issuer_other_than_the_configured_auth_gateway()
+    {
+        var factory = CreateFactory();
+        var service = CreateService(factory, new AdminUserProvisioningOptions());
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.ResolveOrProvisionAsync(
+                "https://untrusted.example.test/",
+                "subject",
+                "user@example.com",
+                emailVerified: true,
+                displayName: "User"));
+    }
+
+    [Fact]
     public async Task Inactive_local_user_cannot_be_reactivated_by_central_login()
     {
         var factory = CreateFactory();
@@ -175,7 +190,13 @@ public sealed class AdminUserProvisioningServiceTests
     private static IAdminUserProvisioningService CreateService(
         IDbContextFactory<AiGatewayDbContext> factory,
         AdminUserProvisioningOptions options) =>
-        new AdminUserProvisioningService(factory, Options.Create(options));
+        new AdminUserProvisioningService(
+            factory,
+            Options.Create(options),
+            Options.Create(new AuthGatewayConsumerOptions
+            {
+                Authority = "https://identity.example.test/"
+            }));
 
     private static IDbContextFactory<AiGatewayDbContext> CreateFactory()
     {

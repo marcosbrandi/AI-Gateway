@@ -8,7 +8,8 @@ namespace AiGateway.Infrastructure.Security;
 
 public sealed class AdminUserProvisioningService(
     IDbContextFactory<AiGatewayDbContext> dbContextFactory,
-    IOptions<AdminUserProvisioningOptions> options) : IAdminUserProvisioningService
+    IOptions<AdminUserProvisioningOptions> options,
+    IOptions<AuthGatewayConsumerOptions> authGatewayOptions) : IAdminUserProvisioningService
 {
     public async Task<AdminUserProvisioningResult> ResolveOrProvisionAsync(
         string issuer,
@@ -20,12 +21,22 @@ public sealed class AdminUserProvisioningService(
     {
         ValidateCentralIdentity(issuer, subject);
 
+        var configuredAuthority = authGatewayOptions.Value.Authority;
+        if (string.IsNullOrWhiteSpace(configuredAuthority) ||
+            !string.Equals(configuredAuthority, issuer, StringComparison.Ordinal))
+            throw new UnauthorizedAccessException(
+                "The issuer does not match the configured Auth-Gateway authority.");
+
         var settings = options.Value;
         var hasBootstrapIssuer = !string.IsNullOrWhiteSpace(settings.BootstrapIssuer);
         var hasBootstrapSubject = !string.IsNullOrWhiteSpace(settings.BootstrapSubject);
         if (hasBootstrapIssuer != hasBootstrapSubject)
             throw new InvalidOperationException(
                 "BootstrapIssuer and BootstrapSubject must either both be configured or both be empty.");
+        if (hasBootstrapIssuer &&
+            !string.Equals(settings.BootstrapIssuer, configuredAuthority, StringComparison.Ordinal))
+            throw new InvalidOperationException(
+                "BootstrapIssuer must exactly match the configured Auth-Gateway Authority.");
 
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 

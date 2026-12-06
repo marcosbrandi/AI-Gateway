@@ -1,11 +1,13 @@
 using System.Security.Claims;
 using AiGateway.Application.Security;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Options;
 
 namespace AiGateway.Api;
 
 public sealed class AdminUserClaimsTransformation(
-    IAdminUserIdentityStore identityStore) : IClaimsTransformation
+    IAdminUserIdentityStore identityStore,
+    IOptions<AuthGatewayConsumerOptions> authGatewayOptions) : IClaimsTransformation
 {
     public async Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
     {
@@ -26,6 +28,10 @@ public sealed class AdminUserClaimsTransformation(
         // Claims supplied by the central issuer are not consumer authorization.
         // Remove any client-local identity and role claims before resolving the
         // exact central identity against AI-Gateway's own database.
+        var configuredAuthority = authGatewayOptions.Value.Authority;
+        var isConfiguredAuthGateway =
+            !string.IsNullOrWhiteSpace(configuredAuthority) &&
+            string.Equals(configuredAuthority, issuer, StringComparison.Ordinal);
         foreach (var identity in principal.Identities)
         {
             RemoveClaims(identity, AiGatewayClaimTypes.LocalUserId);
@@ -34,7 +40,7 @@ public sealed class AdminUserClaimsTransformation(
             RemoveClaims(identity, "roles");
         }
 
-        if (string.IsNullOrWhiteSpace(subject))
+        if (!isConfiguredAuthGateway || string.IsNullOrWhiteSpace(subject))
             return principal;
 
         var localUser = await identityStore.ResolveAsync(issuer, subject);
