@@ -94,6 +94,35 @@ The browser receives only an opaque Secure, HttpOnly session cookie and minimal 
 
 The BFF public route proposal includes /bff/login, /bff/session, /bff/csrf and /bff/logout. These names remain subject to the compiled package API; consumer code must not invent a parallel contract.
 
+### Login callback ordering and local provisioning
+
+The consumer callback must not create an authenticated AI-Gateway session before local account resolution has completed. After the BFF has validated the OIDC response (including issuer, subject, signature, audience, nonce/state and protocol checks), its supported callback/event extension point must call IAdminUserProvisioningService.ResolveOrProvisionAsync with the validated (iss, sub) and trusted profile claims.
+
+The ordering is:
+
+1. AuthGateway.Bff completes OIDC protocol validation.
+2. AI-Gateway calls the provisioning service with the validated issuer, opaque subject, email, email_verified and display name.
+3. If the exact identity is already mapped, the service resolves the existing local account and enforces active status.
+4. If it is new, the service applies local registration policy and atomically creates AdminUser plus its central identity mapping.
+5. If the email collides with an existing unmapped local account, AdminUserIdentityLinkRequiredException stops normal login. No local identity mapping or authenticated consumer session is issued.
+6. After successful provisioning, the authenticated server-side principal passes through AdminUserClaimsTransformation, which projects ai_gateway_user_id and the local Admin role from AI-Gateway's database.
+7. Only then may the BFF persist/issue its opaque browser session.
+
+The exact package hook is intentionally not implemented until AuthGateway.Bff publishes a supported extension contract. Do not reimplement OIDC event plumbing in AI-Gateway or assume that a particular internal event name is public API.
+
+### Explicit existing-account linking flow
+
+Linking is a separate authenticated operation, not a fallback that silently occurs during login:
+
+1. The user is already authenticated to the existing AI-Gateway local account. The consumer captures the local AdminUser.Id and the current local session identity.
+2. The user explicitly starts “Link Auth-Gateway account”. The BFF creates a short-lived, one-time, server-side linking transaction bound to that local user and session. Browser-supplied user IDs are never trusted.
+3. The BFF performs a fresh Auth-Gateway authorization challenge with state/nonce/PKCE and the intended link context.
+4. On callback, Auth-Gateway's OIDC response is fully validated. The BFF revalidates that the initiating AI-Gateway local session is still authenticated as the same local user and consumes the one-time linking transaction.
+5. AI-Gateway calls LinkVerifiedIdentityAsync with the server-resolved local GUID and validated central issuer/subject. Unique constraints reject an identity already linked elsewhere or a local user that already has a central identity.
+6. The user receives a success result and may then use Auth-Gateway login normally. The operation never merges local accounts or changes the existing local GUID.
+
+A callback without the matching unexpired linking transaction, a changed local session, a replayed state, a central identity already mapped elsewhere, or a second central identity for the same local user must fail closed. Email equality is not evidence for linking. The BFF package's supported API must provide the necessary server-side transaction/callback integration; AI-Gateway must not create an ad-hoc browser token or accept raw issuer/subject values from a public request body.
+
 ### OIDC client and provider selection
 
 AI-Gateway is a confidential web/BFF consumer. Use one OIDC client registration per application/environment, not one client per end user. The intended interactive flow is Authorization Code + PKCE. The client ID is public; any confidential-client credential remains exclusively in server-side configuration.
