@@ -178,6 +178,8 @@ public sealed class DatabaseMigrationTests
 
         var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
         Assert.Contains("Cannot downgrade while Auth-Gateway identity links exist", guard.Sql);
+        Assert.Contains("DO $", guard.Sql);
+        Assert.Contains("END $;", guard.Sql);
         Assert.Contains("FROM admin_user_identities", guard.Sql);
         Assert.IsType<DropTableOperation>(builder.Operations[1]);
     }
