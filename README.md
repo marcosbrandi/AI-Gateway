@@ -201,9 +201,9 @@ This section supersedes conflicting branch and PR entries in earlier snapshots a
 | PR #24 | Open, ready for review; `governance/post-pr23-memory-snapshot` → `main`; recorded base SHA `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` is behind current main |
 | PR #27 | Open, ready for review; `research/vps-market-review-2026-12-02` → `main`; base matches current main |
 | PR #29 | Open, Draft; `integration/models-dev-catalog-reconciliation` → `integration/consolidated`; head `516549730905e9b9f9a73ffd0c81918a765acbc5`; Build and Documentation Contract checks passed on this exact head |
-| PR #30 | Open, Draft; `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`; head `7941eda35b946603df2617d3a7a8a41cbbe48edc`; stacked child of PR #29 |
+| PR #30 | Open, Draft; `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`; head `1ab9963e1abce657c084d7d1664b9b2588e9d75c`; stacked child of PR #29 |
 | PR #31 | Open, ready for review; `governance/auth-gateway-integration-memory` → `main`; documentation-only update of this live branch/PR snapshot |
 
 PR #30 is a separate consumer-integration workstream. It preserves PR #29's Models.dev/Playground scope and uses PR #29's current head as its base. The PR #30 branch must remain stacked until the repository owner chooses the consolidation sequence. Do not merge, rebase or retarget either PR implicitly.
 
-For PR #30, Build #1499 was still in progress on earlier head `584ac2617e536fa711d3fdcd1034e9e13baa95a3` when this snapshot was prepared; it is not evidence for current head `7941eda35b946603df2617d3a7a8a41cbbe48edc`. Exact-head CI must be checked before calling the branch validated.
+For PR #30, Build #1507 passed compilation, tests, research-script validation and production Compose validation on implementation head `a2caeca903d6a29db2ffa0dfeabce058dd2241f5`; production image builds were still running. Build #1508 was in progress on documentation head `7e623514d771d5899eb03858adba482d917cbb4b`. The current head `1ab9963e1abce657c084d7d1664b9b2588e9d75c` includes a further security-documentation update and has no completed exact-head CI result recorded in this snapshot.

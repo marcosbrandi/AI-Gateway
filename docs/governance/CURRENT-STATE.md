@@ -142,7 +142,7 @@ This section supersedes conflicting branch and PR entries in earlier snapshots a
 | [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | `governance/post-pr23-memory-snapshot` → `main` | Open, ready | Recorded base SHA `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` is behind current main `b501f75a924e857982564e590e13c7a4aad9a9cb`; re-evaluate base drift before review |
 | [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | `research/vps-market-review-2026-12-02` → `main` | Open, ready | Base matches current main |
 | [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | `integration/models-dev-catalog-reconciliation` → `integration/consolidated` | Open, Draft | Build and Documentation Contract checks passed on exact head `516549730905e9b9f9a73ffd0c81918a765acbc5` |
-| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | Stacked child of PR #29; current head `7941eda35b946603df2617d3a7a8a41cbbe48edc` |
+| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | Stacked child of PR #29; current head `1ab9963e1abce657c084d7d1664b9b2588e9d75c` |
 | [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open, ready | This documentation-only PR updates this snapshot; its own moving head is intentionally not duplicated here |
 
 ### Governance memory update
@@ -155,4 +155,4 @@ PR #30 is intentionally based on PR #29's current head. PR #29 remains based on 
 
 ### Validation boundary
 
-Build #1499 was still in progress on PR #30's earlier head `584ac2617e536fa711d3fdcd1034e9e13baa95a3` when this snapshot was prepared. That run is not exact-head validation for `7941eda35b946603df2617d3a7a8a41cbbe48edc`. Query CI for the exact live PR #30 head before claiming it is green.
+Build #1507 passed compilation, tests, research-script validation and production Compose validation on implementation head `a2caeca903d6a29db2ffa0dfeabce058dd2241f5`; production image builds were still running. Build #1508 was in progress on documentation head `7e623514d771d5899eb03858adba482d917cbb4b`. Current PR #30 head `1ab9963e1abce657c084d7d1664b9b2588e9d75c` includes a further security-documentation update and has no completed exact-head CI result recorded here. Query CI for the exact live head before claiming the branch is fully green.
