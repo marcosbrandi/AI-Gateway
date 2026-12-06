@@ -107,6 +107,12 @@ The effective provider set is the intersection of globally enabled/operational i
 
 The Auth-Gateway wizard generates consumer-safe JSON with the public Authority, ClientId and Providers values. The consumer configuration section is AuthGateway:Authority, AuthGateway:ClientId and AuthGateway:Providers, bound by AuthGatewayConsumerOptions. It contains no upstream client IDs, client secrets, API keys, access tokens or signing keys. For Blazor WebAssembly, every value is public. A confidential client credential, if required by the BFF client registration, must remain server-side and must never be placed in WASM configuration.
 
+The wizard proposal currently generates only Authority, ClientId and Providers. The separate BFF configuration proposal also discusses callback paths, signed-out callback paths, scopes, session lifetimes and cookie settings; it explicitly leaves open whether any of those belong in the wizard-generated snippet. Until that contract is approved, AI-Gateway treats them as consumer-owned BFF runtime configuration, not as fields guaranteed by the provider wizard. Do not silently expand the generated JSON contract.
+
+The package boundaries are also distinct: AuthGateway.Bff is the server-side runtime; AuthGateway.Bff.EntityFrameworkCore is an optional persistence adapter; AuthGateway.Blazor is an optional provider-selection/sign-in presentation component; and AuthGateway.Templates is the consumer-facing project-template package. The consumer template namespace is AuthGateway.Templates, not AuthGateway.Bff.Templates. A consumer must not need to know that its server-side authentication implementation uses the BFF pattern.
+
+The proposed /bff/login, /bff/session, /bff/csrf and /bff/logout routes are target contract names, not a frozen public API. Bind to the package's compiled public contract when it is approved; do not implement a parallel route contract in AI-Gateway.
+
 Provider keys identify configured instances, not hard-coded provider brands. AI-Gateway must not introduce Google/GitHub boolean switches or a provider enum. The provider-agnostic Blazor integration direction is the AuthGateway.Blazor package and an AuthGateway component that renders the intersection of the server-permitted set and the consumer's local provider list.
 
 
