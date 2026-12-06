@@ -45,7 +45,7 @@ public sealed class AdminUserClaimsTransformationTests
         var user = await CreateUserAsync(factory, isAdmin: true);
         var store = new AdminUserIdentityStore(factory);
         await store.LinkVerifiedIdentityAsync(user.Id, "https://identity.example.test/", "admin-subject");
-        var transformation = new AdminUserClaimsTransformation(store);
+        var transformation = CreateTransformation(store);
 
         var transformed = await transformation.TransformAsync(
             CreateCentralPrincipal("admin-subject"));
@@ -59,7 +59,7 @@ public sealed class AdminUserClaimsTransformationTests
     public async Task Unmapped_central_identity_cannot_use_central_admin_role_or_local_user_claim()
     {
         var store = new AdminUserIdentityStore(CreateFactory());
-        var transformation = new AdminUserClaimsTransformation(store);
+        var transformation = CreateTransformation(store);
         var forgedLocalId = Guid.NewGuid();
 
         var transformed = await transformation.TransformAsync(
@@ -83,7 +83,7 @@ public sealed class AdminUserClaimsTransformationTests
             user.Id,
             "https://identity.example.test/",
             guidShapedSubject);
-        var transformation = new AdminUserClaimsTransformation(store);
+        var transformation = CreateTransformation(store);
         var principal = new ClaimsPrincipal(new ClaimsIdentity(
             [
                 new Claim("iss", "https://identity.example.test/"),
@@ -116,7 +116,7 @@ public sealed class AdminUserClaimsTransformationTests
             await db.SaveChangesAsync();
         }
 
-        var transformation = new AdminUserClaimsTransformation(store);
+        var transformation = CreateTransformation(store);
         var transformed = await transformation.TransformAsync(
             CreateCentralPrincipal(
                 "inactive-subject",
