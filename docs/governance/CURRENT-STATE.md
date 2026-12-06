@@ -250,3 +250,62 @@ This refresh was captured from live GitHub refs after the PR #29 documentation c
 - PR #29's Build #1536 and Documentation Governance #102 passed on its exact current HEAD at the time of this snapshot.
 - PR #30's current HEAD has no verified CI. Real Auth-Gateway OIDC login, browser session lifecycle, durable session persistence, production migration and deployment remain unvalidated.
 - The 24-branch inventory and all nine open PRs above supersede prior inventory tables in this file. No branch was deleted or merged, and `main` remains unchanged.
+
+
+## Latest live repository refresh — 2026-12-06 (supersedes earlier branch/PR snapshots)
+
+All **24 live branches** and all **9 open PRs** were re-queried from GitHub after the PR #29/#30 branch integration. The `main` branch remains unchanged at `b501f75a924e857982564e590e13c7a4aad9a9cb`.
+
+### Live branch HEADs
+
+| Branch | Exact HEAD |
+|---|---|
+| `ci/comment-command-validation` | `205bd57a5d107354c3d3b9b880f7bf7d1c89e5bb` |
+| `ci/manual-models-dev-validation` | `b8056ee41faf3eae1dbb222ee61020346c92b957` |
+| `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` |
+| `feature/auth-gateway-integration` | `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b` |
+| `feature/models-dev-catalog-m6` | `5f8f2d28db4ae91da8ffff0d051c34152f16df70` |
+| `feature/models-dev-catalog-persistence` | `1c9864a8555d97b2a3554209488b93a0e1a94b25` |
+| `fix/pr15-review-followups` | `143fe31065e351ce076e06682a3ce0030f055b24` |
+| `foundation/architecture` | `7fee494ef7e74d1fa0ec9817aed9210e131b5543` |
+| `governance/agent-preflight` | `79a4c906082143c8ff175b4e3f5b2e09c775f8dd` |
+| `governance/auth-gateway-integration-memory` | `23707a28bc39208511c2973734dabbccc45f0d7b` |
+| `governance/consolidated-memory-sync` | `0fa3580f39fbc28abe4a77afe60ef447173adda7` |
+| `governance/finalize-main-snapshot` | `0c2220e4e751f2c1924ac7d999dd3ef6b311563a` |
+| `governance/global-memory` | `ffbd73fb50b887a1cf1029b7c015c15938f0ee6e` |
+| `governance/memory-workflow-recovery` | `8f8871255e74f0d975775be0128759d1bd11ce22` |
+| `governance/post-merge-memory-snapshot` | `8f0592d5a9b8e0b446db526978c10de94383c9c7` |
+| `governance/post-pr22-memory-snapshot` | `f701b9a0f0b5023aa46db59a1f0f738ae4e84b2e` |
+| `governance/post-pr23-memory-snapshot` | `c4380a10b892c574d11d72e46736f10049ecab75` |
+| `integration/consolidated` | `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` |
+| `integration/free-hosting-architecture` | `25dc28f344f25215c35e4b247828769c1a828cc7` |
+| `integration/models-dev-catalog-m6` | `317d832580209795591f51dfa707877cba38d9a2` |
+| `integration/models-dev-catalog-reconciliation` | `cdc23e6d6cb402cf2078d71aab853cb491c3b224` |
+| `integration/pr15-pr16-reconciliation` | `0a273ff34d34dbe6302503897941e91afda79f33` |
+| `main` | `b501f75a924e857982564e590e13c7a4aad9a9cb` |
+| `research/vps-market-review-2026-12-02` | `2aa58cea70c1bb7067fee3dbc79ac62538835d71` |
+
+### All open PRs
+
+| PR | Head → base | State | Exact note |
+|---|---|---|---|
+| #13 | `integration/free-hosting-architecture → foundation/architecture` | Open, ready | Base matches live foundation HEAD |
+| #14 | `integration/models-dev-catalog-m6 → integration/consolidated` | Open, Draft | Recorded base behind live consolidated HEAD |
+| #15 | `feature/models-dev-catalog-persistence → integration/consolidated` | Open, Draft | Recorded base behind live consolidated HEAD |
+| #16 | `fix/pr15-review-followups → feature/models-dev-catalog-persistence` | Open, Draft | Stacked child; recorded base behind live PR #15 head |
+| #24 | `governance/post-pr23-memory-snapshot → main` | Open, ready | Recorded base `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` behind main |
+| #27 | `research/vps-market-review-2026-12-02 → main` | Open, ready | Base matches live main |
+| #29 | `integration/models-dev-catalog-reconciliation → integration/consolidated` | Open, Draft | HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`; Build #1536 and Documentation Governance #102 passed exact SHA |
+| #30 | `feature/auth-gateway-integration → integration/models-dev-catalog-reconciliation` | Open, Draft | HEAD `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`; mergeable true; base is now exact PR #29 HEAD |
+| #31 | `governance/auth-gateway-integration-memory → main` | Open, ready | This global-memory PR; self-updating branch |
+
+### PR #29 → PR #30 branch integration
+
+- Authorized branch-to-branch merge completed; no pull request was merged.
+- Merge commit: `91580b5d4fbd7f02689d400e7885e4a23a807599`.
+- First parent: PR #30 pre-merge HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf`.
+- Second parent: PR #29 exact HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`.
+- Documentation follow-ups on PR #30 reconciled `README.md` and `docs/project-status.md`; current exact branch HEAD is `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`.
+- PR #30 is open/Draft and GitHub reports `mergeable=true`; compare confirms PR #29 HEAD is an ancestor (46 commits ahead, 0 behind). PR #29 remains open/Draft and unchanged.
+- PR #30 Build is in progress on exact HEAD `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`; no completed Build or Documentation Governance result is verified yet. PR #29's Build #1536 and Governance #102 are historical evidence for its exact pre-merge HEAD only.
+- No production/local database migration, image publication, deployment, PR merge, branch deletion, rebase or force-push was performed. `main` remains unchanged.
