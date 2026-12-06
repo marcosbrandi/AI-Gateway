@@ -4,8 +4,8 @@
 **Base branch:** integration/models-dev-catalog-reconciliation  
 **Base PR:** [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29), open and Draft  
 **Base SHA:** 516549730905e9b9f9a73ffd0c81918a765acbc5  
-**Current branch SHA before this status-only update:** `01ccec60b88b600bf558612dc58129faac131ea6`  
-**Feature PR:** [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30), open and Draft; stacked on PR #29.
+**Current branch HEAD (2026-12-06):** `e1eda98706265db038c1eb8cf7b1b529b7b693be`  
+**Feature PR:** [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30), open and Draft; stacked on PR #29. The PR #30 base remains at `516549730905e9b9f9a73ffd0c81918a765acbc5`, while PR #29 has advanced to `60ff283ecc4eeadfde1c1101b268fd1e33eee173`; the stack has base drift. No retarget or rebase has been performed.
 
 ## Scope
 
@@ -49,7 +49,7 @@ Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Kee
 
 ## Validation
 
-**Current exact-head validation (2026-12-06):** PR #30 HEAD `01ccec60b88b600bf558612dc58129faac131ea6` passed [Build #1526](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47644752811): restore/build, 412 automated tests (0 failed, 0 skipped), research-script validation, production Compose validation, API production image build and Admin Web production image build. FreeLLM semantic-diff tests also passed. This is deterministic CI evidence for this exact SHA; it does not prove real OIDC login, session persistence, token lifecycle or production database migration.
+**Current exact-head validation (2026-12-06):** PR #30 HEAD is `e1eda98706265db038c1eb8cf7b1b529b7b693be`. No Build or Documentation Governance workflow run is currently associated with this exact HEAD. Build #1526 passed on the earlier SHA `01ccec60b88b600bf558612dc58129faac131ea6` (412 automated tests, 0 failed, 0 skipped, research-script validation, production Compose validation, API production image build and Admin Web production image build); this is historical validation and does not validate the current HEAD. FreeLLM semantic-diff tests were included in that earlier validation. Real OIDC login, session persistence, token lifecycle and production database migration remain unvalidated.
 
 Earlier Builds #1516, #1524 and #1525 are historical validation on earlier implementation SHAs and are superseded by the exact-head Build #1526 evidence above.
 
