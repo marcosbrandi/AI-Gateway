@@ -212,6 +212,7 @@ builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
 builder.Services.AddSingleton<AdminAuthenticationService>();
 builder.Services.AddScoped<IAdminUserIdentityStore, AdminUserIdentityStore>();
+builder.Services.AddScoped<IClaimsTransformation, AdminUserClaimsTransformation>();
 builder.Services.AddScoped<AdminCookieEvents>();
 builder.Services.AddExternalAuthenticationProviders();
 

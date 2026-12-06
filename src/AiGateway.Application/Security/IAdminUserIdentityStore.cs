@@ -2,6 +2,11 @@ namespace AiGateway.Application.Security;
 
 public interface IAdminUserIdentityStore
 {
+    Task<AdminUserIdentityResolution?> ResolveAsync(
+        string issuer,
+        string subject,
+        CancellationToken cancellationToken = default);
+
     Task<Guid?> FindUserIdAsync(
         string issuer,
         string subject,

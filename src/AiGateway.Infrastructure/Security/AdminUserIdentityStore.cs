@@ -8,6 +8,24 @@ namespace AiGateway.Infrastructure.Security;
 public sealed class AdminUserIdentityStore(
     IDbContextFactory<AiGatewayDbContext> dbContextFactory) : IAdminUserIdentityStore
 {
+    public async Task<AdminUserIdentityResolution?> ResolveAsync(
+        string issuer,
+        string subject,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(issuer);
+        ArgumentException.ThrowIfNullOrWhiteSpace(subject);
+
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        return await (
+            from identity in db.AdminUserIdentities.AsNoTracking()
+            join user in db.AdminUsers.AsNoTracking()
+                on identity.AdminUserId equals user.Id
+            where identity.Issuer == issuer && identity.Subject == subject
+            select new AdminUserIdentityResolution(user.Id, user.IsActive, user.IsAdmin))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<Guid?> FindUserIdAsync(
         string issuer,
         string subject,
