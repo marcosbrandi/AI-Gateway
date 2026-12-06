@@ -4,7 +4,7 @@
 **Base branch:** integration/models-dev-catalog-reconciliation  
 **Base PR:** [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29), open and Draft  
 **Base SHA:** 516549730905e9b9f9a73ffd0c81918a765acbc5  
-**Current branch SHA at this documentation update:** 1b932ce8c22e1196466824f99f3ccd63d9d01a12  
+**Current branch SHA before this status-only update:** `01ccec60b88b600bf558612dc58129faac131ea6`  
 **Feature PR:** [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30), open and Draft; stacked on PR #29.
 
 ## Scope
@@ -49,13 +49,14 @@ Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Kee
 
 ## Validation
 
-- Build #1516 passed on implementation head 0688d02687540db608be7872da7404fbcc517b57: build, all 410 automated tests (0 failed), research-script validation, production Compose validation, API production image build and Admin web production image build.
-- Build #1524 passed on implementation head d01c784f7c746559945b51fdd1ae0858422bc400: build, automated tests, research-script validation, production Compose validation and both production image builds.
-- Build #1525 passed compilation, automated tests and research-script validation on exact implementation head 1b932ce8c22e1196466824f99f3ccd63d9d01a12; production Compose validation passed and both image builds were still running when this status was updated. Exact-head full CI is not yet complete.
+**Current exact-head validation (2026-12-06):** PR #30 HEAD `01ccec60b88b600bf558612dc58129faac131ea6` passed [Build #1526](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47644752811): restore/build, 412 automated tests (0 failed, 0 skipped), research-script validation, production Compose validation, API production image build and Admin Web production image build. FreeLLM semantic-diff tests also passed. This is deterministic CI evidence for this exact SHA; it does not prove real OIDC login, session persistence, token lifecycle or production database migration.
+
+Earlier Builds #1516, #1524 and #1525 are historical validation on earlier implementation SHAs and are superseded by the exact-head Build #1526 evidence above.
+
 - Real Auth-Gateway login, session persistence, token lifecycle, browser validation and database migration execution remain pending.
 - The BFF callback must call the local provisioning service only after OIDC protocol validation and before issuing a consumer session; the exact package extension hook remains pending until AuthGateway.Bff exposes its supported public contract.
 - Claims transformation requires issuer and subject to come from the same unique authenticated identity; it never composes identity claims across separate ClaimsIdentity instances.
 - Explicit account linking is specified as a one-time server-side transaction bound to the already authenticated local user/session; no public endpoint accepts raw issuer/subject values.
-- PR #29 remains unchanged and unmerged. No production migration, publication or deployment has been performed.
+- PR #30 remains open and Draft, stacked on PR #29; no production migration, publication or deployment has been performed.
 
 Detailed decisions and acceptance criteria: [Auth-Gateway Integration Plan](plans/auth-gateway-integration.md).
