@@ -59,8 +59,7 @@ public sealed class AdminUserProvisioningService(
             user => user.Email.ToUpper() == normalizedEmail.ToUpper(),
             cancellationToken);
         if (existingEmail)
-            throw new InvalidOperationException(
-                "A local AI-Gateway account already uses this email. Authenticate that account and complete explicit identity linking; email is never used to link identities.");
+            throw new AdminUserIdentityLinkRequiredException();
 
         var isBootstrapAdmin =
             hasBootstrapIssuer &&

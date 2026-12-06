@@ -66,7 +66,7 @@ public sealed class AdminUserProvisioningServiceTests
         var existing = await CreateLegacyUserAsync(factory, "same@example.com");
         var service = CreateService(factory, new AdminUserProvisioningOptions());
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<AdminUserIdentityLinkRequiredException>(() =>
             service.ResolveOrProvisionAsync(
                 "https://identity.example.test/",
                 "unlinked-subject",
@@ -134,6 +134,14 @@ public sealed class AdminUserProvisioningServiceTests
 
         Assert.True(result.Created);
         Assert.True(result.User.IsAdmin);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            service.ResolveOrProvisionAsync(
+                "https://identity.example.test/",
+                "different-subject",
+                "ordinary@example.com",
+                emailVerified: true,
+                displayName: "Ordinary User"));
     }
 
     [Fact]
