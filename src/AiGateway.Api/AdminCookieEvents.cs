@@ -31,6 +31,7 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
         // The NameIdentifier fallback is restricted to this legacy cookie scheme; an
         // Auth-Gateway OIDC subject is never interpreted as an AI-Gateway GUID.
         if (string.IsNullOrWhiteSpace(userIdValue) &&
+            context.Principal?.FindFirst("iss") is null &&
             string.Equals(identity?.AuthenticationType, AdminAuthenticationEndpoints.CookieScheme, StringComparison.Ordinal))
             userIdValue = identity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 

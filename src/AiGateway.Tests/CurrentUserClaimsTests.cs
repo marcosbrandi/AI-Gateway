@@ -34,6 +34,21 @@ public sealed class CurrentUserClaimsTests
     }
 
     [Fact]
+    public void Oidc_subject_is_not_parsed_as_local_guid_even_on_legacy_cookie_scheme()
+    {
+        var guidShapedSubject = Guid.NewGuid().ToString();
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim("iss", "https://identity.example.test/"),
+                new Claim("sub", guidShapedSubject),
+                new Claim(ClaimTypes.NameIdentifier, guidShapedSubject)
+            ],
+            AdminAuthenticationEndpoints.CookieScheme));
+
+        Assert.False(CurrentUserClaims.TryGetLocalUserId(principal, out _));
+    }
+
+    [Fact]
     public void Legacy_ai_gateway_cookie_can_be_upgraded_from_its_local_name_identifier()
     {
         var expected = Guid.NewGuid();

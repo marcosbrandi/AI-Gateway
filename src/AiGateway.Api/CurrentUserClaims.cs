@@ -15,6 +15,7 @@ public static class CurrentUserClaims
         // from Auth-Gateway must be resolved through (iss, sub) and then projected
         // into LocalUserId; they are never parsed as local GUIDs.
         if (string.IsNullOrWhiteSpace(value) &&
+            principal.FindFirst("iss") is null &&
             string.Equals(
                 principal.Identity?.AuthenticationType,
                 AdminAuthenticationEndpoints.CookieScheme,
