@@ -305,7 +305,7 @@ All **24 live branches** and all **9 open PRs** were re-queried from GitHub afte
 - Merge commit: `91580b5d4fbd7f02689d400e7885e4a23a807599`.
 - First parent: PR #30 pre-merge HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf`.
 - Second parent: PR #29 exact HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`.
-- Documentation follow-ups on PR #30 reconciled `README.md` and `docs/project-status.md`; current exact branch HEAD is `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`.
+- Documentation follow-ups on PR #30 reconciled `README.md` and `docs/project-status.md`; current exact branch HEAD is `00239fe6aec61088cba01d4b674f685d65baa12e`.
 - PR #30 is open/Draft and GitHub reports `mergeable=true`; compare confirms PR #29 HEAD is an ancestor (46 commits ahead, 0 behind). PR #29 remains open/Draft and unchanged.
 - PR #30 Build #1539 ([run #47650145472](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47650145472)) is in progress on docs-only SHA `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`. The latest branch HEAD `00239fe6aec61088cba01d4b674f685d65baa12e` has no exact-head Build or Documentation Governance result yet. PR #29's Build #1536 and Governance #102 are historical evidence for its exact pre-merge HEAD only.
 - No production/local database migration, image publication, deployment, PR merge, branch deletion, rebase or force-push was performed. `main` remains unchanged.
