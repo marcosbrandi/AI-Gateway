@@ -213,6 +213,9 @@ builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
 builder.Services.AddSingleton<AdminAuthenticationService>();
 builder.Services.AddScoped<IAdminUserIdentityStore, AdminUserIdentityStore>();
 builder.Services.AddScoped<IClaimsTransformation, AdminUserClaimsTransformation>();
+builder.Services.Configure<AdminUserProvisioningOptions>(
+    builder.Configuration.GetSection(AdminUserProvisioningOptions.SectionName));
+builder.Services.AddScoped<IAdminUserProvisioningService, AdminUserProvisioningService>();
 builder.Services.AddScoped<AdminCookieEvents>();
 builder.Services.AddExternalAuthenticationProviders();
 
