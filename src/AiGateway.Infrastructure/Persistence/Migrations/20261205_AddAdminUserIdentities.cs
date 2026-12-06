@@ -48,6 +48,16 @@ public partial class AddAdminUserIdentities : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
+        migrationBuilder.Sql(
+            """
+            DO $
+            BEGIN
+                IF EXISTS (SELECT 1 FROM admin_user_identities) THEN
+                    RAISE EXCEPTION 'Cannot downgrade while Auth-Gateway identity links exist; remove or preserve those links first.';
+                END IF;
+            END $;
+            """);
+
         migrationBuilder.DropTable(name: "admin_user_identities");
     }
 }
