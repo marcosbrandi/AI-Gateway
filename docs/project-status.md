@@ -5,7 +5,7 @@
 **Base PR:** [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29), open and Draft  
 **Base SHA:** 516549730905e9b9f9a73ffd0c81918a765acbc5  
 **Current branch SHA at this documentation update:** fa117ec053df74c67191e27688f7e529b12a3b1f  
-**Feature PR:** not created yet; this branch is intended to be reviewed as a separate stacked workstream.
+**Feature PR:** [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30), open and Draft; stacked on PR #29.
 
 ## Scope
 
