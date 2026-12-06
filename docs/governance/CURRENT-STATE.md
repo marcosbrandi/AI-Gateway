@@ -143,6 +143,11 @@ This section supersedes conflicting branch and PR entries in earlier snapshots a
 | [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | `research/vps-market-review-2026-12-02` → `main` | Open, ready | Base matches current main |
 | [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | `integration/models-dev-catalog-reconciliation` → `integration/consolidated` | Open, Draft | Build and Documentation Contract checks passed on exact head `516549730905e9b9f9a73ffd0c81918a765acbc5` |
 | [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | Stacked child of PR #29; current head `7941eda35b946603df2617d3a7a8a41cbbe48edc` |
+| [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open, ready | This documentation-only PR updates this snapshot; its own moving head is intentionally not duplicated here |
+
+### Governance memory update
+
+PR #31 records the live branch/PR stack in the global README and this file. It is documentation-only and does not modify implementation branches. Its head SHA is intentionally not copied into the self-updating snapshot; query PR #31 live metadata when needed.
 
 ### Stacked relationship
 

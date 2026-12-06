@@ -45,6 +45,7 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 | `integration/consolidated` | Consolidated product/deployment implementation workstream | Owns its own code, CI evidence, README, AGENTS.md and project status |
 | `integration/models-dev-catalog-reconciliation` | Models.dev catalog / Playground reconciliation and multi-user integration baseline | PR #29 targets `integration/consolidated`; current head is the base of stacked PR #30 |
 | `feature/auth-gateway-integration` | Prepare AI-Gateway as an Auth-Gateway consumer | PR #30 is stacked on PR #29; do not retarget or merge independently without review |
+| `governance/auth-gateway-integration-memory` | Global memory update for the Auth-Gateway workstream | PR #31 → `main`; documentation-only, self-updating snapshot branch |
 | `foundation/architecture` | Foundation architecture review baseline | PR #13 targets this branch |
 | `integration/free-hosting-architecture` | Free-hosting architecture review work | PR #13 head; do not merge/retarget implicitly |
 | `deployment/free-hosting` | Earlier hosting research/workstream | Historical source; preserve as reference |
@@ -201,6 +202,7 @@ This section supersedes conflicting branch and PR entries in earlier snapshots a
 | PR #27 | Open, ready for review; `research/vps-market-review-2026-12-02` → `main`; base matches current main |
 | PR #29 | Open, Draft; `integration/models-dev-catalog-reconciliation` → `integration/consolidated`; head `516549730905e9b9f9a73ffd0c81918a765acbc5`; Build and Documentation Contract checks passed on this exact head |
 | PR #30 | Open, Draft; `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`; head `7941eda35b946603df2617d3a7a8a41cbbe48edc`; stacked child of PR #29 |
+| PR #31 | Open, ready for review; `governance/auth-gateway-integration-memory` → `main`; documentation-only update of this live branch/PR snapshot |
 
 PR #30 is a separate consumer-integration workstream. It preserves PR #29's Models.dev/Playground scope and uses PR #29's current head as its base. The PR #30 branch must remain stacked until the repository owner chooses the consolidation sequence. Do not merge, rebase or retarget either PR implicitly.
 
