@@ -186,3 +186,67 @@ Real-world validation remains separate: real OAuth/browser sessions, upstream pr
 3. Run and verify full CI on PR #30's exact current head e1eda987...
 4. Synchronize branch-specific project status, README, plans and AGENTS on PR #29 and PR #30 so they do not retain stale SHAs or validation claims.
 5. Refresh this global snapshot whenever any active branch or PR changes.
+
+
+## Live repository refresh — 2026-12-06 12:23 UTC (supersedes earlier snapshots)
+
+This refresh was captured from live GitHub refs after the PR #29 documentation closeout. The repository has **24 live branches** and **9 open pull requests**. Verify refs and checks again before the next operation.
+
+### All live branches
+
+| Branch | HEAD | Role / relationship |
+|---|---|---|
+| `ci/comment-command-validation` | `205bd57a5d107354c3d3b9b880f7bf7d1c89e5bb` | Merged PR #26 workflow history |
+| `ci/manual-models-dev-validation` | `b8056ee41faf3eae1dbb222ee61020346c92b957` | Merged PR #25 workflow history |
+| `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` | Earlier hosting workstream |
+| `feature/auth-gateway-integration` | `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf` | PR #30 head; stacked on PR #29 |
+| `feature/models-dev-catalog-m6` | `5f8f2d28db4ae91da8ffff0d051c34152f16df70` | Earlier M6 branch |
+| `feature/models-dev-catalog-persistence` | `1c9864a8555d97b2a3554209488b93a0e1a94b25` | PR #15 head |
+| `fix/pr15-review-followups` | `143fe31065e351ce076e06682a3ce0030f055b24` | PR #16 head; stacked on PR #15 |
+| `foundation/architecture` | `7fee494ef7e74d1fa0ec9817aed9210e131b5543` | PR #13 base |
+| `governance/agent-preflight` | `79a4c906082143c8ff175b4e3f5b2e09c775f8dd` | Merged governance history |
+| `governance/auth-gateway-integration-memory` | Self-updating; query live ref | PR #31; global memory/rules |
+| `governance/consolidated-memory-sync` | `0fa3580f39fbc28abe4a77afe60ef447173adda7` | Merged governance history |
+| `governance/finalize-main-snapshot` | `0c2220e4e751f2c1924ac7d999dd3ef6b311563a` | Merged governance history |
+| `governance/global-memory` | `ffbd73fb50b887a1cf1029b7c015c15938f0ee6e` | Merged governance history |
+| `governance/memory-workflow-recovery` | `8f8871255e74f0d975775be0128759d1bd11ce22` | Merged governance history |
+| `governance/post-merge-memory-snapshot` | `8f0592d5a9b8e0b446db526978c10de94383c9c7` | Merged snapshot history |
+| `governance/post-pr22-memory-snapshot` | `f701b9a0f0b5023aa46db59a1f0f738ae4e84b2e` | Merged snapshot history |
+| `governance/post-pr23-memory-snapshot` | `c4380a10b892c574d11d72e46736f10049ecab75` | PR #24; open, base behind main |
+| `integration/consolidated` | `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` | Consolidated implementation baseline |
+| `integration/free-hosting-architecture` | `25dc28f344f25215c35e4b247828769c1a828cc7` | PR #13 head |
+| `integration/models-dev-catalog-m6` | `317d832580209795591f51dfa707877cba38d9a2` | PR #14 head |
+| `integration/models-dev-catalog-reconciliation` | `cdc23e6d6cb402cf2078d71aab853cb491c3b224` | PR #29 head |
+| `integration/pr15-pr16-reconciliation` | `0a273ff34d34dbe6302503897941e91afda79f33` | Historical reconciliation tree |
+| `main` | `b501f75a924e857982564e590e13c7a4aad9a9cb` | Canonical default branch; unchanged |
+| `research/vps-market-review-2026-12-02` | `2aa58cea70c1bb7067fee3dbc79ac62538835d71` | PR #27 head |
+
+### All open pull requests
+
+| PR | Head → base | State | Exact note |
+|---|---|---|---|
+| [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13) | `integration/free-hosting-architecture` → `foundation/architecture` | Open, ready | Base matches live foundation HEAD |
+| [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | `integration/models-dev-catalog-m6` → `integration/consolidated` | Open, Draft | Recorded base behind live consolidated HEAD |
+| [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | `feature/models-dev-catalog-persistence` → `integration/consolidated` | Open, Draft | Recorded base behind live consolidated HEAD |
+| [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence` | Open, Draft | Stacked child; recorded base behind live PR #15 head |
+| [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | `governance/post-pr23-memory-snapshot` → `main` | Open, ready | Recorded base `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` behind main |
+| [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | `research/vps-market-review-2026-12-02` → `main` | Open, ready | Base matches live main |
+| [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | `integration/models-dev-catalog-reconciliation` → `integration/consolidated` | Open, Draft | HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` |
+| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf`; mergeability reports `dirty` |
+| [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open, ready | Global memory and cross-branch sync rules |
+
+### PR #29 / #30 stack analysis
+
+- PR #29 is open, Draft, and mergeable/clean against `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.
+- PR #29 Build #1536 passed on exact HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`: [run #47648807201](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201). Documentation Governance #102 also passed on that exact SHA: [run #47648807302](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302).
+- PR #30's recorded base is `516549730905e9b9f9a73ffd0c81918a765acbc5`, which is the merge base with PR #29's current HEAD. Comparing that old base to PR #29 HEAD shows six commits ahead, and only `README.md` plus `docs/project-status.md` changed in those six commits.
+- Comparing PR #29 current HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` to PR #30 HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf` reports 43 commits ahead and 6 behind, with merge base still `516549730905e9b9f9a73ffd0c81918a765acbc5`. The compare lists overlapping README/status changes. GitHub currently reports PR #30 `mergeable=false`, `mergeable_state=dirty`; do not assume a clean merge.
+- PR #30 has no Build or Documentation Governance workflow run associated with exact HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf`. Build #1526 passed only on the earlier SHA `01ccec60b88b600bf558612dc58129faac131ea6` (412 tests, 0 failed, 0 skipped, research scripts, production Compose validation and both production image builds); this is historical evidence, not validation of the current HEAD.
+- No merge, rebase, retarget, cherry-pick, force-push or implementation branch rewrite was performed. PR #30's base conflict/overlap requires an explicit integration strategy before proceeding.
+
+### Exact-SHA validation and safety boundaries
+
+- CI is evidence only for the exact SHA reported by the workflow. Prior runs on ancestors are historical.
+- PR #29's Build #1536 and Documentation Governance #102 passed on its exact current HEAD at the time of this snapshot.
+- PR #30's current HEAD has no verified CI. Real Auth-Gateway OIDC login, browser session lifecycle, durable session persistence, production migration and deployment remain unvalidated.
+- The 24-branch inventory and all nine open PRs above supersede prior inventory tables in this file. No branch was deleted or merged, and `main` remains unchanged.
