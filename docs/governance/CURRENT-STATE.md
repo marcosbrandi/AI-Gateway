@@ -5,12 +5,19 @@
 **Purpose:** canonical navigation snapshot; revalidate live refs and checks before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Latest cross-branch documentation closeout — 2026-12-06 12:21 UTC
+
+- PR #29 branch `integration/models-dev-catalog-reconciliation` now points to `cdc23e6d6cb402cf2078d71aab853cb491c3b224`. Its README and `docs/project-status.md` were refreshed to distinguish exact-SHA evidence; Build #1536 is in progress and Documentation Governance #102 passed on this exact HEAD.
+- PR #30 branch `feature/auth-gateway-integration` now points to `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf`. Its README and `docs/project-status.md` were refreshed; no workflow run is associated with this exact HEAD. Build #1526 remains historical evidence for `01ccec60b88b600bf558612dc58129faac131ea6`.
+- PR #30 remains stacked on PR #29 with recorded base SHA `516549730905e9b9f9a73ffd0c81918a765acbc5`, behind PR #29's current HEAD. No rebase, retarget, merge, or branch-history rewrite was performed.
+- Both implementation PRs remain open and Draft. No production migration, publication, or deployment was performed.
+
 ## Repository and active implementation state
 
 The repository currently has 23 live branches. The main active implementation chain is:
 
-1. **PR #29 — Models.dev/catalog and multi-user reconciliation.** Branch `integration/models-dev-catalog-reconciliation`, current HEAD `60ff283ecc4eeadfde1c1101b268fd1e33eee173`, targeting `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Open, Draft. The current HEAD includes status-only documentation refreshes. Its preceding validation checkpoint `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9` passed Build #1528 (384 tests, 0 failed, 0 skipped; restore/build, research scripts, production Compose and API/Admin image builds) and Documentation Governance #94. On current HEAD `60ff283ecc4eeadfde1c1101b268fd1e33eee173`, Documentation Governance #95 and #96 passed; duplicate Build runs #1529 and #1530 were still in progress at snapshot time.
-2. **PR #30 — Auth-Gateway consumer integration.** Branch `feature/auth-gateway-integration`, current HEAD `e1eda98706265db038c1eb8cf7b1b529b7b693be`, targeting PR #29's branch. Open, Draft. Its recorded base SHA is `516549730905e9b9f9a73ffd0c81918a765acbc5`; PR #29 subsequently advanced to `60ff283ecc4eeadfde1c1101b268fd1e33eee173` through a status-only documentation commit. This is documented base drift; preserve the stacked relationship and do not rebase/retarget implicitly. Its code parent `01ccec60b88b600bf558612dc58129faac131ea6` passed Build #1526 with 412 tests, 0 failed and 0 skipped, research-script validation, production Compose validation and both production image builds. The new current HEAD is a status-only documentation commit; no check on that new SHA was verified at snapshot time.
+1. **PR #29 — Models.dev/catalog and multi-user reconciliation.** Branch `integration/models-dev-catalog-reconciliation`, current HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`, targeting `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Open, Draft. The current HEAD includes documentation closeout updates. Build #1536 is in progress and Documentation Governance #102 passed on this exact SHA. Its immediately preceding checkpoint `20f3dc7b1feb061d6e6edcc389c770fdcf84f2fa` has Build #1533 in progress and Documentation Governance #99 passed. Earlier Build #1528 / Documentation Governance #94 evidence applies to `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9` only.
+2. **PR #30 — Auth-Gateway consumer integration.** Branch `feature/auth-gateway-integration`, current HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf`, targeting PR #29's branch. Open, Draft. Its recorded base SHA is `516549730905e9b9f9a73ffd0c81918a765acbc5`; PR #29 has advanced to `cdc23e6d6cb402cf2078d71aab853cb491c3b224`. This is documented base drift; preserve the stacked relationship and do not rebase/retarget implicitly. Its code parent `01ccec60b88b600bf558612dc58129faac131ea6` passed Build #1526 with 412 tests, 0 failed and 0 skipped, research-script validation, production Compose validation and both production image builds. The current HEAD is a documentation closeout commit; no Build or Documentation Governance run was found on that exact SHA.
 3. **PR #31 — global memory and process rules.** Branch `governance/auth-gateway-integration-memory` → `main`, open and ready for review. This PR updates the global branch/PR snapshot and adds a mandatory repository-wide rule requiring persistent memory to be maintained from every development branch. Its head SHA is intentionally not repeated here because this file is updated by that same PR; query the live PR/ref for its current SHA.
 
 PR #29's current HEAD is also a documentation-only status refresh after Build #1494 and Documentation Governance #92 passed on its preceding code SHA. No merge, GHCR publication, production migration or deployment has been performed for PR #29 or #30.
@@ -22,7 +29,7 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 | `ci/comment-command-validation` | `205bd57a5d107354c3d3b9b880f7bf7d1c89e5bb` | Historical CI comment-command workflow branch; PR #26 merged |
 | `ci/manual-models-dev-validation` | `b8056ee41faf3eae1dbb222ee61020346c92b957` | Historical selected-ref validation workflow branch; PR #25 merged |
 | `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` | Earlier free-hosting workstream/reference |
-| `feature/auth-gateway-integration` | `e1eda98706265db038c1eb8cf7b1b529b7b693be` | PR #30; stacked on PR #29 |
+| `feature/auth-gateway-integration` | `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf` | PR #30; stacked on PR #29 |
 | `feature/models-dev-catalog-m6` | `5f8f2d28db4ae91da8ffff0d051c34152f16df70` | Earlier M6 feature branch; retained as history |
 | `feature/models-dev-catalog-persistence` | `1c9864a8555d97b2a3554209488b93a0e1a94b25` | PR #15 source branch |
 | `fix/pr15-review-followups` | `143fe31065e351ce076e06682a3ce0030f055b24` | PR #16 source; stacked on PR #15 |
@@ -39,7 +46,7 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 | `integration/consolidated` | `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` | Consolidated implementation baseline |
 | `integration/free-hosting-architecture` | `25dc28f344f25215c35e4b247828769c1a828cc7` | PR #13 head; targets foundation/architecture |
 | `integration/models-dev-catalog-m6` | `317d832580209795591f51dfa707877cba38d9a2` | PR #14 manual-provider discovery |
-| `integration/models-dev-catalog-reconciliation` | `60ff283ecc4eeadfde1c1101b268fd1e33eee173` | PR #29; current reconciliation candidate |
+| `integration/models-dev-catalog-reconciliation` | `cdc23e6d6cb402cf2078d71aab853cb491c3b224` | PR #29; current reconciliation candidate |
 | `integration/pr15-pr16-reconciliation` | `0a273ff34d34dbe6302503897941e91afda79f33` | Intermediate PR #15/#16 reconciliation history |
 | `main` | `b501f75a924e857982564e590e13c7a4aad9a9cb` | Canonical global memory and governance |
 | `research/vps-market-review-2026-12-02` | `2aa58cea70c1bb7067fee3dbc79ac62538835d71` | PR #27 VPS market review |
@@ -68,14 +75,14 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 
 - PR #14 and PR #15 recorded base SHA `9e2e799701a646e3f4759c0193a7ae08d179dd6f`, while live `integration/consolidated` is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Recompute merge-base/diff before review or integration; do not assume the original base is current.
 - PR #16 recorded base SHA `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while live PR #15 head is `1c9864a8555d97b2a3554209488b93a0e1a94b25`. Preserve the stacked relationship and re-evaluate base drift before review.
-- PR #30 recorded base SHA `516549730905e9b9f9a73ffd0c81918a765acbc5`, while live PR #29 branch HEAD is `60ff283ecc4eeadfde1c1101b268fd1e33eee173` after status-only documentation commits. Do not rebase/retarget implicitly.
+- PR #30 recorded base SHA `516549730905e9b9f9a73ffd0c81918a765acbc5`, while live PR #29 branch HEAD is `cdc23e6d6cb402cf2078d71aab853cb491c3b224` after documentation closeout commits. Do not rebase/retarget implicitly.
 - PR #24 recorded base SHA `91618b3dbac9bf3c5badc6149a7faed519b1c8a5`, while live `main` is `b501f75a924e857982564e590e13c7a4aad9a9cb`. It is an older global-memory snapshot PR and needs review against the current base before any action.
 - PR #13 targets the live `foundation/architecture` HEAD; PR #27 and PR #31 target `main` at its current HEAD.
 
 ## Exact-SHA CI evidence and boundaries
 
-- **PR #29:** Build #1494 and Documentation Governance #92 both passed on exact code/documentation SHA `516549730905e9b9f9a73ffd0c81918a765acbc5`. Build #1494 reported 384 passed, 0 failed, 0 skipped tests, successful restore/build, research scripts, production Compose validation and API/Admin image builds. The current branch HEAD `60ff283ecc4eeadfde1c1101b268fd1e33eee173` is a subsequent status-only documentation commit. Documentation Governance #95 and #96 passed on that exact SHA; Build #1529 and #1530 were still in progress when queried.
-- **PR #30:** Build #1526 passed on exact code SHA `01ccec60b88b600bf558612dc58129faac131ea6`, with 412 passed, 0 failed, 0 skipped tests, research scripts, production Compose validation and API/Admin image builds. The current branch HEAD `e1eda98706265db038c1eb8cf7b1b529b7b693be` is a subsequent status-only documentation commit; no exact-HEAD run was verified for it at snapshot time.
+- **PR #29:** Current HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` has Build #1536 in progress and Documentation Governance #102 passed on the exact SHA. The immediately preceding docs checkpoint `20f3dc7b1feb061d6e6edcc389c770fdcf84f2fa` has Build #1533 in progress and Documentation Governance #99 passed. Earlier Build #1528 / Documentation Governance #94 passed on `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9`; that evidence is historical for the current HEAD.
+- **PR #30:** Build #1526 passed on exact code SHA `01ccec60b88b600bf558612dc58129faac131ea6`, with 412 passed, 0 failed, 0 skipped tests, research scripts, production Compose validation and API/Admin image builds. The current branch HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf` is a subsequent documentation closeout commit; no exact-HEAD Build or Documentation Governance run was found.
 - PR #15 Build evidence passed on its exact branch head `1c9864a8555d97b2a3554209488b93a0e1a94b25`; PR #16 Build and Documentation Governance passed on exact head `143fe31065e351ce076e06682a3ce0030f055b24`.
 - PR #14 has a successful Build check on its current head `317d832580209795591f51dfa707877cba38d9a2`.
 - PR #13 has prior successful builds on earlier code/documentation SHAs; no exact-current-head run was verified in this query.
@@ -109,7 +116,7 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 
 ## Full live repository snapshot — 2026-12-06
 
-Snapshot captured after the 12:11 UTC updates to PRs #29 and #30. Source: all live GitHub branch refs, open PR metadata and Actions runs. Coverage: all 23 branches returned by GitHub and every open PR. This section supersedes earlier branch/PR snapshots in this file.
+Snapshot refreshed after the 12:21 UTC documentation closeout updates to PRs #29 and #30. Source: all live GitHub branch refs, open PR metadata and Actions runs. Coverage: all 23 branches returned by GitHub and every open PR. This section supersedes earlier branch/PR snapshots in this file.
 
 ### All live branches
 
