@@ -1,6 +1,6 @@
 # AI Gateway — Consolidated Integration Status
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-06
 
 This status belongs to the reconciliation candidate `integration/models-dev-catalog-reconciliation`. It combines the current consolidated implementation baseline with the validated PR #15 + PR #16 implementation. PR #15 and PR #16 remain open and Draft; their source branches and original stacked relationship are unchanged. This branch has not been merged back into `integration/consolidated`.
 
@@ -10,7 +10,7 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 **PR #15 source HEAD:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
 **PR #16 source HEAD:** `143fe31065e351ce076e06682a3ce0030f055b24`  
 **Inherited exact-SHA evidence:** combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). The docs-only source-branch HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). The new two-parent code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA [Build #1452](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335719) and [Documentation Governance #50](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335745). Build #1452 passed restore/build, 337 tests, research scripts, production Compose validation and both production image builds. The PostgreSQL integration service ran 18.7, matching production Compose.  
-**PR #29 exact-head validation:** `06f4cddc5335187211632818256bb10e3deb93cd` on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. The legacy Gateway API-key ownership recovery implementation is at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`. Build #1491 passed on the exact PR head: restore, build (0 warnings / 0 errors), 384 tests (0 failed, 0 skipped), research scripts, production Compose validation and both production image builds. Documentation Governance #89 also passed on the exact PR head. No merge, GHCR publication, production migration or deployment was performed.
+**PR #29 exact-head validation (2026-12-06):** live HEAD `516549730905e9b9f9a73ffd0c81918a765acbc5` on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft, targeting `integration/consolidated` at base SHA `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. The legacy Gateway API-key ownership recovery implementation remains at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`. Build #1494 passed on the exact current HEAD: restore/build, 0 warnings / 0 errors, 384 tests (0 failed, 0 skipped), research-script validation, production Compose validation and both production image builds. Documentation Governance #92 also passed on the same exact HEAD. No merge, GHCR publication, production migration or deployment was performed.
 
 **Production boundary:** no production migration, GHCR publication or deployment was performed.
 
@@ -182,7 +182,7 @@ The approved [Models.dev mapping contract v1](plans/models-dev-mapping-contract-
 
 ## PR #29 — Playground and corrective hardening
 
-**Status:** Implemented on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. The legacy Gateway API-key ownership recovery was added at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`. The current PR head `06f4cddc5335187211632818256bb10e3deb93cd` passed Build #1491 and Documentation Governance #89.
+**Status:** Implemented on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. The legacy Gateway API-key ownership recovery was added at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`. The current PR head `516549730905e9b9f9a73ffd0c81918a765acbc5` passed [Build #1494](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47591838179) with 384 tests (0 failed, 0 skipped), restore/build, research scripts, production Compose and both production image builds; [Documentation Governance #92](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47591838283) also passed on that exact SHA.
 
 - Multi-turn Playground preserves and forwards the full conversation history through the account-scoped execution pipeline. Streaming, multimodal content arrays and tool calls remain outside the MVP.
 - Legacy Gateway API keys left ownerless when the ownership migration ran without an Admin are now assigned only to the configured master: on the master's first verified external sign-in, or by the startup bootstrapper when the master already exists. Assignment is one-way (ownerless to master only); already-owned keys are never transferred. Existing key IDs, hashes, prefixes, names, active/revoked state and timestamps are preserved. Regression tests cover later master registration, ordinary-user isolation and bootstrap recovery.
