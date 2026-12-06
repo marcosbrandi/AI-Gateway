@@ -110,6 +110,8 @@ The ordering is:
 
 The exact package hook is intentionally not implemented until AuthGateway.Bff publishes a supported extension contract. Do not reimplement OIDC event plumbing in AI-Gateway or assume that a particular internal event name is public API.
 
+Claims transformation treats the ClaimsPrincipal as a collection of identities, not a flat claim bag. It requires exactly one authenticated identity carrying the issuer and resolves the subject from that same identity. It never combines issuer and subject claims from different identities. If issuer-bearing identities are ambiguous, the consumer strips supplied local-user/role claims and fails closed.
+
 ### Explicit existing-account linking flow
 
 Linking is a separate authenticated operation, not a fallback that silently occurs during login:

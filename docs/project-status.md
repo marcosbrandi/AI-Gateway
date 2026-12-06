@@ -4,7 +4,7 @@
 **Base branch:** integration/models-dev-catalog-reconciliation  
 **Base PR:** [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29), open and Draft  
 **Base SHA:** 516549730905e9b9f9a73ffd0c81918a765acbc5  
-**Current branch SHA at this documentation update:** 8dfdd9ba129abb47ff2b858d9d01d10571a2e4a1  
+**Current branch SHA at this documentation update:** 1b932ce8c22e1196466824f99f3ccd63d9d01a12  
 **Feature PR:** [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30), open and Draft; stacked on PR #29.
 
 ## Scope
@@ -20,9 +20,10 @@ Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Kee
 - Introduced the consumer-local ai_gateway_user_id claim. Account-scoped endpoints resolve the local GUID from this claim instead of treating OIDC sub as a GUID.
 - Added a compatibility path for existing AI-Gateway cookies only. It upgrades the old local NameIdentifier into the explicit local-user claim; the fallback is restricted to the legacy AiGateway.Admin authentication scheme.
 - Added AdminUserClaimsTransformation to resolve validated central (iss, sub) into the local GUID and project local IsAdmin; central role claims and supplied local-user claims are stripped before local resolution.
+- Hardened claim transformation so issuer and subject must be present on the same, unique authenticated ClaimsIdentity. Split issuer/subject claims and multiple issuer-bearing authenticated identities fail closed; local ID and role claims are removed from all identities before mapping.
 - Added IAdminUserProvisioningService and AdminUserProvisioningService for first sign-in, verified-email policy, local self-registration, exact issuer/subject administrator bootstrap and explicit-link-required handling when an existing local email is encountered.
 - Added typed AdminUserIdentityLinkRequiredException so the future BFF flow can route existing users into explicit account linking rather than returning a generic error.
-- Added tests for exact issuer/subject resolution, uniqueness, no email-based linking, local claim resolution, legacy-cookie compatibility and central/local role separation.
+- Added tests for exact issuer/subject resolution, uniqueness, no email-based linking, local claim resolution, legacy-cookie compatibility, central/local role separation, and cross-identity claim-combination rejection.
 - Added the additive EF Core migrations for central identity mapping and nullable legacy identity fields, with a downgrade guard; updated the model snapshot.
 - Made legacy ExternalProvider / ExternalSubject optional so a future central-identity-created local user does not need a fabricated legacy provider identity.
 
@@ -49,9 +50,11 @@ Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Kee
 ## Validation
 
 - Build #1516 passed on implementation head 0688d02687540db608be7872da7404fbcc517b57: build, all 410 automated tests (0 failed), research-script validation, production Compose validation, API production image build and Admin web production image build.
-- The current branch head 8dfdd9ba129abb47ff2b858d9d01d10571a2e4a1 adds the explicit BFF callback/provisioning order and existing-account linking sequence to the integration plan. CI for this documentation-only head is still pending.
+- Build #1524 passed on implementation head d01c784f7c746559945b51fdd1ae0858422bc400: build, automated tests, research-script validation, production Compose validation and both production image builds.
+- Build #1525 passed compilation, automated tests and research-script validation on exact implementation head 1b932ce8c22e1196466824f99f3ccd63d9d01a12; production Compose validation passed and both image builds were still running when this status was updated. Exact-head full CI is not yet complete.
 - Real Auth-Gateway login, session persistence, token lifecycle, browser validation and database migration execution remain pending.
 - The BFF callback must call the local provisioning service only after OIDC protocol validation and before issuing a consumer session; the exact package extension hook remains pending until AuthGateway.Bff exposes its supported public contract.
+- Claims transformation requires issuer and subject to come from the same unique authenticated identity; it never composes identity claims across separate ClaimsIdentity instances.
 - Explicit account linking is specified as a one-time server-side transaction bound to the already authenticated local user/session; no public endpoint accepts raw issuer/subject values.
 - PR #29 remains unchanged and unmerged. No production migration, publication or deployment has been performed.
 
