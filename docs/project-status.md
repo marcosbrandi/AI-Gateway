@@ -248,3 +248,16 @@ Earlier Builds #1516, #1524 and #1525 are historical validation on earlier imple
 - PR #30 remains open and Draft; the latest stack-sync merge preserves both histories and incorporates PR #29's new regression-test/docs checkpoint; no production migration, publication or deployment has been performed.
 
 Detailed decisions and acceptance criteria: [Auth-Gateway Integration Plan](plans/auth-gateway-integration.md).
+
+## Exact-head validation closeout — 2026-12-09
+
+The current stack-sync head `d824f44db4dd31f8674b864878b4760592f2a2b3` passed [Build #1550](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308303892):
+
+- Restore and build succeeded with 0 warnings / 0 errors.
+- 412 automated tests passed, with 0 failed and 0 skipped.
+- Research-script validation, production Compose validation and FreeLLM semantic diff tests passed.
+- Both the API production image and Admin web production image built successfully.
+
+This is exact-SHA Build evidence for the stack-sync head, which contains PR #29's regression-test checkpoint. No Documentation Governance result is claimed for this SHA. Later documentation commits require their own exact-head checks.
+
+PR #30 remains open and Draft, stacked on PR #29. No PR merge, production migration, GHCR publication or deployment was performed.
