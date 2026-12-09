@@ -877,3 +877,15 @@ The consumer uses Auth-Gateway's reusable BFF libraries for browser authenticati
 
 This work is kept in the separate feature branch `feature/auth-gateway-integration`, based on PR #29 through an explicit merge commit. It does not replace the existing Google/GitHub login until the BFF contract, browser topology and end-to-end validation are ready. No pull request merge, production migration or deployment has been performed.
 
+## Exact-head validation closeout — 2026-12-09
+
+The current stack-sync head `d824f44db4dd31f8674b864878b4760592f2a2b3` passed [Build #1550](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308303892):
+
+- Restore and build succeeded with 0 warnings / 0 errors.
+- 412 automated tests passed, with 0 failed and 0 skipped.
+- Research-script validation, production Compose validation and FreeLLM semantic diff tests passed.
+- Both the API production image and Admin web production image built successfully.
+
+This is exact-SHA Build evidence for the stack-sync head, which contains PR #29's regression-test checkpoint. No Documentation Governance result is claimed for this SHA. Later documentation commits require their own exact-head checks.
+
+PR #30 remains open and Draft, stacked on PR #29. No PR merge, production migration, GHCR publication or deployment was performed.
