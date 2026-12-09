@@ -10,7 +10,7 @@ A client should not need to know which upstream provider or model is serving a r
 
 ## Repository memory and branch handoff
 
-The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch (`feature/auth-gateway-integration`, PR #30) carries the PR #29 catalog/Playground reconciliation baseline and the Auth-Gateway consumer integration. Its merge commit preserves PR #30's prior history as first parent and PR #29's exact reconciled HEAD as second parent. Both PRs remain open and Draft; neither PR has been merged. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch (`feature/auth-gateway-integration`, PR #30) carries the PR #29 catalog/Playground reconciliation baseline and the Auth-Gateway consumer integration. The branch preserves PR #30's prior history and incorporates the latest PR #29 documentation-only follow-up through an explicit two-parent merge; no implementation history was rebased. Both PRs remain open and Draft; neither PR has been merged. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
 
 ## Current status
 
@@ -18,7 +18,7 @@ This is the Auth-Gateway consumer integration branch:
 
 `feature/auth-gateway-integration`
 
-PR #30 includes PR #29's reconciled HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` as its second parent. Merge commit: `91580b5d4fbd7f02689d400e7885e4a23a807599`; PR #30's pre-merge HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf` is its first parent. PR #29 subsequently received a documentation-only refresh at `b567a801b6e15c2b0bc926d2cd157fe49d786b88`; that commit is not yet in PR #30, so its base branch is one documentation-only commit ahead. No rebase or retarget was performed. PR #29 and PR #30 remain open and Draft; neither PR has been merged. No production migration, publication or deployment has been performed.
+PR #30 first incorporated PR #29's reconciled HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` in merge commit `91580b5d4fbd7f02689d400e7885e4a23a807599`. It now also incorporates PR #29's documentation-only follow-up `b567a801b6e15c2b0bc926d2cd157fe49d786b88` as the second parent of the latest stack-sync merge commit. PR #30's pre-sync HEAD `c4b09e325744959027a1191f2fd663c82f62ce5a` is preserved as the first parent. No rebase, retarget or PR merge was performed. PR #29 and PR #30 remain open and Draft. No production migration, publication or deployment has been performed.
 
 The branch contains the reconciled multi-user/catalog/Playground baseline plus Auth-Gateway identity mapping, provisioning and security preparation. Reusable BFF browser/session integration and end-to-end validation remain pending.
 
@@ -37,10 +37,10 @@ The branch contains the reconciled multi-user/catalog/Playground baseline plus A
 | PR #15 exact selected-ref validation | ✅ Run #46628659671 validated `1c9864a` (build, full tests, 10,162-model gzip seed, scripts, Compose and both production images) |
 | Combined PR #15 + PR #16 integration validation | ✅ Exact-SHA run #46990997388 passed on `abee87f` (336 tests, 10,162-model gzip seed, scripts, Compose and both images); Build #46990982562 also passed |
 | Dedicated real-provider validation | ⏸️ Deferred |
-| PR #29 exact-head validation | ✅ Build #1536 and Documentation Governance #102 passed on PR #29 HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`; later docs-only refresh `b567a801` awaits fresh checks |
+| PR #29 exact-head validation | ✅ Documentation Governance #104 passed on latest docs HEAD `b567a801b6e15c2b0bc926d2cd157fe49d786b88`; Build #1544 in progress; prior Build #1536 / Governance #102 passed on parent `cdc23e6` |
 | Production migration, merge and deployment | ⏸️ Not authorized / not performed |
 
-PR #29 remains open and Draft. Its validated pre-PR-30 head `cdc23e6d6cb402cf2078d71aab853cb491c3b224` passed [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) and [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302). PR #29's branch has since advanced by the documentation-only commit `b567a801b6e15c2b0bc926d2cd157fe49d786b88`; that commit is not part of this PR #30 branch. Legacy Gateway API-key ownership recovery was implemented at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`.
+PR #29 remains open and Draft. Its earlier HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` passed [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) and [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302). Latest docs-only HEAD `b567a801b6e15c2b0bc926d2cd157fe49d786b88` passed [Documentation Governance #104](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264618); [Build #1544](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264705) is in progress. The latest PR #29 branch head is now incorporated into this PR #30 branch by the stack-sync merge. Legacy Gateway API-key ownership recovery was implemented at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`.
 
 ## Approved M3 mapping contract
 
