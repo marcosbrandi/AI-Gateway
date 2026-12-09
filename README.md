@@ -871,3 +871,14 @@ Each stage must provide evidence before the next stage begins.
 ## Consolidation validation boundary
 
 The PR #15 + PR #16 integration code was validated on exact code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` by [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). Documentation follow-up HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). These runs validate the source reconciliation branch only, not the new two-parent integration commit. The new two-parent code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA [Build #1452](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335719) and [Documentation Governance #50](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335745). Build #1452 completed restore/build, all 337 tests, research-script checks, production Compose validation and both production image builds. The PostgreSQL integration service ran PostgreSQL 18.7, aligned with production Compose.
+
+## Exact-head validation closeout — 2026-12-09
+
+The regression-test checkpoint and the documentation checkpoint were validated on the exact branch head `b231a4c438ef02361bba00cad0835753e12e3d9b`:
+
+- [Build #1549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308195036) passed: restore and build succeeded with 0 warnings / 0 errors; 385 tests passed, 0 failed, 0 skipped; research scripts, production Compose validation, FreeLLM semantic diff tests, API production image and Admin web production image all passed.
+- [Documentation Governance #108](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308194947) passed on the same exact SHA.
+- The added regression test covers login by an already-existing configured master Admin while ownerless legacy Gateway API keys remain. It verifies identity reuse, assignment of only ownerless keys, preservation of key identity/metadata/revocation state and absence of a duplicate Admin.
+- These checks validate the stated SHA only. Subsequent documentation commits require their own exact-head checks.
+
+PR #29 remains open and Draft. No PR merge, production migration, GHCR publication or deployment was performed.
