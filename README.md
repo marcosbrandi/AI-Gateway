@@ -886,7 +886,7 @@ The current stack-sync head `d824f44db4dd31f8674b864878b4760592f2a2b3` passed [B
 - Research-script validation, production Compose validation and FreeLLM semantic diff tests passed.
 - Both the API production image and Admin web production image built successfully.
 
-This is exact-SHA Build evidence for the stack-sync head, which contains PR #29's regression-test checkpoint. No Documentation Governance result is claimed for this SHA. Later documentation commits require their own exact-head checks.
+This is exact-SHA Build evidence for the stack-sync head, which contains PR #29's regression-test checkpoint. No Documentation Governance result is claimed for SHA `d824f44db4dd31f8674b864878b4760592f2a2b3`. The current docs/merge-only stack-sync head is `b5d38091658bc4e79d00a3481c302bd566d1edc0`; Build #1555 is running on that exact head.
 
 PR #30 remains open and Draft, stacked on PR #29. No PR merge, production migration, GHCR publication or deployment was performed.
 
