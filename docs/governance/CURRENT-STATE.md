@@ -355,3 +355,16 @@ This is the authoritative latest snapshot; older status blocks above are retaine
 - PRs #29 and #30 remain Draft. No PR merge, rebase, force-push, production/local database migration, GHCR publication or deployment occurred.
 
 Exact-SHA discipline: #1558 validates `48767c9`, not the newer docs-only PR #29 HEAD; #1559 validates `ea8f4ec`, not the newer PR #30 HEAD. #1563 and #1564 are the required current-head builds and must finish successfully before the closeout is fully complete.
+
+
+## Exact-head CI closeout — 2026-12-09 (latest)
+
+This checkpoint supersedes the immediately preceding in-progress validation note. Both implementation PR builds completed successfully after the documentation-only updates and stack synchronization.
+
+- **PR #29** — `integration/models-dev-catalog-reconciliation` → `integration/consolidated`; HEAD `23c3457c2c62654fb0fb78222915ef034133a8dc`; open, Draft, mergeable. [Build #1563](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313295645) completed successfully. Results: build succeeded with 0 warnings and 0 errors; 385 tests passed, 0 failed, 0 skipped; FreeLLM semantic diff passed; research-script validation passed; production Docker Compose configuration validation passed; API and Admin web production image builds passed. GitHub Actions executed the PR validation against its generated merge ref `a56fbadbff8babb49e12f3e7a5de6a0dd97055c8`, incorporating this exact PR head.
+- **PR #30** — `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`; HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`; open, Draft, mergeable. [Build #1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) completed successfully. Results: build succeeded with 0 warnings and 0 errors; 412 tests passed, 0 failed, 0 skipped; FreeLLM semantic diff passed; research-script validation passed; production Docker Compose configuration validation passed; API and Admin web production image builds passed. GitHub Actions executed the PR validation against its generated merge ref `3f222c753b0cd3f2cbfa9503bf04bc49f5c768f1`, incorporating this exact PR head and its current base.
+- **Stack relationship** — PR #30 HEAD `fc1444f` preserves PR #30's previous tip `3b65fdb2099034f10a31ee53926dc81dd2d8c45f` as first parent and PR #29 HEAD `23c3457c2c62654fb0fb78222915ef034133a8dc` as second parent. PR #30 remains stacked on PR #29; neither PR has been merged.
+- **PR #31** — this global-memory PR remains open, non-Draft and mergeable, targeting `main`. This commit updates only global governance documentation.
+- PRs #29 and #30 remain open and Draft. No PR merge, rebase, force-push, database migration, GHCR publication or deployment occurred. Real OAuth/provider credentials and end-to-end Auth-Gateway BFF session validation remain unclaimed and deferred.
+
+Exact-SHA discipline: Build #1563 validates the PR #29 head in the generated merge context, and Build #1564 validates the PR #30 head in its generated merge context. Earlier Build #1558 and #1559 results apply only to their respective parent checkpoints and are historical.
