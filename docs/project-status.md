@@ -1,6 +1,6 @@
 # AI Gateway — Consolidated Integration Status
 
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-09
 
 This status belongs to `feature/auth-gateway-integration` (PR #30). It carries forward the PR #29 reconciliation baseline and adds the Auth-Gateway consumer integration. PR #29 and PR #30 remain open and Draft; neither pull request has been merged.
 
@@ -9,7 +9,7 @@ This status belongs to `feature/auth-gateway-integration` (PR #30). It carries f
 **Merge parents:** PR #30 pre-merge HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf` (first), PR #29 HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` (second)  
 **PR #29:** open and Draft; its exact HEAD is now an ancestor of PR #30  
 **Inherited exact-SHA evidence:** combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). The docs-only source-branch HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). The new two-parent code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA [Build #1452](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335719) and [Documentation Governance #50](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335745). Build #1452 passed restore/build, 337 tests, research scripts, production Compose validation and both production image builds. The PostgreSQL integration service ran 18.7, matching production Compose.  
-**PR #29 live checkpoint (2026-12-06):** branch `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft, targeting `integration/consolidated` at base SHA `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Current PR head after documentation closeout: `20f3dc7b1feb061d6e6edcc389c770fdcf84f2fa`. Build #1533 is in progress on this exact SHA; [Documentation Governance #99](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648732525) passed on the exact SHA. Build #1530 / Documentation Governance #96 apply to the immediately preceding head `60ff283ecc4eeadfde1c1101b268fd1e33eee173` and are historical for the current head. The earlier Build #1528 / Documentation Governance #94 evidence applies to `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9` and is also historical. Legacy Gateway API-key ownership recovery remains implemented at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`. No merge, GHCR publication, production migration or deployment was performed.
+**PR #29 live checkpoint (2026-12-09):** branch `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft, targeting `integration/consolidated` at base SHA `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. The validated HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` passed [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) and [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302). PR #29 then advanced by docs-only commit `b567a801b6e15c2b0bc926d2cd157fe49d786b88`; this latest docs SHA still needs fresh exact-head validation. PR #30 contains `cdc23e6` as its second parent, not the later docs-only commit. Legacy Gateway API-key ownership recovery remains implemented at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`. No PR merge, GHCR publication, production migration or deployment was performed.
 
 **Production boundary:** no production migration, GHCR publication or deployment was performed.
 
@@ -181,7 +181,7 @@ The approved [Models.dev mapping contract v1](plans/models-dev-mapping-contract-
 
 ## PR #29 — Playground and corrective hardening
 
-**Status:** PR #29 remains open and Draft at exact HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`. [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) and [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on that exact SHA. These checks do not validate the new PR #30 merge commit; fresh exact-SHA validation is required after integration.
+**Status:** PR #29 remains open and Draft. Its pre-integration HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` passed [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) and [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302). PR #29's latest docs-only branch commit `b567a801b6e15c2b0bc926d2cd157fe49d786b88` is not included in PR #30.
 
 - Multi-turn Playground preserves and forwards the full conversation history through the account-scoped execution pipeline. Streaming, multimodal content arrays and tool calls remain outside the MVP.
 - Legacy Gateway API keys left ownerless when the ownership migration ran without an Admin are assigned only to the configured master. Assignment is one-way; already-owned keys are never transferred. Existing key IDs, hashes, prefixes, names, active/revoked state and timestamps are preserved.
@@ -237,7 +237,7 @@ Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Kee
 
 ### Validation
 
-**Pre-merge validation checkpoint (2026-12-06):** PR #30 HEAD `2fee40b8ff88e0e187bd7ad8ab49deeeada8acbf` had no Build or Documentation Governance workflow run associated with that exact SHA. A previous Build #1526 passed on `01ccec60b88b600bf558612dc58129faac131ea6` (412 automated tests, 0 failed, 0 skipped, research-script validation, production Compose validation, API production image build and Admin Web production image build); this is historical and does not validate the merge commit. Build #1526 passed on the earlier SHA `01ccec60b88b600bf558612dc58129faac131ea6` (412 automated tests, 0 failed, 0 skipped, research-script validation, production Compose validation, API production image build and Admin Web production image build); this is historical validation and does not validate the current HEAD. FreeLLM semantic-diff tests were included in that earlier validation. Real OIDC login, session persistence, token lifecycle and production database migration remain unvalidated.
+**Exact-head validation (2026-12-09):** PR #30 HEAD `00239fe6aec61088cba01d4b674f685d65baa12e` passed [Build #1542](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47650473798) on that exact SHA. This run is the current-head Build evidence; earlier Build #1526 on `01ccec60b88b600bf558612dc58129faac131ea6` is historical. The exact-head Build validates the automated build pipeline, not real Auth-Gateway OIDC login, session persistence, token lifecycle, browser flow or production database migration; those remain unvalidated.
 
 Earlier Builds #1516, #1524 and #1525 are historical validation on earlier implementation SHAs and are superseded by the exact-head Build #1526 evidence above.
 
