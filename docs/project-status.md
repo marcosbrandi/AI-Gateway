@@ -198,3 +198,14 @@ The approved [Models.dev mapping contract v1](plans/models-dev-mapping-contract-
 - The External Catalog page presents an explicit access-denied state for authenticated non-Admin users; server-side authorization remains authoritative.
 
 **Validation:** [Build #1491](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47468404945) passed on exact PR head `06f4cddc5335187211632818256bb10e3deb93cd`: restore, build (**0 warnings / 0 errors**), **384 tests (0 failed, 0 skipped)**, research scripts, production Compose validation, API image build and Admin Web image build. [Documentation Governance #89](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47468404954) also passed on that exact head. These are CI/build validations only; no production migration, GHCR publication, deployment, real OAuth or credential-dependent provider validation was performed.
+
+## Exact-head validation closeout — 2026-12-09
+
+The regression-test checkpoint and the documentation checkpoint were validated on the exact branch head `b231a4c438ef02361bba00cad0835753e12e3d9b`:
+
+- [Build #1549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308195036) passed: restore and build succeeded with 0 warnings / 0 errors; 385 tests passed, 0 failed, 0 skipped; research scripts, production Compose validation, FreeLLM semantic diff tests, API production image and Admin web production image all passed.
+- [Documentation Governance #108](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308194947) passed on the same exact SHA.
+- The added regression test covers login by an already-existing configured master Admin while ownerless legacy Gateway API keys remain. It verifies identity reuse, assignment of only ownerless keys, preservation of key identity/metadata/revocation state and absence of a duplicate Admin.
+- These checks validate the stated SHA only. Subsequent documentation commits require their own exact-head checks.
+
+PR #29 remains open and Draft. No PR merge, production migration, GHCR publication or deployment was performed.
