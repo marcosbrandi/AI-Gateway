@@ -9,15 +9,15 @@
 
 This section is the authoritative live checkpoint. Older dated snapshots below are retained as history and must not be mistaken for current refs or CI state.
 
-- **PR #29** — branch `integration/models-dev-catalog-reconciliation`, current HEAD `b567a801b6e15c2b0bc926d2cd157fe49d786b88`. PR remains open and Draft, targeting `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Its previous checkpoint `cdc23e6d6cb402cf2078d71aab853cb491c3b224` passed [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) (384 tests, 0 failed, 0 skipped; 0 warnings / 0 errors; production image build steps completed) and [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302). The latest docs-only HEAD `b567a80` passed [Documentation Governance #104](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264618); [Build #1544](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264705) is still in progress.
-- **PR #30** — branch `feature/auth-gateway-integration`, current HEAD `ea4b434e93e50b1e8a0aeff85f81091a43951bad`. PR remains open and Draft. Its latest stack-sync merge commit has PR #30's previous HEAD `c4b09e325744959027a1191f2fd663c82f62ce5a` as first parent and PR #29 HEAD `b567a801b6e15c2b0bc926d2cd157fe49d786b88` as second parent. GitHub currently reports the PR as mergeable. Exact-head Build [#1545](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306723169) is queued/in progress on `ea4b434`; no exact-head Documentation Governance result is established yet. Previous Build #1542 on `00239fe` is historical.
-- **PR #29 → PR #30 stack** — PR #30 incorporates the latest PR #29 branch head `b567a80` through the two-parent stack-sync merge commit `ea4b434e93e50b1e8a0aeff85f81091a43951bad`. No rebase, retarget, PR merge or history rewrite was performed.
+- **PR #29** — branch `integration/models-dev-catalog-reconciliation`, current HEAD `b231a4c438ef02361bba00cad0835753e12e3d9b`. PR remains open and Draft, targeting `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. The new regression test for an already-existing configured Admin claiming ownerless legacy Gateway API keys was added in code commit `b8061ed6da05a5483ee73a997580417d78d5da1d`; docs checkpoint `b231a4c` records it. [Documentation Governance #108](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308194947) passed on exact HEAD; [Build #1549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308195036) is in progress. Parent checkpoint `b567a80` passed Build #1544 (384 tests, 0 failed, 0 skipped; 0 warnings / 0 errors; FreeLLM semantic diff passed) and Governance #104.
+- **PR #30** — branch `feature/auth-gateway-integration`, current HEAD `d824f44db4dd31f8674b864878b4760592f2a2b3`. PR remains open and Draft, targeting PR #29's current HEAD `b231a4c`. Latest stack-sync merge commit preserves PR #30's previous HEAD `ea4b434` as first parent and PR #29's docs checkpoint `b231a4c` as second parent. GitHub reports the PR as mergeable. Exact-head Build is queued as [#1550](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308303892); no exact-head Documentation Governance result is established yet. Parent Build #1545 passed on `ea4b434` (412 tests, 0 failed, 0 skipped; 0 warnings / 0 errors; FreeLLM semantic diff passed).
+- **PR #29 → PR #30 stack** — PR #30 incorporates PR #29's latest code and docs checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b` through the two-parent stack-sync merge commit `d824f44db4dd31f8674b864878b4760592f2a2b3`. No rebase, retarget, PR merge or history rewrite was performed.
 - **PR #31** — this global-memory synchronization PR remains open and ready for review; its branch is self-updating through this documentation change. No merge to `main` was performed.
 - PRs #29 and #30 remain Draft. No production migration, GHCR publication or deployment was performed.
 
 ## Latest cross-branch documentation closeout — 2026-12-06 12:21 UTC
 
-- PR #29 branch `integration/models-dev-catalog-reconciliation` now points to `b567a801b6e15c2b0bc926d2cd157fe49d786b88`. Documentation Governance #104 passed on this exact SHA; Build #1544 is in progress. Its parent checkpoint `cdc23e6` passed Build #1536 and Governance #102.
+- PR #29 branch `integration/models-dev-catalog-reconciliation` now points to `b231a4c438ef02361bba00cad0835753e12e3d9b`. Documentation Governance #108 passed on this exact SHA; Build #1549 is in progress. It adds the existing-master/ownerless-key regression test.
 - PR #30 branch `feature/auth-gateway-integration` now points to stack-sync merge commit `ea4b434e93e50b1e8a0aeff85f81091a43951bad`, which has PR #30 pre-sync HEAD `c4b09e3` first and PR #29 docs HEAD `b567a80` second. Build #1545 is queued/in progress on this exact SHA; prior Build #1542 passed on `00239fe`.
 - PR #30 remains stacked on PR #29. Its merge commit includes PR #29 HEAD `cdc23e6`; PR #29's later docs-only HEAD `b567a80` is not yet included. No rebase, retarget, PR merge, or branch-history rewrite was performed.
 - Both implementation PRs remain open and Draft. No production migration, publication, or deployment was performed.
@@ -39,7 +39,7 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 | `ci/comment-command-validation` | `205bd57a5d107354c3d3b9b880f7bf7d1c89e5bb` | Historical CI comment-command workflow branch; PR #26 merged |
 | `ci/manual-models-dev-validation` | `b8056ee41faf3eae1dbb222ee61020346c92b957` | Historical selected-ref validation workflow branch; PR #25 merged |
 | `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` | Earlier free-hosting workstream/reference |
-| `feature/auth-gateway-integration` | `ea4b434e93e50b1e8a0aeff85f81091a43951bad` | PR #30; stack-sync merge includes latest PR #29 HEAD; Build #1545 pending |
+| `feature/auth-gateway-integration` | `d824f44db4dd31f8674b864878b4760592f2a2b3` | PR #30; stack-sync includes latest PR #29 regression test; Build #1550 queued |
 | `feature/models-dev-catalog-m6` | `5f8f2d28db4ae91da8ffff0d051c34152f16df70` | Earlier M6 feature branch; retained as history |
 | `feature/models-dev-catalog-persistence` | `1c9864a8555d97b2a3554209488b93a0e1a94b25` | PR #15 source branch |
 | `fix/pr15-review-followups` | `143fe31065e351ce076e06682a3ce0030f055b24` | PR #16 source; stacked on PR #15 |
@@ -56,7 +56,7 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 | `integration/consolidated` | `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` | Consolidated implementation baseline |
 | `integration/free-hosting-architecture` | `25dc28f344f25215c35e4b247828769c1a828cc7` | PR #13 head; targets foundation/architecture |
 | `integration/models-dev-catalog-m6` | `317d832580209795591f51dfa707877cba38d9a2` | PR #14 manual-provider discovery |
-| `integration/models-dev-catalog-reconciliation` | `b567a801b6e15c2b0bc926d2cd157fe49d786b88` | PR #29; current reconciliation candidate; docs-only head needs fresh CI |
+| `integration/models-dev-catalog-reconciliation` | `b231a4c438ef02361bba00cad0835753e12e3d9b` | PR #29; existing-master legacy-key regression test added; Build #1549 in progress; Governance #108 passed |
 | `integration/pr15-pr16-reconciliation` | `0a273ff34d34dbe6302503897941e91afda79f33` | Intermediate PR #15/#16 reconciliation history |
 | `main` | `b501f75a924e857982564e590e13c7a4aad9a9cb` | Canonical global memory and governance |
 | `research/vps-market-review-2026-12-02` | `2aa58cea70c1bb7067fee3dbc79ac62538835d71` | PR #27 VPS market review |
@@ -85,14 +85,14 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 
 - PR #14 and PR #15 recorded base SHA `9e2e799701a646e3f4759c0193a7ae08d179dd6f`, while live `integration/consolidated` is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Recompute merge-base/diff before review or integration; do not assume the original base is current.
 - PR #16 recorded base SHA `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while live PR #15 head is `1c9864a8555d97b2a3554209488b93a0e1a94b25`. Preserve the stacked relationship and re-evaluate base drift before review.
-- PR #30 latest stack-sync merge commit `ea4b434e93e50b1e8a0aeff85f81091a43951bad` includes PR #29 latest HEAD `b567a801b6e15c2b0bc926d2cd157fe49d786b88` as its second parent; stack is synchronized.
+- PR #30 latest stack-sync merge commit `d824f44db4dd31f8674b864878b4760592f2a2b3` includes PR #29 latest HEAD `b231a4c438ef02361bba00cad0835753e12e3d9b` as its second parent; stack is synchronized.
 - PR #24 recorded base SHA `91618b3dbac9bf3c5badc6149a7faed519b1c8a5`, while live `main` is `b501f75a924e857982564e590e13c7a4aad9a9cb`. It is an older global-memory snapshot PR and needs review against the current base before any action.
 - PR #13 targets the live `foundation/architecture` HEAD; PR #27 and PR #31 target `main` at its current HEAD.
 
 ## Exact-SHA CI evidence and boundaries
 
 - **PR #29:** Current HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` has Build #1536 in progress and Documentation Governance #102 passed on the exact SHA. The immediately preceding docs checkpoint `20f3dc7b1feb061d6e6edcc389c770fdcf84f2fa` has Build #1533 in progress and Documentation Governance #99 passed. Earlier Build #1528 / Documentation Governance #94 passed on `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9`; that evidence is historical for the current HEAD.
-- **PR #30:** Current HEAD `ea4b434e93e50b1e8a0aeff85f81091a43951bad` has Build #1545 queued/in progress. Previous Build #1542 passed on exact SHA `00239fe6aec61088cba01d4b674f685d65baa12e`; it is historical for the current HEAD. Earlier Build #1526 on `01ccec60b88b600bf558612dc58129faac131ea6` is also historical.
+- **PR #30:** Current HEAD `d824f44db4dd31f8674b864878b4760592f2a2b3` has Build #1550 queued. Parent `ea4b434` passed Build #1545 (412 tests, 0 failed, 0 skipped; 0 warnings / 0 errors). Earlier Build #1542 and #1526 are historical.
 - PR #15 Build evidence passed on its exact branch head `1c9864a8555d97b2a3554209488b93a0e1a94b25`; PR #16 Build and Documentation Governance passed on exact head `143fe31065e351ce076e06682a3ce0030f055b24`.
 - PR #14 has a successful Build check on its current head `317d832580209795591f51dfa707877cba38d9a2`.
 - PR #13 has prior successful builds on earlier code/documentation SHAs; no exact-current-head run was verified in this query.
