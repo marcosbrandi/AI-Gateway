@@ -343,3 +343,15 @@ This is the newest cross-branch checkpoint and supersedes the immediately preced
 - PRs #29 and #30 remain Draft. No local/production migration, GHCR publication or deployment was performed.
 
 The current exact-head Build runs #1558 and #1559 must complete before the documentation closeout is considered validated. Keep credential-dependent OAuth, production database migration, publication and deployment in their separately authorized validation phases.
+
+## Final validation and synchronized stack — 2026-12-09 (latest checkpoint)
+
+This is the authoritative latest snapshot; older status blocks above are retained as historical checkpoints.
+
+- **PR #29** — branch `integration/models-dev-catalog-reconciliation`, base `integration/consolidated`; HEAD `23c3457c2c62654fb0fb78222915ef034133a8dc`; open, Draft, mergeable. The preceding exact code/documentation checkpoint `48767c9b5de1d29ace522f74e3e935e1191cf8d5` passed [Build #1558](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893406): 385/385 tests, 0 failed, 0 skipped, 0 warnings, 0 errors; FreeLLM semantic diff, research scripts, production Compose and both production image builds passed. [Documentation Governance #115](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893399) passed on that same checkpoint. The new final documentation-only HEAD `23c3457` has Build #1563 in progress and Documentation Governance #119 passed.
+- **PR #30** — branch `feature/auth-gateway-integration`, base `integration/models-dev-catalog-reconciliation`; HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`; open, Draft, mergeable. The preceding exact stack-sync checkpoint `ea8f4ecaeb601d8d2b447c05eadd44dc5a093984` passed [Build #1559](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311943892): 412/412 tests, 0 failed, 0 skipped, 0 warnings, 0 errors; FreeLLM semantic diff, research scripts, production Compose and both production image builds passed. Current docs/merge-only HEAD `fc1444f` has [Build #1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) in progress.
+- **Stack relationship**: PR #30's HEAD `fc1444f` is a two-parent synchronization commit: first parent `3b65fdb2099034f10a31ee53926dc81dd2d8c45f` (PR #30's previous tip), second parent `23c3457c2c62654fb0fb78222915ef034133a8dc` (latest PR #29 tip). PR #30 base is the latest PR #29 branch head. Branch comparison previously confirmed PR #29 is the merge base and PR #30 is ahead, not behind. This does not merge either PR.
+- **PR #31** remains open, non-Draft and mergeable, targeting `main`; this update changes only its governance documentation.
+- PRs #29 and #30 remain Draft. No PR merge, rebase, force-push, production/local database migration, GHCR publication or deployment occurred.
+
+Exact-SHA discipline: #1558 validates `48767c9`, not the newer docs-only PR #29 HEAD; #1559 validates `ea8f4ec`, not the newer PR #30 HEAD. #1563 and #1564 are the required current-head builds and must finish successfully before the closeout is fully complete.
