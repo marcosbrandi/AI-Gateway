@@ -265,3 +265,16 @@ PR #30 remains open and Draft, stacked on PR #29. No PR merge, production migrat
 ## PR #29 inherited exact-head validation — 2026-12-09
 
 PR #29's checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b` passed both [Build #1549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308195036) and [Documentation Governance #108](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308194947). Build #1549 reported 385 passed tests, 0 failed, 0 skipped, 0 warnings and 0 errors; research scripts, production Compose, FreeLLM semantic diff and both production image builds passed. This evidence applies to that exact PR #29 checkpoint, not to subsequent documentation commits or this PR #30 branch head.
+
+## Final exact-head validation — 2026-12-09
+
+The current PR #30 stack-sync head `ea8f4ecaeb601d8d2b447c05eadd44dc5a093984` passed [Build #1559](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311943892).
+
+- Build succeeded with 0 warnings and 0 errors.
+- 412 tests passed; 0 failed and 0 skipped.
+- FreeLLM semantic diff tests passed.
+- Research-script validation, production Compose validation, API production image and Admin web production image all passed.
+
+The earlier PR #30 checkpoint `d824f44db4dd31f8674b864878b4760592f2a2b3` also passed Build #1550. No Documentation Governance result is claimed for PR #30.
+
+PR #30 remains open and Draft, stacked on PR #29. No PR merge, production migration, GHCR publication or deployment was performed.
