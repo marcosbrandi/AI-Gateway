@@ -331,3 +331,15 @@ This section supersedes the earlier in-progress checkpoint above. Live GitHub me
 - PRs #29 and #30 remain Draft. No production migration, GHCR publication or deployment was performed.
 
 Exact-SHA rule: Build #1549 validates only `b231a4c`; Build #1550 validates only `d824f44`; Governance #108 validates only `b231a4c`. For the latest docs/merge heads, use the separate run statuses above.
+
+## Latest live refs after documentation reconciliation — 2026-12-09
+
+This is the newest cross-branch checkpoint and supersedes the immediately preceding 13:23 UTC closeout above.
+
+- **PR #29**: `integration/models-dev-catalog-reconciliation` → `integration/consolidated`; HEAD `48767c9b5de1d29ace522f74e3e935e1191cf8d5`; open, Draft, mergeable. The exact prior validation checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b` passed [Build #1549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308195036) (385 tests; 0 failed/skipped; 0 warnings/errors; research scripts, production Compose, FreeLLM semantic diff and both production images passed) and Documentation Governance #108. On current docs-only HEAD `48767c9`, [Documentation Governance #115](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893399) passed; [Build #1558](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893406) is in progress. Build #1549 does not validate the later documentation-only SHA.
+- **PR #30**: `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`; HEAD `ea8f4ecaeb601d8d2b447c05eadd44dc5a093984`; base matches PR #29 HEAD `48767c9`; open, Draft. GitHub compare confirms the PR #29 head is the merge base and PR #30 is 60 commits ahead, 0 behind; GitHub reports mergeable. [Build #1559](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311943892) is in progress on this exact head. Earlier Build #1550 passed on `d824f44` and Build #1555 was on the previous docs/merge head; neither substitutes for #1559.
+- **Latest stack synchronization**: merge commit `ea8f4ecaeb601d8d2b447c05eadd44dc5a093984`; first parent PR #30 pre-sync head `b7dcb9529bb0c8d73b0d5916f07e60b32cdbb9d1`, second parent PR #29 current head `48767c9b5de1d29ace522f74e3e935e1191cf8d5`. PR #30 base is aligned with PR #29. This was a branch-to-branch merge only; no PR was merged, no rebase or force-push was performed.
+- **PR #31** remains open and ready for review, targeting unchanged `main`. This state update is documentation-only.
+- PRs #29 and #30 remain Draft. No local/production migration, GHCR publication or deployment was performed.
+
+The current exact-head Build runs #1558 and #1559 must complete before the documentation closeout is considered validated. Keep credential-dependent OAuth, production database migration, publication and deployment in their separately authorized validation phases.
