@@ -882,3 +882,16 @@ The regression-test checkpoint and the documentation checkpoint were validated o
 - These checks validate the stated SHA only. Subsequent documentation commits require their own exact-head checks.
 
 PR #29 remains open and Draft. No PR merge, production migration, GHCR publication or deployment was performed.
+
+## Final exact-head validation — 2026-12-09
+
+The current PR #29 head `48767c9b5de1d29ace522f74e3e935e1191cf8d5` passed [Build #1558](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893406) and [Documentation Governance #115](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893399).
+
+- Build succeeded with 0 warnings and 0 errors.
+- 385 tests passed; 0 failed and 0 skipped.
+- FreeLLM semantic diff tests passed.
+- Research-script validation, production Compose validation, API production image and Admin web production image all passed.
+
+The earlier code checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b` also passed Build #1549 and Documentation Governance #108. The current HEAD now has its own successful Build #1558 and Governance #115 evidence.
+
+PR #29 remains open and Draft. No PR merge, production migration, GHCR publication or deployment was performed.
