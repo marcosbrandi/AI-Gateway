@@ -3,26 +3,7 @@ name: Build
 on:
   push:
     branches:
-      - main
-      - "foundation/**"
-      - "integration/**"
-      - "deployment/**"
-      - "fix/**"
-      - "feature/**"
-      - "governance/**"
-      - "security/**"
       - "ci/**"
-  pull_request:
-    branches:
-      - main
-      - "foundation/**"
-      - "integration/**"
-      - "deployment/**"
-      - "fix/**"
-      - "feature/**"
-      - "governance/**"
-      - "security/**"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,7 +12,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Confirm Build workflow startup
-        run: |
-          echo "Build workflow job started."
-          uname -a
+      - name: Setup .NET
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: "11.0.x"
+      - name: Confirm setup-dotnet
+        run: dotnet --info
