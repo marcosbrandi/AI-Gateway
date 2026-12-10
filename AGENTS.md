@@ -46,3 +46,13 @@ Before declaring work complete, follow `docs/governance/DOCUMENTATION-SYNC.md`. 
 
 - If you start a local Aspire stack, development server, debugger-attached process or other long-running process to verify work, stop the processes you started when the verification is complete.
 - Before stopping anything that may already have been running for the user, ask first. Never terminate the user's existing processes as cleanup.
+
+## Mandatory cross-branch memory synchronization
+
+Before and after every task, inspect repository-wide branch and PR changes, not just the assigned branch. Any meaningful change on any active branch requires:
+- updating that branch's README, AGENTS, docs/project-status.md and relevant plan as appropriate;
+- refreshing global README.md and docs/governance/CURRENT-STATE.md with material branch/PR/CI changes in the same task;
+- recording exact SHAs and tying each validation result to the exact SHA tested;
+- using a reviewable governance PR to main, extending an appropriate existing open governance PR where possible.
+
+Do not defer memory synchronization to a future conversation. A task is not complete while required branch or global memory is stale. Never merge, rebase, retarget or rewrite implementation branches as part of documentation synchronization. Follow docs/governance/DOCUMENTATION-SYNC.md.

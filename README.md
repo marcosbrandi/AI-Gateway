@@ -43,6 +43,9 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 |---|---|---|
 | `main` | Global memory, governance, ADR index and repository-wide rules | Not the default implementation branch |
 | `integration/consolidated` | Consolidated product/deployment implementation workstream | Owns its own code, CI evidence, README, AGENTS.md and project status |
+| `integration/models-dev-catalog-reconciliation` | Models.dev catalog / Playground reconciliation and multi-user integration baseline | PR #29 targets `integration/consolidated`; current head is the base of stacked PR #30 |
+| `feature/auth-gateway-integration` | Prepare AI-Gateway as an Auth-Gateway consumer | PR #30 is stacked on PR #29; do not retarget or merge independently without review |
+| `governance/auth-gateway-integration-memory` | Global memory update for the Auth-Gateway workstream | PR #31 → `main`; documentation-only, self-updating snapshot branch |
 | `foundation/architecture` | Foundation architecture review baseline | PR #13 targets this branch |
 | `integration/free-hosting-architecture` | Free-hosting architecture review work | PR #13 head; do not merge/retarget implicitly |
 | `deployment/free-hosting` | Earlier hosting research/workstream | Historical source; preserve as reference |
@@ -61,15 +64,20 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 
 ## 4. Pull requests and lineage
 
-The authoritative live snapshot is [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
+The authoritative, dated live snapshot is [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md). It lists every live branch, active PR, exact head/base relationship and validation boundary. Recheck GitHub before every action; this document is a snapshot, not a substitute for live refs.
 
-Important relationship:
-- PR #15: `feature/models-dev-catalog-persistence` → `integration/consolidated`.
-- PR #16: `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence`.
+Active implementation/review chain:
+- PR #29: `integration/models-dev-catalog-reconciliation` → `integration/consolidated`. It reconciles the Models.dev catalog, multi-user provider access, Dashboard and multi-turn Playground. It remains open and Draft.
+- PR #30: `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`. It prepares the consumer-side identity mapping/provisioning for Auth-Gateway. It remains open and Draft and is **stacked on PR #29**.
+- PR #30's recorded base SHA is `516549730905e9b9f9a73ffd0c81918a765acbc5`; PR #29 has since advanced to `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9) with a status-only documentation commit. This is documented base drift. Preserve the stack; do not rebase or retarget implicitly.
+- PR #31: `governance/auth-gateway-integration-memory` → `main`. It updates this global memory and the repository-wide maintenance rules; it is documentation-only.
+- PR #15 → PR #16 remains a separate historical stacked chain. PR #16 targets the PR #15 branch, not `integration/consolidated`.
+- PR #14 is a separate manual-provider-discovery workstream; PR #13 is a separate free-hosting architecture review against `foundation/architecture`.
+- PR #24 is an older global-memory snapshot PR whose recorded base is behind current `main`; PR #27 is the VPS market-review PR.
 
-**PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
+Merged governance/history PRs: #17, #18, #19, #20, #21, #22 and #23. Merged CI workflow PRs: #25 and #26. PR #28 reconciled PR #16 follow-ups into the reconciliation workstream. Their branches remain in the repository as history; do not treat them as active implementation targets merely because they still exist.
 
-PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17, PR #18, PR #19 and PR #20 are already merged governance changes, not open review gates. PR #19 established the global memory and synchronization contract; PR #20 activated the documentation validator/workflow on `integration/consolidated`. PR #21 reconciled the global snapshot after those merges and is itself merged into `main`. PR #22 recorded the resulting `main` merge SHA and closed the self-referential snapshot gap; it merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a`. No workflow run was found for its exact head or merge commit; it is not CI-verified. PR #23 is the current documentation-only reconciliation PR for the resulting `main` state.
+Never merge, rebase, cherry-pick, retarget, close or delete branches/PRs without explicit authorization. Preserve all stacked relationships and report base drift before any dependent action.
 
 ## 5. Technology and architecture baseline
 
@@ -136,15 +144,17 @@ Before **every** task or continuation, including a one-word instruction:
 6. Inspect relevant code, configuration, package versions and workflows. Treat the code at the verified SHA as implementation evidence.
 7. Report material discrepancies and stop dependent work until they are resolved.
 
-During and after work:
+During and after work — mandatory persistent-memory maintenance from every development branch:
 1. Change only the assigned branch.
-2. Update that branch's project status and relevant plan/architecture docs whenever implementation, validation, scope or next steps change.
-3. Review whether the change affects global decisions, branch ownership, PR lineage, cross-branch status or repository-wide rules.
-4. If global memory changes, create a separate reviewable PR to `main`; do not silently copy commits or files between divergent branches.
-5. Verify links, references, status wording and exact-SHA CI evidence.
-6. Report branch, resulting SHA, changed files, CI evidence and unresolved items. Do not say documentation is synchronized unless it was actually checked.
+2. Update that branch's `docs/project-status.md` and relevant plan/architecture docs whenever implementation, validation, scope or next steps change.
+3. At every meaningful milestone, before handing off, before switching workstreams and before declaring a task complete, assess the effect on global memory. This rule applies regardless of which branch is being developed; no implementation branch is exempt.
+4. When a branch's implementation state, exact HEAD, CI evidence, pending/deferred work, ownership, dependency, PR state or head/base relationship materially changes, update the canonical global memory on a separate governance branch/PR targeting `main`. Update `README.md` for navigation/rules and `docs/governance/CURRENT-STATE.md` for the dated branch/PR/SHA snapshot. Keep detailed implementation facts in the owning branch's status/plan and link to them from global memory.
+5. If the global memory PR is already open, update that PR when it is the correct workstream; otherwise create a new separate governance PR. Never silently copy commits or files between divergent branches.
+6. Preserve unmerged work as in progress; a green build or open PR does not make its implementation part of the target branch.
+7. Verify links, references, status wording and exact-SHA CI evidence. State clearly when a docs-only commit has advanced a branch beyond the code SHA tested by CI.
+8. Report branch, resulting SHA, changed files, global-memory PR, CI evidence and unresolved items. Do not say documentation is synchronized unless it was actually checked.
 
-**A task is not complete while its required branch documentation or global-memory impact remains unresolved.** If a source is unavailable or contradictory, record the limitation and stop rather than guessing.
+**A task is not complete while its branch memory and required global-memory propagation remain unresolved.** If a source is unavailable or contradictory, record the limitation and stop rather than guessing.
 
 ## 8. Governance and authoritative documents
 
@@ -185,3 +195,25 @@ The selected-ref validation workflow can be started from PR #15 by the repositor
 The command accepts a full commit SHA only. The workflow checks out that exact commit and runs the .NET restore/build, full gzip-seed test, complete test suite, PowerShell research-script checks, Docker Compose validation, and API/Admin image builds. The comment trigger is restricted to PR #15 and the repository owner's GitHub login. The workflow keeps read-only repository permissions and does not publish images or access provider credentials.
 
 The existing Actions `workflow_dispatch` entry point remains available for manual UI/API dispatch with a branch, tag, or SHA.
+
+
+## Supplemental live state — 2026-12-06 (verified repository snapshot)
+
+The full live inventory, all 23 branch HEADs, open PR relationships, base drift, exact-SHA CI evidence and remaining validation boundaries are maintained in [docs/governance/CURRENT-STATE.md](docs/governance/CURRENT-STATE.md). That file supersedes stale branch/PR snapshots elsewhere in this README; always query live refs before acting.
+
+Current implementation chain:
+- **PR #29:** `integration/models-dev-catalog-reconciliation` → `integration/consolidated`, open/Draft. HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224`; Build #1536 and Documentation Governance #102 passed on that exact SHA.
+- **PR #30:** `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`, open/Draft. Its merge commit `91580b5d4fbd7f02689d400e7885e4a23a807599` has PR #30's prior head as first parent and PR #29's head as second parent. Current branch HEAD `00239fe6aec61088cba01d4b674f685d65baa12e` is mergeable. Build #1539 is in progress on prior docs-only SHA `31a4d967d899fd3b90eed4ebe1f1f8a5625b2b9b`; the latest HEAD has no exact-head Build or Documentation Governance result yet.
+- **PR #31:** `governance/auth-gateway-integration-memory` → `main`, open/ready. Documentation-only global memory and process-rule update; self-updating branch, query live ref.
+
+The Auth-Gateway branch implements identity mapping/provisioning foundations, but the BFF callback/session, explicit account linking, real OIDC/browser validation and migration execution remain pending. The PR #29 branch still has a DEV compliance gap: API/Admin run as host processes while PostgreSQL runs in Docker, so Docker-only application execution remains pending.
+
+**Repository-wide mandatory rule:** work on any active development branch must update that branch's status/plan and assess global-memory impact at each meaningful milestone, before handoff/workstream switches and before completion. Material changes to branch state, HEAD, CI, PR lineage, dependencies, validation or next steps must be propagated through a separate reviewable PR to `main`. The global memory is a concise map linking to branch-owned implementation detail; never copy divergent code histories. See [DEVELOPMENT-RULES.md](docs/governance/DEVELOPMENT-RULES.md) and [DOCUMENTATION-SYNC.md](docs/governance/DOCUMENTATION-SYNC.md).
+
+## Supplemental repository-wide synchronization rule — 2026-12-06
+
+This is a mandatory operating rule for every active branch. Any meaningful work on any branch triggers an update to that branch's own status/plan documentation and, in the same task, a refresh of global README.md and docs/governance/CURRENT-STATE.md for material branch, PR, dependency and exact-SHA CI changes. Do not wait for a request or defer this to a later conversation. Use an appropriate existing governance PR where possible; otherwise open a dedicated PR to main. Never merge or rewrite implementation branches as a side effect. The detailed enforcement contract is in docs/governance/DOCUMENTATION-SYNC.md and docs/governance/DEVELOPMENT-RULES.md.
+
+## Latest full repository snapshot — 2026-12-06
+
+The complete 24-branch inventory, all 9 open PRs, current PR #29/#30 heads, exact-SHA CI evidence, the completed PR #29 → PR #30 branch merge and remaining validation boundaries are recorded in docs/governance/CURRENT-STATE.md under “Full live repository snapshot — 2026-12-06”. PR #29 Build #1528 and Documentation Governance #94 both passed on exact current head dba1e039.... PR #30 current head e1eda987... had no exact-head run; Build #1526 passed only on previous SHA 01ccec60.... PR #30's recorded base SHA also lagged the live PR #29 head.
