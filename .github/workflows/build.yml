@@ -24,41 +24,13 @@ on:
       - "security/**"
   workflow_dispatch:
 
-permissions:
-  contents: read
-
-concurrency:
-  group: build-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-
-    services:
-      postgres:
-        image: postgres:18.7
-        env:
-          POSTGRES_DB: ai_gateway_tests
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d ai_gateway_tests"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    env:
-      AI_GATEWAY_TEST_POSTGRES: Host=localhost;Port=5432;Database=ai_gateway_tests;Username=postgres;Password=postgres
 
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
 
       - name: Setup .NET
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
