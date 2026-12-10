@@ -1,0 +1,20 @@
+name: Actions runner smoke test
+
+on:
+  push:
+    branches:
+      - "diagnostics/**"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Allocate GitHub-hosted runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm runner startup
+        run: |
+          echo "GitHub-hosted runner started successfully."
+          uname -a
