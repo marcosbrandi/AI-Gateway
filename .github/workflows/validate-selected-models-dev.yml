@@ -68,7 +68,7 @@ jobs:
           echo "Requested ref: $REF"
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
       - name: Checkout selected ref
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ steps.request.outputs.ref }}
           persist-credentials: false
@@ -82,7 +82,7 @@ jobs:
           echo "Validated commit: $(git rev-parse HEAD)"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: "11.0.x"
       - name: Restore
