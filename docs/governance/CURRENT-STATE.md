@@ -120,3 +120,30 @@ The live PR #15 head recorded during this task is `1c9864a8555d97b2a3554209488b9
 - Existing workflow validation steps are retained: .NET restore/build, full gzip-seed provenance test, complete test suite, PowerShell script checks, Compose configuration, and API/Admin Docker builds.
 - No provider credentials, OAuth, GHCR publishing or production deployment are introduced.
 - Implementation is on `ci/comment-command-validation`; PR and exact head SHA must be read from live GitHub metadata before claiming it is integrated or validated.
+
+
+## Supplemental live state — 2026-12-11 (PR #15 validation and branch drift)
+
+This update supersedes the earlier PR #15/PR #16 head and validation references above. Live refs were checked on 2026-12-11.
+
+| Ref / PR | Verified state |
+|---|---|
+| `main` | HEAD `1042aedd535c3742a6a23905e1509d4899a666d9` |
+| `integration/consolidated` | HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` |
+| PR #15 / `feature/models-dev-catalog-persistence` | Open, Draft; current head `7b77e0e294069ae3758b5de8a11707dbe745b023`; recorded base `9e2e799701a646e3f4759c0193a7ae08d179dd6f` |
+| PR #16 / `fix/pr15-review-followups` | Open, Draft; current head `143fe31065e351ce076e06682a3ce0030f055b24`; base branch remains PR #15's feature branch; recorded base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` |
+
+### PR #15 exact-SHA validation
+
+- Implementation SHA `a089043c4eb02e619bc042094d4eaaf41a664641` passed selected-ref workflow run [#8](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48854366471).
+- The run checked out that exact SHA and passed .NET restore/build, the 10,162-model gzip seed test, 320 automated tests (0 failed, 0 skipped), research-script validation, production Compose validation, and API/Admin production image builds.
+- The code SHA includes the Playground request-size/JSON validation correction and its focused TestServer tests.
+- Later commits on PR #15 updated branch documentation only; current branch head is `7b77e0e294069ae3758b5de8a11707dbe745b023`. Do not claim run #8 tested these later documentation commits.
+- Documentation Governance run [#121](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48854325626) was associated with implementation SHA `a089043c4eb02e619bc042094d4eaaf41a664641` but ended in `startup_failure` before creating a job. The documentation-contract check remains unverified.
+
+### PR #15 / PR #16 integration boundary
+
+- PR #15 targets `integration/consolidated`, whose live HEAD is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Its recorded base and current merge base remain `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. GitHub compare reports `diverged`, 210 commits ahead and 35 behind; PR metadata reports `mergeable=false`.
+- PR #16 remains stacked on PR #15. Comparing current PR #15 head `7b77e0e294069ae3758b5de8a11707dbe745b023` with PR #16 head `143fe31065e351ce076e06682a3ce0030f055b24` reports merge base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, 64 commits ahead and 51 behind; PR #16 also reports `mergeable=false`.
+- Preserve the stacked relationship. Neither PR was marked ready, merged, rebased or retargeted. Resolve base divergence with explicit owner authorization before integration.
+- No production migration or deployment was performed. Real OAuth and upstream-provider validation remain deferred.
