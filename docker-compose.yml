@@ -45,6 +45,19 @@ services:
       postgres:
         condition: service_healthy
 
+  catalog-bootstrap:
+    image: ghcr.io/marcosbrandi/ai-gateway-api:${IMAGE_TAG:?IMAGE_TAG must be set}
+    pull_policy: always
+    entrypoint: ["dotnet", "AiGateway.Api.dll", "--catalog-bootstrap"]
+    environment:
+      ConnectionStrings__ai-gateway: Host=postgres;Port=5432;Database=${POSTGRES_DB:-ai-gateway};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+    restart: "no"
+    networks:
+      - data
+    depends_on:
+      api:
+        condition: service_healthy
+
   web:
     image: ghcr.io/marcosbrandi/ai-gateway-web:${IMAGE_TAG:?IMAGE_TAG must be set}
     pull_policy: always

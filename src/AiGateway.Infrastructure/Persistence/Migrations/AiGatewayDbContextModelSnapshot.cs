@@ -180,6 +180,10 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<string>("WebsiteUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("VendorHint")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -189,8 +193,19 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.ToTable("providers", (string)null);
                 });
 
+            modelBuilder.Entity("AiGateway.Domain.Security.GatewayApiKey", b =>
+                {
+                    b.HasOne("AiGateway.Domain.Security.AdminUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("AiGateway.Domain.Providers.ProviderCredential", b =>
                 {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("ProviderId")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -206,12 +221,49 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTimeOffset?>("LastValidatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ValidationMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ValidationStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("ProviderId");
+                    b.HasKey("UserId", "ProviderId");
+
+                    b.HasIndex("ProviderId");
 
                     b.ToTable("provider_credentials", (string)null);
+                });
+
+            modelBuilder.Entity("AiGateway.Domain.Providers.UserProviderConfiguration", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProviderId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "ProviderId");
+
+                    b.ToTable("user_provider_configurations", (string)null);
                 });
 
             modelBuilder.Entity("AiGateway.Domain.Providers.ProviderOffer", b =>
@@ -321,6 +373,9 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
                     b.Property<long?>("Remaining")
                         .HasColumnType("bigint");
 
@@ -352,6 +407,13 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ProviderId", "ModelId", "Scope", "Unit", "ObservedAt");
+
+                    b.HasIndex("UserId", "ProviderId", "ModelId", "ObservedAt");
+
+                    b.HasOne("AiGateway.Domain.Security.AdminUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.ToTable("quota_observations", (string)null);
                 });
@@ -388,6 +450,9 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTimeOffset>("LastLoginAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -405,6 +470,9 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTimeOffset>("CreatedAt")
@@ -441,17 +509,207 @@ namespace AiGateway.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("KeyPrefix");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("gateway_api_keys", (string)null);
                 });
 
             modelBuilder.Entity("AiGateway.Domain.Providers.ProviderCredential", b =>
                 {
+                    b.HasOne("AiGateway.Domain.Security.AdminUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("AiGateway.Domain.Providers.Provider", null)
                         .WithMany()
                         .HasForeignKey("ProviderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
+
+            modelBuilder.Entity("AiGateway.Domain.Providers.UserProviderConfiguration", b =>
+                {
+                    b.HasOne("AiGateway.Domain.Security.AdminUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AiGateway.Domain.Providers.Provider", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSource", b =>
+                {
+                    b.Property<string>("Id").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<Guid?>("ActiveSnapshotId").HasColumnType("uuid");
+                    b.Property<DateTimeOffset>("CreatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<bool>("Enabled").HasColumnType("boolean");
+                    b.Property<DateTimeOffset?>("LastAttemptAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("LastError").HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<DateTimeOffset?>("LastSuccessAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("RequestedUrl").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<int>("StaleAfterSeconds").HasColumnType("integer");
+                    b.Property<DateTimeOffset>("UpdatedAtUtc").HasColumnType("timestamp with time zone");
+                    b.HasKey("Id");
+                    b.ToTable("external_catalog_sources", (string)null);
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSnapshot", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<int>("IndependentModelCount").HasColumnType("integer");
+                    b.Property<DateTimeOffset>("ImportedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("ManifestVersion").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("PayloadSha256").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)");
+                    b.Property<int>("ProviderCount").HasColumnType("integer");
+                    b.Property<int>("ProviderModelCount").HasColumnType("integer");
+                    b.Property<DateTimeOffset?>("PublishedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("SourceContractVersion").IsRequired().HasMaxLength(50).HasColumnType("character varying(50)");
+                    b.Property<string>("SourceId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<Guid?>("SyncRunId").HasColumnType("uuid");
+                    b.Property<DateTimeOffset>("SourceRetrievedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("SourceSha256").IsRequired().HasMaxLength(64).HasColumnType("character varying(64)");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.Property<string>("ValidationSummaryJson").HasColumnType("jsonb");
+                    b.Property<string>("FailureCode").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("FailureMessage").HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.HasKey("Id");
+                    b.HasAlternateKey("SourceId", "Id");
+                    b.HasIndex("SourceId", "PublishedAtUtc");
+                    b.HasIndex("SyncRunId").IsUnique();
+                    b.ToTable("external_catalog_snapshots", (string)null);
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSyncRun", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<DateTimeOffset?>("CompletedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<long>("FencingToken").HasColumnType("bigint");
+                    b.Property<string>("FailureCode").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("FailureMessage").HasMaxLength(2000).HasColumnType("character varying(2000)");
+                    b.Property<int>("IndependentModelCount").HasColumnType("integer");
+                    b.Property<int>("ProviderCount").HasColumnType("integer");
+                    b.Property<int>("ProviderModelCount").HasColumnType("integer");
+                    b.Property<Guid?>("PreservedSnapshotId").HasColumnType("uuid");
+                    b.Property<Guid?>("PublishedSnapshotId").HasColumnType("uuid");
+                    b.Property<int>("RetryCount").HasColumnType("integer");
+                    b.Property<string>("SourceId").IsRequired().HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<string>("SourceSha256").HasMaxLength(64).HasColumnType("character varying(64)");
+                    b.Property<DateTimeOffset>("QueuedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("StartedAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(30).HasColumnType("character varying(30)");
+                    b.HasKey("Id");
+                    b.HasIndex("SourceId", "QueuedAtUtc");
+                    b.HasIndex("Status", "QueuedAtUtc");
+                    b.HasIndex("SourceId", "PublishedSnapshotId");
+                    b.HasIndex("SourceId", "PreservedSnapshotId");
+                    b.ToTable("external_catalog_sync_runs", (string)null);
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSyncLease", b =>
+                {
+                    b.Property<string>("SourceId").HasMaxLength(100).HasColumnType("character varying(100)");
+                    b.Property<DateTimeOffset>("AcquiredAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("ExpiresAtUtc").HasColumnType("timestamp with time zone");
+                    b.Property<long>("FencingToken").HasColumnType("bigint");
+                    b.Property<string>("OwnerId").IsRequired().HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<DateTimeOffset>("RenewedAtUtc").HasColumnType("timestamp with time zone");
+                    b.HasKey("SourceId");
+                    b.HasIndex("ExpiresAtUtc");
+                    b.ToTable("external_catalog_sync_leases", (string)null);
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogProvider", b =>
+                {
+                    b.Property<Guid>("SnapshotId").HasColumnType("uuid");
+                    b.Property<string>("ExternalProviderId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("MetadataJson").HasColumnType("jsonb");
+                    b.Property<string>("Name").HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.HasKey("SnapshotId", "ExternalProviderId");
+                    b.ToTable("external_catalog_providers", (string)null);
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogIndependentModel", b =>
+                {
+                    b.Property<Guid>("SnapshotId").HasColumnType("uuid");
+                    b.Property<string>("ExternalModelId").HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.Property<string>("MetadataJson").HasColumnType("jsonb");
+                    b.Property<string>("Name").HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.HasKey("SnapshotId", "ExternalModelId");
+                    b.ToTable("external_catalog_independent_models", (string)null);
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogProviderModel", b =>
+                {
+                    b.Property<Guid>("SnapshotId").HasColumnType("uuid");
+                    b.Property<string>("CanonicalModelId").HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.Property<string>("ExternalModelId").HasMaxLength(300).HasColumnType("character varying(300)");
+                    b.Property<string>("ExternalProviderId").HasMaxLength(200).HasColumnType("character varying(200)");
+                    b.Property<string>("MetadataJson").HasColumnType("jsonb");
+                    b.HasKey("SnapshotId", "ExternalProviderId", "ExternalModelId");
+                    b.HasIndex("SnapshotId", "CanonicalModelId");
+                    b.ToTable("external_catalog_provider_models", (string)null);
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSnapshot", b =>
+                {
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSource", null)
+                        .WithMany().HasForeignKey("SourceId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSource", b =>
+                {
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSnapshot", null)
+                        .WithMany().HasForeignKey("Id", "ActiveSnapshotId")
+                        .HasPrincipalKey("SourceId", "Id").OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSyncRun", b =>
+                {
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSource", null)
+                        .WithMany().HasForeignKey("SourceId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSnapshot", null)
+                        .WithMany().HasForeignKey("SourceId", "PublishedSnapshotId")
+                        .HasPrincipalKey("SourceId", "Id").OnDelete(DeleteBehavior.Restrict);
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSnapshot", null)
+                        .WithMany().HasForeignKey("SourceId", "PreservedSnapshotId")
+                        .HasPrincipalKey("SourceId", "Id").OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSyncLease", b =>
+                {
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSource", null)
+                        .WithMany().HasForeignKey("SourceId").OnDelete(DeleteBehavior.Restrict).IsRequired();
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogProvider", b =>
+                {
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSnapshot", null)
+                        .WithMany().HasForeignKey("SnapshotId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogIndependentModel", b =>
+                {
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSnapshot", null)
+                        .WithMany().HasForeignKey("SnapshotId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                });
+
+            modelBuilder.Entity("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogProviderModel", b =>
+                {
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogSnapshot", null)
+                        .WithMany().HasForeignKey("SnapshotId").OnDelete(DeleteBehavior.Cascade).IsRequired();
+                    b.HasOne("AiGateway.Infrastructure.Persistence.ExternalCatalog.ExternalCatalogProvider", null)
+                        .WithMany().HasForeignKey("SnapshotId", "ExternalProviderId")
+                        .OnDelete(DeleteBehavior.Restrict).IsRequired();
+                });
+
 #pragma warning restore 612, 618
         }
     }

@@ -33,14 +33,50 @@ public sealed class GatewayApiKeyBootstrapper(
 
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        if (await db.GatewayApiKeys.AnyAsync(item => item.KeyHash == hash, cancellationToken))
+        var masterEmail = configuration["AdminUser:Email"];
+        if (string.IsNullOrWhiteSpace(masterEmail))
+            masterEmail = configuration["AI_GATEWAY_ADMIN_EMAIL"];
+
+        var master = string.IsNullOrWhiteSpace(masterEmail)
+            ? null
+            : await db.AdminUsers.SingleOrDefaultAsync(
+                user => user.Email.ToUpper() == masterEmail.Trim().ToUpperInvariant() && user.IsAdmin,
+                cancellationToken);
+
+        if (master is null)
+        {
+            logger.LogInformation(
+                "Bootstrap Gateway API key was not created because the configured master account does not exist yet. Create a user-owned key after signing in.");
             return;
+        }
+
+        var existingKey = await db.GatewayApiKeys.SingleOrDefaultAsync(
+            item => item.KeyHash == hash, cancellationToken);
+
+        if (existingKey is not null)
+        {
+            if (existingKey.UserId is null)
+            {
+                existingKey.AssignToUser(master.Id);
+                await db.SaveChangesAsync(cancellationToken);
+                logger.LogInformation(
+                    "An existing ownerless bootstrap Gateway API key was assigned to the configured master account.");
+            }
+            else if (existingKey.UserId != master.Id)
+            {
+                logger.LogWarning(
+                    "The configured bootstrap Gateway API key already belongs to another account; its ownership was not changed.");
+            }
+
+            return;
+        }
 
         db.GatewayApiKeys.Add(
             new GatewayApiKey(
                 "Bootstrap",
                 prefix,
-                hash));
+                hash,
+                master.Id));
 
         await db.SaveChangesAsync(cancellationToken);
 

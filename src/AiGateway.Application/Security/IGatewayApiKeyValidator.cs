@@ -2,7 +2,7 @@ namespace AiGateway.Application.Security;
 
 public interface IGatewayApiKeyValidator
 {
-    Task<bool> ValidateAsync(
+    Task<Guid?> ValidateAsync(
         string presentedKey,
         CancellationToken cancellationToken);
 }

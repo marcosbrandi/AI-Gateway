@@ -1,0 +1,362 @@
+@page "/external-catalog"
+@using System.Net
+@inject IAiGatewayAdminClient GatewayClient
+@inject AdminSession Session
+
+<PageTitle>External catalog</PageTitle>
+
+@if (_user is null)
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6">
+        <MudPaper Class="pa-6">
+            <MudText Typo="Typo.h5" GutterBottom="true">External catalog administration</MudText>
+            <MudText Class="mb-4">Sign in as an administrator to view source status and synchronization history.</MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/catalog">
+                Go to sign in
+            </MudButton>
+            @if (!string.IsNullOrWhiteSpace(_message))
+            {
+                <MudAlert Severity="@_severity" Class="mt-4">@_message</MudAlert>
+            }
+        </MudPaper>
+    </MudContainer>
+}
+else if (_user.Role != "Admin")
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6">
+        <MudPaper Class="pa-6">
+            <MudText Typo="Typo.h5" GutterBottom="true">Administrator access required</MudText>
+            <MudText>You are signed in, but your account does not have permission to view external catalog administration.</MudText>
+            <MudButton Variant="Variant.Outlined" Class="mt-4" Href="/catalog">Return to provider configuration</MudButton>
+        </MudPaper>
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h4">External catalog</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">Source snapshots and durable synchronization runs</MudText>
+            </MudStack>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudButton Variant="Variant.Outlined" Href="/catalog">Provider catalog</MudButton>
+                <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
+            </MudStack>
+        </MudStack>
+
+        @if (!string.IsNullOrWhiteSpace(_message))
+        {
+            <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
+        }
+
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+            <MudText Typo="Typo.h6">Sources</MudText>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh"
+                       Disabled="@_busy" OnClick="RefreshAsync">
+                Refresh status
+            </MudButton>
+        </MudStack>
+
+        @if (_loading)
+        {
+            <MudProgressLinear Indeterminate="true" Class="mb-4" />
+        }
+        else if (_sources.Count == 0)
+        {
+            <MudAlert Severity="Severity.Info">No external catalog sources are registered.</MudAlert>
+        }
+        else
+        {
+            @foreach (var source in _sources)
+            {
+                <MudPaper Class="pa-4 mb-3" Outlined="true">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.h6">@source.SourceId</MudText>
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                <MudChip T="string" Size="Size.Small"
+                                         Color="@(source.Enabled ? Color.Success : Color.Default)">
+                                    @(source.Enabled ? "Enabled" : "Disabled")
+                                </MudChip>
+                                @if (!string.IsNullOrWhiteSpace(source.LatestRunStatus))
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="@RunStatusColor(source.LatestRunStatus)">
+                                        Latest run: @source.LatestRunStatus
+                                    </MudChip>
+                                }
+                            </MudStack>
+                        </MudStack>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                                   Disabled="@(!source.Enabled || _busy)"
+                                   OnClick="() => EnqueueAsync(source.SourceId)">
+                            Queue synchronization
+                        </MudButton>
+                    </MudStack>
+
+                    <MudGrid Class="mt-2">
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Active snapshot</MudText>
+                            <MudText Typo="Typo.body2">@(source.ActiveSnapshotId?.ToString() ?? "None")</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Providers / models / entries</MudText>
+                            <MudText Typo="Typo.body2">
+                                @($"{source.ActiveProviderCount?.ToString() ?? "—"} / {source.ActiveIndependentModelCount?.ToString() ?? "—"} / {source.ActiveProviderModelCount?.ToString() ?? "—"}")
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Last attempt</MudText>
+                            <MudText Typo="Typo.body2">@FormatDate(source.LastAttemptAtUtc)</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="3">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Last success</MudText>
+                            <MudText Typo="Typo.body2">@FormatDate(source.LastSuccessAtUtc)</MudText>
+                        </MudItem>
+                    </MudGrid>
+
+                    @if (!string.IsNullOrWhiteSpace(source.LastError))
+                    {
+                        <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">
+                            @source.LastError
+                        </MudAlert>
+                    }
+                </MudPaper>
+            }
+        }
+
+        <MudText Typo="Typo.h6" Class="mt-6 mb-3">Synchronization history</MudText>
+        @if (_history is not null && _history.Items.Count > 0)
+        {
+            @foreach (var run in _history.Items)
+            {
+                <MudPaper Class="pa-3 mb-2" Outlined="true">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.subtitle2">@run.SourceId · @run.Status</MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                Queued @FormatDate(run.QueuedAtUtc) · Started @FormatDate(run.StartedAtUtc) · Completed @FormatDate(run.CompletedAtUtc)
+                            </MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                Providers @run.ProviderCount · Independent models @run.IndependentModelCount · Provider models @run.ProviderModelCount · Retries @run.RetryCount
+                            </MudText>
+                        </MudStack>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudChip T="string" Size="Size.Small" Color="@RunStatusColor(run.Status)">@run.Status</MudChip>
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                                       Disabled="@_busy" OnClick="() => LoadRunDetailsAsync(run.Id)">
+                                Details
+                            </MudButton>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+            }
+
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mt-3">
+                <MudText Typo="Typo.caption">
+                    Page @_history.Page · @_history.TotalCount total runs
+                </MudText>
+                <MudStack Row="true" Spacing="1">
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                               Disabled="@(_busy || _history.Page <= 1)"
+                               OnClick="() => LoadHistoryAsync(_history.Page - 1)">Previous</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                               Disabled="@(_busy || _history.Page * _history.PageSize >= _history.TotalCount)"
+                               OnClick="() => LoadHistoryAsync(_history.Page + 1)">Next</MudButton>
+                </MudStack>
+            </MudStack>
+        }
+        else if (!_loading)
+        {
+            <MudAlert Severity="Severity.Info">No synchronization runs have been recorded yet.</MudAlert>
+        }
+
+        @if (_selectedRun is not null)
+        {
+            <MudPaper Class="pa-4 mt-4" Outlined="true">
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.h6">Run details</MudText>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => _selectedRun = null">Close</MudButton>
+                </MudStack>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@_selectedRun.Id</MudText>
+                <MudGrid Class="mt-2">
+                    <MudItem xs="12" sm="6"><MudText Typo="Typo.body2">Source: @_selectedRun.SourceId</MudText></MudItem>
+                    <MudItem xs="12" sm="6"><MudText Typo="Typo.body2">Status: @_selectedRun.Status</MudText></MudItem>
+                    <MudItem xs="12" sm="6"><MudText Typo="Typo.body2">Fencing token: @_selectedRun.FencingToken</MudText></MudItem>
+                    <MudItem xs="12" sm="6"><MudText Typo="Typo.body2">Retry count: @_selectedRun.RetryCount</MudText></MudItem>
+                    <MudItem xs="12"><MudText Typo="Typo.body2">Source SHA-256: @(_selectedRun.SourceSha256 ?? "—")</MudText></MudItem>
+                    <MudItem xs="12"><MudText Typo="Typo.body2">Preserved snapshot: @(_selectedRun.PreservedSnapshotId?.ToString() ?? "—")</MudText></MudItem>
+                    <MudItem xs="12"><MudText Typo="Typo.body2">Published snapshot: @(_selectedRun.PublishedSnapshotId?.ToString() ?? "—")</MudText></MudItem>
+                    <MudItem xs="12"><MudText Typo="Typo.body2">Failure code: @(_selectedRun.FailureCode ?? "—")</MudText></MudItem>
+                    @if (!string.IsNullOrWhiteSpace(_selectedRun.FailureMessage))
+                    {
+                        <MudItem xs="12">
+                            <MudAlert Severity="Severity.Error" Dense="true">@_selectedRun.FailureMessage</MudAlert>
+                        </MudItem>
+                    }
+                </MudGrid>
+            </MudPaper>
+        }
+    </MudContainer>
+}
+
+@code {
+    private AdminUserInfo? _user;
+    private IReadOnlyList<ExternalCatalogSourceStatus> _sources = [];
+    private ExternalCatalogSyncRunPage? _history;
+    private ExternalCatalogSyncRunDetails? _selectedRun;
+    private bool _loading = true;
+    private bool _busy;
+    private string? _message;
+    private Severity _severity = Severity.Info;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _user = await Session.GetCurrentUserAsync();
+            if (_user is not null)
+                await RefreshAsync();
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task RefreshAsync()
+    {
+        _busy = true;
+        _message = null;
+        try
+        {
+            _sources = await GatewayClient.GetExternalCatalogSourcesAsync();
+            _history = await GatewayClient.GetExternalCatalogRunsAsync(null, 1, 20);
+            _selectedRun = null;
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+        finally
+        {
+            _busy = false;
+            _loading = false;
+        }
+    }
+
+    private async Task LoadHistoryAsync(int page)
+    {
+        if (page < 1)
+            return;
+
+        _busy = true;
+        try
+        {
+            _history = await GatewayClient.GetExternalCatalogRunsAsync(null, page, 20);
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task EnqueueAsync(string sourceId)
+    {
+        _busy = true;
+        _message = null;
+        try
+        {
+            var queued = await GatewayClient.EnqueueExternalCatalogSynchronizationAsync(sourceId);
+            _severity = Severity.Success;
+            _message = $"Synchronization queued ({queued.Status}). Run ID: {queued.RunId}.";
+            await RefreshAsync();
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task LoadRunDetailsAsync(Guid runId)
+    {
+        _busy = true;
+        try
+        {
+            _selectedRun = await GatewayClient.GetExternalCatalogRunAsync(runId);
+            if (_selectedRun is null)
+            {
+                _severity = Severity.Warning;
+                _message = "The requested run is no longer available.";
+            }
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task LogoutAsync()
+    {
+        try
+        {
+            await Session.LogoutAsync();
+        }
+        catch (HttpRequestException exception) when (
+            exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            // The server-side session was already expired or revoked.
+        }
+
+        _user = null;
+        _sources = [];
+        _history = null;
+        _selectedRun = null;
+        _message = null;
+    }
+
+    private void HandleError(Exception exception)
+    {
+        if (exception is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized })
+        {
+            _user = null;
+            _sources = [];
+            _history = null;
+            _selectedRun = null;
+            _severity = Severity.Warning;
+            _message = "Your admin session expired. Sign in again to continue.";
+            return;
+        }
+
+        _severity = Severity.Error;
+        _message = exception.Message;
+    }
+
+    private static string FormatDate(DateTimeOffset? value) =>
+        value?.ToLocalTime().ToString("g") ?? "—";
+
+    private static Color RunStatusColor(string status) => status.ToLowerInvariant() switch
+    {
+        "succeeded" => Color.Success,
+        "failed" or "cancelled" => Color.Error,
+        "running" => Color.Info,
+        "pending" => Color.Warning,
+        _ => Color.Default
+    };
+}

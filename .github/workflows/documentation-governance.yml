@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - integration/consolidated
+      - integration/models-dev-catalog-reconciliation
       - governance/consolidated-memory-sync
   workflow_dispatch:
 

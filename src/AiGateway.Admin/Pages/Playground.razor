@@ -1,0 +1,408 @@
+@page "/playground"
+@implements IDisposable
+@using System.Net
+@using System.Text.Json
+@using MudX
+@inject IAiGatewayAdminClient GatewayClient
+@inject AdminSession Session
+
+<PageTitle>Playground</PageTitle>
+
+@if (_user is null)
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6">
+        <MudPaper Class="pa-6">
+            <MudText Typo="Typo.h5">Playground</MudText>
+            <MudText Class="mb-4">Sign in to test models available to your account.</MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/catalog">Sign in</MudButton>
+            @if (!string.IsNullOrWhiteSpace(_message))
+            {
+                <MudAlert Severity="@_severity" Class="mt-4">@_message</MudAlert>
+            }
+        </MudPaper>
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h4">Playground</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    Only your enabled providers with your own configured API keys are eligible.
+                </MudText>
+            </MudStack>
+            <MudStack Row="true" Spacing="2">
+                <MudButton Variant="Variant.Outlined" Href="/">Dashboard</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/providers">Providers</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/catalog">Provider settings</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/account/api-keys">Gateway API keys</MudButton>
+                <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
+            </MudStack>
+        </MudStack>
+
+        @if (!string.IsNullOrWhiteSpace(_message))
+        {
+            <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
+        }
+
+        @if (_pendingModel is not null)
+        {
+            <MudAlert Severity="Severity.Warning" Class="mb-4">
+                <MudText Typo="Typo.body2">
+                    Changing the model starts a new conversation and clears the current transcript.
+                </MudText>
+                <MudStack Row="true" Spacing="2" Class="mt-2">
+                    <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Warning" OnClick="ConfirmModelChange">
+                        Start new conversation
+                    </MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="CancelModelChange">
+                        Keep current conversation
+                    </MudButton>
+                </MudStack>
+            </MudAlert>
+        }
+
+        <MudPaper Class="pa-4">
+            <MudStack Spacing="3">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudSelect T="string"
+                               Value="@_selectedModel"
+                               ValueChanged="OnModelChanged"
+                               Label="Available model"
+                               Variant="Variant.Outlined"
+                               Disabled="@(_loadingModels || _busy || _models.Count == 0)"
+                               Class="flex-grow-1">
+                        @foreach (var model in _models)
+                        {
+                            <MudSelectItem T="string" Value="@model.Id">@model.Id (@model.OwnedBy)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudButton Variant="Variant.Outlined"
+                               Disabled="@(_busy || _loadingModels)"
+                               OnClick="LoadModelsAsync">
+                        Refresh models
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined"
+                               Disabled="@(_busy || _messages.Count == 0)"
+                               OnClick="StartNewConversation">
+                        New chat
+                    </MudButton>
+                </MudStack>
+
+                @if (_models.Count == 0 && !_loadingModels)
+                {
+                    <MudAlert Severity="Severity.Info">
+                        No models are currently available. Enable a provider and configure your own API key in Provider settings.
+                    </MudAlert>
+                }
+
+                <MudPaper Outlined="true" Class="pa-4 playground-chat-transcript">
+                    @if (_messages.Count == 0)
+                    {
+                        <MudStack AlignItems="AlignItems.Center" Justify="Justify.Center" Class="py-12" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.Forum" Size="Size.Large" Color="Color.Secondary" />
+                            <MudText Typo="Typo.h6">Start a conversation</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                Select a model, write a message and send it to begin.
+                            </MudText>
+                        </MudStack>
+                    }
+                    else
+                    {
+                        <MudStack Spacing="3">
+                            @foreach (var message in _messages)
+                            {
+                                <MudXChat @key="message.Id"
+                                          ChatPosition="@(message.IsUser ? ChatBubblePosition.End : ChatBubblePosition.Start)"
+                                          ArrowPosition="ChatArrowPosition.None"
+                                          Variant="Variant.Filled"
+                                          Dense="true"
+                                          Class="@(message.IsUser ? "playground-chat-message playground-chat-message-user" : "playground-chat-message playground-chat-message-assistant")">
+                                    <MudXChatHeader Name="@(message.IsUser ? "You" : "Assistant")"
+                                                    Time="@message.CreatedAt.ToLocalTime().ToString("t")" />
+                                    <MudAvatar Size="Size.Small"
+                                               Color="@(message.IsUser ? Color.Primary : Color.Secondary)">
+                                        <MudIcon Icon="@(message.IsUser ? Icons.Material.Filled.Person : Icons.Material.Filled.SmartToy)" />
+                                    </MudAvatar>
+                                    <MudXChatBubble Color="@(message.IsUser ? Color.Primary : Color.Default)"
+                                                    Variant="Variant.Filled"
+                                                    Style="white-space: pre-wrap; overflow-wrap: anywhere;">
+                                        @message.Content
+                                    </MudXChatBubble>
+                                </MudXChat>
+                            }
+                        </MudStack>
+                    }
+
+                    @if (_busy)
+                    {
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mt-4">
+                            <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Primary" />
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">Waiting for the model...</MudText>
+                        </MudStack>
+                    }
+                </MudPaper>
+
+                <MudTextField T="string"
+                              @bind-Value="_prompt"
+                              Label="Message"
+                              Placeholder="Ask the selected model something..."
+                              Variant="Variant.Outlined"
+                              Lines="3"
+                              Disabled="@(_busy || string.IsNullOrWhiteSpace(_selectedModel))" />
+
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                    <MudButton Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               Disabled="@(_busy || string.IsNullOrWhiteSpace(_selectedModel) || string.IsNullOrWhiteSpace(_prompt))"
+                               OnClick="SendAsync">
+                        Send
+                    </MudButton>
+                    @if (_busy)
+                    {
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" OnClick="CancelSend">
+                            Cancel
+                        </MudButton>
+                    }
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        Conversation history is sent with each message. Streaming is not enabled yet.
+                    </MudText>
+                </MudStack>
+            </MudStack>
+        </MudPaper>
+    </MudContainer>
+}
+
+@code {
+    private AdminUserInfo? _user;
+    private IReadOnlyList<PlaygroundModel> _models = [];
+    private readonly List<PlaygroundMessageView> _messages = [];
+    private string? _selectedModel;
+    private string? _pendingModel;
+    private string _prompt = string.Empty;
+    private string? _message;
+    private Severity _severity = Severity.Info;
+    private bool _loadingModels = true;
+    private bool _busy;
+    private CancellationTokenSource? _sendCancellation;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _user = await Session.GetCurrentUserAsync();
+            if (_user is not null)
+                await LoadModelsAsync();
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+        finally
+        {
+            _loadingModels = false;
+        }
+    }
+
+    private async Task LoadModelsAsync()
+    {
+        _loadingModels = true;
+        try
+        {
+            _models = await GatewayClient.GetPlaygroundModelsAsync();
+
+            if (_selectedModel is null || !_models.Any(model => model.Id == _selectedModel))
+            {
+                if (_messages.Count > 0)
+                    StartNewConversation();
+
+                _selectedModel = _models.FirstOrDefault()?.Id;
+            }
+
+            _message = null;
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+        finally
+        {
+            _loadingModels = false;
+        }
+    }
+
+    private Task OnModelChanged(string? model)
+    {
+        if (string.IsNullOrWhiteSpace(model) ||
+            string.Equals(model, _selectedModel, StringComparison.Ordinal))
+        {
+            return Task.CompletedTask;
+        }
+
+        if (_messages.Count > 0)
+        {
+            _pendingModel = model;
+            return Task.CompletedTask;
+        }
+
+        _selectedModel = model;
+        _message = null;
+        return Task.CompletedTask;
+    }
+
+    private void ConfirmModelChange()
+    {
+        if (_pendingModel is null)
+            return;
+
+        _selectedModel = _pendingModel;
+        _pendingModel = null;
+        StartNewConversation();
+    }
+
+    private void CancelModelChange() => _pendingModel = null;
+
+    private void StartNewConversation()
+    {
+        _messages.Clear();
+        _prompt = string.Empty;
+        _pendingModel = null;
+        _message = null;
+    }
+
+    private async Task SendAsync()
+    {
+        if (_busy ||
+            string.IsNullOrWhiteSpace(_selectedModel) ||
+            string.IsNullOrWhiteSpace(_prompt))
+        {
+            return;
+        }
+
+        var prompt = _prompt.Trim();
+        _prompt = string.Empty;
+        _message = null;
+        _messages.Add(new PlaygroundMessageView(
+            Guid.NewGuid(),
+            "user",
+            prompt,
+            DateTimeOffset.UtcNow));
+
+        _busy = true;
+        _sendCancellation = new CancellationTokenSource();
+
+        try
+        {
+            var history = _messages
+                .Select(message => new PlaygroundChatMessage(message.Role, message.Content))
+                .ToArray();
+
+            var rawResponse = await GatewayClient.ExecutePlaygroundAsync(
+                _selectedModel,
+                history,
+                _sendCancellation.Token);
+
+            var assistantContent = ExtractAssistantContent(rawResponse);
+            _messages.Add(new PlaygroundMessageView(
+                Guid.NewGuid(),
+                "assistant",
+                assistantContent,
+                DateTimeOffset.UtcNow));
+        }
+        catch (OperationCanceledException) when (_sendCancellation?.IsCancellationRequested == true)
+        {
+            _severity = Severity.Info;
+            _message = "The request was cancelled. Your message remains in the conversation.";
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+        }
+        finally
+        {
+            _busy = false;
+            var cancellation = _sendCancellation;
+            _sendCancellation = null;
+            cancellation?.Dispose();
+        }
+    }
+
+    private void CancelSend() => _sendCancellation?.Cancel();
+
+    private async Task LogoutAsync()
+    {
+        CancelSend();
+
+        try
+        {
+            await Session.LogoutAsync();
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized)
+        {
+        }
+        catch (Exception exception)
+        {
+            HandleError(exception);
+            return;
+        }
+
+        _user = null;
+        _models = [];
+        StartNewConversation();
+    }
+
+    private void HandleError(Exception exception)
+    {
+        if (exception is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized })
+        {
+            _user = null;
+            _models = [];
+            StartNewConversation();
+            _severity = Severity.Warning;
+            _message = "Your session expired. Sign in again to continue.";
+            return;
+        }
+
+        _severity = Severity.Error;
+        _message = exception.Message;
+    }
+
+    private static string ExtractAssistantContent(string rawResponse)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(rawResponse);
+            if (document.RootElement.TryGetProperty("choices", out var choices) &&
+                choices.ValueKind == JsonValueKind.Array &&
+                choices.GetArrayLength() > 0 &&
+                choices[0].TryGetProperty("message", out var message) &&
+                message.TryGetProperty("content", out var content) &&
+                content.ValueKind == JsonValueKind.String &&
+                !string.IsNullOrWhiteSpace(content.GetString()))
+            {
+                return content.GetString()!;
+            }
+        }
+        catch (JsonException)
+        {
+        }
+
+        return rawResponse;
+    }
+
+    public void Dispose()
+    {
+        _sendCancellation?.Cancel();
+        _sendCancellation?.Dispose();
+    }
+
+    private sealed record PlaygroundMessageView(
+        Guid Id,
+        string Role,
+        string Content,
+        DateTimeOffset CreatedAt)
+    {
+        public bool IsUser => string.Equals(Role, "user", StringComparison.Ordinal);
+    }
+}
