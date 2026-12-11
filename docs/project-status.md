@@ -1,33 +1,24 @@
-# AI Gateway — Consolidated Integration Status
+# AI Gateway — Auth-Gateway Integration Status
 
 **Last updated:** 2026-12-11
 
-This status belongs to the reconciliation candidate `integration/models-dev-catalog-reconciliation`. It combines the consolidated architecture baseline with the PR #15 + PR #16 implementation tree. PR #29 remains open and Draft; it has not been merged into `integration/consolidated`.
+This status belongs to `feature/auth-gateway-integration` (PR #30). It carries the reconciled catalog/multi-user/Playground baseline from PR #29 and adds AI-Gateway's consumer-side identity mapping and provisioning preparation. PR #29 and PR #30 remain open and Draft; neither original PR has been merged.
 
-**Active work branch:** `integration/models-dev-catalog-reconciliation`  
-**PR #29 base:** `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
-**Current PR #29 head:** always verify from live PR #29 metadata; this document records state, not a substitute for the remote ref.  
-**Reconciliation commit:** `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` (first parent: consolidated baseline; second parent: PR #15 + PR #16 reconciliation tree).  
-**PR #15:** open, Draft; head `7b77e0e294069ae3758b5de8a11707dbe745b023`, base `9e2e799701a646e3f4759c0193a7ae08d179dd6f`.  
-**PR #16:** open, Draft; head `143fe31065e351ce076e06682a3ce0030f055b24`, base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. Both source PRs and their original branch relationship remain unchanged.
+**Active work branch:** `feature/auth-gateway-integration`  
+**PR #30 pre-sync HEAD:** `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`  
+**PR #30 pre-sync exact-head validation:** [Build #1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) passed 412 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose validation and both production image builds. This evidence applies only to the pre-sync SHA above.  
+**PR #29 base:** `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.  
+**PR #29 latest head:** `a21ffa00dca70438e3994393df220b1250fb369f` (test + README + project-status closeout).  
+**PR #29 last fully validated checkpoint:** `cdc23e6d6cb402cf2078d71aab853cb491c3b224`; [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) passed 384 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose and API/Admin production image builds; [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on the same SHA.  
+**PR #29 test follow-up:** `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit assertions that rejected Playground requests do not invoke provider execution. The assertions cover malformed/invalid JSON and unsupported streaming (400), oversized requests with and without Content-Length (413), and invalid body-limit configuration (503). Exact-SHA CI for this follow-up and the later documentation commits has not been verified; the older green runs do not validate them.  
+**Prepared synchronization branch:** `sync/pr29-into-pr30-2026-12-11`, based on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`. It carries the latest PR #29 assertions and existing-master legacy-key regression test, while preserving PR #30's Auth-Gateway identity claim changes. The intended merge into PR #30 is a branch-to-branch merge commit with PR #30 pre-sync HEAD as first parent and this synchronization branch as second parent.  
+**PR #15 / #16:** both remain open and Draft with their source branch relationship unchanged.
 
-### Exact-SHA validation
+### Synchronization and validation boundary
 
-- The latest fully validated PR #29 checkpoint before the new provider-nonexecution assertions was `cdc23e6d6cb402cf2078d71aab853cb491c3b224`: [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) passed 384 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose validation, and API/Admin production image builds. [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on the same SHA.
-- Test follow-up `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit zero-execution assertions for invalid/malformed/non-object requests, streaming requests, oversized bodies with and without Content-Length, and invalid request-size configuration. It instruments the TestServer executor with an invocation counter. Exact-SHA CI has not yet been verified for this commit.
-- README documentation update: `e85fbdea2e9d7250cd4c0a8d8cf34bb1d2135d3f`. Project-status documentation is updated in the current closeout commit. Neither documentation commit inherits the parent checkpoint's exact-SHA validation; exact-head CI remains required.
+The prepared synchronization is not a merge of PR #29 or PR #30 into `integration/consolidated`; neither original PR is being retargeted or marked ready. PR #30 must receive a new exact-head Build and Documentation Governance validation after the merge commit. The PR #29 new test/documentation commits also remain without exact-SHA CI evidence in this session.
 
-### PR #30 stacked synchronization
-
-PR #30 remains a separate Auth-Gateway identity feature PR, open and Draft. Its current head is `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`; its recorded base SHA is `23c3457c2c62654fb0fb78222915ef034133a8dc`. GitHub ancestry comparison confirms the previous PR #29 head `cdc23e6d6cb402cf2078d71aab853cb491c3b224` is already an ancestor of PR #30's head (72 commits ahead, 0 behind). The new PR #29 test and documentation commits are not yet present in PR #30. After validation on PR #29, create a branch-to-branch merge commit from the updated PR #29 head into `feature/auth-gateway-integration`, preserving the existing PR #30 head as first parent and the updated PR #29 head as second parent. Do not rebase or retarget either PR.
-
-### Production and external-validation boundary
-
-No production migration, GHCR publication or deployment was performed. Real Google/GitHub OAuth browser validation, real upstream provider credential/inference validation, HTTPS, backup/restore and rollback remain deferred. CI success does not establish those external behaviors.
-
-### Independent review — legacy Gateway API-key ownership recovery
-
-The corrective implementation at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff` was independently reviewed. No blocking issue was identified in the reviewed scope: ownerless legacy keys are assigned only to the configured master administrator; ordinary users cannot claim them; existing ownership and key metadata are preserved; external identity resolution remains based on exact provider/subject and ambiguous email ownership fails closed. The additional regression test was added at code checkpoint `b8061ed6da05a5483ee73a997580417d78d5da1d`: an already-existing configured Admin signs in while ownerless legacy keys remain, and the test verifies identity reuse, one-way key assignment, preservation of key data/revocation state, and no duplicate Admin record. The regression test was validated by Build #1549 on exact checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b`.
+No production migration, GHCR publication or production deployment was performed. Real Auth-Gateway OAuth/BFF session lifecycle, browser topology, real upstream provider validation, HTTPS, backup/restore and rollback remain deferred.
 
 ### PR #16 follow-up implementation
 
@@ -141,7 +132,7 @@ New deterministic positive and negative cases cover the nested contract, includi
 
 ## Immediate next steps
 
-1. Perform the independent review of the completed corrective implementation in PR #29; keep it Draft until review is complete and a separate decision authorizes changing its status.
+1. The independent review of PR #29's corrective implementation is complete. A regression test for the existing configured Admin / ownerless legacy-key path has been added; await exact-head CI validation before closing this review item. Keep PR #29 Draft unless a separate decision authorizes changing its status.
 2. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
 3. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
 4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
@@ -197,39 +188,100 @@ The approved [Models.dev mapping contract v1](plans/models-dev-mapping-contract-
 
 ## PR #29 — Playground and corrective hardening
 
-**Status:** Implemented on `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft. The legacy Gateway API-key ownership recovery was added at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`. At the latest validation checkpoint, SHA `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9` passed [Build #1528](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47647845718): restore, build (**0 warnings / 0 errors**), **384 tests (0 failed, 0 skipped)**, research scripts, production Compose validation and both production image builds. [Documentation Governance #94](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47647845657) also passed on that exact SHA. The live branch ref may advance with subsequent documentation-only commits; use global `CURRENT-STATE.md` for the current SHA.
+**Status:** PR #29 remains open and Draft. Parent checkpoint `b567a801b6e15c2b0bc926d2cd157fe49d786b88` passed [Build #1544](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264705) and [Documentation Governance #104](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264618). Regression test added at `b8061ed6da05a5483ee73a997580417d78d5da1d`, docs checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b`; both await exact-head validation. Latest PR #29 branch head is included in PR #30 by the current stack-sync merge.
 
 - Multi-turn Playground preserves and forwards the full conversation history through the account-scoped execution pipeline. Streaming, multimodal content arrays and tool calls remain outside the MVP.
-- Legacy Gateway API keys left ownerless when the ownership migration ran without an Admin are now assigned only to the configured master: on the master's first verified external sign-in, or by the startup bootstrapper when the master already exists. Assignment is one-way (ownerless to master only); already-owned keys are never transferred. Existing key IDs, hashes, prefixes, names, active/revoked state and timestamps are preserved. Regression tests cover later master registration, ordinary-user isolation and bootstrap recovery.
-- Failed and cancelled synchronization runs now terminate associated staged snapshots; interrupted-run recovery closes abandoned staged snapshots only after the source lease is no longer live.
-- The queue worker probes for enabled Pending work before acquiring a source lease, avoiding empty-queue contention with deployment bootstrap.
-- Bootstrap imports the packaged offline seed only when no active snapshot exists, then attempts an online refresh. Existing active snapshots are never replaced by the packaged seed; failed online refresh preserves the last-known-good snapshot. Generic seed synchronization failures receive at most three bounded attempts, and retries stop if another executor publishes an active snapshot.
+- Legacy Gateway API keys left ownerless when the ownership migration ran without an Admin are assigned only to the configured master. Assignment is one-way; already-owned keys are never transferred. Existing key IDs, hashes, prefixes, names, active/revoked state and timestamps are preserved.
+- Failed and cancelled synchronization runs terminate associated staged snapshots; interrupted-run recovery closes abandoned staged snapshots only after the source lease is no longer live.
+- The queue worker checks for enabled Pending work before acquiring a source lease, avoiding empty-queue contention with deployment bootstrap.
+- Bootstrap imports the packaged offline seed only when no active snapshot exists, then attempts online refresh. Existing active snapshots are never replaced by the packaged seed; failed online refresh preserves the last-known-good snapshot.
 - Configured-master identity registration uses a transaction-scoped PostgreSQL advisory lock keyed by normalized master email. Ambiguous existing email ownership fails closed; external identities are not linked by email.
-- Added a public status-only initialization endpoint and a MudBlazor blocking overlay. The Admin frontend starts independently and polls until an active snapshot is available; API readiness and Web startup are not coupled to bootstrap completion.
+- The Admin frontend starts independently and polls until an active snapshot is available; API readiness and Web startup are not coupled to bootstrap completion.
 - The External Catalog page presents an explicit access-denied state for authenticated non-Admin users; server-side authorization remains authoritative.
 
-**Validation:** [Build #1491](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47468404945) passed on exact PR head `06f4cddc5335187211632818256bb10e3deb93cd`: restore, build (**0 warnings / 0 errors**), **384 tests (0 failed, 0 skipped)**, research scripts, production Compose validation, API image build and Admin Web image build. [Documentation Governance #89](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47468404954) also passed on that exact head. These are CI/build validations only; no production migration, GHCR publication, deployment, real OAuth or credential-dependent provider validation was performed.
+
+## Auth-Gateway consumer integration
+
+### Scope
+
+Prepare AI-Gateway to consume Auth-Gateway as its central identity provider. Keep this work separate from PR #29's catalog and Playground reconciliation.
+
+### Implemented on this branch
+
+- Added admin_user_identities, mapping a central identity's exact (Issuer, Subject) pair to one local AdminUser.Id.
+- Enforced uniqueness for both (Issuer, Subject) and AdminUserId; a central identity cannot resolve to multiple local users and a local user cannot silently acquire a second central identity.
+- Added IAdminUserIdentityStore with exact lookup and an explicit verified-link operation. Linking requires the caller to have already authenticated the local account and verified control of the central identity.
+- Registered the identity store in the API.
+- Introduced the consumer-local ai_gateway_user_id claim. Account-scoped endpoints resolve the local GUID from this claim instead of treating OIDC sub as a GUID.
+- Added a compatibility path for existing AI-Gateway cookies only. It upgrades the old local NameIdentifier into the explicit local-user claim; the fallback is restricted to the legacy AiGateway.Admin authentication scheme.
+- Added AdminUserClaimsTransformation to resolve validated central (iss, sub) into the local GUID and project local IsAdmin; central role claims and supplied local-user claims are stripped before local resolution.
+- Hardened claim transformation so issuer and subject must be present on the same, unique authenticated ClaimsIdentity. Split issuer/subject claims and multiple issuer-bearing authenticated identities fail closed; local ID and role claims are removed from all identities before mapping.
+- Added IAdminUserProvisioningService and AdminUserProvisioningService for first sign-in, verified-email policy, local self-registration, exact issuer/subject administrator bootstrap and explicit-link-required handling when an existing local email is encountered.
+- Added typed AdminUserIdentityLinkRequiredException so the future BFF flow can route existing users into explicit account linking rather than returning a generic error.
+- Added tests for exact issuer/subject resolution, uniqueness, no email-based linking, local claim resolution, legacy-cookie compatibility, central/local role separation, and cross-identity claim-combination rejection.
+- Added the additive EF Core migrations for central identity mapping and nullable legacy identity fields, with a downgrade guard; updated the model snapshot.
+- Made legacy ExternalProvider / ExternalSubject optional so a future central-identity-created local user does not need a fabricated legacy provider identity.
+
+### Intentionally unchanged
+
+- Google/GitHub authentication still operates as the current temporary login path. It has not yet been replaced by Auth-Gateway.
+- Existing AdminUser.Id GUIDs and their Gateway API key, provider credential, quota and configuration relationships are preserved.
+- Existing ExternalProvider / ExternalSubject values remain untouched. They are not converted into Auth-Gateway identities because the central sub cannot be inferred safely from an email or upstream provider subject.
+- Local IsAdmin, activation and authorization remain owned by AI-Gateway.
+- Public Gateway API-key authentication, upstream provider credentials, model routing and quotas are unchanged.
+- No database migration was applied to a local or production database.
+
+### Pending
+
+1. Connect the Auth-Gateway BFF OIDC callback/session to the implemented provisioning service and exact (iss, sub) claim transformation.
+2. Implement the explicit existing-account linking journey using the typed link-required result and verified-link store operation; never link by email.
+3. Integrate the reusable AuthGateway.Bff and optional AuthGateway.Bff.EntityFrameworkCore packages.
+4. Bind AuthGateway:Authority, AuthGateway:ClientId and AuthGateway:Providers from the consumer-safe JSON generated by the Auth-Gateway provider setup wizard.
+5. Align Blazor, BFF, API and Nginx so browser traffic uses the intended same-origin BFF boundary.
+6. Isolate AI-Gateway BFF session persistence from both the Auth-Gateway issuer database and AI-Gateway business data; persist Data Protection keys safely.
+7. Validate OIDC audience/scope and the API resource-server trust boundary.
+8. Remove the legacy Google/GitHub login only after end-to-end integration validation.
+
+### Validation
+
+**Historical exact-head validation:** PR #30 parent SHA `ea4b434e93e50b1e8a0aeff85f81091a43951bad` passed [Build #1545](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306723169) (412 tests, 0 failed, 0 skipped; 0 warnings / 0 errors; FreeLLM semantic diff passed). Build #1550 passed on stack-sync checkpoint `d824f44db4dd31f8674b864878b4760592f2a2b3` (412 tests, 0 failed, 0 skipped; 0 warnings / 0 errors; FreeLLM semantic diff and both production images passed). The later docs/merge-only stack-sync head `b5d38091658bc4e79d00a3481c302bd566d1edc0` includes PR #29's validation closeout; Build #1555 is in progress. No Documentation Governance result is claimed for these PR #30 SHAs. Earlier Build #1542 on `00239fe` and Build #1526 on `01ccec60` are historical. CI does not validate real Auth-Gateway OIDC login, session persistence, token lifecycle, browser flow or production database migration; those remain unvalidated.
+
+Earlier Builds #1516, #1524 and #1525 are historical validation on earlier implementation SHAs and are superseded by the exact-head Build #1526 evidence above.
+
+- Real Auth-Gateway login, session persistence, token lifecycle, browser validation and database migration execution remain pending.
+- The BFF callback must call the local provisioning service only after OIDC protocol validation and before issuing a consumer session; the exact package extension hook remains pending until AuthGateway.Bff exposes its supported public contract.
+- Claims transformation requires issuer and subject to come from the same unique authenticated identity; it never composes identity claims across separate ClaimsIdentity instances.
+- Explicit account linking is specified as a one-time server-side transaction bound to the already authenticated local user/session; no public endpoint accepts raw issuer/subject values.
+- PR #30 remains open and Draft; the latest stack-sync merge preserves both histories and incorporates PR #29's new regression-test/docs checkpoint; no production migration, publication or deployment has been performed.
+
+Detailed decisions and acceptance criteria: [Auth-Gateway Integration Plan](plans/auth-gateway-integration.md).
 
 ## Exact-head validation closeout — 2026-12-09
 
-The regression-test checkpoint and the documentation checkpoint were validated on the exact branch head `b231a4c438ef02361bba00cad0835753e12e3d9b`:
+The current stack-sync head `d824f44db4dd31f8674b864878b4760592f2a2b3` passed [Build #1550](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308303892):
 
-- [Build #1549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308195036) passed: restore and build succeeded with 0 warnings / 0 errors; 385 tests passed, 0 failed, 0 skipped; research scripts, production Compose validation, FreeLLM semantic diff tests, API production image and Admin web production image all passed.
-- [Documentation Governance #108](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308194947) passed on the same exact SHA.
-- The added regression test covers login by an already-existing configured master Admin while ownerless legacy Gateway API keys remain. It verifies identity reuse, assignment of only ownerless keys, preservation of key identity/metadata/revocation state and absence of a duplicate Admin.
-- These checks validate the stated SHA only. Subsequent documentation commits require their own exact-head checks.
+- Restore and build succeeded with 0 warnings / 0 errors.
+- 412 automated tests passed, with 0 failed and 0 skipped.
+- Research-script validation, production Compose validation and FreeLLM semantic diff tests passed.
+- Both the API production image and Admin web production image built successfully.
 
-PR #29 remains open and Draft. No PR merge, production migration, GHCR publication or deployment was performed.
+This is exact-SHA Build evidence for the stack-sync head, which contains PR #29's regression-test checkpoint. No Documentation Governance result is claimed for this SHA. Later documentation commits require their own exact-head checks.
+
+PR #30 remains open and Draft, stacked on PR #29. No PR merge, production migration, GHCR publication or deployment was performed.
+
+## PR #29 inherited exact-head validation — 2026-12-09
+
+PR #29's checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b` passed both [Build #1549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308195036) and [Documentation Governance #108](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308194947). Build #1549 reported 385 passed tests, 0 failed, 0 skipped, 0 warnings and 0 errors; research scripts, production Compose, FreeLLM semantic diff and both production image builds passed. This evidence applies to that exact PR #29 checkpoint, not to subsequent documentation commits or this PR #30 branch head.
 
 ## Final exact-head validation — 2026-12-09
 
-The current PR #29 head `48767c9b5de1d29ace522f74e3e935e1191cf8d5` passed [Build #1558](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893406) and [Documentation Governance #115](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893399).
+The current PR #30 stack-sync head `ea8f4ecaeb601d8d2b447c05eadd44dc5a093984` passed [Build #1559](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311943892).
 
 - Build succeeded with 0 warnings and 0 errors.
-- 385 tests passed; 0 failed and 0 skipped.
+- 412 tests passed; 0 failed and 0 skipped.
 - FreeLLM semantic diff tests passed.
 - Research-script validation, production Compose validation, API production image and Admin web production image all passed.
 
-The earlier code checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b` also passed Build #1549 and Documentation Governance #108. The current HEAD now has its own successful Build #1558 and Governance #115 evidence.
+The earlier PR #30 checkpoint `d824f44db4dd31f8674b864878b4760592f2a2b3` also passed Build #1550. No Documentation Governance result is claimed for PR #30.
 
-PR #29 remains open and Draft. No PR merge, production migration, GHCR publication or deployment was performed.
+PR #30 remains open and Draft, stacked on PR #29. No PR merge, production migration, GHCR publication or deployment was performed.
