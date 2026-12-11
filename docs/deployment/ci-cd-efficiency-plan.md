@@ -72,4 +72,4 @@ Timeouts fail a hung job rather than leaving runners occupied indefinitely. They
 
 ## Status
 
-Implementation changes are present on the execution branch. Exact-final-head validation is pending. The PR must remain open for review; no merge, image publication, migration or deployment is part of this stage.
+Implementation changes are present on the execution branch. Build #1611, Documentation Governance #154 and FreeLLM Semantic Diff Validation #14 passed on exact implementation-bearing SHA `db0fff45eeefaccf33b049c1ccb2861cd4bb4156`. Any later documentation-only closeout commit must be validated independently; do not attribute these runs to a later SHA. The PR remains open for review; no merge, image publication, migration or deployment is part of this stage.

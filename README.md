@@ -20,7 +20,7 @@ The repository has completed the **foundation + free-hosting architecture consol
 
 This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
 
-The live remote branch HEAD was `9e54b17deac7881487ec5600f5d0f60de4690d27` when this README was reconciled on 2026-11-30. The latest successful parser/build validation found in this review is **Build #1398** on code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878)). Later commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` updated documentation. No CI run for the exact live HEAD was verified in this reconciliation. Do not describe Build #1398 as validation of the later HEAD. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
+The verified `integration/consolidated` base for the current CI/CD work was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; **Build #1451** passed on that exact base ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46996895828)). Stage 2 security hardening is proposed separately in [PR #37](https://github.com/marcosbrandi/AI-Gateway/pull/37), whose exact head `eec72d10f5ac28a4c594523967f98f10a2ad0983` passed Build #1603, Documentation Governance #146 and FreeLLM Semantic Diff Validation #6. Stage 3 efficiency is proposed in [PR #39](https://github.com/marcosbrandi/AI-Gateway/pull/39); its implementation-bearing commit `db0fff45eeefaccf33b049c1ccb2861cd4bb4156` passed Build #1611 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48895014936)), Documentation Governance #154 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48895014965)) and FreeLLM Semantic Diff Validation #14 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48895014907)). Each result applies only to its stated SHA. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
 
 ### Current validation state
 
@@ -30,7 +30,7 @@ The live remote branch HEAD was `9e54b17deac7881487ec5600f5d0f60de4690d27` when 
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Build #1398 passed on parser code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`; exact live HEAD CI remains unverified |
+| Automated tests | ✅ Build #1611 passed on exact Stage 3 implementation commit `db0fff45eeefaccf33b049c1ccb2861cd4bb4156` |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
