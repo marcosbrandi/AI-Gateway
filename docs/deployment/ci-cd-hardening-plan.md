@@ -1,0 +1,65 @@
+# CI/CD Hardening Plan
+
+**Owning implementation branch:** `integration/consolidated`  
+**Execution branches:** one reviewable branch/PR per stage, targeting `integration/consolidated`.  
+**Global governance:** `main` owns repository-wide memory; changes there remain separate PRs.  
+**Safety boundary:** no merge, GHCR publication, database migration, Contabo deployment or production-secret use without separate explicit authorization.
+
+This plan tracks the three agreed CI/CD hardening stages. It is separate from the product's real-validation groups (Local/UI, Providers/Models, CI/CD Production) in the deployment checklist.
+
+## Stage 1 — Coverage and reliability
+
+**Goal:** ensure the implementation branch has deterministic CI coverage for the actual application and its production packaging.
+
+Scope:
+- Run on relevant implementation-branch pushes and pull requests.
+- Restore, build and test the .NET 11 solution.
+- Validate repository PowerShell research scripts.
+- Validate Docker Compose configuration.
+- Build API and Admin production images without publishing them.
+- Keep workflow permissions read-only unless a specific job requires more.
+- Keep execution bounded and cancel obsolete work where appropriate.
+
+Baseline evidence:
+- The implementation branch already contains `.github/workflows/build.yml` with restore/build/test, PowerShell validation, Compose validation and local API/Admin image builds.
+- Build #1451 passed on exact `integration/consolidated` HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46996895828)).
+- PR #33 is intentionally **not** the application Build workflow: `main` is the global-memory/governance branch and does not contain `AiGateway.sln`. PR #33 adds a global governance check to `main`; application Build belongs to the implementation branch.
+
+Status: baseline coverage exists and has exact-HEAD green evidence. Further reliability/efficiency controls are tracked in the relevant stages and must not be inferred from the baseline run.
+
+## Stage 2 — Security
+
+**Goal:** reduce the attack surface of CI workflows and keep dependency maintenance active.
+
+Scope:
+- Pin every third-party GitHub Action to a verified full commit SHA, retaining its release tag as a comment.
+- Apply least-privilege `GITHUB_TOKEN` permissions at workflow or job level.
+- Keep write permissions confined to the job that needs them.
+- Keep GitHub Pages deployment permissions scoped to its deployment job.
+- Keep GHCR publication manual-only, with `packages: write` scoped to the publish job and SHA-addressed image tags.
+- Configure Dependabot for GitHub Actions, NuGet and Docker dependencies.
+- Disable persisted checkout credentials in jobs that do not need to push to the repository.
+
+Status: in progress on `security/ci-hardening-2026-12-11`; exact-HEAD CI and review remain pending. No image publication is part of this stage's implementation or validation.
+
+## Stage 3 — Efficiency
+
+**Goal:** reduce CI duration and avoid redundant work without weakening validation.
+
+Scope:
+- Review runner OS/type for each workflow based on the tools it actually uses.
+- Apply concurrency groups and cancel obsolete runs where safe.
+- Set explicit timeouts appropriate to each job.
+- Add dependency/build caching only where it is deterministic and produces a measurable benefit.
+- Review path filters and job dependencies to avoid unnecessary work while retaining required checks.
+
+Status: pending; do not mix these optimizations into the security PR unless a security dependency requires them.
+
+## Acceptance and closeout
+
+For each stage:
+1. Work on a dedicated branch from the verified implementation HEAD.
+2. Preserve all existing PR head/base relationships.
+3. Validate the exact resulting PR head; a prior green SHA does not validate later commits.
+4. Update `docs/project-status.md` and this plan with exact evidence.
+5. Keep the PR open for review. Do not merge or deploy without explicit authorization.
