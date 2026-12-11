@@ -3,7 +3,7 @@
 The consolidated foundation is implemented on `integration/consolidated`. The multi-user provider access and external catalog work is implemented on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
 
 **Owning feature branch:** `feature/models-dev-catalog-persistence`  
-**Current branch HEAD:** `a089043c4eb02e619bc042094d4eaaf41a664641`.  
+**Validated implementation SHA:** `a089043c4eb02e619bc042094d4eaaf41a664641` (the subsequent commits on this branch update documentation only).  
 **Exact selected-ref CI:** [Validation run #8](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48854366471) checked out this exact SHA and passed restore, build, 10,162-model gzip seed validation, the complete suite (**320 passed, 0 failed, 0 skipped**), research-script validation, production Compose validation, and API/Admin production image builds.  
 **Playground request hardening:** `PlaygroundEndpoints.cs` now enforces `AI_GATEWAY_MAX_REQUEST_BYTES` (default 4 MiB) for declared and streamed bodies, returns 413 for oversized requests, returns 400 for malformed/non-object JSON, and returns 503 for invalid size-limit configuration. Six focused TestServer tests cover the boundary and ensure rejected requests do not execute the provider while the authenticated user ID is preserved.  
 **Documentation Governance:** [run #121](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48854325626) was triggered for this SHA but ended in `startup_failure` before any job was created; this is not a passing documentation-contract check.  
