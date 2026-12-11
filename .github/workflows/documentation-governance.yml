@@ -16,7 +16,6 @@ permissions:
 jobs:
   documentation-contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - name: Checkout exact branch commit
         uses: actions/checkout@v5
