@@ -116,7 +116,7 @@ A separate security-hardening slice is in progress on `security/ci-hardening-202
 - Restrict workflow/job token permissions; repository-content write is limited to the scheduled/manual FreeLLM baseline update job, Pages deployment permissions to the Pages job, and `packages: write` to the manual GHCR publish job.
 - Remove the unused `issues: write` permission from the FreeLLM scan workflow.
 - Disable persisted checkout credentials in jobs that do not push to the repository.
-- Add Dependabot weekly update configuration for GitHub Actions, NuGet and Docker dependencies.
+- Add Dependabot weekly update configuration in separate PR #38 to `main`, targeting `integration/consolidated` (Dependabot reads configuration from the repository default branch).
 - Preserve GHCR publication as manual-only and use SHA-addressed image tags. No GHCR publication, secret provisioning, migration or deployment was performed.
 
 Exact-head CI evidence and PR review are pending. The exact-base Build #1451 passed on `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; that result does not validate this security branch. See [CI/CD Hardening Plan](deployment/ci-cd-hardening-plan.md) for the staged work and acceptance boundaries.
