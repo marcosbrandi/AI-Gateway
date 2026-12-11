@@ -6,7 +6,7 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 
 **Active work branch:** `integration/models-dev-catalog-reconciliation`  
 **PR #29 base:** `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
-**Current PR #29 head after test and README updates:** `e85fbdea2e9d7250cd4c0a8d8cf34bb1d2135d3f`  
+**Current PR #29 head:** always verify from live PR #29 metadata; this document records state, not a substitute for the remote ref.  
 **Reconciliation commit:** `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` (first parent: consolidated baseline; second parent: PR #15 + PR #16 reconciliation tree).  
 **PR #15:** open, Draft; head `7b77e0e294069ae3758b5de8a11707dbe745b023`, base `9e2e799701a646e3f4759c0193a7ae08d179dd6f`.  
 **PR #16:** open, Draft; head `143fe31065e351ce076e06682a3ce0030f055b24`, base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. Both source PRs and their original branch relationship remain unchanged.
@@ -15,7 +15,7 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 
 - The latest fully validated PR #29 checkpoint before the new provider-nonexecution assertions was `cdc23e6d6cb402cf2078d71aab853cb491c3b224`: [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) passed 384 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose validation, and API/Admin production image builds. [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on the same SHA.
 - Test follow-up `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit zero-execution assertions for invalid/malformed/non-object requests, streaming requests, oversized bodies with and without Content-Length, and invalid request-size configuration. It instruments the TestServer executor with an invocation counter. Exact-SHA CI has not yet been verified for this commit.
-- README documentation update: `e85fbdea2e9d7250cd4c0a8d8cf34bb1d2135d3f`. This status update is being committed immediately afterward; neither documentation commit inherits the parent checkpoint's exact-SHA validation.
+- README documentation update: `e85fbdea2e9d7250cd4c0a8d8cf34bb1d2135d3f`. Project-status documentation is updated in the current closeout commit. Neither documentation commit inherits the parent checkpoint's exact-SHA validation; exact-head CI remains required.
 
 ### PR #30 stacked synchronization
 
