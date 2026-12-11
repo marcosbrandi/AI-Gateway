@@ -165,4 +165,4 @@ Real upstream validation, external Google/GitHub OAuth validation, production mi
 
 ## 9. Playground request validation regression coverage — 2026-12-11
 
-The browser Playground endpoint now applies the configured gateway request-size limit even when `Content-Length` is absent. Focused TestServer tests cover an accepted body exactly at the limit, declared and streamed oversize bodies, malformed JSON, non-object JSON and invalid limit configuration. They verify that rejected requests never invoke provider execution and that accepted execution receives the authenticated user ID. These tests are included in exact selected-ref run #8 above.\n
+The browser Playground endpoint now applies the configured gateway request-size limit even when `Content-Length` is absent. Focused TestServer tests cover an accepted body exactly at the limit, declared and streamed oversize bodies, malformed JSON, non-object JSON and invalid limit configuration. They verify that rejected requests never invoke provider execution and that accepted execution receives the authenticated user ID. These tests are included in exact selected-ref run #8 above.
