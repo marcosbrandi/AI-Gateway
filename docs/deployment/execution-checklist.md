@@ -442,3 +442,19 @@ The groups are intentionally sequential:
 A failure in Group 1 blocks Group 2. A failure in Group 2 blocks production rollout in Group 3.
 
 No real validation is considered complete merely from static inspection or CI build/test success.
+
+
+## CI/CD efficiency — Stage 3
+
+See [CI/CD Efficiency Plan](ci-cd-efficiency-plan.md).
+
+- [x] Add concurrency cancellation for obsolete validation runs.
+- [x] Serialize scheduled/manual FreeLLM baseline scans and manual image publication.
+- [x] Set explicit workflow job timeouts.
+- [x] Add deterministic NuGet package caching keyed by project/package/build inputs.
+- [x] Restrict application Build to implementation branches and relevant file changes; keep global \`main\` governance separate.
+- [x] Review runner selection and move the static GitHub Pages job to Ubuntu.
+- [ ] Validate all applicable checks on the exact final PR head.
+- [ ] Keep GHCR publication, deployment, migrations and production-secret operations deferred.
+
+This workflow-efficiency stage does not replace the ordered real-validation groups above and does not authorize publishing or deployment.

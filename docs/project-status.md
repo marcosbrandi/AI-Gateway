@@ -1,10 +1,10 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-11
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
-**Live remote HEAD at this reconciliation (2026-11-30):** `9e54b17deac7881487ec5600f5d0f60de4690d27`.  
+**Verified implementation base HEAD for the CI/CD efficiency stage (2026-12-11):** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.  
 **Latest relevant successful CI evidence:** [Build #1398](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878) passed on parser implementation commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. Documentation commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` followed; no CI run for the exact live HEAD was verified. [Build #1384](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46501482220) passed on earlier commit `63e603b502843f4b1902284a8d3bae601e5b5b4b`; it is historical evidence, not validation of the current HEAD. [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) validated earlier code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` with 222 tests and build, research, Compose and production-image checks. Do not attribute any of these runs to a different SHA.
 
 ### Environment and authentication policy
@@ -106,3 +106,17 @@ The multi-user product architecture has been approved but is not implemented yet
 The user explicitly authorized implementation after approval of the M3 mapping contract and completion of the nested-shape specification. The first implementation slice is now present on `integration/consolidated`: deterministic UTF-8 catalog parsing, source-scoped provider/model identities, exact same-snapshot canonical reference resolution, allowlisted metadata projection, nested shape validation and diagnostics for ignored fields. Deterministic tests cover the source-derived fixture, synthetic nested-shape fixture and representative invalid payloads.
 
 Build #1398 passed on exact HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The parser does not fetch the live source, persist snapshots, alter operational providers/models/offers, or implement Admin/API/UI, bootstrap, scheduling or deployment. Those remain subsequent slices under the approved architecture and validation gates.
+
+
+## CI/CD efficiency — Stage 3 (2026-12-11)
+
+Stage 3 is implemented on the dedicated review branch \`ci/efficiency-2026-12-11\`, created from the verified \`integration/consolidated\` base \`dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421\`. It is a separate change from the Stage 2 security-hardening proposal in PR #37; neither PR is merged by this work.
+
+- Build now runs only for implementation branches and relevant source, project, research, Docker and workflow changes. The global-memory \`main\` branch is excluded from application Build; its governance check remains separate.
+- Obsolete Build, documentation-governance and FreeLLM semantic-diff runs are cancelled by concurrency group. The scheduled/manual FreeLLM scan and manual GHCR publication are serialized rather than cancelled while active.
+- Explicit job timeouts bound every implementation workflow.
+- NuGet package caching is keyed by project/package/build configuration inputs. The repository has no \`packages.lock.json\`; therefore the cache uses the centrally managed project/package files rather than enabling setup-dotnet's lock-file-dependent cache mode.
+- GitHub Pages uses Ubuntu because its workflow is composed only of supported Pages actions and static artifact operations.
+- GHCR publication remains \`workflow_dispatch\` only. No image publication or deployment was executed.
+
+The efficiency plan is [CI/CD Efficiency Plan](deployment/ci-cd-efficiency-plan.md). Exact-head CI validation is pending until the final PR commit is available; no result from the base SHA or an earlier branch commit is attributed to the final PR head.

@@ -213,6 +213,7 @@ docs/
   deployment/
     execution-checklist.md
     aspire-contabo-plan.md
+    ci-cd-efficiency-plan.md
   plans/
   research/
 
@@ -465,6 +466,7 @@ dotnet test src\AiGateway.Tests\AiGateway.Tests.csproj
 ### Deployment and validation
 
 - [Deployment Execution Checklist](docs/deployment/execution-checklist.md)
+- [CI/CD Efficiency Plan](docs/deployment/ci-cd-efficiency-plan.md)
 - [Project Status](docs/project-status.md)
 
 The deployment checklist is the operational source of truth for the current consolidation and the remaining validation work.
