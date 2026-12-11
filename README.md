@@ -858,4 +858,4 @@ The application models.dev parser has been aligned with the approved M3 mapping 
 
 ## PR #15 integration status — 2026-12-11
 
-PR #15 remains open and Draft. Its target `integration/consolidated` is at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`, while the PR's recorded base is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`; GitHub reports 35 commits of base-side divergence and `mergeable=false`. PR #16 remains a stacked child, but its recorded base SHA `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates PR #15's current head. Preserve the stack; do not rebase, retarget or merge either PR without explicit authorization.\n
+PR #15 remains open and Draft. Its target `integration/consolidated` is at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`, while the PR's recorded base is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`; GitHub reports 35 commits of base-side divergence and `mergeable=false`. PR #16 remains a stacked child, but its recorded base SHA `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates PR #15's current head. Preserve the stack; do not rebase, retarget or merge either PR without explicit authorization.
