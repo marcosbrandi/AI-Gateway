@@ -49,6 +49,10 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 | `integration/models-dev-catalog-m6` | M6 manual-provider discovery proof | PR #14 targets `integration/consolidated` |
 | `feature/models-dev-catalog-persistence` | External catalog persistence and multi-user work | PR #15 targets `integration/consolidated` |
 | `fix/pr15-review-followups` | Follow-up fixes for PR #15 | PR #16 is stacked on PR #15; its base is the PR #15 head branch |
+| `integration/models-dev-catalog-reconciliation` | Reconciled PR #15/#16 catalog and Playground implementation | PR #29 targets `integration/consolidated`; open, Draft |
+| `feature/auth-gateway-integration` | Auth-Gateway consumer identity integration | PR #30 is stacked on PR #29; open, Draft |
+| `sync/pr29-into-pr30-2026-12-11` | Completed PR #29 → PR #30 stack synchronization | PR #36 merged through stack-sync commit `506e9666e6f3f6f865eeb8543b3c620039e4c403`; retain as history |
+| `governance/pr15-validation-status-2026-12-11` | Global branch/PR status reconciliation | PR #34 open against `main`; documentation-only |
 | `governance/global-memory` | Completed global governance change | PR #17 merged into `main`; retain as history |
 | `governance/agent-preflight` | Completed preflight change | PR #18 merged into `integration/consolidated`; retain as history |
 | `governance/memory-workflow-recovery` | Completed global memory/governance recovery | PR #19 merged into `main`; retain as history |
@@ -66,6 +70,9 @@ The authoritative live snapshot is [CURRENT-STATE.md](docs/governance/CURRENT-ST
 Important relationship:
 - PR #15: `feature/models-dev-catalog-persistence` → `integration/consolidated`.
 - PR #16: `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence`.
+- PR #29: `integration/models-dev-catalog-reconciliation` → `integration/consolidated`.
+- PR #30: `feature/auth-gateway-integration` → PR #29's branch; it inherits PR #29 through stack-sync merge commit `506e9666e6f3f6f865eeb8543b3c620039e4c403`.
+- PR #34: `governance/pr15-validation-status-2026-12-11` → `main`; global documentation-only update.
 
 **PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
 
@@ -185,3 +192,28 @@ The selected-ref validation workflow can be started from PR #15 by the repositor
 The command accepts a full commit SHA only. The workflow checks out that exact commit and runs the .NET restore/build, full gzip-seed test, complete test suite, PowerShell research-script checks, Docker Compose validation, and API/Admin image builds. The comment trigger is restricted to PR #15 and the repository owner's GitHub login. The workflow keeps read-only repository permissions and does not publish images or access provider credentials.
 
 The existing Actions `workflow_dispatch` entry point remains available for manual UI/API dispatch with a branch, tag, or SHA.
+
+
+## Supplemental live state — 2026-12-11 (PR #29/#30 stack synchronization)
+
+This is the latest cross-branch snapshot. Recheck live PR metadata before any future action.
+
+| PR / branch | Live state |
+|---|---|
+| PR #15 / `feature/models-dev-catalog-persistence` | Open, Draft; head `7b77e0e294069ae3758b5de8a11707dbe745b023`; original base relationship unchanged; `mergeable=false` |
+| PR #16 / `fix/pr15-review-followups` | Open, Draft; head `143fe31065e351ce076e06682a3ce0030f055b24`; stacked on PR #15; `mergeable=false` |
+| PR #29 / `integration/models-dev-catalog-reconciliation` | Open, Draft; current head `a21ffa00dca70438e3994393df220b1250fb369f`; targets `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; `mergeable=true` |
+| PR #30 / `feature/auth-gateway-integration` | Open, Draft; current head `32d32f4026ef6a7487531fe874c2517baab59b0f`; base is PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`; `mergeable=true` |
+| PR #34 / `governance/pr15-validation-status-2026-12-11` | Open, non-Draft, documentation-only; targets `main` |
+| PR #35 / #36 | Closed/merged synchronization PRs; PR #35 records PR #29 head as merged into the PR #30 branch; PR #36 records stack-sync merge commit `506e9666e6f3f6f865eeb8543b3c620039e4c403`. Neither targets `integration/consolidated`. |
+
+### PR #29 and PR #30 lineage
+
+- PR #29 reconciliation commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` preserves `integration/consolidated` as first parent and the PR #15 + PR #16 reconciliation tree `0a273ff34d34dbe6302503897941e91afda79f33` as second parent. PR #16's exact head is an ancestor of PR #29.
+- PR #29's last fully validated checkpoint is `cdc23e6d6cb402cf2078d71aab853cb491c3b224`: [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) passed 384 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose and both production images; [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on the same SHA.
+- PR #29 test commit `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit assertions that rejected Playground requests do not invoke provider execution: invalid/malformed/non-object requests and unsupported streaming (400), oversized requests with and without Content-Length (413), and invalid body-limit configuration (503). README and project-status closeout advance the branch to `a21ffa00dca70438e3994393df220b1250fb369f`. Exact-head Build #1590 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48859560822)) and Documentation Governance #136 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48859562460)) were created for PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`, but both ended in `startup_failure` before any job was created. No tests or documentation checks executed and no combined status is present; these runs are not validation.
+- PR #30 stack-sync merge commit `506e9666e6f3f6f865eeb8543b3c620039e4c403` has first parent PR #30 pre-sync HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6` and second parent sync branch HEAD `1242078e41c1920e2bddfc4ebd9bd84fdbdfa1a0`, based on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`. The merge preserves PR #30's Auth-Gateway identity changes and local-user claim test while incorporating the latest PR #29 regression tests and docs.
+- PR #30's last fully validated checkpoint is pre-sync HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`: [Build #1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) passed 412 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose and both production images. Build #1594 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48860710631)) for head `87a14d1fe2713534f13185c8aa09f2464313f79b` and Build #1597 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48861325002)) for head `6ff6ba3bd084e5e7652fdef9a3a8df32b52e24e9` both ended in `startup_failure` before any job was created. No tests executed and no combined status is present. Current PR #30 head `32d32f4026ef6a7487531fe874c2517baab59b0f` has no exact-head workflow run in this session; Build #1564 does not validate the merge or later documentation commits.
+- PR #15 and #16 remain unchanged and open/Draft; PR #14 remains a separate M6 workstream. Do not infer that the reconciliation candidate is merged into `integration/consolidated`.
+
+No original PR was marked ready or merged into `integration/consolidated`. No production migration, GHCR publication or production deployment was performed. Real OAuth, upstream credentials, production HTTPS, backup/restore and rollback remain separate validation activities.

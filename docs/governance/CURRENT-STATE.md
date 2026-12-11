@@ -120,3 +120,59 @@ The live PR #15 head recorded during this task is `1c9864a8555d97b2a3554209488b9
 - Existing workflow validation steps are retained: .NET restore/build, full gzip-seed provenance test, complete test suite, PowerShell script checks, Compose configuration, and API/Admin Docker builds.
 - No provider credentials, OAuth, GHCR publishing or production deployment are introduced.
 - Implementation is on `ci/comment-command-validation`; PR and exact head SHA must be read from live GitHub metadata before claiming it is integrated or validated.
+
+
+## Supplemental live state — 2026-12-11 (PR #15 validation and branch drift)
+
+This update supersedes the earlier PR #15/PR #16 head and validation references above. Live refs were checked on 2026-12-11.
+
+| Ref / PR | Verified state |
+|---|---|
+| `main` | HEAD `1042aedd535c3742a6a23905e1509d4899a666d9` |
+| `integration/consolidated` | HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` |
+| PR #15 / `feature/models-dev-catalog-persistence` | Open, Draft; current head `7b77e0e294069ae3758b5de8a11707dbe745b023`; recorded base `9e2e799701a646e3f4759c0193a7ae08d179dd6f` |
+| PR #16 / `fix/pr15-review-followups` | Open, Draft; current head `143fe31065e351ce076e06682a3ce0030f055b24`; base branch remains PR #15's feature branch; recorded base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` |
+
+### PR #15 exact-SHA validation
+
+- Implementation SHA `a089043c4eb02e619bc042094d4eaaf41a664641` passed selected-ref workflow run [#8](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48854366471).
+- The run checked out that exact SHA and passed .NET restore/build, the 10,162-model gzip seed test, 320 automated tests (0 failed, 0 skipped), research-script validation, production Compose validation, and API/Admin production image builds.
+- The code SHA includes the Playground request-size/JSON validation correction and its focused TestServer tests.
+- Later commits on PR #15 updated branch documentation only; current branch head is `7b77e0e294069ae3758b5de8a11707dbe745b023`. Do not claim run #8 tested these later documentation commits.
+- Documentation Governance run [#121](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48854325626) was associated with implementation SHA `a089043c4eb02e619bc042094d4eaaf41a664641` but ended in `startup_failure` before creating a job. The documentation-contract check remains unverified.
+
+### PR #15 / PR #16 integration boundary
+
+- PR #15 targets `integration/consolidated`, whose live HEAD is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Its recorded base and current merge base remain `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. GitHub compare reports `diverged`, 210 commits ahead and 35 behind; PR metadata reports `mergeable=false`.
+- PR #16 remains stacked on PR #15. Comparing current PR #15 head `7b77e0e294069ae3758b5de8a11707dbe745b023` with PR #16 head `143fe31065e351ce076e06682a3ce0030f055b24` reports merge base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, 64 commits ahead and 51 behind; PR #16 also reports `mergeable=false`.
+- Preserve the stacked relationship. Neither PR was marked ready, merged, rebased or retargeted. Resolve base divergence with explicit owner authorization before integration.
+- No production migration or deployment was performed. Real OAuth and upstream-provider validation remain deferred.
+
+
+## Supplemental live state — 2026-12-11 (PR #29/#30 stack synchronization)
+
+This section supersedes the earlier supplemental PR #29/#30 snapshot. Live refs, PR metadata and ancestry were rechecked after the branch-to-branch synchronization.
+
+| Ref / PR | Verified state |
+|---|---|
+| `main` | HEAD `1042aedd535c3742a6a23905e1509d4899a666d9` at the last read; PR #34 remains open against this base |
+| `integration/consolidated` | HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` |
+| PR #15 / `feature/models-dev-catalog-persistence` | Open, Draft; head `7b77e0e294069ae3758b5de8a11707dbe745b023`; recorded base unchanged; `mergeable=false` |
+| PR #16 / `fix/pr15-review-followups` | Open, Draft; head `143fe31065e351ce076e06682a3ce0030f055b24`; stacked on PR #15; recorded base unchanged; `mergeable=false` |
+| PR #29 / `integration/models-dev-catalog-reconciliation` | Open, Draft; head `a21ffa00dca70438e3994393df220b1250fb369f`; targets `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; `mergeable=true` |
+| PR #30 / `feature/auth-gateway-integration` | Open, Draft; head `32d32f4026ef6a7487531fe874c2517baab59b0f`; stacked on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`; `mergeable=true` |
+| PR #34 / `governance/pr15-validation-status-2026-12-11` | Open, non-Draft, documentation-only; targets `main` |
+| PR #35 | Closed/merged; branch-to-branch fast-forward ancestry for PR #29 into the PR #30 branch; merge SHA `a21ffa00dca70438e3994393df220b1250fb369f` |
+| PR #36 | Closed/merged; branch-to-branch synchronization PR; merge commit `506e9666e6f3f6f865eeb8543b3c620039e4c403` |
+
+### Reconciliation and stack ancestry
+
+- PR #29 reconciliation commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` has first parent `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` (the consolidated baseline) and second parent `0a273ff34d34dbe6302503897941e91afda79f33` (the PR #15 + PR #16 reconciliation tree). PR #16's exact head `143fe31065e351ce076e06682a3ce0030f055b24` is an ancestor of PR #29.
+- PR #15's current head is not an ancestor of PR #29. The latest Playground body-limit implementation is nevertheless present in PR #29's tree with the same `LimitedReadStream.cs` blob and equivalent endpoint behavior. The remaining test-coverage difference has now been addressed in PR #29.
+- PR #29 test commit `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit zero-provider-invocation assertions for rejected/malformed/non-object requests, unsupported streaming, oversized bodies with and without Content-Length, and invalid request-size configuration. README and project-status closeout advance the branch to `a21ffa00dca70438e3994393df220b1250fb369f`.
+- PR #29's last fully validated checkpoint is `cdc23e6d6cb402cf2078d71aab853cb491c3b224`: [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) passed 384 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose and both production images; [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on the same SHA. Exact-head Build #1590 (`48859560822`) and Documentation Governance #136 (`48859562460`) for head `a21ffa00dca70438e3994393df220b1250fb369f` both ended in `startup_failure` before jobs were created. No tests or documentation checks executed; no combined status is present. Earlier green checks do not validate the new commits.
+- PR #30 stack-sync merge commit `506e9666e6f3f6f865eeb8543b3c620039e4c403` has first parent PR #30 pre-sync HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6` and second parent sync branch HEAD `1242078e41c1920e2bddfc4ebd9bd84fdbdfa1a0`, based on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`. It preserves PR #30's Auth-Gateway identity work and local-user test claim while incorporating the latest PR #29 tests and documentation.
+- PR #30's last fully validated checkpoint is pre-sync HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`: [Build #1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) passed 412 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose and both production images. Build #1594 (`48860710631`) for head `87a14d1fe2713534f13185c8aa09f2464313f79b` and Build #1597 (`48861325002`) for head `6ff6ba3bd084e5e7652fdef9a3a8df32b52e24e9` both ended in `startup_failure` before any job was created. No tests executed and no combined status is present. Current PR #30 head `32d32f4026ef6a7487531fe874c2517baab59b0f` has no exact-head workflow run in this session; Build #1564 does not validate the merge commit or later documentation commits.
+- PR #15 and #16 remain open and Draft with their original source branch relationships; PR #14 remains a separate M6 workstream. PR #29 and PR #30 are still Draft; neither has been merged into `integration/consolidated`.
+
+No original PR was marked ready or merged into `integration/consolidated`. No production migration, GHCR publication or production deployment was performed. Real OAuth, upstream credentials, HTTPS, backup/restore and rollback remain separate validation activities.
