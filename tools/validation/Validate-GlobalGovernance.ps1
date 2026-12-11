@@ -91,7 +91,7 @@ foreach ($relativeFile in $markdownFiles) {
     foreach ($match in [regex]::Matches($content, $linkPattern)) {
         $target = $match.Groups["target"].Value
 
-        if ($target -match '^(?i)(https?|mailto|ftp|data):' -or
+        if ($target -match '(?i)^(https?|mailto|ftp|data):' -or
             $target.StartsWith("//") -or
             $target.StartsWith("#")) {
             continue
