@@ -1,18 +1,29 @@
 # AI Gateway — Consolidated Integration Status
 
-**Last updated:** 2026-12-09
+**Last updated:** 2026-12-11
 
-This status belongs to the reconciliation candidate `integration/models-dev-catalog-reconciliation`. It combines the current consolidated implementation baseline with the validated PR #15 + PR #16 implementation. PR #15 and PR #16 remain open and Draft; their source branches and original stacked relationship are unchanged. This branch has not been merged back into `integration/consolidated`.
+This status belongs to the reconciliation candidate `integration/models-dev-catalog-reconciliation`. It combines the consolidated architecture baseline with the PR #15 + PR #16 implementation tree. PR #29 remains open and Draft; it has not been merged into `integration/consolidated`.
 
 **Active work branch:** `integration/models-dev-catalog-reconciliation`  
-**First parent / consolidated baseline:** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
-**Second parent / PR #15 + PR #16 integration:** `0a273ff34d34dbe6302503897941e91afda79f33`  
-**PR #15 source HEAD:** `1c9864a8555d97b2a3554209488b93a0e1a94b25`  
-**PR #16 source HEAD:** `143fe31065e351ce076e06682a3ce0030f055b24`  
-**Inherited exact-SHA evidence:** combined code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). The docs-only source-branch HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). The new two-parent code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA [Build #1452](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335719) and [Documentation Governance #50](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335745). Build #1452 passed restore/build, 337 tests, research scripts, production Compose validation and both production image builds. The PostgreSQL integration service ran 18.7, matching production Compose.  
-**PR #29 live checkpoint (2026-12-09):** branch `integration/models-dev-catalog-reconciliation`; PR #29 remains open and Draft, targeting `integration/consolidated` at base SHA `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Code checkpoint `b8061ed6da05a5483ee73a997580417d78d5da1d` adds the missing regression test for an already-existing configured Admin with ownerless legacy keys. The subsequent documentation-only commit updates this status and README; Build #1549 and Documentation Governance #108 passed on exact checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b` (385 tests, 0 failed, 0 skipped; 0 warnings / 0 errors; FreeLLM semantic diff and both production images passed). The latest docs-only head is `08668e358387b56c3bc98a0b776a0f6f793044e8`; Documentation Governance #112 passed and Build #1554 is in progress. Parent checkpoint `b567a801b6e15c2b0bc926d2cd157fe49d786b88` passed [Build #1544](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264705) (384 passed, 0 failed, 0 skipped; 0 warnings / 0 errors; FreeLLM semantic diff passed) and [Documentation Governance #104](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264618). Legacy Gateway API-key ownership recovery remains implemented at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`. No PR merge, GHCR publication, production migration or deployment was performed.
+**PR #29 base:** `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
+**Current PR #29 head after test and README updates:** `e85fbdea2e9d7250cd4c0a8d8cf34bb1d2135d3f`  
+**Reconciliation commit:** `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` (first parent: consolidated baseline; second parent: PR #15 + PR #16 reconciliation tree).  
+**PR #15:** open, Draft; head `7b77e0e294069ae3758b5de8a11707dbe745b023`, base `9e2e799701a646e3f4759c0193a7ae08d179dd6f`.  
+**PR #16:** open, Draft; head `143fe31065e351ce076e06682a3ce0030f055b24`, base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. Both source PRs and their original branch relationship remain unchanged.
 
-**Production boundary:** no production migration, GHCR publication or deployment was performed.
+### Exact-SHA validation
+
+- The latest fully validated PR #29 checkpoint before the new provider-nonexecution assertions was `cdc23e6d6cb402cf2078d71aab853cb491c3b224`: [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) passed 384 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose validation, and API/Admin production image builds. [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on the same SHA.
+- Test follow-up `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit zero-execution assertions for invalid/malformed/non-object requests, streaming requests, oversized bodies with and without Content-Length, and invalid request-size configuration. It instruments the TestServer executor with an invocation counter. Exact-SHA CI has not yet been verified for this commit.
+- README documentation update: `e85fbdea2e9d7250cd4c0a8d8cf34bb1d2135d3f`. This status update is being committed immediately afterward; neither documentation commit inherits the parent checkpoint's exact-SHA validation.
+
+### PR #30 stacked synchronization
+
+PR #30 remains a separate Auth-Gateway identity feature PR, open and Draft. Its current head is `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`; its recorded base SHA is `23c3457c2c62654fb0fb78222915ef034133a8dc`. GitHub ancestry comparison confirms the previous PR #29 head `cdc23e6d6cb402cf2078d71aab853cb491c3b224` is already an ancestor of PR #30's head (72 commits ahead, 0 behind). The new PR #29 test and documentation commits are not yet present in PR #30. After validation on PR #29, create a branch-to-branch merge commit from the updated PR #29 head into `feature/auth-gateway-integration`, preserving the existing PR #30 head as first parent and the updated PR #29 head as second parent. Do not rebase or retarget either PR.
+
+### Production and external-validation boundary
+
+No production migration, GHCR publication or deployment was performed. Real Google/GitHub OAuth browser validation, real upstream provider credential/inference validation, HTTPS, backup/restore and rollback remain deferred. CI success does not establish those external behaviors.
 
 ### Independent review — legacy Gateway API-key ownership recovery
 
