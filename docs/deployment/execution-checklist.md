@@ -442,3 +442,8 @@ The groups are intentionally sequential:
 A failure in Group 1 blocks Group 2. A failure in Group 2 blocks production rollout in Group 3.
 
 No real validation is considered complete merely from static inspection or CI build/test success.
+
+
+## CI/CD hardening workstream
+
+The separate three-stage workflow-hardening plan is maintained in [CI/CD Hardening Plan](ci-cd-hardening-plan.md). It covers CI coverage/reliability, security and efficiency without changing the ordered real-validation groups above. GHCR publication and Contabo deployment remain deferred to the authorized production-validation stage.
