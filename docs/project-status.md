@@ -1,15 +1,14 @@
-# AI Gateway — Project Status
-
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-11
 
 The consolidated foundation is implemented on `integration/consolidated`. The multi-user provider access and external catalog work is implemented on **PR #15**, branch `feature/models-dev-catalog-persistence`; PR #15 remains open and Draft, not merged.
 
 **Owning feature branch:** `feature/models-dev-catalog-persistence`  
-**Parser correction code SHA:** `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`. Documentation-only commits followed; query the live branch for the current HEAD.  
-**Last implementation SHA validated by CI before parser correction:** `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. The strict M3 parser correction is newer code and has no exact-head CI evidence yet; always query the live remote ref for the current HEAD.  
-**PR #15 target:** `integration/consolidated`; the PR's recorded base snapshot is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`, while the live target HEAD is `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Re-evaluate the merge base before any future merge/rebase/review; do not assume the recorded base snapshot is current.  
-**Last pre-parser implementation CI:** [Build #1339](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323593217) passed on the exact HEAD above: build, 303 tests, research-script validation, production Compose validation, API image and Admin Web image. Build #1336 passed on earlier commit `9b91357c540f9947e06711d3e911082b1b9b49ea` and is historical, not the exact-head run.  
-**Stacked dependency:** PR #16 (`fix/pr15-review-followups`) is a child of PR #15 and targets this branch. Its recorded base snapshot is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; this branch has since advanced with parser code and documentation updates; PR #16 has not been rebased or synchronized. Re-evaluate the merge base before any future review/merge/rebase, and preserve the stacked relationship.
+**Current branch HEAD:** `a089043c4eb02e619bc042094d4eaaf41a664641`.  
+**Exact selected-ref CI:** [Validation run #8](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48854366471) checked out this exact SHA and passed restore, build, 10,162-model gzip seed validation, the complete suite (**320 passed, 0 failed, 0 skipped**), research-script validation, production Compose validation, and API/Admin production image builds.  
+**Playground request hardening:** `PlaygroundEndpoints.cs` now enforces `AI_GATEWAY_MAX_REQUEST_BYTES` (default 4 MiB) for declared and streamed bodies, returns 413 for oversized requests, returns 400 for malformed/non-object JSON, and returns 503 for invalid size-limit configuration. Six focused TestServer tests cover the boundary and ensure rejected requests do not execute the provider while the authenticated user ID is preserved.  
+**Documentation Governance:** [run #121](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48854325626) was triggered for this SHA but ended in `startup_failure` before any job was created; this is not a passing documentation-contract check.  
+**PR #15 target drift:** target `integration/consolidated` is currently `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; the PR's recorded base/merge base is `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. GitHub comparison reports the feature branch 210 commits ahead and 35 behind, `diverged`, and `mergeable=false`. Re-evaluate the merge-base and conflicts before declaring the PR ready for integration; do not merge, rebase or retarget implicitly.  
+**Stacked dependency:** PR #16 (`fix/pr15-review-followups`) remains a child of PR #15. Its current head is `143fe31065e351ce076e06682a3ce0030f055b24`, while its recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; comparison against the current PR #15 head `a089043c4eb02e619bc042094d4eaaf41a664641` reports 64 commits ahead and 44 behind, with `mergeable=false`. Preserve the stack and do not rebase/retarget PR #16 without explicit authorization.
 
 ### Multi-user provider access, external API and Dashboard
 
@@ -118,7 +117,7 @@ The configured CI passed 303 automated tests, research scripts, production Compo
 
 ## Strict models.dev parser-contract correction — 2026-11-30
 
-**State:** Implemented on this PR #15 branch; exact-head CI pending.
+**State:** Implemented on this PR #15 branch; exact selected-ref CI passed on `a089043c4eb02e619bc042094d4eaaf41a664641` in run #8.
 
 The application parser was aligned with the approved M3 mapping contract:
 
@@ -130,6 +129,7 @@ The application parser was aligned with the approved M3 mapping contract:
 
 New deterministic positive and negative cases cover the nested contract, including malformed types, required members, modality enums, cost bounds/tier uniqueness, weight URL/metadata and reasoning-option rules.
 
-**CI:** The prior Build #1339 on `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` predates this implementation and is not evidence for it. Exact-head Build is pending. The full gzip seed test is included in the required validation.
+**CI:** Exact selected-ref run #8 passed on `a089043c4eb02e619bc042094d4eaaf41a664641`: restore/build, full 10,162-model gzip seed test, 320 tests (0 failed, 0 skipped), research scripts, production Compose, API image and Admin Web image. Documentation Governance run #121 for the same SHA ended in `startup_failure` before creating a job; it remains unverified.
 
 **Stack:** PR #16 remains a child of PR #15. Its branch has not been rebased or synchronized to these new commits.
+\n\n## Browser Playground request hardening — 2026-12-11\n\nThe Playground chat-completions endpoint now enforces the configured request-body limit before provider execution, including streamed bodies without `Content-Length`. Oversized requests return HTTP 413; malformed or non-object JSON returns HTTP 400; an invalid/non-positive configured limit returns HTTP 503. The new `PlaygroundEndpointsTests` cover exact-limit acceptance, declared and streamed oversize rejection, malformed/non-object JSON and invalid configuration. Rejected requests are asserted not to call the execution service, and the authenticated user ID is asserted on accepted execution. This code is included in exact selected-ref CI run #8 on `a089043c4eb02e619bc042094d4eaaf41a664641`.\n
