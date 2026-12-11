@@ -27,8 +27,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: \${{ github.actor }}
-          password: \${{ secrets.GITHUB_TOKEN }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push API image
         uses: docker/build-push-action@v6
@@ -36,7 +36,7 @@ jobs:
           context: .
           file: deploy/api/Dockerfile
           push: true
-          tags: ghcr.io/marcosbrandi/ai-gateway-api:sha-\${{ github.sha }}
+          tags: ghcr.io/marcosbrandi/ai-gateway-api:sha-${{ github.sha }}
 
       - name: Build and push Admin web image
         uses: docker/build-push-action@v6
@@ -44,4 +44,4 @@ jobs:
           context: .
           file: deploy/web/Dockerfile
           push: true
-          tags: ghcr.io/marcosbrandi/ai-gateway-web:sha-\${{ github.sha }}
+          tags: ghcr.io/marcosbrandi/ai-gateway-web:sha-${{ github.sha }}
