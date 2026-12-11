@@ -37,10 +37,10 @@ Scope:
 - Keep write permissions confined to the job that needs them.
 - Keep GitHub Pages deployment permissions scoped to its deployment job.
 - Keep GHCR publication manual-only, with `packages: write` scoped to the publish job and SHA-addressed image tags.
-- Configure Dependabot for GitHub Actions, NuGet and Docker dependencies.
+- Configure Dependabot for GitHub Actions, NuGet and Docker dependencies through a separate default-branch PR, with target-branch set to integration/consolidated.
 - Disable persisted checkout credentials in jobs that do not need to push to the repository.
 
-Status: in progress on `security/ci-hardening-2026-12-11`; exact-HEAD CI and review remain pending. No image publication is part of this stage's implementation or validation.
+Status: workflow hardening is in progress on `security/ci-hardening-2026-12-11`; Dependabot is proposed separately in PR #38 to `main` because its configuration must live on the repository default branch. Exact-HEAD CI and review remain pending. No image publication is part of this stage's implementation or validation.
 
 ## Stage 3 — Efficiency
 
