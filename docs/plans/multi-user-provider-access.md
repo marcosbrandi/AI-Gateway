@@ -1,9 +1,10 @@
 # Multi-user Provider Access and Dashboard
 
-**Status:** Implementation/test commit `9b91357` passed CI #1336 (303 tests and both production images). The latest documentation-only changes are undergoing CI separately. Real OAuth, upstream-provider and production validation remain deferred.
+**Status:** Implementation is present on `feature/models-dev-catalog-persistence`. Exact selected-ref CI run #8 passed on `a089043c4eb02e619bc042094d4eaaf41a664641`: restore/build, 10,162-model gzip seed validation, 320 tests (0 failed, 0 skipped), research scripts, production Compose, and API/Admin production images. Documentation Governance run #121 for the same SHA ended in `startup_failure` before a job was created; the documentation contract is not yet verified.
 **Branch:** feature/models-dev-catalog-persistence
 **PR:** #15 — open, Draft, not merged.
-**Last updated:** 2026-11-29.
+**Last updated:** 2026-12-11.
+**Integration blocker:** `integration/consolidated` is at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; PR #15 retains base/merge base `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. GitHub reports the branches diverged (210 ahead / 35 behind) and `mergeable=false`. PR #16 remains stacked but its recorded base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` is older than the current PR #15 head. Do not rebase, retarget or merge either PR without explicit authorization.
 
 ## 1. Objective
 
@@ -93,6 +94,7 @@ Counts and detail popups use the same server-side data builder and query semanti
 - /account/dashboard/details/{metric}: details for each metric.
 - /account/playground/models: only models eligible for the current browser user.
 - /account/playground/chat/completions: browser Playground execution with the same user-scoped routing and credential resolution.
+- The Playground chat-completions endpoint enforces `AI_GATEWAY_MAX_REQUEST_BYTES` (default 4 MiB) for both declared and streamed request bodies; it rejects oversized bodies with 413, malformed/non-object JSON with 400, and invalid limit configuration with 503 before provider execution.
 - GET /v1/models, POST /v1/chat/completions, POST /v1/responses: use the owner of the validated Gateway API key.
 - /internal/routing/eligibility, /internal/routing/execute, and /internal/routing/responses: Admin browser routes now carry the authenticated user ID.
 - Read-only models.dev catalog endpoints require authentication but not Admin. Synchronization and administrative source controls remain Admin-only.
@@ -130,7 +132,7 @@ No migration has been applied to production.
 
 ## 7. Validation strategy
 
-Implementation CI #1336 passed the configured automated test suite (303 tests), research scripts, production Compose validation and both production image builds. Its successful run is recorded at https://github.com/marcosbrandi/AI-Gateway/actions/runs/46323055718. The acceptance coverage includes:
+Historical implementation CI #1336 passed 303 tests and both production images. The latest exact selected-ref validation is run #8 on `a089043c4eb02e619bc042094d4eaaf41a664641` (https://github.com/marcosbrandi/AI-Gateway/actions/runs/48854366471): 320 tests passed, zero failed/skipped, plus restore/build, 10,162-model gzip seed validation, research scripts, production Compose and API/Admin production images. The acceptance coverage includes:
 
 - ordinary external identities are not Admin; configured master is Admin;
 - unverified external email is rejected;
@@ -159,3 +161,8 @@ Real upstream validation, external Google/GitHub OAuth validation, production mi
 - Do not apply migrations to production.
 - Keep PR #15 Draft; do not merge or deploy without explicit authorization.
 - Report implementation, automated validation and real-provider validation separately.
+
+
+## 9. Playground request validation regression coverage — 2026-12-11
+
+The browser Playground endpoint now applies the configured gateway request-size limit even when `Content-Length` is absent. Focused TestServer tests cover an accepted body exactly at the limit, declared and streamed oversize bodies, malformed JSON, non-object JSON and invalid limit configuration. They verify that rejected requests never invoke provider execution and that accepted execution receives the authenticated user ID. These tests are included in exact selected-ref run #8 above.\n
