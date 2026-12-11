@@ -28,24 +28,22 @@ This branch contains the reconciled PR #15/#16 multi-user and catalog implementa
 
 | Area | Status |
 |---|---|
-| Public models.dev provider/model catalog | ✅ Implemented; separate from runtime configuration |
-| Ordinary user registration and Admin identity | ✅ Implemented in code |
-| User-owned Gateway API keys | ✅ Implemented in code |
-| User-owned provider credentials and Enabled settings | ✅ Implemented in code |
-| Shared eligibility for Playground and external API | ✅ Implemented in code |
-| Multi-turn Playground chat | ✅ Implemented in PR #29; full history forwarded, streaming/multimodal/tool calls deferred |
-| Catalog bootstrap and initialization hardening | ✅ Implemented; Build #47379378474 passed on code SHA `f748684` (382 tests and both production image builds) |
-| Home Dashboard and detail popups | ✅ Implemented in code |
-| PR #15 exact selected-ref validation | ✅ Run #46628659671 validated `1c9864a` (build, full tests, 10,162-model gzip seed, scripts, Compose and both production images) |
-| Combined PR #15 + PR #16 integration validation | ✅ Exact-SHA run #46990997388 passed on `abee87f` (336 tests, 10,162-model gzip seed, scripts, Compose and both images); Build #46990982562 also passed |
-| Dedicated real-provider validation | ⏸️ Deferred |
-| PR #29 exact-head validation | ✅ Build #1536 and Documentation Governance #102 passed on exact HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` (384 tests, 0 failed, 0 skipped; 0 warnings / 0 errors) |
-| Production migration, merge and deployment | ⏸️ Not authorized / not performed |
+| Public models.dev provider/model catalog | Implemented; separate from runtime configuration |
+| Multi-user identity, user-owned Gateway keys and provider credentials | Implemented in code |
+| Shared user-scoped eligibility for Playground and external inference | Implemented in code |
+| Multi-turn Playground chat | Implemented; full conversation history forwarded; streaming, multimodal content and tool calls deferred |
+| Catalog bootstrap, synchronization and initialization hardening | Implemented in code |
+| Home Dashboard and detail popups | Implemented in code |
+| PR #29 last fully validated checkpoint | Build #1536 and Documentation Governance #102 passed on exact SHA `cdc23e6d6cb402cf2078d71aab853cb491c3b224` (384 tests, 0 failed, 0 skipped; 0 warnings / 0 errors) |
+| PR #29 latest test follow-up | Commit `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit assertions that invalid, streamed-oversized and misconfigured Playground requests never invoke provider execution; exact-SHA CI is pending verification |
+| Dedicated real-provider validation | Deferred |
+| Production migration, GHCR publication and deployment | Not performed |
 
-PR #29 is the active reconciliation candidate and remains open and Draft. Its current code checkpoint `b8061ed6da05a5483ee73a997580417d78d5da1d` adds a regression test for an already-existing configured Admin signing in while ownerless legacy Gateway API keys remain. The test asserts that the existing identity is reused, the legacy key is assigned to that Admin, all key metadata and revoked state remain unchanged, and no duplicate Admin is created. Build #1549 and Documentation Governance #108 passed on exact SHA `b231a4c438ef02361bba00cad0835753e12e3d9b` (385 tests, 0 failed, 0 skipped; 0 warnings / 0 errors; FreeLLM semantic diff and both production images passed). The latest docs-only head is `08668e358387b56c3bc98a0b776a0f6f793044e8`; Documentation Governance #112 passed on it and Build #1554 is in progress. The parent checkpoint `b567a801b6e15c2b0bc926d2cd157fe49d786b88` passed [Build #1544](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264705) (384 tests, 0 failed, 0 skipped; 0 warnings / 0 errors; FreeLLM semantic diff passed) and [Documentation Governance #104](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264618). The legacy Gateway API-key ownership recovery implementation is `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`; its independent review found no blocking issue in the reviewed scope. Earlier Build #1536 / Governance #102 and older runs are historical checkpoints.
+PR #29 remains open and Draft. Its current branch is `integration/models-dev-catalog-reconciliation`; the latest test follow-up is `902ceea4a26264f19bd895875a282d9fbdbc02aa`. Build #1536 and Documentation Governance #102 are historical exact-SHA evidence for the parent checkpoint `cdc23e6d6cb402cf2078d71aab853cb491c3b224`, not for the new test commit. The new assertions cover malformed/non-object and otherwise invalid requests (400), streaming requests (400), oversized requests with and without Content-Length (413), and invalid body-limit configuration (503), verifying an execution count of zero.
 
-PR #16 exact-head validation passed on `143fe31065e351ce076e06682a3ce0030f055b24`: [Build #1442](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242376) passed restore, build, tests, research scripts, production Compose and both image builds; [Documentation Governance #18](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46546242493) also passed. PR #15's exact selected-ref validation passed on `1c9864a8555d97b2a3554209488b93a0e1a94b25` in [run #46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671). The combined code tree at `abee87f245b9e561d8179f9c881ee5c1d62f2d33` passed exact-SHA selected-ref validation [run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388), including all 336 tests, the 10,162-model gzip seed, research scripts, production Compose and both production images. The independent branch Build [#46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562) also passed on the same SHA. Browser-session mutations are protected by an Origin/Referer allowlist, production/staging cookies always use Secure, public model IDs are deduplicated consistently with Playground, and stale in-flight responses cannot update a rotated provider credential's validation state. Real upstream authentication, Google/GitHub OAuth browser validation, production secret provisioning, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
+PR #30 remains a separate stacked feature PR. Its current head is `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`; it contains the prior PR #29 head `cdc23e6d6cb402cf2078d71aab853cb491c3b224`, but does not yet contain the new test follow-up `902ceea4a26264f19bd895875a282d9fbdbc02aa`. The planned branch-to-branch merge commit will synchronize that follow-up while preserving the stack. PR #15 and #16 remain open and Draft with their original source branch relationships unchanged.
 
+The PR #29 and PR #30 work remains deterministic CI/code validation only. Real upstream authentication and credentials, production migrations, GHCR publication, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
 ## Approved M3 mapping contract
 
 The approved source-mapping decision is preserved in [Models.dev mapping contract v1](docs/plans/models-dev-mapping-contract-v1.md). The Application parser is the single runtime implementation; the earlier Infrastructure parser prototype was retired during reconciliation to avoid duplicate implementations. The synthetic nested-shape fixture is retained and exercised by the Application parser tests.
