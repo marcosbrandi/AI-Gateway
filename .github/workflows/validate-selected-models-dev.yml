@@ -1,6 +1,6 @@
 name: Validate selected models.dev branch
 
-run-name: Validate models.dev
+run-name: Validate models.dev (${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.event.comment.body }})
 
 on:
   workflow_dispatch:
@@ -17,20 +17,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: models-dev-validation
+  group: models-dev-validation-${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.event.comment.body }}
   cancel-in-progress: false
 
 jobs:
   validate:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (
-        github.event_name == 'issue_comment' &&
-        github.event.action == 'created' &&
-        github.event.issue.number == 15 &&
-        github.event.comment.user.login == github.repository_owner &&
-        startsWith(github.event.comment.body, '/validate-models-dev ')
-      )
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.number == 15 && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, '/validate-models-dev ')) }}
     name: Build, test and package selected ref
     runs-on: ubuntu-latest
     timeout-minutes: 45
