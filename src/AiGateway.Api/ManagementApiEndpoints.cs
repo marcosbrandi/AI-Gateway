@@ -353,7 +353,7 @@ public static class ManagementApiEndpoints
         string? WebsiteUrl);
 
     private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
-        Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
+        CurrentUserClaims.TryGetLocalUserId(principal, out userId);
 
     private static bool IsValidProviderId(string id)
     {

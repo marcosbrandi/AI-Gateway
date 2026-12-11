@@ -191,15 +191,6 @@ public static class PlaygroundEndpoints
             "Request body exceeds the configured gateway limit.",
             statusCode: StatusCodes.Status413PayloadTooLarge);
 
-    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId)
-    {
-        if (Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out userId) &&
-            userId != Guid.Empty)
-        {
-            return true;
-        }
-
-        userId = Guid.Empty;
-        return false;
-    }
+    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
+        CurrentUserClaims.TryGetLocalUserId(principal, out userId);
 }

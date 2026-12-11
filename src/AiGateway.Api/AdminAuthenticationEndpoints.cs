@@ -132,13 +132,12 @@ public static class AdminAuthenticationEndpoints
 
         endpoints.MapGet("/admin/auth/me", (ClaimsPrincipal user) =>
         {
-            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
             var email = user.FindFirstValue(ClaimTypes.Email);
             var name = user.FindFirstValue(ClaimTypes.Name);
 
             return Results.Ok(new
             {
-                id = userId,
+                id = CurrentUserClaims.TryGetLocalUserId(user, out var localUserId) ? localUserId.ToString() : null,
                 email,
                 name,
                 role = user.IsInRole("Admin") ? "Admin" : "User",
@@ -165,6 +164,7 @@ public static class AdminAuthenticationEndpoints
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(AiGatewayClaimTypes.LocalUserId, user.Id.ToString()),
             new(ClaimTypes.Name, user.DisplayName),
             new(ClaimTypes.Email, user.Email)
         };

@@ -69,7 +69,7 @@ public sealed class DatabaseMigrationTests
         var migrations = db.Database.GetMigrations().ToArray();
 
         Assert.Equal(
-            "20261129_UserScopedQuotaObservations",
+            "20261205_AllowCentralIdentityProvisioning",
             migrations[^1]);
     }
 
@@ -147,4 +147,41 @@ public sealed class DatabaseMigrationTests
         Assert.Contains("an enabled provider has no legacy master-user setting", guard.Sql);
         Assert.IsType<DropForeignKeyOperation>(builder.Operations[1]);
     }
+    [Fact]
+    public void Admin_user_legacy_external_identity_columns_are_optional()
+    {
+        var options = new DbContextOptionsBuilder<AiGatewayDbContext>()
+            .UseNpgsql(
+                "Host=unused;Database=unused;Username=unused;Password=unused",
+                options => options.MigrationsAssembly(typeof(AiGatewayDbContext).Assembly.GetName().Name))
+            .Options;
+
+        using var db = new AiGatewayDbContext(options);
+        var entityType = db.Model.FindEntityType(typeof(AiGateway.Domain.Security.AdminUser));
+
+        Assert.NotNull(entityType);
+        Assert.True(entityType!.FindProperty(nameof(AiGateway.Domain.Security.AdminUser.ExternalProvider))!.IsNullable);
+        Assert.True(entityType.FindProperty(nameof(AiGateway.Domain.Security.AdminUser.ExternalSubject))!.IsNullable);
+    }
+
+    [Fact]
+    public void Admin_user_identity_downgrade_checks_for_existing_links_before_dropping_the_table()
+    {
+        var builder = new MigrationBuilder("Npgsql");
+        var migration = new AddAdminUserIdentities();
+        var down = typeof(AddAdminUserIdentities).GetMethod(
+            "Down",
+            BindingFlags.Instance | BindingFlags.NonPublic);
+
+        Assert.NotNull(down);
+        down!.Invoke(migration, [builder]);
+
+        var guard = Assert.IsType<SqlOperation>(builder.Operations[0]);
+        Assert.Contains("Cannot downgrade while Auth-Gateway identity links exist", guard.Sql);
+        Assert.Contains("DO $$", guard.Sql);
+        Assert.Contains("END $$;", guard.Sql);
+        Assert.Contains("FROM admin_user_identities", guard.Sql);
+        Assert.IsType<DropTableOperation>(builder.Operations[1]);
+    }
+
 }

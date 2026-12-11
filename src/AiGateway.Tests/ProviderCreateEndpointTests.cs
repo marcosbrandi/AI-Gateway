@@ -308,6 +308,7 @@ public sealed class ProviderCreateEndpointTests
                 new[]
                 {
                     new Claim(ClaimTypes.NameIdentifier, "11111111-1111-1111-1111-111111111111"),
+                    new Claim(AiGatewayClaimTypes.LocalUserId, "11111111-1111-1111-1111-111111111111"),
                     new Claim(ClaimTypes.Name, "Test Admin"),
                     new Claim(ClaimTypes.Role, "Admin")
                 },

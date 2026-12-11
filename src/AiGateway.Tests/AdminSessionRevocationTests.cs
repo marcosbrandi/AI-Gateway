@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Claims;
 using AiGateway.Api;
+using AiGateway.Application.Security;
 using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
@@ -75,6 +76,29 @@ public sealed class AdminSessionRevocationTests
         Assert.Equal(HttpStatusCode.OK, authorized.StatusCode);
     }
 
+    [Fact]
+    public async Task Legacy_cookie_scheme_rejects_a_central_oidc_principal_even_with_a_local_id_claim()
+    {
+        await using var app = CreateApp();
+        var user = new AdminUser("admin@example.test", "Test Admin", "Test", "central-cookie-subject");
+        await SaveUserAsync(app, user);
+
+        var client = app.GetTestClient();
+        var login = await client.GetAsync($"/test/login-central/{user.Id}");
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        Assert.True(login.Headers.TryGetValues("Set-Cookie", out var setCookies));
+
+        var cookie = setCookies!
+            .Select(value => value.Split(';', 2)[0])
+            .Single(value => value.StartsWith(
+                "ai-gateway-admin=",
+                StringComparison.OrdinalIgnoreCase));
+        client.DefaultRequestHeaders.Add("Cookie", cookie);
+
+        var denied = await client.GetAsync("/test/protected");
+        Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+    }
+
     private static async Task SaveUserAsync(WebApplication app, AdminUser user)
     {
         await using var db = await app.Services
@@ -123,8 +147,8 @@ public sealed class AdminSessionRevocationTests
         builder.Services.AddScoped<AdminCookieEvents>();
 
         builder.Services
-            .AddAuthentication("Admin")
-            .AddCookie("Admin", options =>
+            .AddAuthentication(AdminAuthenticationEndpoints.CookieScheme)
+            .AddCookie(AdminAuthenticationEndpoints.CookieScheme, options =>
             {
                 options.Cookie.Name = "ai-gateway-admin";
                 options.EventsType = typeof(AdminCookieEvents);
@@ -165,8 +189,27 @@ public sealed class AdminSessionRevocationTests
                 claims.Add(new Claim(ClaimTypes.Role, "Admin"));
 
             await httpContext.SignInAsync(
-                "Admin",
-                new ClaimsPrincipal(new ClaimsIdentity(claims, "Admin")));
+                AdminAuthenticationEndpoints.CookieScheme,
+                new ClaimsPrincipal(new ClaimsIdentity(claims, AdminAuthenticationEndpoints.CookieScheme)));
+
+            return Results.Ok();
+        });
+
+        app.MapGet("/test/login-central/{userId:guid}", async (
+            Guid userId,
+            HttpContext httpContext) =>
+        {
+            var claims = new List<Claim>
+            {
+                new("iss", "https://identity.example.test/"),
+                new("sub", "central-opaque-subject"),
+                new(AiGatewayClaimTypes.LocalUserId, userId.ToString()),
+                new(ClaimTypes.Role, "Admin")
+            };
+
+            await httpContext.SignInAsync(
+                AdminAuthenticationEndpoints.CookieScheme,
+                new ClaimsPrincipal(new ClaimsIdentity(claims, AdminAuthenticationEndpoints.CookieScheme)));
 
             return Results.Ok();
         });

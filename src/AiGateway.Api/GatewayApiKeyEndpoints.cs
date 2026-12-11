@@ -124,7 +124,7 @@ public static class GatewayApiKeyEndpoints
     }
 
     private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
-        Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
+        CurrentUserClaims.TryGetLocalUserId(principal, out userId);
 }
 
 public sealed record CreateGatewayApiKeyRequest(string Name);
