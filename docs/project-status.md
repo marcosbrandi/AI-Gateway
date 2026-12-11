@@ -110,13 +110,13 @@ Build #1398 passed on exact HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The
 
 ## CI/CD efficiency — Stage 3 (2026-12-11)
 
-Stage 3 is implemented on the dedicated review branch \`ci/efficiency-2026-12-11\`, created from the verified \`integration/consolidated\` base \`dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421\`. It is a separate change from the Stage 2 security-hardening proposal in PR #37; neither PR is merged by this work.
+Stage 3 is implemented on the dedicated review branch `ci/efficiency-2026-12-11`, created from the verified `integration/consolidated` base `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. It is a separate change from the Stage 2 security-hardening proposal in PR #37; neither PR is merged by this work.
 
-- Build now runs only for implementation branches and relevant source, project, research, Docker and workflow changes. The global-memory \`main\` branch is excluded from application Build; its governance check remains separate.
+- Build now runs only for implementation branches and relevant source, project, research, Docker and workflow changes. The global-memory `main` branch is excluded from application Build; its governance check remains separate.
 - Obsolete Build, documentation-governance and FreeLLM semantic-diff runs are cancelled by concurrency group. The scheduled/manual FreeLLM scan and manual GHCR publication are serialized rather than cancelled while active.
 - Explicit job timeouts bound every implementation workflow.
-- NuGet package caching is keyed by project/package/build configuration inputs. The repository has no \`packages.lock.json\`; therefore the cache uses the centrally managed project/package files rather than enabling setup-dotnet's lock-file-dependent cache mode.
+- NuGet package caching is keyed by project/package/build configuration inputs. The repository has no `packages.lock.json`; therefore the cache uses the centrally managed project/package files rather than enabling setup-dotnet's lock-file-dependent cache mode.
 - GitHub Pages uses Ubuntu because its workflow is composed only of supported Pages actions and static artifact operations.
-- GHCR publication remains \`workflow_dispatch\` only. No image publication or deployment was executed.
+- GHCR publication remains `workflow_dispatch` only. No image publication or deployment was executed.
 
 The efficiency plan is [CI/CD Efficiency Plan](deployment/ci-cd-efficiency-plan.md). Exact-head CI validation is pending until the final PR commit is available; no result from the base SHA or an earlier branch commit is attributed to the final PR head.
