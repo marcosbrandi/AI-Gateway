@@ -37,10 +37,10 @@ Scope:
 - Keep write permissions confined to the job that needs them.
 - Keep GitHub Pages deployment permissions scoped to its deployment job.
 - Keep GHCR publication manual-only, with `packages: write` scoped to the publish job and SHA-addressed image tags.
-- Configure Dependabot for GitHub Actions, NuGet and Docker dependencies through a separate default-branch PR, with target-branch set to integration/consolidated.
+- Configure scheduled Dependabot version updates for GitHub Actions, NuGet and Docker through a separate default-branch PR, with target-branch set to integration/consolidated. GitHub security-update PRs always target the default branch; this config does not redirect them to the implementation branch.
 - Disable persisted checkout credentials in jobs that do not need to push to the repository.
 
-Status: workflow hardening is implemented on `security/ci-hardening-2026-12-11`. Build #1601, Documentation Governance #144 and FreeLLM Semantic Diff Validation #4 all passed on exact PR head `8c72dfaaa1ce1007e05a3b156f8ad1301c34cacc`. PR #37 remains open for review. Dependabot is proposed separately in PR #38 to `main` because its configuration must live on the repository default branch; it is not active until merged. No image publication is part of this stage's implementation or validation.
+Status: workflow hardening is implemented on `security/ci-hardening-2026-12-11`. Build #1601, Documentation Governance #144 and FreeLLM Semantic Diff Validation #4 all passed on exact PR head `8c72dfaaa1ce1007e05a3b156f8ad1301c34cacc`. PR #37 remains open for review. Dependabot scheduled version updates are proposed separately in PR #38 to `main` because its configuration must live on the repository default branch; they are not active until merged. Dependabot security-update PRs remain default-branch-only and depend on repository security settings, which were not changed or verified here. No image publication is part of this stage's implementation or validation.
 
 ## Stage 3 — Efficiency
 
