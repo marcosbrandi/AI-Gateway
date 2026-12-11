@@ -40,7 +40,7 @@ Scope:
 - Configure Dependabot for GitHub Actions, NuGet and Docker dependencies through a separate default-branch PR, with target-branch set to integration/consolidated.
 - Disable persisted checkout credentials in jobs that do not need to push to the repository.
 
-Status: workflow hardening is in progress on `security/ci-hardening-2026-12-11`; Dependabot is proposed separately in PR #38 to `main` because its configuration must live on the repository default branch. Exact-HEAD CI and review remain pending. No image publication is part of this stage's implementation or validation.
+Status: workflow hardening is implemented on `security/ci-hardening-2026-12-11`. Build #1601, Documentation Governance #144 and FreeLLM Semantic Diff Validation #4 all passed on exact PR head `8c72dfaaa1ce1007e05a3b156f8ad1301c34cacc`. PR #37 remains open for review. Dependabot is proposed separately in PR #38 to `main` because its configuration must live on the repository default branch; it is not active until merged. No image publication is part of this stage's implementation or validation.
 
 ## Stage 3 — Efficiency
 
