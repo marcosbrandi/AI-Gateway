@@ -5,18 +5,18 @@
 This status belongs to `feature/auth-gateway-integration` (PR #30). It carries the reconciled catalog/multi-user/Playground baseline from PR #29 and adds AI-Gateway's consumer-side identity mapping and provisioning preparation. PR #29 and PR #30 remain open and Draft; neither original PR has been merged.
 
 **Active work branch:** `feature/auth-gateway-integration`  
-**PR #30 pre-sync HEAD:** `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`  
+**PR #30 current HEAD after stack synchronization:** `506e9666e6f3f6f865eeb8543b3c620039e4c403`  
 **PR #30 pre-sync exact-head validation:** [Build #1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) passed 412 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose validation and both production image builds. This evidence applies only to the pre-sync SHA above.  
 **PR #29 base:** `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.  
 **PR #29 latest head:** `a21ffa00dca70438e3994393df220b1250fb369f` (test + README + project-status closeout).  
 **PR #29 last fully validated checkpoint:** `cdc23e6d6cb402cf2078d71aab853cb491c3b224`; [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) passed 384 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose and API/Admin production image builds; [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on the same SHA.  
 **PR #29 test follow-up:** `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit assertions that rejected Playground requests do not invoke provider execution. The assertions cover malformed/invalid JSON and unsupported streaming (400), oversized requests with and without Content-Length (413), and invalid body-limit configuration (503). Exact-SHA CI for this follow-up and the later documentation commits has not been verified; the older green runs do not validate them.  
-**Prepared synchronization branch:** `sync/pr29-into-pr30-2026-12-11`, based on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`. It carries the latest PR #29 assertions and existing-master legacy-key regression test, while preserving PR #30's Auth-Gateway identity claim changes. The intended merge into PR #30 is a branch-to-branch merge commit with PR #30 pre-sync HEAD as first parent and this synchronization branch as second parent.  
+**Completed stack-sync merge:** [commit `506e9666e6f3f6f865eeb8543b3c620039e4c403`](https://github.com/marcosbrandi/AI-Gateway/commit/506e9666e6f3f6f865eeb8543b3c620039e4c403). First parent: PR #30 pre-sync HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`. Second parent: sync branch HEAD `1242078e41c1920e2bddfc4ebd9bd84fdbdfa1a0`, based on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`. The merge tree retains PR #30's Auth-Gateway identity changes and test claim, adds the PR #29 Playground provider-nonexecution assertions and existing-master legacy-key recovery regression test, and reconciles README/project-status.  
 **PR #15 / #16:** both remain open and Draft with their source branch relationship unchanged.
 
 ### Synchronization and validation boundary
 
-The prepared synchronization is not a merge of PR #29 or PR #30 into `integration/consolidated`; neither original PR is being retargeted or marked ready. PR #30 must receive a new exact-head Build and Documentation Governance validation after the merge commit. The PR #29 new test/documentation commits also remain without exact-SHA CI evidence in this session.
+The completed synchronization is a branch-to-branch merge only. It is not a merge of PR #29 or PR #30 into `integration/consolidated`; neither original PR was retargeted or marked ready. Build #1564 validates only PR #30 pre-sync SHA `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`. Exact-head Build and Documentation Governance validation for merge commit `506e9666e6f3f6f865eeb8543b3c620039e4c403` remains pending. The PR #29 new test/documentation commits also remain without exact-SHA CI evidence in this session.
 
 No production migration, GHCR publication or production deployment was performed. Real Auth-Gateway OAuth/BFF session lifecycle, browser topology, real upstream provider validation, HTTPS, backup/restore and rollback remain deferred.
 
