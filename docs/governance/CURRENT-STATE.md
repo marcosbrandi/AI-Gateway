@@ -147,3 +147,30 @@ This update supersedes the earlier PR #15/PR #16 head and validation references 
 - PR #16 remains stacked on PR #15. Comparing current PR #15 head `7b77e0e294069ae3758b5de8a11707dbe745b023` with PR #16 head `143fe31065e351ce076e06682a3ce0030f055b24` reports merge base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, 64 commits ahead and 51 behind; PR #16 also reports `mergeable=false`.
 - Preserve the stacked relationship. Neither PR was marked ready, merged, rebased or retargeted. Resolve base divergence with explicit owner authorization before integration.
 - No production migration or deployment was performed. Real OAuth and upstream-provider validation remain deferred.
+
+
+## Supplemental live state — 2026-12-11 (PR #29 reconciliation and PR #30 stack)
+
+This section supersedes the earlier PR #15-only integration-path conclusion. Live refs and PR metadata were rechecked.
+
+| Ref / PR | Verified state |
+|---|---|
+| `main` | HEAD `1042aedd535c3742a6a23905e1509d4899a666d9` |
+| `integration/consolidated` | HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` |
+| PR #15 / `feature/models-dev-catalog-persistence` | Open, Draft, head `7b77e0e294069ae3758b5de8a11707dbe745b023`, base `integration/consolidated` recorded at `9e2e799701a646e3f4759c0193a7ae08d179dd6f`, `mergeable=false` |
+| PR #16 / `fix/pr15-review-followups` | Open, Draft, head `143fe31065e351ce076e06682a3ce0030f055b24`, stacked on PR #15, recorded base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, `mergeable=false` |
+| PR #29 / `integration/models-dev-catalog-reconciliation` | Open, Draft, head `23c3457c2c62654fb0fb78222915ef034133a8dc`, targets current `integration/consolidated` HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`, `mergeable=true` |
+| PR #30 / `feature/auth-gateway-integration` | Open, Draft, head `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`, stacked on PR #29 head `23c3457c2c62654fb0fb78222915ef034133a8dc`, `mergeable=true` |
+| PR #34 / `governance/pr15-validation-status-2026-12-11` | Open, documentation-only, targets `main` |
+
+### Reconciliation evidence
+
+- PR #29's two-parent reconciliation commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` has first parent `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` (the consolidated baseline) and second parent `0a273ff34d34dbe6302503897941e91afda79f33` (the PR #15 + PR #16 reconciliation tree).
+- GitHub compare confirms PR #16 exact head `143fe31065e351ce076e06682a3ce0030f055b24` is an ancestor of PR #29 head `23c3457c2c62654fb0fb78222915ef034133a8dc` (122 commits ahead, 0 behind, merge base equal to the PR #16 head).
+- PR #15's current head is not an ancestor of PR #29: from common ancestor `1c9864a8555d97b2a3554209488b93a0e1a94b25`, PR #29 is 144 commits ahead and PR #15 is 9 commits ahead. Those later PR #15 commits include Playground request-body hardening and documentation. The PR #29 tree has the same `LimitedReadStream.cs` blob and equivalent request-size enforcement, malformed/non-object JSON handling, and body-limit tests. The PR #29 tests do not explicitly assert the execution service call count remains zero on rejected requests; this is a minor test-coverage difference, not an observed runtime defect.
+- PR #29 exact-head Build [#1562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313281749) and Documentation Governance [#118](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313281641) passed on `23c3457c2c62654fb0fb78222915ef034133a8dc`. Build passed 385 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose and both production images.
+- PR #30 exact-head Build [#1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) passed on `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`: 412 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose and both production images. GitHub compare confirms PR #29's exact head is an ancestor of PR #30 (63 commits ahead, 0 behind).
+- PR #29's branch README/project status have not yet been refreshed to mention Build #1562 / Governance #118; they still point to an older checkpoint. Treat branch documentation closeout as pending.
+- PR #29 is the current reconciled integration candidate; PR #15/#16 source PRs remain open and Draft. No source branch was rewritten, retargeted or closed. PR #29 has not been merged into `integration/consolidated`. PR #30 remains stacked on PR #29.
+- PR #14 is a separate M6 workstream and was not included in this reconciliation. Keep its stale-base review separate.
+- No production migration, GHCR publication or production deployment was performed.
