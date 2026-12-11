@@ -95,6 +95,9 @@ public sealed class PlaygroundEndpointsTests
             content);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(
+            0,
+            app.Services.GetRequiredService<TestExecutionService>().ExecutionCount);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(
             "invalid_request_error",
@@ -153,6 +156,9 @@ public sealed class PlaygroundEndpointsTests
             content);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(
+            0,
+            app.Services.GetRequiredService<TestExecutionService>().ExecutionCount);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Contains(
             "Streaming is not supported",
@@ -238,6 +244,9 @@ public sealed class PlaygroundEndpointsTests
             content);
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal(
+            0,
+            app.Services.GetRequiredService<TestExecutionService>().ExecutionCount);
     }
 
     [Fact]
@@ -259,6 +268,9 @@ public sealed class PlaygroundEndpointsTests
         var response = await client.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal(
+            0,
+            app.Services.GetRequiredService<TestExecutionService>().ExecutionCount);
     }
 
     [Fact]
@@ -276,6 +288,9 @@ public sealed class PlaygroundEndpointsTests
             content);
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal(
+            0,
+            app.Services.GetRequiredService<TestExecutionService>().ExecutionCount);
     }
 
     [Fact]
@@ -395,12 +410,14 @@ public sealed class PlaygroundEndpointsTests
         public AutoRoutingRequest? LastRoutingRequest { get; private set; }
         public ProviderExecutionRequest? LastExecutionRequest { get; private set; }
         public int ResponseStatusCode { get; set; } = StatusCodes.Status200OK;
+        public int ExecutionCount { get; private set; }
 
         public Task<ProviderExecutionResult> ExecuteAsync(
             AutoRoutingRequest request,
             ProviderExecutionRequest executionRequest,
             CancellationToken cancellationToken)
         {
+            ExecutionCount++;
             LastRoutingRequest = request;
             LastExecutionRequest = executionRequest;
 

@@ -90,6 +90,52 @@ public sealed class AdminAuthenticationServiceTests
     }
 
     [Fact]
+    public async Task Existing_configured_master_admin_claims_ownerless_legacy_keys_on_login()
+    {
+        var options = CreateDbOptions();
+        var existingMaster = new AdminUser(
+            "master@example.com", "Existing Master", "github", "master-subject", isAdmin: true);
+        var legacyKey = new GatewayApiKey("Legacy Bootstrap", "legacy-prefix", "LEGACYHASH");
+        var lastUsedAt = DateTimeOffset.UtcNow.AddDays(-2);
+        var revokedAt = DateTimeOffset.UtcNow.AddDays(-1);
+        legacyKey.RecordUse(lastUsedAt);
+        legacyKey.Revoke(revokedAt);
+
+        await using (var seedDb = new AiGatewayDbContext(options))
+        {
+            seedDb.AdminUsers.Add(existingMaster);
+            seedDb.GatewayApiKeys.Add(legacyKey);
+            await seedDb.SaveChangesAsync();
+        }
+
+        var service = CreateService(options, new Dictionary<string, string?>
+        {
+            ["AdminUser:Email"] = "master@example.com"
+        });
+
+        var authenticatedMaster = await service.AuthenticateExternalAsync(
+            "GitHub", Principal("master-subject", "master@example.com", "Existing Master"),
+            CancellationToken.None);
+
+        Assert.NotNull(authenticatedMaster);
+        Assert.Equal(existingMaster.Id, authenticatedMaster.Id);
+        Assert.True(authenticatedMaster.IsAdmin);
+
+        await using var verifyDb = new AiGatewayDbContext(options);
+        var persistedKey = await verifyDb.GatewayApiKeys.SingleAsync();
+        Assert.Equal(legacyKey.Id, persistedKey.Id);
+        Assert.Equal(existingMaster.Id, persistedKey.UserId);
+        Assert.Equal("Legacy Bootstrap", persistedKey.Name);
+        Assert.Equal("legacy-prefix", persistedKey.KeyPrefix);
+        Assert.Equal("LEGACYHASH", persistedKey.KeyHash);
+        Assert.False(persistedKey.IsActive);
+        Assert.Equal(legacyKey.CreatedAt, persistedKey.CreatedAt);
+        Assert.Equal(lastUsedAt, persistedKey.LastUsedAt);
+        Assert.Equal(revokedAt, persistedKey.RevokedAt);
+        Assert.Equal(1, await verifyDb.AdminUsers.CountAsync());
+    }
+
+    [Fact]
     public async Task Ordinary_user_registration_does_not_claim_ownerless_legacy_keys()
     {
         var options = CreateDbOptions();
