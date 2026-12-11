@@ -44,15 +44,58 @@ public static class PlaygroundEndpoints
             HttpRequest request,
             ClaimsPrincipal principal,
             [FromServices] IAutoExecutionService executionService,
+            [FromServices] IConfiguration configuration,
             CancellationToken cancellationToken) =>
         {
             if (!TryGetUserId(principal, out var userId))
                 return Results.Unauthorized();
 
-            using var document = await JsonDocument.ParseAsync(
-                request.Body,
-                cancellationToken: cancellationToken);
-            var root = document.RootElement;
+            var maxRequestBytes = configuration
+                .GetValue<long?>("AI_GATEWAY_MAX_REQUEST_BYTES") ?? 4 * 1024 * 1024;
+
+            if (maxRequestBytes <= 0)
+                return Results.Problem(
+                    "Gateway request-size limit is not configured correctly.",
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+
+            if (request.ContentLength > maxRequestBytes)
+                return Results.Problem(
+                    "Request body exceeds the configured gateway limit.",
+                    statusCode: StatusCodes.Status413PayloadTooLarge);
+
+            JsonDocument document;
+
+            try
+            {
+                await using var limitedBody = new LimitedReadStream(
+                    request.Body,
+                    maxRequestBytes);
+
+                document = await JsonDocument.ParseAsync(
+                    limitedBody,
+                    cancellationToken: cancellationToken);
+            }
+            catch (RequestBodyTooLargeException)
+            {
+                return Results.Problem(
+                    "Request body exceeds the configured gateway limit.",
+                    statusCode: StatusCodes.Status413PayloadTooLarge);
+            }
+            catch (JsonException)
+            {
+                return Results.BadRequest(new
+                {
+                    error = new
+                    {
+                        message = "Request body must contain valid JSON.",
+                        type = "invalid_request_error"
+                    }
+                });
+            }
+
+            using var ownedDocument = document;
+            var root = ownedDocument.RootElement;
+
             if (root.ValueKind != JsonValueKind.Object ||
                 !root.TryGetProperty("model", out var modelElement) ||
                 modelElement.ValueKind != JsonValueKind.String ||
