@@ -21,10 +21,10 @@ jobs:
       - name: Fetch exact PR or push commit without third-party actions
         shell: bash
         env:
-          PR_NUMBER: \${{ github.event.pull_request.number }}
-          BASE_REF: \${{ github.event.pull_request.base.ref }}
-          BASE_SHA: \${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: \${{ github.event.pull_request.head.sha || github.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
 
@@ -34,16 +34,11 @@ jobs:
           git -C "$repository_dir" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
 
           if [[ -n "$PR_NUMBER" ]]; then
-            git -C "$repository_dir" fetch --no-tags origin \\
-              "+refs/pull/$PR_NUMBER/head:refs/remotes/origin/pr-head" \\
-              "+refs/heads/$BASE_REF:refs/remotes/origin/pr-base"
-
+            git -C "$repository_dir" fetch --no-tags origin "+refs/pull/$PR_NUMBER/head:refs/remotes/origin/pr-head" "+refs/heads/$BASE_REF:refs/remotes/origin/pr-base"
             git -C "$repository_dir" cat-file -e "$HEAD_SHA^{commit}"
             git -C "$repository_dir" cat-file -e "$BASE_SHA^{commit}"
           else
-            git -C "$repository_dir" fetch --no-tags origin \\
-              "+refs/heads/$GITHUB_REF_NAME:refs/remotes/origin/target"
-
+            git -C "$repository_dir" fetch --no-tags origin "+refs/heads/$GITHUB_REF_NAME:refs/remotes/origin/target"
             git -C "$repository_dir" cat-file -e "$HEAD_SHA^{commit}"
           fi
 
@@ -51,8 +46,7 @@ jobs:
           cd "$repository_dir"
 
           if [[ -n "$BASE_SHA" ]]; then
-            pwsh -NoLogo -NoProfile -File ./tools/validation/Validate-GlobalGovernance.ps1 \\
-              -BaseSha "$BASE_SHA" -HeadSha "$HEAD_SHA"
+            pwsh -NoLogo -NoProfile -File ./tools/validation/Validate-GlobalGovernance.ps1 -BaseSha "$BASE_SHA" -HeadSha "$HEAD_SHA"
           else
             pwsh -NoLogo -NoProfile -File ./tools/validation/Validate-GlobalGovernance.ps1
           fi
