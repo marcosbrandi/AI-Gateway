@@ -146,6 +146,8 @@ public static class PlaygroundEndpoints
                 return InvalidRequest("The stream property must be a boolean.");
             }
 
+            var isStreaming = root.TryGetProperty("stream", out var requestedStream) &&
+                              requestedStream.ValueKind == JsonValueKind.True;
             var model = modelElement.GetString()!;
             var body = JsonSerializer.SerializeToUtf8Bytes(root);
             await using var result = await executionService.ExecuteAsync(
@@ -194,15 +196,28 @@ public static class PlaygroundEndpoints
 
             httpResponse.ContentType = result.ContentType ?? "application/json";
 
-            if (root.TryGetProperty("stream", out streamElement) &&
-                streamElement.ValueKind == JsonValueKind.True)
+            if (isStreaming)
             {
                 if (string.IsNullOrWhiteSpace(httpResponse.Headers["Cache-Control"]))
                     httpResponse.Headers["Cache-Control"] = "no-cache";
                 httpResponse.Headers["X-Accel-Buffering"] = "no";
-            }
 
-            await result.Content.CopyToAsync(httpResponse.Body, cancellationToken);
+                var buffer = new byte[16 * 1024];
+                int bytesRead;
+                while ((bytesRead = await result.Content.ReadAsync(
+                            buffer.AsMemory(),
+                            cancellationToken)) > 0)
+                {
+                    await httpResponse.Body.WriteAsync(
+                        buffer.AsMemory(0, bytesRead),
+                        cancellationToken);
+                    await httpResponse.Body.FlushAsync(cancellationToken);
+                }
+            }
+            else
+            {
+                await result.Content.CopyToAsync(httpResponse.Body, cancellationToken);
+            }
 
             return Results.Empty;
         });

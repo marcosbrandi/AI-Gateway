@@ -292,19 +292,21 @@ else
         _busy = true;
         _sendCancellation = new CancellationTokenSource();
 
+        PlaygroundMessageView? assistantMessage = null;
+        var assistantContent = new System.Text.StringBuilder();
+
         try
         {
             var history = _messages
                 .Select(message => new PlaygroundChatMessage(message.Role, message.Content))
                 .ToArray();
 
-            var assistantMessage = new PlaygroundMessageView(
+            assistantMessage = new PlaygroundMessageView(
                 Guid.NewGuid(),
                 "assistant",
                 string.Empty,
                 DateTimeOffset.UtcNow);
             _messages.Add(assistantMessage);
-            var assistantContent = new System.Text.StringBuilder();
 
             await GatewayClient.StreamPlaygroundAsync(
                 _selectedModel,
@@ -333,11 +335,17 @@ else
         }
         catch (OperationCanceledException) when (_sendCancellation?.IsCancellationRequested == true)
         {
+            if (assistantMessage is not null && assistantContent.Length == 0)
+                _messages.RemoveAll(message => message.Id == assistantMessage.Id);
+
             _severity = Severity.Info;
             _message = "The request was cancelled. Any response text received so far remains in the conversation.";
         }
         catch (Exception exception)
         {
+            if (assistantMessage is not null && assistantContent.Length == 0)
+                _messages.RemoveAll(message => message.Id == assistantMessage.Id);
+
             HandleError(exception);
         }
         finally
