@@ -20,7 +20,7 @@ public sealed class GitHubActionsTools(GitHubActionsClient actionsClient)
         CancellationToken cancellationToken) =>
         actionsClient.ListValidationRunsAsync(targetRef, limit, cancellationToken);
 
-    [McpServerTool(Name = "get_workflow_run"), Description("Returns status, conclusion, branch, commit SHA and URL for a GitHub Actions run.")]
+    [McpServerTool(Name = "get_workflow_run"), Description("Returns run status and conclusion. The reported branch and SHA identify the workflow source ref; for manual dispatch the selected implementation ref is shown in the run title and its resolved checkout SHA must be verified in the workflow logs.")]
     public Task<string> GetWorkflowRun(
         [Description("Numeric GitHub Actions run ID.")] long runId,
         CancellationToken cancellationToken) =>
