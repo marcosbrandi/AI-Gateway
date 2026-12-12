@@ -476,3 +476,16 @@ The Stage 3 efficiency PR is now deliberately stacked on Stage 2 security harden
 - [ ] Validate any later documentation closeout commit on its exact resulting HEAD.
 
 These are repository-contained CI checks only. They do not authorize GHCR publication, production deployment, migrations or production-secret operations.
+
+
+## CI/CD integration closeout — 2026-12-12
+
+- [x] Stage 2 PR #37 merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`; its exact PR head checks had all passed.
+- [x] Retarget Stage 3 PR #39 to `integration/consolidated`.
+- [x] Reconcile the Stage 3 branch with the target merge commit using a non-force-pushed merge commit; resulting head `1272563a6b2d47192930326dfa5a3fcfac469591`.
+- [x] Verify the new PR diff is ahead-only, 24 commits ahead / zero behind, and contains only the 11 Stage 3 workflow/documentation files.
+- [x] Build #1628 passed on the retargeted exact head, including both local production-image builds.
+- [x] Documentation Governance #170 and FreeLLM Semantic Diff Validation #31 passed on the retargeted exact head.
+- [ ] Validate the documentation closeout commit on its exact resulting head before merging PR #39.
+
+No GHCR image was published. Production deployment, migrations and production-secret operations remain outside this CI/CD PR sequence.
