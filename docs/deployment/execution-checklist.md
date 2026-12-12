@@ -464,3 +464,15 @@ See [CI/CD Efficiency Plan](ci-cd-efficiency-plan.md).
 
 This workflow-efficiency stage does not replace the ordered real-validation groups above and does not authorize publishing or deployment.
 
+
+
+## CI/CD stack validation update — 2026-12-12
+
+The Stage 3 efficiency PR is now deliberately stacked on Stage 2 security hardening:
+
+- [x] PR #37 Stage 2 exact head `c237d60ad17110913df119a79b58f75b79f8812a`: Build #1614, Documentation Governance #157 and FreeLLM Semantic Diff Validation #17 passed.
+- [x] PR #39 Stage 3 exact head `b34e83de026d1a365fc35cdea3598317e6ac45a2`: Build #1623, Documentation Governance #165 and FreeLLM Semantic Diff Validation #25 passed.
+- [x] Preserve stack order: integrate #37 before #39. PR #39 base is `security/ci-hardening-2026-12-11`, not `integration/consolidated`.
+- [ ] Validate any later documentation closeout commit on its exact resulting HEAD.
+
+These are repository-contained CI checks only. They do not authorize GHCR publication, production deployment, migrations or production-secret operations.
