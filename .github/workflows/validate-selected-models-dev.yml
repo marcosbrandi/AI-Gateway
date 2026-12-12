@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   validate:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.number == 15 && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, '/validate-models-dev ')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.pull_request != null && github.event.issue.state == 'open' && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, '/validate-models-dev ')) }}
     name: Build, test and package selected ref
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -68,7 +68,7 @@ jobs:
           echo "Requested ref: $REF"
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
       - name: Checkout selected ref
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ steps.request.outputs.ref }}
           persist-credentials: false
@@ -82,7 +82,7 @@ jobs:
           echo "Validated commit: $(git rev-parse HEAD)"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: "11.0.x"
       - name: Restore
