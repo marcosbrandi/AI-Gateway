@@ -88,3 +88,12 @@ This section supersedes the Stage 2 and Stage 3 status paragraphs above, includi
 PR #38 remains a separate Dependabot configuration proposal targeting `main`; scheduled version updates target `integration/consolidated` and the configuration is not active until merged. Dependabot security-update PRs remain default-branch behavior and were not changed here.
 
 No merge, GHCR publication, migration, production-secret operation or deployment was performed.
+
+
+## Supplemental integration state — 2026-12-12
+
+Stage 2 PR #37 was merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. Its exact PR head `c237d60ad17110913df119a79b58f75b79f8812a` passed Build #1614, Documentation Governance #157 and FreeLLM Semantic Diff Validation #17 before merge. The merge commit tree is identical to the Stage 2 PR head tree.
+
+Stage 3 PR #39 has been retargeted from the Stage 2 branch to `integration/consolidated`. A merge commit `1272563a6b2d47192930326dfa5a3fcfac469591` records the new base as an ancestor without changing the Stage 3 tree. The comparison against base `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad` is ahead-only (24 commits ahead, zero behind), with an 11-file Stage 3-only diff.
+
+The retargeted exact head passed Build #1628 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634642)), Documentation Governance #170 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634625)) and FreeLLM Semantic Diff Validation #31 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634626)). PR #39 remains open for final review and documentation closeout; it has not been merged. No GHCR publication, migration, production-secret operation or deployment was performed.
