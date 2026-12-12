@@ -59,7 +59,7 @@ public sealed class GitHubActionsClient(
         using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
         var runs = document.RootElement.GetProperty("workflow_runs")
             .EnumerateArray()
-            .Where(run => GetString(run, "display_title").Contains(safeRef, StringComparison.Ordinal))
+            .Where(run => (GetString(run, "display_title") + GetString(run, "run_name")).Contains(safeRef, StringComparison.Ordinal))
             .Select(MapRun)
             .ToArray();
 
@@ -98,7 +98,7 @@ public sealed class GitHubActionsClient(
         await using var stream = await detailsResponse.Content.ReadAsStreamAsync(cancellationToken);
         using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
         var run = document.RootElement;
-        var workflowPath = GetString(run, "path");
+        var workflowPath = GetString(run, "path").Split('@', 2)[0];
         var status = GetString(run, "status");
 
         if (!RerunnableWorkflowPaths.Contains(workflowPath))
@@ -110,6 +110,12 @@ public sealed class GitHubActionsClient(
         if (!string.Equals(status, "completed", StringComparison.Ordinal))
         {
             throw new InvalidOperationException("Only completed workflow runs can be rerun.");
+        }
+
+        var conclusion = GetString(run, "conclusion");
+        if (conclusion is not ("failure" or "startup_failure" or "cancelled" or "timed_out" or "action_required"))
+        {
+            throw new InvalidOperationException("Only unsuccessful workflow runs can be rerun.");
         }
 
         using var rerunRequest = await CreateRequestAsync(HttpMethod.Post, $"actions/runs/{runId}/rerun", cancellationToken);
