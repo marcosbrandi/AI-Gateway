@@ -2,6 +2,7 @@ using System.Text.Json;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
+using AiGateway.Infrastructure.Security;
 
 namespace AiGateway.Infrastructure.Providers;
 
@@ -10,15 +11,18 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
     private readonly IProviderRegistry _registry;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IProviderCredentialStore _credentials;
+    private readonly ProviderEndpointSecurityOptions _endpointSecurity;
 
     public OpenAiCompatibleProviderDiscovery(
         IProviderRegistry registry,
         IHttpClientFactory httpClientFactory,
-        IProviderCredentialStore credentials)
+        IProviderCredentialStore credentials,
+        ProviderEndpointSecurityOptions? endpointSecurity = null)
     {
         _registry = registry;
         _httpClientFactory = httpClientFactory;
         _credentials = credentials;
+        _endpointSecurity = endpointSecurity ?? new ProviderEndpointSecurityOptions();
     }
 
     public async Task<DiscoveryResult<DiscoveredModel>> DiscoverAsync(
@@ -48,7 +52,8 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
                 new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", credential);
 
             using var response = await client.GetAsync(
-                BuildEndpointUri(provider.BaseUrl, modelsPath),
+                ProviderEndpointGuard.BuildEndpointUri(
+                    provider.BaseUrl, modelsPath, _endpointSecurity),
                 cancellationToken);
 
             if (!response.IsSuccessStatusCode)
@@ -95,6 +100,11 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
 
             return DiscoveryResult<DiscoveredModel>.Success(models);
         }
+        catch (InvalidOperationException)
+        {
+            return DiscoveryResult<DiscoveredModel>.Failed(
+                "Provider endpoint URL is blocked by the outbound endpoint policy.");
+        }
         catch (JsonException)
         {
             return DiscoveryResult<DiscoveredModel>.Failed(
@@ -111,7 +121,4 @@ public sealed class OpenAiCompatibleProviderDiscovery : IProviderDiscovery
                 "Provider discovery request failed due to a transport error.");
         }
     }
-
-    private static Uri BuildEndpointUri(Uri baseUrl, string path) =>
-        new($"{baseUrl.AbsoluteUri.TrimEnd('/')}/{path.TrimStart('/')}");
 }

@@ -11,7 +11,8 @@ public static class PublicApiEndpoints
     public static IEndpointRouteBuilder MapPublicApi(
         this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/v1");
+        var group = endpoints.MapGroup("/v1")
+            .RequireRateLimiting(RateLimitingConfiguration.GatewayPolicy);
 
         group.AddEndpointFilter(async (context, next) =>
         {

@@ -16,6 +16,40 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 **PR #15:** open, Draft; head `7b77e0e294069ae3758b5de8a11707dbe745b023`, base `9e2e799701a646e3f4759c0193a7ae08d179dd6f`.  
 **PR #16:** open, Draft; head `143fe31065e351ce076e06682a3ce0030f055b24`, base `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`. Both source PRs and their original branch relationship remain unchanged.
 
+### Security audit high findings — fix branch (2026-12-12)
+
+- Branch `fix/security-audit-high-findings` from `integration/consolidated`
+  at `ad9b3cd27eff938f615dbb2d1d5699333ad7cb0a` (PR #29 merge commit).
+  Draft PR to `integration/consolidated`; merge remains an owner decision.
+- Scope is only the three high findings of the 2026-12-12 security audit:
+  (1) SSRF/credential leak via provider `baseUrl` and redirects —
+  `ProviderEndpointGuard` requires HTTPS or an explicitly allowlisted local
+  host (`AiGateway:ProviderEndpoints:AllowedLocalHosts`, Antseed
+  `127.0.0.1:8377` in Development via AppHost), blocks
+  loopback/private/link-local/reserved targets at validation and connect
+  time, disables automatic redirects on provider/discovery/catalog
+  clients, and rejects endpoint-path traversal; (2) open registration with
+  zero rate limiting — registration policy is unchanged (owner decision
+  pending), fixed-window rate limits (auth/account/expensive/gateway) and
+  per-account creation bounds (20 active API keys, 100 provider
+  credentials, configurable) were added, catalog name lookups are scoped to
+  the returned page and quota history scans are bounded; (3) development
+  bypass/AppHost defaults not failing closed — dev-login now requires the
+  explicit `AiGateway:DevelopmentAuth:Enabled` opt-in in addition to
+  Development, the AppHost refuses known development defaults outside
+  Development, production master-key validation rejects the known fallback
+  and short keys, and `appsettings.Development.json` (no personal email) is
+  excluded from publish output. The AppHost smoke test sets the opt-in
+  explicitly and must stay green.
+- Medium/low audit findings (master-key KDF/rotation, executor
+  timeout/header policy, global provider health, TLS/compose hardening,
+  `SECURITY.md`, repository settings) are deliberately out of scope here.
+- Pending owner decisions: whether registration stays open, the numeric
+  rate/creation limits, and the local-provider allowlist contents. Defaults
+  above are conservative proposals, not recorded owner decisions.
+- Exact-head CI evidence is recorded in the PR; do not treat this section
+  as validation of any specific SHA.
+
 ### Exact-SHA validation
 
 - PR #29 code-fix head `756e851243128045bba77b32498ea66575d6254c` passed selected-ref validation [run #48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677). Restore, Release build, full test suite, committed 10,162-provider-model gzip seed, research scripts, production Compose, API image and Admin web image all succeeded.

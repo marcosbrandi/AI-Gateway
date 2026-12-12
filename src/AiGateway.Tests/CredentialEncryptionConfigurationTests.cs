@@ -26,7 +26,7 @@ public sealed class CredentialEncryptionConfigurationTests
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 [CredentialEncryptionConfiguration.EnvironmentVariableName] =
-                    "test-production-master-key"
+                    "test-production-master-key-0123456789"
             })
             .Build();
 

@@ -20,7 +20,23 @@ public static class ProviderDefinitionMapper
 
         Uri? baseUrl = null;
         if (!string.IsNullOrWhiteSpace(definition.BaseUrl))
-            baseUrl = new Uri(definition.BaseUrl.Trim(), UriKind.Absolute);
+        {
+            // Scheme/userinfo are rejected here so a bad definition fails
+            // identically from seed and endpoint. HTTPS-vs-allowlist and
+            // private-address enforcement happen at request time in
+            // ProviderEndpointGuard, because allowlisting is configuration
+            // and a disabled local seed provider must still load.
+            if (!Uri.TryCreate(
+                    definition.BaseUrl.Trim(), UriKind.Absolute, out baseUrl) ||
+                (baseUrl.Scheme != Uri.UriSchemeHttp &&
+                 baseUrl.Scheme != Uri.UriSchemeHttps) ||
+                !string.IsNullOrEmpty(baseUrl.UserInfo) ||
+                string.IsNullOrWhiteSpace(baseUrl.Host))
+            {
+                throw new UriFormatException(
+                    "baseUrl must be an absolute HTTP or HTTPS URL without user information.");
+            }
+        }
 
         var websiteUrl = ParseWebsiteUrl(definition.WebsiteUrl);
 

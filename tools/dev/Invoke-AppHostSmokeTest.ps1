@@ -14,7 +14,7 @@ $stdoutPath = Join-Path $logRoot "ai-gateway-apphost-$PID.stdout.log"
 $stderrPath = Join-Path $logRoot "ai-gateway-apphost-$PID.stderr.log"
 $process = $null
 $originalEnvironment = @{}
-$environmentNames = @('ASPNETCORE_ENVIRONMENT', 'DOTNET_ENVIRONMENT', 'ASPIRE_ENVIRONMENT', 'ASPIRE_ALLOW_UNSECURED_TRANSPORT')
+$environmentNames = @('ASPNETCORE_ENVIRONMENT', 'DOTNET_ENVIRONMENT', 'ASPIRE_ENVIRONMENT', 'ASPIRE_ALLOW_UNSECURED_TRANSPORT', 'AiGateway__DevelopmentAuth__Enabled')
 foreach ($name in $environmentNames) {
     $originalEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
@@ -64,6 +64,9 @@ try {
     $env:DOTNET_ENVIRONMENT = 'Development'
     $env:ASPIRE_ENVIRONMENT = 'Development'
     $env:ASPIRE_ALLOW_UNSECURED_TRANSPORT = 'true'
+    # The development login bypass requires this explicit opt-in in
+    # addition to the Development environment (fail-closed default).
+    $env:AiGateway__DevelopmentAuth__Enabled = 'true'
 
     Write-Host "Starting Docker-backed Aspire AppHost from $repoRoot"
     # --no-launch-profile: the committed launch profile binds the Aspire dashboard

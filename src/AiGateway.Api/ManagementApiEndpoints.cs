@@ -10,6 +10,7 @@ using AiGateway.Application.Routing;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Providers;
+using AiGateway.Infrastructure.Security;
 using AiGateway.Infrastructure.Persistence;
 using AiGateway.Application.Security;
 using Microsoft.AspNetCore.Mvc;
@@ -39,7 +40,8 @@ public static class ManagementApiEndpoints
             }
         }));
 
-        var admin = endpoints.MapGroup("/internal").RequireAuthorization("Admin");
+        var admin = endpoints.MapGroup("/internal").RequireAuthorization("Admin")
+            .RequireRateLimiting(RateLimitingConfiguration.ExpensivePolicy);
 
         admin.MapGet("/providers", (IProviderRegistry registry) =>
             Results.Ok(registry.GetAll().Select(provider => new
@@ -56,6 +58,7 @@ public static class ManagementApiEndpoints
 
         admin.MapPost("/providers", async (
             CreateProviderRequest request,
+            IConfiguration configuration,
             IDbContextFactory<AiGatewayDbContext> dbContextFactory,
             [FromServices] PostgresProviderRegistry registry,
             CancellationToken cancellationToken) =>
@@ -101,6 +104,18 @@ public static class ManagementApiEndpoints
             try
             {
                 provider = ProviderDefinitionMapper.Map(definition);
+
+                // Reject SSRF-shaped base URLs at creation time too, not
+                // only at request time: HTTPS unless the host is an
+                // explicitly allowlisted local endpoint, never a private,
+                // loopback, link-local or reserved target by default.
+                if (provider.BaseUrl is not null)
+                {
+                    ProviderEndpointGuard.ValidateBaseUrl(
+                        provider.BaseUrl,
+                        ProviderEndpointSecurityOptions.FromConfiguration(
+                            configuration));
+                }
             }
             catch (UriFormatException exception)
             {

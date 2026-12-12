@@ -10,7 +10,8 @@ public static class UserProviderEndpoints
 {
     public static IEndpointRouteBuilder MapUserProviderEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/account/providers").RequireAuthorization();
+        var group = endpoints.MapGroup("/account/providers").RequireAuthorization()
+            .RequireRateLimiting(RateLimitingConfiguration.AccountPolicy);
 
         group.MapGet("", async (
             ClaimsPrincipal principal,
@@ -108,6 +109,7 @@ public static class UserProviderEndpoints
             string providerId,
             ProviderCredentialRequest request,
             ClaimsPrincipal principal,
+            IConfiguration configuration,
             [FromServices] IDbContextFactory<AiGatewayDbContext> dbContextFactory,
             [FromServices] AiGateway.Application.Security.ICredentialEncryption encryption,
             CancellationToken cancellationToken) =>
@@ -125,6 +127,26 @@ public static class UserProviderEndpoints
             var encryptedSecret = encryption.Encrypt(request.ApiKey.Trim());
             var credential = await db.ProviderCredentials.SingleOrDefaultAsync(
                 item => item.UserId == userId && item.ProviderId == providerId, cancellationToken);
+
+            // Replacing an existing credential is always allowed; creating
+            // a new one is bounded per account (configurable default).
+            if (credential is null)
+            {
+                var maxCredentials = AccountLimitOptions
+                    .FromConfiguration(configuration)
+                    .MaxProviderCredentialsPerUser;
+                var credentialCount = await db.ProviderCredentials.CountAsync(
+                    item => item.UserId == userId && item.IsActive,
+                    cancellationToken);
+                if (credentialCount >= Math.Max(1, maxCredentials))
+                {
+                    return Results.Conflict(new
+                    {
+                        error = "Provider credential limit reached for this account."
+                    });
+                }
+            }
+
             if (credential is null)
                 db.ProviderCredentials.Add(new ProviderCredential(
                     userId, providerId, encryptedSecret, now, now));

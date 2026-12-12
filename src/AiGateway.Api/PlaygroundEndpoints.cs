@@ -48,7 +48,7 @@ public static class PlaygroundEndpoints
                 });
 
             return Results.Ok(models);
-        });
+        }).RequireRateLimiting(RateLimitingConfiguration.ExpensivePolicy);
 
         group.MapPost("/chat/completions", async (
             HttpRequest request,
@@ -220,7 +220,7 @@ public static class PlaygroundEndpoints
             }
 
             return Results.Empty;
-        });
+        }).RequireRateLimiting(RateLimitingConfiguration.GatewayPolicy);
 
         return endpoints;
     }

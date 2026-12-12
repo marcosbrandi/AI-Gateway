@@ -4,13 +4,15 @@ using System.Text.Json;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
+using AiGateway.Infrastructure.Security;
 
 namespace AiGateway.Infrastructure.Providers;
 
 public sealed class OpenAiCompatibleOfferDiscovery(
     IProviderRegistry registry,
     IHttpClientFactory httpClientFactory,
-    IProviderCredentialStore credentials)
+    IProviderCredentialStore credentials,
+    ProviderEndpointSecurityOptions? endpointSecurity = null)
     : IOfferDiscovery
 {
     public bool CanDiscover(string providerId)
@@ -47,7 +49,10 @@ public sealed class OpenAiCompatibleOfferDiscovery(
 
             var modelsPath = provider.ModelsPath ?? "models";
             using var response = await client.GetAsync(
-                new Uri($"{provider.BaseUrl!.AbsoluteUri.TrimEnd('/')}/{modelsPath.TrimStart('/')}"),
+                ProviderEndpointGuard.BuildEndpointUri(
+                    provider.BaseUrl!,
+                    modelsPath,
+                    endpointSecurity ?? new ProviderEndpointSecurityOptions()),
                 cancellationToken);
 
             if (!response.IsSuccessStatusCode)
@@ -89,6 +94,11 @@ public sealed class OpenAiCompatibleOfferDiscovery(
             }
 
             return DiscoveryResult<ProviderOffer>.Success(offers);
+        }
+        catch (InvalidOperationException)
+        {
+            return DiscoveryResult<ProviderOffer>.Failed(
+                "Provider endpoint URL is blocked by the outbound endpoint policy.");
         }
         catch (JsonException)
         {
