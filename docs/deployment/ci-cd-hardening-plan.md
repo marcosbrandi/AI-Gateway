@@ -63,3 +63,28 @@ For each stage:
 3. Validate the exact resulting PR head; a prior green SHA does not validate later commits.
 4. Update `docs/project-status.md` and this plan with exact evidence.
 5. Keep the PR open for review. Do not merge or deploy without explicit authorization.
+ 
+
+## Supplemental live status — 2026-12-12
+
+This section supersedes the Stage 2 and Stage 3 status paragraphs above, including their older commit/run references and the generic statement that every stage targets `integration/consolidated`.
+
+**Branch topology:** Stage 2 PR #37 targets `integration/consolidated`. Stage 3 PR #39 is stacked on the Stage 2 branch `security/ci-hardening-2026-12-11`; integrate #37 before #39. This is intentional so the Stage 3 diff is reviewed on top of the security baseline.
+
+### Stage 2 — Security (PR #37)
+
+- Branch: `security/ci-hardening-2026-12-11` → `integration/consolidated`.
+- Current exact head: `c237d60ad17110913df119a79b58f75b79f8812a`.
+- Exact-head checks passed: [Build #1614](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804), [Documentation Governance #157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816), [FreeLLM Semantic Diff Validation #17](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885).
+- PR #37 remains open and unmerged.
+
+### Stage 3 — Efficiency (PR #39)
+
+- Branch: `ci/efficiency-2026-12-11` → `security/ci-hardening-2026-12-11` (PR #37).
+- Current exact head before this documentation closeout: `b34e83de026d1a365fc35cdea3598317e6ac45a2`.
+- Exact-head checks passed: [Build #1623](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248607), [Documentation Governance #165](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248652), [FreeLLM Semantic Diff Validation #25](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248628).
+- PR #39 remains open and unmerged. Any subsequent documentation commit must be validated on its own exact head.
+
+PR #38 remains a separate Dependabot configuration proposal targeting `main`; scheduled version updates target `integration/consolidated` and the configuration is not active until merged. Dependabot security-update PRs remain default-branch behavior and were not changed here.
+
+No merge, GHCR publication, migration, production-secret operation or deployment was performed.
