@@ -116,10 +116,16 @@ try {
     Write-Host "  Development bypass through Nginx: HTTP 302 -> $($devLogin.Location)"
 }
 catch {
-    Write-Error $_
-    if (Test-Path $stdoutPath) { Write-Host '--- AppHost stdout (last 120 lines) ---'; Get-Content $stdoutPath -Tail 120 }
-    if (Test-Path $stderrPath) { Write-Host '--- AppHost stderr (last 120 lines) ---'; Get-Content $stderrPath -Tail 120 }
-    throw
+    $failureMessage = $_.Exception.Message
+    if (Test-Path $stdoutPath) {
+        Write-Host '--- AppHost stdout (last 120 lines) ---'
+        Get-Content $stdoutPath -Tail 120
+    }
+    if (Test-Path $stderrPath) {
+        Write-Host '--- AppHost stderr (last 120 lines) ---'
+        Get-Content $stderrPath -Tail 120
+    }
+    throw $failureMessage
 }
 finally {
     if ($null -ne $process -and -not $process.HasExited) {
