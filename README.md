@@ -185,3 +185,37 @@ The selected-ref validation workflow can be started from PR #15 by the repositor
 The command accepts a full commit SHA only. The workflow checks out that exact commit and runs the .NET restore/build, full gzip-seed test, complete test suite, PowerShell research-script checks, Docker Compose validation, and API/Admin image builds. The comment trigger is restricted to PR #15 and the repository owner's GitHub login. The workflow keeps read-only repository permissions and does not publish images or access provider credentials.
 
 The existing Actions `workflow_dispatch` entry point remains available for manual UI/API dispatch with a branch, tag, or SHA.
+
+
+## Supplemental live PR update — 2026-12-11 (CI/CD review workstreams)
+
+This section supersedes older supplemental PR snapshots above. Live GitHub refs and open PR metadata were rechecked on 2026-12-11 local time. The global main HEAD is **1042aedd535c3742a6a23905e1509d4899a666d9**; the implementation branch integration/consolidated remains at **dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421**.
+
+Open PRs at this refresh:
+
+| PR | Head → base | State / scope |
+|---|---|---|
+| [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13) | integration/free-hosting-architecture → foundation/architecture | Open, ready; legacy architecture review |
+| [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | integration/models-dev-catalog-m6 → integration/consolidated | Open, Draft; M6 manual-provider discovery |
+| [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | feature/models-dev-catalog-persistence → integration/consolidated | Open, Draft; catalog persistence / multi-user |
+| [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | fix/pr15-review-followups → feature/models-dev-catalog-persistence | Open, Draft; stacked child of #15 |
+| [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | governance/post-pr23-memory-snapshot → main | Open, ready; global memory reconciliation |
+| [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | research/vps-market-review-2026-12-02 → main | Open, ready; hosting research |
+| [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | integration/models-dev-catalog-reconciliation → integration/consolidated | Open, Draft; catalog reconciliation |
+| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | feature/auth-gateway-integration → integration/models-dev-catalog-reconciliation | Open, Draft; stacked on #29 |
+| [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | governance/auth-gateway-integration-memory → main | Open, ready; global Auth-Gateway integration memory |
+| [#33](https://github.com/marcosbrandi/AI-Gateway/pull/33) | ci/restore-main-build-validation → main | Open, ready; global governance validation on main |
+| [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | governance/pr15-validation-status-2026-12-11 → main | Open, ready; PR #15 validation/stack status |
+| [#37](https://github.com/marcosbrandi/AI-Gateway/pull/37) | security/ci-hardening-2026-12-11 → integration/consolidated | Open, ready; Stage 2 CI security hardening |
+| [#38](https://github.com/marcosbrandi/AI-Gateway/pull/38) | security/dependabot-target-integration-2026-12-11 → main | Open, ready; Dependabot targeting integration |
+| [#39](https://github.com/marcosbrandi/AI-Gateway/pull/39) | ci/efficiency-2026-12-11 → integration/consolidated | Open, ready; Stage 3 CI/CD efficiency |
+
+PR #23 is merged. PR #25 is no longer open. The PR #15 → #16 and PR #29 → #30 stacked relationships must be preserved.
+
+Base/head drift to retain as explicit review gates:
+- PRs #14 and #15 still record base SHA 9e2e799701a646e3f4759c0193a7ae08d179dd6f, not the live consolidated HEAD dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421.
+- PR #16 remains stacked on PR #15, but its recorded base SHA 68ff254f29dfea5e96a3fe877494ed1a2e0946ca differs from live PR #15 head 7b77e0e294069ae3758b5de8a11707dbe745b023.
+- PR #24 records base SHA 91618b3dbac9bf3c5badc6149a7faed519b1c8a5; PRs #27 and #31 record b501f75a924e857982564e590e13c7a4aad9a9cb; all differ from current main 1042aedd535c3742a6a23905e1509d4899a666d9.
+- PR #30 is stacked on PR #29 at base SHA a21ffa00dca70438e3994393df220b1250fb369f; preserve that parent-child relationship.
+
+Stage 2 PR #37 and Stage 3 PR #39 are separate review proposals based on integration/consolidated SHA dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421. PR #38 separately configures Dependabot on main to target integration/consolidated. None of these PRs is merged by this update. Consult each live PR and exact-head checks before review or integration.
