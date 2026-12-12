@@ -259,3 +259,14 @@ The implementation stack remains separate: PR #37 Stage 2 precedes PR #39 Stage 
 
 
 Global Governance validator correction: PR #41 was merged into main at `c21f377a3ce5aeed66b224b136d1bc66239dc9bd`. PR validation now runs the trusted validator script from the target branch while checking the PR head's content and exact base-to-head diff. The push-triggered Global Governance run on the merge commit passed ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969296194)). PR #38 and this PR were each advanced with a documentation-only commit after that fix to trigger fresh exact-head validation; their earlier failed runs are retained as historical diagnostics, not current validation results.
+
+
+## Governance integration progress — 2026-12-12
+
+This section supersedes the earlier supplemental status where it conflicts.
+
+- PR #33 (Global Governance workflow) merged into `main` at `f96b3781aa6b1d7c19b2e0c7a4d7b2dd8a622fec`; its push validation passed.
+- PR #41 fixed the validator bootstrap issue by loading the script from the trusted target branch for PR runs. It merged into `main` at `c21f377a3ce5aeed66b224b136d1bc66239dc9bd`; its PR check and the main push check passed.
+- PR #38 (Dependabot configuration) merged into `main` at `a4ef5bb1f1677488ddaa9b6194caddb741b74660`. Global Governance passed on exact PR head `7a721ad27291dc3866c1f41b8fa69b8f46a84186` ([run #9](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969349919)); the main push validation after merge also passed ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969403349)). This activates the Dependabot configuration on the default branch; it does not claim that a scheduled update has already run.
+- PR #40 is the remaining governance snapshot proposal. Its current content is being refreshed to record these merges and must pass Global Governance on its new exact head before merge.
+- Implementation PRs #37 (Stage 2) and #39 (Stage 3) remain open and unmerged. Preserve #37 → #39; do not integrate #39 before #37.
