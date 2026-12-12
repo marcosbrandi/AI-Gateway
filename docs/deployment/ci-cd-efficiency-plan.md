@@ -17,10 +17,10 @@ This is a focused Stage 3 change. Security hardening remains a separate review i
 
 ### 1. Trigger scope and path filters
 
-- Application Build runs on implementation branches (`foundation/**`, `integration/**`, and push validation for `deployment/**`).
+- Application Build runs on implementation branches (`foundation/**`, `integration/**`, and push validation for `deployment/**`); `security/**` is included to validate the temporary stacked review branch for PR #39.
 - Pull requests targeting global-memory `main` do not run the application Build because `main` is not the implementation branch and does not contain `AiGateway.sln`. Global governance validation remains separate.
 - Build is limited to application source, solution/project/build configuration, research scripts, Docker/Compose assets and the Build workflow itself. Documentation-only edits do not consume a full application Build.
-- FreeLLM semantic-diff validation is limited to implementation-branch pushes/PRs and its own relevant scripts/workflow. Its existing path filters are retained.
+- FreeLLM semantic-diff validation is limited to relevant implementation-branch and stacked `security/**` pushes/PRs and its own scripts/workflow. Its existing path filters are retained.
 - Documentation Governance remains independent and runs for all pull requests targeting `integration/consolidated` and the stacked `security/**` review branches; it is not path-filtered because it also enforces documentation closeout when code changes.
 
 ### 2. Concurrency and cancellation
