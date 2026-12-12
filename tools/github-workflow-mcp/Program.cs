@@ -50,7 +50,7 @@ app.Use(async (context, next) =>
 {
     if (string.Equals(context.Request.Path.Value, "/healthz", StringComparison.OrdinalIgnoreCase))
     {
-        await next();
+        await next(context);
         return;
     }
 
