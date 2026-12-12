@@ -161,3 +161,9 @@ Real upstream validation, external Google/GitHub OAuth validation, production mi
 - Do not apply migrations to production.
 - Keep PR #15 Draft; do not merge or deploy without explicit authorization.
 - Report implementation, automated validation and real-provider validation separately.
+
+## PR #29 reconciliation follow-up — Playground response handling
+
+The browser Playground remains a non-streaming Chat Completions MVP. The upstream provider executor returns a response stream; the Playground copies that stream directly to the HTTP response body while the provider result is alive. It must not buffer the entire upstream response in a `MemoryStream` or materialize extra full-body byte/string copies. This is ordinary response-body streaming, not the deferred SSE streaming feature.
+
+The correction and content-type regression assertion are included in PR #29 head `756e851243128045bba77b32498ea66575d6254c`; selected-ref validation [run #48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677) passed the full suite and production-image builds on the code-fix SHA. The subsequent documentation snapshot head `4ac2eb86e688b94a409a8396c3ba9c13cad54960` also passed [run #48993652549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993652549).

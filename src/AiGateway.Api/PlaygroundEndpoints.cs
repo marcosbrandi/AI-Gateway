@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using System.Text;
 using System.Text.Json;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Routing;
@@ -53,6 +52,7 @@ public static class PlaygroundEndpoints
 
         group.MapPost("/chat/completions", async (
             HttpRequest request,
+            HttpResponse httpResponse,
             ClaimsPrincipal principal,
             [FromServices] IAutoExecutionService executionService,
             [FromServices] IConfiguration configuration,
@@ -163,14 +163,11 @@ public static class PlaygroundEndpoints
                     UserId: userId),
                 cancellationToken);
 
-            await using var response = new MemoryStream();
-            await result.Content.CopyToAsync(response, cancellationToken);
-            var content = Encoding.UTF8.GetString(response.ToArray());
+            httpResponse.StatusCode = result.StatusCode;
+            httpResponse.ContentType = result.ContentType ?? "application/json";
+            await result.Content.CopyToAsync(httpResponse.Body, cancellationToken);
 
-            return Results.Content(
-                content,
-                result.ContentType ?? "application/json",
-                statusCode: result.StatusCode);
+            return Results.Empty;
         });
 
         return endpoints;
