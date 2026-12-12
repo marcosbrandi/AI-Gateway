@@ -5,6 +5,7 @@ public sealed class QuotaObservation
     private QuotaObservation() { }
 
     public QuotaObservation(
+        Guid userId,
         string providerId,
         string? modelId,
         QuotaScope scope,
@@ -18,9 +19,12 @@ public sealed class QuotaObservation
         string source,
         DateTimeOffset? observedAt = null)
     {
+        if (userId == Guid.Empty)
+            throw new ArgumentException("User id is required.", nameof(userId));
         ArgumentException.ThrowIfNullOrWhiteSpace(providerId);
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
 
+        UserId = userId;
         ProviderId = providerId;
         ModelId = modelId;
         Scope = scope;
@@ -36,6 +40,7 @@ public sealed class QuotaObservation
     }
 
     public long Id { get; private set; }
+    public Guid? UserId { get; private set; }
     public string ProviderId { get; private set; } = string.Empty;
     public string? ModelId { get; private set; }
     public QuotaScope Scope { get; private set; }

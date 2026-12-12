@@ -27,6 +27,7 @@ public sealed record AutoRoutingRequest(
     bool FreeOnly = false,
     string? RoutingProfile = null,
     IReadOnlySet<string>? ExcludedProviders = null,
-    ExecutionProtocol ExecutionProtocol = ExecutionProtocol.OpenAiChatCompletions);
+    ExecutionProtocol ExecutionProtocol = ExecutionProtocol.OpenAiChatCompletions,
+    Guid? UserId = null);
 
 public sealed class NoRouteAvailableException(string message) : InvalidOperationException(message);

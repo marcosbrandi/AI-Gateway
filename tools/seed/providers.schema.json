@@ -57,6 +57,14 @@
               "null"
             ]
           },
+          "websiteUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Official provider website or account portal, not the API base URL or documentation source."
+          },
           "modelsPath": {
             "type": [
               "string",

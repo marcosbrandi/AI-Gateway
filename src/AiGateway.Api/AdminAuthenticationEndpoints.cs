@@ -141,15 +141,16 @@ public static class AdminAuthenticationEndpoints
                 id = userId,
                 email,
                 name,
-                role = "Admin"
+                role = user.IsInRole("Admin") ? "Admin" : "User",
+                isAdmin = user.IsInRole("Admin")
             });
-        }).RequireAuthorization("Admin");
+        }).RequireAuthorization();
 
         endpoints.MapPost("/admin/auth/logout", async (HttpContext httpContext) =>
         {
             await httpContext.SignOutAsync(CookieScheme);
             return Results.Ok();
-        }).RequireAuthorization("Admin");
+        }).RequireAuthorization();
 
         return endpoints;
     }
@@ -161,13 +162,15 @@ public static class AdminAuthenticationEndpoints
 
     private static async Task SignInAdminAsync(HttpContext httpContext, AdminUser user)
     {
-        var claims = new[]
+        var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.DisplayName),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, "Admin")
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Name, user.DisplayName),
+            new(ClaimTypes.Email, user.Email)
         };
+
+        if (user.IsAdmin)
+            claims.Add(new Claim(ClaimTypes.Role, "Admin"));
 
         var identity = new ClaimsIdentity(
             claims,

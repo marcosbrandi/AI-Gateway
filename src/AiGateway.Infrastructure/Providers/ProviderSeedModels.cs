@@ -13,6 +13,7 @@ internal sealed record ProviderSeedEntry(
     string Category,
     string Protocol,
     string? BaseUrl,
+    string? WebsiteUrl,
     string? ModelsPath,
     string? ChatCompletionsPath,
     string? ResponsesPath,

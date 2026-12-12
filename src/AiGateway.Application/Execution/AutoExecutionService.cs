@@ -25,6 +25,7 @@ public sealed class AutoExecutionService(
                 {
                     ExcludedProviders = excludedProviders
                 };
+                var scopedExecutionRequest = executionRequest with { UserId = request.UserId };
 
                 RouteDecision route;
 
@@ -50,7 +51,7 @@ public sealed class AutoExecutionService(
                 {
                     var result = await executor.ExecuteAsync(
                         route,
-                        executionRequest,
+                        scopedExecutionRequest,
                         cancellationToken);
 
                     if (!ProviderHealthPolicy.IsRetryableFailure(

@@ -128,62 +128,67 @@ The development and production foundation uses versioned EF Core migrations. The
 
 Model discovery runs as a background cycle with a configurable interval and can also be triggered explicitly through the internal synchronization endpoint.
 
-## External reference catalog — approved target, not yet implemented
+## External reference catalog — implemented in PR #15
 
-The models.dev ingestion workstream introduces a separate reference-data catalog. It is not the operational provider/model/offer catalog used for execution or routing.
+The models.dev ingestion workstream is implemented as a separate reference-data catalog. It is not the operational provider/model/offer catalog used for execution or routing.
 
 - External source records are stored as source-scoped, immutable/versioned snapshots with provenance and run history. They do not create or update operational Provider, DiscoveredModel, ProviderOffer, credentials, health, quota, economics, protocol compatibility, free classification or AUTO eligibility.
 - Manual provider registration and provider-specific model/offer discovery remain independent. A provider absent from models.dev remains manually registerable and discoverable through its own configured adapter.
 - API startup and readiness do not wait for models.dev. The external catalog has independent availability/staleness state; a source outage or failed refresh preserves the last-known-good snapshot and does not make the API unready.
-- A separate one-shot catalog bootstrap job runs after database migrations. It and Admin manual refresh invoke the same application-level synchronization service and share PostgreSQL source lease/fencing and atomic publication. Bootstrap is not an API hosted service and must not execute once per API replica.
-- A reviewed offline models.dev snapshot is intended to be packaged with the deployment artifact. If PostgreSQL has no active snapshot for the source, bootstrap validates and imports the packaged seed, preserving its original source-capture timestamp, then attempts an online refresh. A valid online snapshot may replace it through the normal publication transaction.
-- If an active snapshot already exists, bootstrap never imports the packaged seed over it. It attempts online refresh only; any failed, unavailable, malformed, partial or suspicious response preserves the active last-known-good snapshot.
-- Freshness is based on the source snapshot's original capture/publication time, not its later import time. An old offline seed may therefore be immediately Stale while remaining available. Initial staleness threshold is seven days, configurable per source.
-- The reviewed offline snapshot and provenance manifest are committed under `data/external-catalog/models-dev/2026-11-27/`. The temporary capture workflow has been removed. The artifact is not yet packaged into the API/deployment image and is not consumed by any bootstrap job.
-- Docker/image packaging, the bootstrap executable, PostgreSQL service-container tests, deployment job and Admin/API integration remain planned work, not current implementation. Their delivery requires the models.dev plan's gates and explicit implementation authorization.
+- A one-shot catalog bootstrap job runs after database migrations. It and Admin manual refresh invoke the same synchronization service and share PostgreSQL source lease/fencing and atomic publication.
+- The reviewed offline models.dev snapshot and provenance manifest are packaged with the API release artifact. Bootstrap imports the seed only when no active snapshot exists; it never overwrites an existing active snapshot with the packaged seed.
+- Freshness is based on the source snapshot's original capture/publication time, not its later import time.
+- Durable Pending-run enqueue/claim, the hosted worker, authenticated Admin API and Admin UI are implemented. Failed staging/publication preserves the last-known-good active snapshot.
 
-See [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md), particularly §§17.2–17.12, for the authoritative domain, validation, retention, offline-seed and bootstrap contract.
+See [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) for the authoritative design history, validation evidence and acceptance criteria.
 
 
-## Multi-user product architecture — approved target, not yet implemented
 
-This section records approved architectural decisions. It must not be read as a description of the current code, which still has an Admin-oriented identity model and globally scoped provider credentials.
+## Multi-user provider access, inference and Dashboard — implemented in PR #15
+
+The implementation is delivered in feature/models-dev-catalog-persistence, PR #15 (open Draft, not merged). Implementation CI #1336 passed on commit `9b91357c540f9947e06711d3e911082b1b9b49ea`, including restore, build, 303 automated tests, research scripts, production Compose validation and both production image builds. Real OAuth, upstream credentials and production operations remain unvalidated and deferred.
 
 ### Product and identity
 
-- The product is free and publicly accessible for now. Ordinary users may register. No subscriptions, billing, per-user quotas, or per-user entitlements are part of the current product direction.
-- Configure the master administrator through `AdminUser:Email`. Public registration always creates an ordinary active user. The master remains an administrator and cannot be demoted or deactivated through the UI; the master may promote ordinary users using `IsAdmin`.
-- Resolve effective Admin status from the configured master email or the persisted `IsAdmin` flag, using normalized case-insensitive email comparison and a verified email claim.
-- Link external identities using stable `(provider, subject)` values. Never link accounts solely because their email strings match.
-- New internal UUID identifiers use UUIDv7 where appropriate (`Guid.CreateVersion7()`, PostgreSQL `uuid`). Do not migrate existing identifiers solely to change UUID version; do not replace existing provider slugs/external IDs or monotonic fencing counters with UUIDs.
+- Public external sign-in creates an ordinary active user. The configured master email receives Admin privileges; ordinary users do not.
+- External identities are linked by stable (provider, subject) values and require a verified email claim.
+- The Admin cookie is validated against persisted active-user and Admin state. State-changing cookie-authenticated browser requests also pass an Origin/Referer allowlist guard; Staging/Production cookies always use the Secure attribute.
+- No billing, subscriptions, per-user quotas or entitlements are introduced.
+- An Admin user-management/promotion UI is not part of the current implementation.
 
-### Gateway API key ownership
+### Gateway API keys
 
-Every Gateway API key belongs to one user. Existing keys are assigned to the master in a migration while preserving their IDs, hashes, prefixes, status and timestamps. A validated Gateway API key establishes the inference caller's user context; it does not confer Admin privileges or authenticate the Admin browser session.
+- Every newly created Gateway API key is owned by the current user.
+- Validation returns the key owner identity, not merely a boolean. Unowned, revoked and inactive-user keys fail closed.
+- The full key is shown only once; only a hash is stored.
+- Legacy keys are backfilled to the oldest existing Admin account while preserving their IDs and hashes.
+- Gateway API keys identify inference callers; they do not grant Admin privileges or authenticate the browser session.
 
-### Provider governance and credentials
+### Provider configuration and credentials
 
-- Provider registration and homologation are Admin-only.
-- Ordinary users can add credentials only for existing homologated providers.
-- Provider credentials are owned by users. Permit one active credential per `(UserId, ProviderId)`; replacing it rotates the secret for that same owner/provider pair.
-- Inventory existing persisted global credentials and verify provenance before migrating them to the master user. Do not assume the database contains only expected rows.
-- Homologation state is separate from operational enablement and AUTO candidacy. The target review states are `NotReviewed`, `Approved`, and `Rejected`; seeded providers begin `NotReviewed`. Approval does not automatically enable a provider.
-- Credential registration grants that user model visibility immediately, without a prior validation gate. Credential readiness, provider health, quota and execution success remain separate states.
+- Provider.Enabled remains a global Admin-controlled availability gate.
+- User enablement is stored independently in user_provider_configurations by (UserId, ProviderId).
+- Upstream credentials are encrypted and unique by (UserId, ProviderId).
+- The configured/missing filter and enabled toggles in /catalog use the current user's records.
+- Existing global credentials and global enabled flags are migrated to the oldest existing Admin account; encrypted credential bytes are preserved.
+- Credential state is Unknown, Valid or Invalid. Saving resets to Unknown. Observed 2xx/3xx responses mark Valid; observed HTTP 401 marks Invalid; HTTP 403 does not automatically mark Invalid. State updates are conditional on the credential version used for the request, preventing stale in-flight responses from changing a replacement key's state. No dedicated live validation is performed on save.
 
-### User-scoped inference pipeline
+### Shared user-scoped eligibility
 
-The authenticated user context must flow end-to-end:
+The same application-level IRoutingEligibilityService is used by the public data plane and browser Playground.
 
-`Gateway API key validation → model catalog filtering → candidate generation → credential resolution → routing → execution → audit/usage records`.
+- Browser Playground derives UserId from the authenticated session.
+- External API requests derive UserId from the validated Gateway API key.
+- GET /v1/models and `/account/playground/models` collapse duplicate public model IDs consistently even when the same ID is discovered through multiple providers. Chat Completions, Responses, direct model IDs, AUTO routing, fallback and provider credential resolution all carry the user identity.
+- Provider credential resolution requires UserId; there is no global credential fallback.
+- Account-specific quota observations are keyed to the same UserId; provider-wide infrastructure health remains a separate shared signal.
+- The browser Playground is available at /playground; it currently supports non-streaming Chat Completions. Streaming remains available through the external API path.
 
-The same user-scoped availability policy must be used by `/v1/models`, Playground and AUTO. A model is visible to an ordinary user only when it is offered by a homologated and enabled provider for which that user has registered their own provider credential. Operational readiness is evaluated separately. Never resolve or expose another user's credentials or model access.
+### Dashboard and catalog
 
-Provider-wide infrastructure health must remain distinct from account-specific authentication failures, rate limits and quotas. Scope quota observations to the provider account/credential where appropriate; they are not user quotas. Per-user usage may be retained for audit and diagnostics, but it must not become a quota or access block.
+The home Dashboard (/) shows five metrics: public providers, public models, this user's operational providers, this user's operational models, and this user's Invalid provider keys. Every metric has a detail dialog backed by the corresponding scoped data.
 
-### User-facing applications
+The /providers and /models pages read the global active models.dev snapshot for authenticated users. Catalog synchronization/source administration remains Admin-only. The /catalog page manages the current user's provider enablement and upstream keys. /account/api-keys manages Gateway keys.
 
-- `/playground` is available to ordinary users and Admins and uses the same public Gateway inference pipeline, model policy and user-owned API-key context. It must not call upstream providers or internal AUTO services directly. Admin status does not imply paid usage or special inference entitlements.
-- `/developer` is the user-facing portal for managing owned AI-Gateway API keys and client setup guides. Show a newly created key's full secret once and store only a secure hash.
-- `/admin` remains the administrative application. Admin status is derived from the configured master identity or the simple `IsAdmin` flag; do not introduce complex RBAC without a separate decision.
+See [Multi-user Provider Access and Dashboard Plan](plans/multi-user-provider-access.md) for migration details, API contracts, work-package status, and acceptance criteria.
 
-These are approved target decisions. Implementations, migrations, tests and public documentation of completed behavior must follow only after the corresponding work is actually delivered and validated.

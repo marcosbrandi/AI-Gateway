@@ -1,11 +1,10 @@
-@page "/"
 @page "/catalog"
 @using System.Net
 @inject IAiGatewayAdminClient GatewayClient
 @inject AdminSession Session
 @inject IConfiguration Configuration
 
-<PageTitle>Catalog</PageTitle>
+<PageTitle>Provider configuration</PageTitle>
 
 @if (_user is null)
 {
@@ -13,7 +12,7 @@
         <MudPaper Class="pa-6">
             <MudText Typo="Typo.h4" GutterBottom="true">AI-Gateway Admin</MudText>
             <MudText Class="mb-6">
-                Sign in with an authorized administrator account.
+                Sign in to manage your AI-Gateway account.
             </MudText>
 
             <MudStack Spacing="2">
@@ -49,16 +48,26 @@ else
 {
     <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
         <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
-            <MudText Typo="Typo.h4">Catalog synchronization</MudText>
+            <MudText Typo="Typo.h4">My provider configuration</MudText>
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
                 <MudText Typo="Typo.body2">@_user.Email</MudText>
+                <MudButton Variant="Variant.Outlined" Href="/">Dashboard</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/playground">Playground</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/account/api-keys">Gateway API keys</MudButton>
+                @if (_user.Role == "Admin")
+                {
+                    <MudButton Variant="Variant.Outlined" Href="/external-catalog">External catalog</MudButton>
+                }
                 <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
             </MudStack>
         </MudStack>
 
-        <MudText Typo="Typo.body1" Class="mb-4">
-            Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
-        </MudText>
+        @if (_user.Role == "Admin")
+        {
+            <MudText Typo="Typo.body1" Class="mb-4">
+                Discovery is manual during the validation phase. Run synchronization to refresh models and offers from configured providers.
+            </MudText>
+        }
 
         <MudPaper Class="pa-4 mb-4">
             <MudText Typo="Typo.h6" GutterBottom="true">Provider credentials</MudText>
@@ -66,12 +75,42 @@ else
                 Credentials are encrypted before they are stored. The API key is never returned after it is saved.
             </MudText>
 
-            @foreach (var provider in _providers)
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Class="mb-4">
+                <MudSwitch T="bool"
+                           Value="@AllProvidersEnabled"
+                           ValueChanged="SetAllProvidersEnabledAsync"
+                           Color="Color.Success"
+                           Disabled="@_running">
+                    Enable all providers
+                </MudSwitch>
+                <MudSelect T="string"
+                           Label="API key filter"
+                           Value="@_credentialFilter"
+                           ValueChanged="value => _credentialFilter = value"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           Style="max-width: 220px">
+                    <MudSelectItem T="string" Value="@("all")">All providers</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("configured")">API key configured</MudSelectItem>
+                    <MudSelectItem T="string" Value="@("missing")">API key missing</MudSelectItem>
+                </MudSelect>
+            </MudStack>
+
+            @foreach (var provider in FilteredProviders)
             {
                 <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
                     <MudText Style="min-width: 180px">@provider.Name</MudText>
+                    <MudSwitch T="bool"
+                               Value="@provider.Enabled"
+                               ValueChanged="enabled => SetProviderEnabledAsync(provider.Id, enabled)"
+                               Color="Color.Success"
+                               Disabled="@_running" />
+                    @if (!string.IsNullOrWhiteSpace(provider.WebsiteUrl))
+                    {
+                        <a href="@provider.WebsiteUrl" target="_blank" rel="noopener noreferrer">Visit website</a>
+                    }
                     <MudText Typo="Typo.body2">
-                        @(provider.CredentialConfigured ? "Configured" : "Not configured")
+                        @(provider.CredentialConfigured ? $"Configured · {provider.CredentialStatus}" : "Not configured")
                     </MudText>
                     <MudTextField @bind-Value="_apiKeys[provider.Id]"
                                   Label="API key"
@@ -99,27 +138,35 @@ else
         </MudPaper>
 
         <MudStack Row="true" Spacing="2" Class="mb-4">
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Primary"
-                       Disabled="@_running"
-                       OnClick="SynchronizeAllAsync">
-                @(_running ? "Synchronizing..." : "Synchronize all")
-            </MudButton>
-
-            <MudButton Variant="Variant.Filled"
-                       Color="Color.Secondary"
-                       Disabled="@_running"
-                       OnClick="SynchronizeOffersAsync">
-                @(_running ? "Synchronizing..." : "Synchronize offers")
-            </MudButton>
+            <MudButton Variant="Variant.Outlined" Href="/providers">Browse models.dev providers</MudButton>
+            <MudButton Variant="Variant.Outlined" Href="/models">Browse models.dev models</MudButton>
         </MudStack>
+
+        @if (_user.Role == "Admin")
+        {
+            <MudStack Row="true" Spacing="2" Class="mb-4">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           Disabled="@_running"
+                           OnClick="SynchronizeAllAsync">
+                    @(_running ? "Synchronizing..." : "Synchronize all")
+                </MudButton>
+
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Secondary"
+                           Disabled="@_running"
+                           OnClick="SynchronizeOffersAsync">
+                    @(_running ? "Synchronizing..." : "Synchronize offers")
+                </MudButton>
+            </MudStack>
+        }
 
         @if (!string.IsNullOrWhiteSpace(_message))
         {
             <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
         }
 
-        @if (_result is not null)
+        @if (_user.Role == "Admin" && _result is not null)
         {
             <MudPaper Class="pa-4">
                 <MudText Typo="Typo.h6" GutterBottom="true">Last synchronization</MudText>
@@ -130,7 +177,7 @@ else
             </MudPaper>
         }
 
-        @if (_offerResult is not null)
+        @if (_user.Role == "Admin" && _offerResult is not null)
         {
             <MudPaper Class="pa-4 mt-4">
                 <MudText Typo="Typo.h6" GutterBottom="true">Last offer synchronization</MudText>
@@ -151,6 +198,14 @@ else
     private OfferSyncResult? _offerResult;
     private AdminUserInfo? _user;
     private IReadOnlyList<ProviderCredentialStatus> _providers = [];
+    private string _credentialFilter = "all";
+    private bool AllProvidersEnabled => _providers.Count > 0 && _providers.All(provider => provider.Enabled);
+    private IEnumerable<ProviderCredentialStatus> FilteredProviders => _credentialFilter switch
+    {
+        "configured" => _providers.Where(provider => provider.CredentialConfigured),
+        "missing" => _providers.Where(provider => !provider.CredentialConfigured),
+        _ => _providers
+    };
     private readonly Dictionary<string, string?> _apiKeys = new(StringComparer.OrdinalIgnoreCase);
 
     protected override async Task OnInitializedAsync()
@@ -160,7 +215,9 @@ else
             _user = await Session.GetCurrentUserAsync();
 
             if (_user is not null)
+            {
                 await LoadProvidersAsync();
+            }
         }
         catch (Exception exception)
         {
@@ -198,6 +255,28 @@ else
 
         foreach (var provider in _providers)
             _apiKeys.TryAdd(provider.Id, null);
+    }
+
+    private async Task SetProviderEnabledAsync(string providerId, bool enabled)
+    {
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.SetProviderEnabledAsync(providerId, enabled);
+            await LoadProvidersAsync();
+            _message = $"Provider {providerId} {(enabled ? "enabled" : "disabled")}.";
+        });
+    }
+
+    private async Task SetAllProvidersEnabledAsync(bool enabled)
+    {
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.SetAllProvidersEnabledAsync(enabled);
+            await LoadProvidersAsync();
+            _message = enabled
+                ? "All providers enabled."
+                : "All providers disabled.";
+        });
     }
 
     private bool IsCredentialSaveDisabled(string providerId) =>
@@ -307,7 +386,7 @@ else
         _result = null;
         _offerResult = null;
         _severity = Severity.Warning;
-        _message = "Your admin session expired. Sign in again to continue.";
+        _message = "Your session expired. Sign in again to continue.";
         return true;
     }
 }

@@ -9,10 +9,12 @@ public sealed class QuotaResponseObserver(
     public async Task ObserveAsync(
         string providerId,
         string? modelId,
+        Guid userId,
         HttpResponseMessage response,
         CancellationToken cancellationToken)
     {
         var observations = QuotaHeaderParser.Parse(
+            userId,
             providerId,
             modelId,
             response.Headers,

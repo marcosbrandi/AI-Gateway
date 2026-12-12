@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Security.Claims;
 using AiGateway.Application.Catalog;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Health;
@@ -48,6 +49,7 @@ public static class ManagementApiEndpoints
                 provider.Category,
                 provider.Protocol,
                 provider.BaseUrl,
+                provider.WebsiteUrl,
                 provider.Enabled,
                 provider.DiscoveryEnabled
             })));
@@ -91,7 +93,8 @@ public static class ManagementApiEndpoints
                 request.EconomicClass,
                 request.Enabled ?? false,
                 request.AutoCandidate ?? false,
-                request.AllowPaidFallback ?? false);
+                request.AllowPaidFallback ?? false,
+                request.WebsiteUrl);
 
             Provider provider;
 
@@ -137,105 +140,9 @@ public static class ManagementApiEndpoints
                 provider.Category,
                 provider.Protocol,
                 provider.BaseUrl,
+                provider.WebsiteUrl,
                 provider.Enabled,
                 provider.DiscoveryEnabled
-            });
-        });
-
-        admin.MapGet("/providers/credentials", async (
-            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
-            CancellationToken cancellationToken) =>
-        {
-            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
-
-            var configured = await db.ProviderCredentials
-                .AsNoTracking()
-                .Where(item => item.IsActive)
-                .Select(item => item.ProviderId)
-                .ToListAsync(cancellationToken);
-
-            var providers = await db.Providers
-                .AsNoTracking()
-                .Select(provider => new
-                {
-                    provider.Id,
-                    provider.Name,
-                    CredentialConfigured = configured.Contains(provider.Id)
-                })
-                .ToListAsync(cancellationToken);
-
-            return Results.Ok(providers);
-        });
-
-        admin.MapPut("/providers/{providerId}/credential", async (
-            string providerId,
-            ProviderCredentialRequest request,
-            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
-            ICredentialEncryption encryption,
-            CancellationToken cancellationToken) =>
-        {
-            if (string.IsNullOrWhiteSpace(providerId))
-                return Results.BadRequest(new { error = "providerId is required" });
-
-            if (string.IsNullOrWhiteSpace(request.ApiKey))
-                return Results.BadRequest(new { error = "apiKey is required" });
-
-            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
-
-            var provider = await db.Providers
-                .SingleOrDefaultAsync(item => item.Id == providerId, cancellationToken);
-
-            if (provider is null)
-                return Results.NotFound(new { error = $"Provider '{providerId}' was not found." });
-
-            var now = DateTimeOffset.UtcNow;
-            var encryptedSecret = encryption.Encrypt(request.ApiKey.Trim());
-            var credential = await db.ProviderCredentials
-                .SingleOrDefaultAsync(item => item.ProviderId == providerId, cancellationToken);
-
-            if (credential is null)
-            {
-                db.ProviderCredentials.Add(
-                    new AiGateway.Domain.Providers.ProviderCredential(
-                        providerId,
-                        encryptedSecret,
-                        now,
-                        now));
-            }
-            else
-            {
-                credential.ReplaceSecret(encryptedSecret, now);
-            }
-
-            await db.SaveChangesAsync(cancellationToken);
-
-            return Results.Ok(new
-            {
-                providerId,
-                credentialConfigured = true
-            });
-        });
-
-        admin.MapDelete("/providers/{providerId}/credential", async (
-            string providerId,
-            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
-            CancellationToken cancellationToken) =>
-        {
-            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
-
-            var credential = await db.ProviderCredentials
-                .SingleOrDefaultAsync(item => item.ProviderId == providerId, cancellationToken);
-
-            if (credential is null)
-                return Results.NotFound(new { error = "Provider credential was not found." });
-
-            credential.Deactivate(DateTimeOffset.UtcNow);
-            await db.SaveChangesAsync(cancellationToken);
-
-            return Results.Ok(new
-            {
-                providerId,
-                credentialConfigured = false
             });
         });
 
@@ -302,7 +209,7 @@ public static class ManagementApiEndpoints
                 model.ProviderId,
                 model.ModelId,
                 model.DiscoveredAt,
-                model.State
+                State = model.State.ToString()
             }));
         });
 
@@ -333,14 +240,19 @@ public static class ManagementApiEndpoints
         });
 
         admin.MapGet("/routing/eligibility", async (
+            ClaimsPrincipal principal,
             [FromServices] IRoutingEligibilityService service,
             ModelCapabilities? requiredCapabilities,
             bool freeOnly,
             CancellationToken cancellationToken) =>
         {
+            if (!TryGetUserId(principal, out var userId))
+                return Results.Unauthorized();
+
             var requirements = new RoutingRequirements(
                 requiredCapabilities ?? ModelCapabilities.Chat,
-                freeOnly);
+                freeOnly,
+                UserId: userId);
 
             var evaluations = await service.EvaluateAsync(requirements, cancellationToken);
 
@@ -360,15 +272,20 @@ public static class ManagementApiEndpoints
         admin.MapGet("/quota", async (
             string providerId,
             string? modelId,
+            ClaimsPrincipal principal,
             [FromServices] IQuotaTracker tracker,
             CancellationToken cancellationToken) =>
         {
+            if (!TryGetUserId(principal, out var userId))
+                return Results.Unauthorized();
+
             if (string.IsNullOrWhiteSpace(providerId))
                 return Results.BadRequest(new { error = "providerId is required" });
 
             var observations = await tracker.GetAsync(
                 providerId,
                 modelId,
+                userId,
                 cancellationToken);
 
             return Results.Ok(observations.Select(observation => new
@@ -388,30 +305,32 @@ public static class ManagementApiEndpoints
             }));
         });
 
-        admin.MapPost("/routing/execute", (
+        admin.MapPost("/routing/execute", async (
             HttpRequest request,
+            ClaimsPrincipal principal,
             [FromServices] IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
-            ExecuteInternalAsync(
-                request,
-                executionService,
-                ExecutionProtocol.OpenAiChatCompletions,
-                cancellationToken));
+        {
+            if (!TryGetUserId(principal, out var userId))
+                return Results.Unauthorized();
+            return await ExecuteInternalAsync(
+                request, executionService, ExecutionProtocol.OpenAiChatCompletions, userId, cancellationToken);
+        });
 
-        admin.MapPost("/routing/responses", (
+        admin.MapPost("/routing/responses", async (
             HttpRequest request,
+            ClaimsPrincipal principal,
             [FromServices] IAutoExecutionService executionService,
             CancellationToken cancellationToken) =>
-            ExecuteInternalAsync(
-                request,
-                executionService,
-                ExecutionProtocol.OpenAiResponses,
-                cancellationToken));
+        {
+            if (!TryGetUserId(principal, out var userId))
+                return Results.Unauthorized();
+            return await ExecuteInternalAsync(
+                request, executionService, ExecutionProtocol.OpenAiResponses, userId, cancellationToken);
+        });
 
         return endpoints;
     }
-
-    private sealed record ProviderCredentialRequest(string ApiKey);
 
     private sealed record CreateProviderRequest(
         string? Id,
@@ -430,7 +349,11 @@ public static class ManagementApiEndpoints
         string? EconomicClass,
         bool? Enabled,
         bool? AutoCandidate,
-        bool? AllowPaidFallback);
+        bool? AllowPaidFallback,
+        string? WebsiteUrl);
+
+    private static bool TryGetUserId(ClaimsPrincipal principal, out Guid userId) =>
+        Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out userId);
 
     private static bool IsValidProviderId(string id)
     {
@@ -455,6 +378,7 @@ public static class ManagementApiEndpoints
         HttpRequest request,
         IAutoExecutionService executionService,
         ExecutionProtocol protocol,
+        Guid userId,
         CancellationToken cancellationToken)
     {
         JsonDocument document;
@@ -471,6 +395,9 @@ public static class ManagementApiEndpoints
         }
 
         using var ownedDocument = document;
+
+        if (ownedDocument.RootElement.ValueKind != JsonValueKind.Object)
+            return Results.BadRequest(new { error = "Request body must be a JSON object." });
 
         if (!ownedDocument.RootElement.TryGetProperty("model", out var modelElement) ||
             modelElement.ValueKind != JsonValueKind.String ||
@@ -495,7 +422,8 @@ public static class ManagementApiEndpoints
             new AutoRoutingRequest(
                 requestedModel,
                 RoutingProfile: requestedModel,
-                ExecutionProtocol: protocol),
+                ExecutionProtocol: protocol,
+                UserId: userId),
             new ProviderExecutionRequest(
                 body,
                 request.ContentType ?? "application/json",

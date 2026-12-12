@@ -26,20 +26,14 @@ public sealed class ProviderBootstrapHostedService(
 
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
 
-        foreach (var provider in providers)
-        {
-            var exists = await db.Providers
-                .AnyAsync(x => x.Id == provider.Id, cancellationToken);
-
-            if (!exists)
-                db.Providers.Add(provider);
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
+        var added = await new ProviderBootstrapper(db).SynchronizeAsync(
+            providers,
+            cancellationToken);
 
         logger.LogInformation(
-            "Provider bootstrap completed. {ProviderCount} seed providers processed.",
-            providers.Count);
+            "Provider bootstrap completed. {ProviderCount} seed providers processed; {AddedCount} providers added.",
+            providers.Count,
+            added);
     }
 
     public Task StopAsync(CancellationToken cancellationToken) =>

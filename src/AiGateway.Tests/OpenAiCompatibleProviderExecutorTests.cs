@@ -19,6 +19,7 @@ namespace AiGateway.Tests;
 
 public sealed class OpenAiCompatibleProviderExecutorTests
 {
+    private static readonly Guid TestUserId = Guid.NewGuid();
     [Fact]
     public async Task ResponsesProtocol_UsesConfiguredResponsesEndpoint()
     {
@@ -34,7 +35,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
             new ProviderExecutionRequest(
                 Encoding.UTF8.GetBytes("""{"model":"auto","input":"hello"}"""),
-                Protocol: ExecutionProtocol.OpenAiResponses),
+                Protocol: ExecutionProtocol.OpenAiResponses, UserId: TestUserId),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
@@ -51,6 +52,50 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             StringComparison.Ordinal);
         Assert.Equal(provider.Id, quotaObserver.ProviderId);
         Assert.Equal("test-model", quotaObserver.ModelId);
+        Assert.Equal(TestUserId, quotaObserver.UserId);
+    }
+
+    [Fact]
+    public async Task UnauthorizedProviderResponse_marks_only_the_request_users_key_invalid()
+    {
+        var provider = CreateProvider();
+        var credentialStore = new StubCredentialStore();
+        var handler = new CapturingHandler(responseStatusCode: HttpStatusCode.Unauthorized);
+        var executor = CreateExecutor(
+            provider, handler, new StubQuotaResponseObserver(), credentialStore: credentialStore);
+
+        await using var result = await executor.ExecuteAsync(
+            new RouteDecision("auto", provider.Id, "test-model", "auto", false),
+            new ProviderExecutionRequest(
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""),
+                UserId: TestUserId),
+            CancellationToken.None);
+
+        Assert.Equal((int)HttpStatusCode.Unauthorized, result.StatusCode);
+        Assert.Equal(TestUserId, credentialStore.LastInvalidUserId);
+        Assert.Equal("Provider rejected the API key (HTTP 401).", credentialStore.LastInvalidMessage);
+    }
+
+    [Fact]
+    public async Task RateLimitedResponse_DoesNotMarkSharedProviderHealthUnhealthy()
+    {
+        var provider = CreateProvider();
+        var healthTracker = new StubHealthTracker();
+        var quotaObserver = new StubQuotaResponseObserver();
+        var handler = new CapturingHandler(responseStatusCode: HttpStatusCode.TooManyRequests);
+        var executor = CreateExecutor(provider, handler, quotaObserver, healthTracker);
+
+        await using var result = await executor.ExecuteAsync(
+            new RouteDecision("auto", provider.Id, "test-model", "auto", false),
+            new ProviderExecutionRequest(
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""),
+                UserId: TestUserId),
+            CancellationToken.None);
+
+        Assert.Equal((int)HttpStatusCode.TooManyRequests, result.StatusCode);
+        Assert.True(quotaObserver.Observed);
+        Assert.Equal(TestUserId, quotaObserver.UserId);
+        Assert.Null(healthTracker.LastError);
     }
 
     [Fact]
@@ -70,7 +115,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         await using var result = await executor.ExecuteAsync(
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
             new ProviderExecutionRequest(
-                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
@@ -98,7 +143,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         await using var result = await executor.ExecuteAsync(
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
             new ProviderExecutionRequest(
-                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
             CancellationToken.None);
 
         Assert.Equal(200, result.StatusCode);
@@ -126,7 +171,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             executor.ExecuteAsync(
                 new RouteDecision("auto", provider.Id, "test-model", "auto", false),
                 new ProviderExecutionRequest(
-                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
                 CancellationToken.None));
 
         const string safeMessage = "Provider request failed due to a transport error.";
@@ -146,7 +191,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         var result = await executor.ExecuteAsync(
             new RouteDecision("auto", provider.Id, "test-model", "auto", false),
             new ProviderExecutionRequest(
-                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
             CancellationToken.None);
 
         var content = Assert.IsType<TrackingContent>(handler.Response!.Content);
@@ -176,7 +221,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             executor.ExecuteAsync(
                 new RouteDecision("auto", provider.Id, "test-model", "auto", false),
                 new ProviderExecutionRequest(
-                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}""")),
+                    Encoding.UTF8.GetBytes("""{"model":"auto","messages":[]}"""), UserId: TestUserId),
                 cancellation.Token));
 
         Assert.True(Assert.IsType<TrackingContent>(handler.Response!.Content).IsDisposed);
@@ -195,7 +240,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
                 new RouteDecision("auto", provider.Id, "test-model", "auto", false),
                 new ProviderExecutionRequest(
                     Encoding.UTF8.GetBytes("""{"model":"auto","input":"hello"}"""),
-                    Protocol: ExecutionProtocol.OpenAiResponses),
+                    Protocol: ExecutionProtocol.OpenAiResponses, UserId: TestUserId),
                 CancellationToken.None));
     }
 
@@ -204,10 +249,11 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         HttpMessageHandler handler,
         StubQuotaResponseObserver quotaObserver,
         StubHealthTracker? healthTracker = null,
-        ILogger<OpenAiCompatibleProviderExecutor>? logger = null) =>
+        ILogger<OpenAiCompatibleProviderExecutor>? logger = null,
+        StubCredentialStore? credentialStore = null) =>
         new(
             new InMemoryProviderRegistry([provider]),
-            new StubCredentialStore(),
+            credentialStore ?? new StubCredentialStore(),
             new StubHttpClientFactory(handler),
             healthTracker ?? new StubHealthTracker(),
             quotaObserver,
@@ -249,10 +295,33 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
     private sealed class StubCredentialStore : IProviderCredentialStore
     {
+        public Guid? LastInvalidUserId { get; private set; }
+        public string? LastInvalidMessage { get; private set; }
+
         public Task<string?> GetAsync(
             string providerId,
             CancellationToken cancellationToken) =>
             Task.FromResult<string?>("test-key");
+
+        public Task<string?> GetAsync(
+            string providerId,
+            Guid userId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult<string?>("test-key");
+
+        public Task MarkValidAsync(string providerId, Guid userId, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
+        public Task MarkInvalidAsync(
+            string providerId,
+            Guid userId,
+            string safeMessage,
+            CancellationToken cancellationToken)
+        {
+            LastInvalidUserId = userId;
+            LastInvalidMessage = safeMessage;
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class StubHealthTracker : IProviderHealthTracker
@@ -294,6 +363,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         public bool Observed { get; private set; }
         public string? ProviderId { get; private set; }
         public string? ModelId { get; private set; }
+        public Guid? UserId { get; private set; }
         public HttpStatusCode StatusCode { get; private set; }
         public Exception? Exception { get; init; }
         public Action? BeforeThrow { get; init; }
@@ -301,12 +371,14 @@ public sealed class OpenAiCompatibleProviderExecutorTests
         public Task ObserveAsync(
             string providerId,
             string? modelId,
+            Guid userId,
             HttpResponseMessage response,
             CancellationToken cancellationToken)
         {
             Observed = true;
             ProviderId = providerId;
             ModelId = modelId;
+            UserId = userId;
             StatusCode = response.StatusCode;
 
             if (Exception is not null)
@@ -339,7 +411,8 @@ public sealed class OpenAiCompatibleProviderExecutorTests
 
     private sealed class CapturingHandler(
         Action<HttpResponseMessage>? configureResponse = null,
-        Exception? exceptionToThrow = null) : HttpMessageHandler
+        Exception? exceptionToThrow = null,
+        HttpStatusCode responseStatusCode = HttpStatusCode.OK) : HttpMessageHandler
     {
         public Uri? RequestUri { get; private set; }
         public string Body { get; private set; } = string.Empty;
@@ -355,7 +428,7 @@ public sealed class OpenAiCompatibleProviderExecutorTests
             RequestUri = request.RequestUri;
             Body = await request.Content!.ReadAsStringAsync(cancellationToken);
 
-            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            var response = new HttpResponseMessage(responseStatusCode)
             {
                 Content = new TrackingContent(Encoding.UTF8.GetBytes("""{"id":"response-1"}"""))
             };

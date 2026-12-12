@@ -128,7 +128,8 @@ public sealed class AdminExternalCallbackTests
             [
                 new Claim(ClaimTypes.NameIdentifier, "github-user-123"),
                 new Claim(ClaimTypes.Email, "admin@example.com"),
-                new Claim(ClaimTypes.Name, "GitHub Administrator")
+                new Claim(ClaimTypes.Name, "GitHub Administrator"),
+                new Claim("ai_gateway_email_verified", "true")
             ],
             "External");
 

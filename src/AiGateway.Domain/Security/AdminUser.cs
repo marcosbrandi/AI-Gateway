@@ -8,7 +8,8 @@ public sealed class AdminUser
         string email,
         string displayName,
         string externalProvider,
-        string externalSubject)
+        string externalSubject,
+        bool isAdmin = true)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
@@ -23,6 +24,7 @@ public sealed class AdminUser
         CreatedAt = DateTimeOffset.UtcNow;
         LastLoginAt = CreatedAt;
         IsActive = true;
+        IsAdmin = isAdmin;
     }
 
     public Guid Id { get; private set; }
@@ -31,6 +33,7 @@ public sealed class AdminUser
     public string ExternalProvider { get; private set; } = string.Empty;
     public string ExternalSubject { get; private set; } = string.Empty;
     public bool IsActive { get; private set; }
+    public bool IsAdmin { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset LastLoginAt { get; private set; }
 
@@ -39,4 +42,8 @@ public sealed class AdminUser
     public void Deactivate() => IsActive = false;
 
     public void Activate() => IsActive = true;
+
+    public void PromoteToAdmin() => IsAdmin = true;
+
+    public void DemoteFromAdmin() => IsAdmin = false;
 }

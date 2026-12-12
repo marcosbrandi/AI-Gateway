@@ -1,6 +1,8 @@
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using AiGateway.Api;
+using AiGateway.Application.Catalog;
+using AiGateway.Infrastructure.Catalog;
 using AiGateway.Infrastructure.Execution;
 using AiGateway.Infrastructure.Health;
 using AiGateway.Infrastructure.Models;
@@ -19,6 +21,12 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Scalar.AspNetCore;
 using System.Net.Http.Json;
 using System.Text.Json;
+
+if (args.Length == 1 && args[0] == "--catalog-bootstrap")
+{
+    Environment.ExitCode = await CatalogBootstrapCommand.RunAsync();
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +56,10 @@ builder.Services.AddCors(options =>
     });
 });
 
+var cookieSecurePolicy = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest
+    : CookieSecurePolicy.Always;
+
 builder.Services
     .AddAuthentication(options =>
     {
@@ -60,7 +72,7 @@ builder.Services
         options.Cookie.Name = "ai-gateway-admin";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.Cookie.SecurePolicy = cookieSecurePolicy;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
         options.EventsType = typeof(AdminCookieEvents);
@@ -70,6 +82,7 @@ builder.Services
         options.Cookie.Name = "ai-gateway-external";
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = cookieSecurePolicy;
         options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
     });
 
@@ -90,6 +103,7 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
         options.ClientId = googleClientId;
         options.ClientSecret = googleClientSecret;
         options.CallbackPath = "/admin/auth/external-callback/google";
+        options.ClaimActions.MapJsonKey("ai_gateway_email_verified", "email_verified");
     });
 }
 
@@ -141,9 +155,6 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
 
             context.RunClaimActions(userDocument.RootElement);
 
-            if (!string.IsNullOrWhiteSpace(context.Identity.FindFirst(ClaimTypes.Email)?.Value))
-                return;
-
             using var emailRequest = new HttpRequestMessage(
                 HttpMethod.Get,
                 "https://api.github.com/user/emails");
@@ -168,7 +179,12 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
                 .FirstOrDefault();
 
             if (!string.IsNullOrWhiteSpace(email))
+            {
+                foreach (var existingEmail in context.Identity.FindAll(ClaimTypes.Email).ToArray())
+                    context.Identity.RemoveClaim(existingEmail);
                 context.Identity.AddClaim(new Claim(ClaimTypes.Email, email));
+                context.Identity.AddClaim(new Claim("ai_gateway_email_verified", "true"));
+            }
         };
     });
 }
@@ -178,6 +194,19 @@ builder.Services.AddAuthorizationBuilder()
         policy.RequireAuthenticatedUser().RequireRole("Admin"));
 
 builder.Services.AddPersistence(builder.Configuration);
+// The queue worker is a singleton and retains its registered fetcher. Keep the
+// long-lived typed HttpClient safe for DNS changes by recycling pooled
+// connections periodically instead of relying on IHttpClientFactory handler
+// rotation (which requires creating a new HttpClient instance).
+builder.Services.AddHttpClient<IExternalCatalogSourceFetcher, ModelsDevCatalogHttpFetcher>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("AI-Gateway");
+})
+.ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler
+{
+    PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+});
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
 builder.Services.AddSingleton<AdminAuthenticationService>();
@@ -197,6 +226,7 @@ builder.Services.AddQuotaTracking();
 builder.Services.AddProviderHealth();
 builder.Services.AddRoutingFoundation();
 builder.Services.AddProviderExecution();
+builder.Services.AddExternalCatalogQueueWorker(builder.Configuration);
 
 // OpenAPI document generation plus the Scalar UI are developer tools: they
 // publish the full API surface, including the /internal management routes. Gate
@@ -215,13 +245,19 @@ app.UseForwardedHeaders();
 app.UseCors("Admin");
 
 app.UseAuthentication();
+app.UseBrowserRequestOriginGuard(builder.Configuration);
 app.UseAuthorization();
 
 app.MapHealthEndpoints();
 
 app.MapAdminAuthentication();
+app.MapGatewayApiKeyEndpoints();
+app.MapUserProviderEndpoints();
+app.MapDashboardEndpoints();
+app.MapPlaygroundEndpoints();
 app.MapPublicApi();
 app.MapManagementApi();
+app.MapExternalCatalogAdmin();
 
 if (app.Environment.IsDevelopment())
 {

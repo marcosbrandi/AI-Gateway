@@ -44,7 +44,8 @@
         "tools"
       ],
       "source": "https://platform.minimax.io/",
-      "notes": "Official MiniMax OpenAI-compatible API provider. M3.1-Flash-Preview is currently announced for MiniMax Code, not yet exposed as a public API model in the official API catalog; do not hard-code that model ID. Token Plan sk-cp credentials must be supplied outside the repository."
+      "notes": "Official MiniMax OpenAI-compatible API provider. M3.1-Flash-Preview is currently announced for MiniMax Code, not yet exposed as a public API model in the official API catalog; do not hard-code that model ID. Token Plan sk-cp credentials must be supplied outside the repository.",
+      "websiteUrl": "https://platform.minimax.io/"
     },
     {
       "id": "google-ai-studio",
@@ -78,7 +79,8 @@
         "tools"
       ],
       "source": "https://ai.google.dev/gemini-api/docs/openai",
-      "notes": "Google documents OpenAI-compatible access and GET /models. Free availability and limits are runtime/provider-policy data."
+      "notes": "Google documents OpenAI-compatible access and GET /models. Free availability and limits are runtime/provider-policy data.",
+      "websiteUrl": "https://aistudio.google.com/"
     },
     {
       "id": "groq",
@@ -111,7 +113,8 @@
         "reasoning"
       ],
       "source": "https://console.groq.com/docs/openai",
-      "notes": "OpenAI-compatible base URL is documented by Groq. Exact free limits are intentionally not hard-coded."
+      "notes": "OpenAI-compatible base URL is documented by Groq. Exact free limits are intentionally not hard-coded.",
+      "websiteUrl": "https://console.groq.com/"
     },
     {
       "id": "nvidia-nim",
@@ -144,7 +147,8 @@
         "tools"
       ],
       "source": "https://docs.api.nvidia.com/nim/re/reference/llm-apis",
-      "notes": "NVIDIA documents the LLM API at integrate.api.nvidia.com and OpenAI-compatible chat completions."
+      "notes": "NVIDIA documents the LLM API at integrate.api.nvidia.com and OpenAI-compatible chat completions.",
+      "websiteUrl": "https://build.nvidia.com/"
     },
     {
       "id": "cerebras",
@@ -177,7 +181,8 @@
         "tools"
       ],
       "source": "https://inference-docs.cerebras.ai/",
-      "notes": "Initial endpoint follows the provider's OpenAI-compatible API pattern. Runtime discovery remains authoritative."
+      "notes": "Initial endpoint follows the provider's OpenAI-compatible API pattern. Runtime discovery remains authoritative.",
+      "websiteUrl": "https://cloud.cerebras.ai/"
     },
     {
       "id": "mistral",
@@ -210,7 +215,8 @@
         "tools"
       ],
       "source": "https://docs.mistral.ai/resources/migration-guides",
-      "notes": "Mistral documents an OpenAI-compatible base URL. Experiment/free eligibility must be evaluated at runtime."
+      "notes": "Mistral documents an OpenAI-compatible base URL. Experiment/free eligibility must be evaluated at runtime.",
+      "websiteUrl": "https://console.mistral.ai/"
     },
     {
       "id": "openrouter",
@@ -245,7 +251,8 @@
         "embeddings"
       ],
       "source": "https://openrouter.ai/docs/quickstart",
-      "notes": "OpenRouter is an upstream gateway rather than a model provider. The AI Gateway may use it as an explicit upstream, but must retain ownership of its own AUTO routing."
+      "notes": "OpenRouter is an upstream gateway rather than a model provider. The AI Gateway may use it as an explicit upstream, but must retain ownership of its own AUTO routing.",
+      "websiteUrl": "https://openrouter.ai/"
     },
     {
       "id": "cloudflare-workers-ai",
@@ -280,7 +287,8 @@
         "embeddings"
       ],
       "source": "https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/",
-      "notes": "The base URL requires the Cloudflare account ID. Workers AI also exposes non-OpenAI-native endpoints; this seed uses the documented compatibility API."
+      "notes": "The base URL requires the Cloudflare account ID. Workers AI also exposes non-OpenAI-native endpoints; this seed uses the documented compatibility API.",
+      "websiteUrl": "https://dash.cloudflare.com/"
     },
     {
       "id": "cohere",
@@ -314,7 +322,8 @@
         "audio"
       ],
       "source": "https://docs.cohere.com/docs/compatibility-api",
-      "notes": "Cohere documents an OpenAI Compatibility API. Commercial/production restrictions and trial limits must be evaluated before AUTO eligibility."
+      "notes": "Cohere documents an OpenAI Compatibility API. Commercial/production restrictions and trial limits must be evaluated before AUTO eligibility.",
+      "websiteUrl": "https://dashboard.cohere.com/"
     },
     {
       "id": "infron",
@@ -349,7 +358,8 @@
         "embeddings"
       ],
       "source": "https://infron.ai/models",
-      "notes": "Hosted multi-provider gateway researched as an upstream candidate. Do not route Gateway AUTO to an upstream AUTO alias; select explicit model/provider offers."
+      "notes": "Hosted multi-provider gateway researched as an upstream candidate. Do not route Gateway AUTO to an upstream AUTO alias; select explicit model/provider offers.",
+      "websiteUrl": "https://infron.ai/"
     },
     {
       "id": "cleanapis",
@@ -383,7 +393,8 @@
         "tools"
       ],
       "source": "https://www.cleanapis.com/",
-      "notes": "Research snapshot: third-party proxy with a reported recurring free allowance. Availability, terms and model catalog must be revalidated by discovery/runtime policy."
+      "notes": "Research snapshot: third-party proxy with a reported recurring free allowance. Availability, terms and model catalog must be revalidated by discovery/runtime policy.",
+      "websiteUrl": "https://cleanapis.com/"
     },
     {
       "id": "apmix",
@@ -413,7 +424,8 @@
         "chat"
       ],
       "source": "https://apmix.ai/",
-      "notes": "Research snapshot from Sep 2026: reported 10M-token one-time allowance across Space Bunny Free and DeepSeek V4 Flash Free. Base URL was intentionally left unset until verified."
+      "notes": "Research snapshot from Sep 2026: reported 10M-token one-time allowance across Space Bunny Free and DeepSeek V4 Flash Free. Base URL was intentionally left unset until verified.",
+      "websiteUrl": "https://apmix.ai/"
     },
     {
       "id": "runware",
@@ -449,7 +461,8 @@
         "vision"
       ],
       "source": "https://runware.ai/docs/platform/openai",
-      "notes": "OpenAI-compatible LLM inference is verified. Current Runware documentation uses a native modelSearch API for catalog discovery rather than documenting GET /v1/models; discovery remains disabled until a dedicated Runware discovery adapter is implemented and verified. New-user credits are promotional, not recurring free capacity."
+      "notes": "OpenAI-compatible LLM inference is verified. Current Runware documentation uses a native modelSearch API for catalog discovery rather than documenting GET /v1/models; discovery remains disabled until a dedicated Runware discovery adapter is implemented and verified. New-user credits are promotional, not recurring free capacity.",
+      "websiteUrl": "https://runware.ai/"
     },
     {
       "id": "experiential-labs",
@@ -480,7 +493,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Hosted catalog and provider waterfall/fallback were observed. Current API base URL and runtime contract are not verified; disabled until verified."
+      "notes": "Research candidate. Hosted catalog and provider waterfall/fallback were observed. Current API base URL and runtime contract are not verified; disabled until verified.",
+      "websiteUrl": "https://platform.experientiallabs.ai/"
     },
     {
       "id": "codecraft",
@@ -511,7 +525,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. OpenAI-compatible upstream with a small dynamic catalog was observed. Endpoint and current commercial terms require verification."
+      "notes": "Research candidate. OpenAI-compatible upstream with a small dynamic catalog was observed. Endpoint and current commercial terms require verification.",
+      "websiteUrl": "https://codecraftapi.com/"
     },
     {
       "id": "token-harbor",
@@ -542,7 +557,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Hosted unified gateway with free routes and failover was reported. Current endpoint and terms are not verified."
+      "notes": "Research candidate. Hosted unified gateway with free routes and failover was reported. Current endpoint and terms are not verified.",
+      "websiteUrl": "https://tokenharbor.ai/"
     },
     {
       "id": "kira-ai",
@@ -573,7 +589,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Hosted OpenAI-compatible provider/gateway with dynamic catalog was observed. Current API contract requires verification."
+      "notes": "Research candidate. Hosted OpenAI-compatible provider/gateway with dynamic catalog was observed. Current API contract requires verification.",
+      "websiteUrl": "https://kiraai.vn/developer/"
     },
     {
       "id": "orcarouter",
@@ -604,7 +621,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Official OpenAI-compatible API endpoint verified at https://api.orcarouter.ai/v1. Hy4 preview is listed with Chat Completions and Responses support. Current model-page pricing lists Hy4 preview at $75/$75 per 1M tokens; do not classify it as free from a promotional claim alone. Keep runtime economics and free-tier eligibility authoritative."
+      "notes": "Official OpenAI-compatible API endpoint verified at https://api.orcarouter.ai/v1. Hy4 preview is listed with Chat Completions and Responses support. Current model-page pricing lists Hy4 preview at $75/$75 per 1M tokens; do not classify it as free from a promotional claim alone. Keep runtime economics and free-tier eligibility authoritative.",
+      "websiteUrl": "https://orcarouter.ai/"
     },
     {
       "id": "apninex",
@@ -635,7 +653,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Small hosted multi-provider gateway with free and low-cost routes. Current API endpoint requires verification."
+      "notes": "Research candidate. Small hosted multi-provider gateway with free and low-cost routes. Current API endpoint requires verification.",
+      "websiteUrl": "https://apinex.homes/"
     },
     {
       "id": "cheaper-inference",
@@ -666,7 +685,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Low-cost marketplace/gateway with price-aware routing and fallback. Primarily cheap rather than free; endpoint requires verification."
+      "notes": "Research candidate. Low-cost marketplace/gateway with price-aware routing and fallback. Primarily cheap rather than free; endpoint requires verification.",
+      "websiteUrl": "https://www.cheaperinference.com/"
     },
     {
       "id": "tokenforge",
@@ -697,7 +717,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Low-cost/credit gateway observed with multiple model families. Current endpoint requires verification."
+      "notes": "Research candidate. Low-cost/credit gateway observed with multiple model families. Current endpoint requires verification.",
+      "websiteUrl": "https://www.tokenaicn.com/en/"
     },
     {
       "id": "phoenix-grove",
@@ -728,7 +749,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate. Hosted OpenAI-compatible API with model discovery, tools and image input was observed. Current endpoint requires verification."
+      "notes": "Research candidate. Hosted OpenAI-compatible API with model discovery, tools and image input was observed. Current endpoint requires verification.",
+      "websiteUrl": "https://api.pgsgrove.com/"
     },
     {
       "id": "pollinations",
@@ -759,7 +781,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Researched free hosted source. OpenAI-compatible text endpoint and model catalog were observed. Runtime availability and acceptable-use policy must be revalidated before enabling AUTO."
+      "notes": "Researched free hosted source. OpenAI-compatible text endpoint and model catalog were observed. Runtime availability and acceptable-use policy must be revalidated before enabling AUTO.",
+      "websiteUrl": "https://pollinations.ai/"
     },
     {
       "id": "runtime",
@@ -790,7 +813,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Official research verification confirms hosted multi-vendor routing, capability/health/cost/latency routing and pre-output fallback. Sustainable free tier is not established; keep out of free AUTO until policy verifies usable $0 routes."
+      "notes": "Official research verification confirms hosted multi-vendor routing, capability/health/cost/latency routing and pre-output fallback. Sustainable free tier is not established; keep out of free AUTO until policy verifies usable $0 routes.",
+      "websiteUrl": "https://rntm.sh/"
     },
     {
       "id": "yingsuan",
@@ -821,7 +845,8 @@
         "streaming",
         "tools"
       ],
-      "notes": "Research candidate mentioned as a hosted OpenAI-compatible routing source. Current public endpoint and terms require verification."
+      "notes": "Research candidate mentioned as a hosted OpenAI-compatible routing source. Current public endpoint and terms require verification.",
+      "websiteUrl": "https://yingsuan.top/"
     },
     {
       "id": "vercel-ai-gateway",
@@ -856,7 +881,8 @@
         "tools"
       ],
       "source": "https://vercel.com/docs/ai-gateway",
-      "notes": "OpenAI-compatible hosted gateway. Provider access is generally paid/no-markup; specific model promotions can be free. Pixel Canary (stealth/pixel-canary) is currently documented as free for a limited time, so free economics remain model/offer-specific."
+      "notes": "OpenAI-compatible hosted gateway. Provider access is generally paid/no-markup; specific model promotions can be free. Pixel Canary (stealth/pixel-canary) is currently documented as free for a limited time, so free economics remain model/offer-specific.",
+      "websiteUrl": "https://vercel.com/ai-gateway"
     },
     {
       "id": "ollama-cloud",
@@ -891,7 +917,8 @@
         "tools"
       ],
       "source": "https://ollama.com/pricing",
-      "notes": "Official OpenAI-compatible cloud API. Current Free plan includes starter usage credits and starter models; additional models/usage use credits. Treat as starter allowance, not recurring-unlimited free capacity."
+      "notes": "Official OpenAI-compatible cloud API. Current Free plan includes starter usage credits and starter models; additional models/usage use credits. Treat as starter allowance, not recurring-unlimited free capacity.",
+      "websiteUrl": "https://ollama.com/"
     },
     {
       "id": "agentrouter",
@@ -926,7 +953,8 @@
         "tools"
       ],
       "source": "https://co.agentrouter.org/portal/guide",
-      "notes": "Official documentation verifies the OpenAI-compatible base URL and /v1/models discovery. Current official terms describe prepaid/plan-based billing; promotional free-credit claims were not sufficiently verified in official sources, so this remains a disabled research candidate."
+      "notes": "Official documentation verifies the OpenAI-compatible base URL and /v1/models discovery. Current official terms describe prepaid/plan-based billing; promotional free-credit claims were not sufficiently verified in official sources, so this remains a disabled research candidate.",
+      "websiteUrl": "https://agentrouter.org/"
     },
     {
       "id": "runanywhere-wally",
@@ -962,7 +990,8 @@
         "vision"
       ],
       "source": "https://www.runanywhere.ai/",
-      "notes": "Wally is a hosted OpenAI-compatible chat-completions API with a fixed open-model catalog. New accounts receive a $5 promotional welcome grant; it is not recurring free capacity. MiMo-V2.6-Pro is currently offered by Wally, with RunAnywhere publicly claiming 320 tok/s. Speed is offer/runtime telemetry, not a permanent model characteristic."
+      "notes": "Wally is a hosted OpenAI-compatible chat-completions API with a fixed open-model catalog. New accounts receive a $5 promotional welcome grant; it is not recurring free capacity. MiMo-V2.6-Pro is currently offered by Wally, with RunAnywhere publicly claiming 320 tok/s. Speed is offer/runtime telemetry, not a permanent model characteristic.",
+      "websiteUrl": "https://www.runanywhere.ai/"
     },
     {
       "id": "gonka-api",
@@ -997,7 +1026,8 @@
         "tools"
       ],
       "source": "https://gonka-api.org/for-agents",
-      "notes": "Easy GonkaAI community broker. Agent onboarding uses POST /agent-signup/<friend-code> and returns an access_token used as a Bearer credential. Base URL already contains the API version; do not append /v1. Agent starter balance is promotional credit, so the provider remains disabled for AUTO until runtime quota/policy tracking is established."
+      "notes": "Easy GonkaAI community broker. Agent onboarding uses POST /agent-signup/<friend-code> and returns an access_token used as a Bearer credential. Base URL already contains the API version; do not append /v1. Agent starter balance is promotional credit, so the provider remains disabled for AUTO until runtime quota/policy tracking is established.",
+      "websiteUrl": "https://gonka-api.org/"
     },
     {
       "id": "opencode-zen",
@@ -1033,7 +1063,8 @@
         "vision"
       ],
       "source": "https://opencode.ai/docs/en/zen/",
-      "notes": "OpenCode Zen is a curated OpenCode AI gateway. The current catalog includes limited-time free models such as Big Pickle, Space Bunny Free, LongCat 2.5 Preview Free, MiMo-V2.6-Flash Free, MiMo-V2.5 Free, Ling 3.0 Flash Fin Free, and Nemotron free models. Only models verified by the provider-specific classifier as free Chat Completions coding candidates enter AUTO."
+      "notes": "OpenCode Zen is a curated OpenCode AI gateway. The current catalog includes limited-time free models such as Big Pickle, Space Bunny Free, LongCat 2.5 Preview Free, MiMo-V2.6-Flash Free, MiMo-V2.5 Free, Ling 3.0 Flash Fin Free, and Nemotron free models. Only models verified by the provider-specific classifier as free Chat Completions coding candidates enter AUTO.",
+      "websiteUrl": "https://opencode.ai/zen"
     },
     {
       "id": "nous-portal",
@@ -1069,7 +1100,8 @@
         "vision"
       ],
       "source": "https://portal.nousresearch.com/",
-      "notes": "Official Nous Portal catalog and Hermes Agent integration. The Free plan is models-only and exposes a dynamic catalog of free models; paid plans add credits and higher limits. Hermes Agent uses OAuth and the OpenAI-compatible inference base URL. Do not hard-code individual free models because the catalog and backend routing can change; runtime discovery and offer state are authoritative. Keep disabled from AUTO until OAuth credential handling, discovery and a real request are validated."
+      "notes": "Official Nous Portal catalog and Hermes Agent integration. The Free plan is models-only and exposes a dynamic catalog of free models; paid plans add credits and higher limits. Hermes Agent uses OAuth and the OpenAI-compatible inference base URL. Do not hard-code individual free models because the catalog and backend routing can change; runtime discovery and offer state are authoritative. Keep disabled from AUTO until OAuth credential handling, discovery and a real request are validated.",
+      "websiteUrl": "https://portal.nousresearch.com/"
     },
     {
       "id": "command-code",
@@ -1105,7 +1137,8 @@
         "vision"
       ],
       "source": "https://commandcode.ai/docs/provider",
-      "notes": "Official Command Code Provider API. GET /provider/v1/models exposes the live catalog and supported_endpoints per model. OpenAI Responses is supported for OpenAI and open models, while Claude models use /messages. API access is plan/credit based rather than a recurring free provider quota; keep disabled from AUTO until credentials, runtime discovery and execution are verified."
+      "notes": "Official Command Code Provider API. GET /provider/v1/models exposes the live catalog and supported_endpoints per model. OpenAI Responses is supported for OpenAI and open models, while Claude models use /messages. API access is plan/credit based rather than a recurring free provider quota; keep disabled from AUTO until credentials, runtime discovery and execution are verified.",
+      "websiteUrl": "https://commandcode.ai/"
     },
     {
       "id": "antseed",
@@ -1140,7 +1173,8 @@
         "tools"
       ],
       "source": "https://antseed.com/",
-      "notes": "Pending integration. Antseed is a distributed buyer proxy/network rather than a conventional fixed upstream. The local proxy exposes OpenAI/Anthropic-compatible endpoints at 127.0.0.1:8377 and a dynamic /v1/models catalog; its local API does not require an API key. The network currently advertises deepseek-v4-flash as FREE, which DeepSeek documents as a compatibility alias that routes to current DeepSeek-V4.1-Flash. Keep disabled until an Antseed-specific discovery/peer economics adapter is implemented; do not treat peer-level FREE offers as permanent provider quota."
+      "notes": "Pending integration. Antseed is a distributed buyer proxy/network rather than a conventional fixed upstream. The local proxy exposes OpenAI/Anthropic-compatible endpoints at 127.0.0.1:8377 and a dynamic /v1/models catalog; its local API does not require an API key. The network currently advertises deepseek-v4-flash as FREE, which DeepSeek documents as a compatibility alias that routes to current DeepSeek-V4.1-Flash. Keep disabled until an Antseed-specific discovery/peer economics adapter is implemented; do not treat peer-level FREE offers as permanent provider quota.",
+      "websiteUrl": "https://antseed.com/"
     },
     {
       "id": "autoclaw",
@@ -1175,7 +1209,8 @@
         "streaming"
       ],
       "source": "https://autoclaw.z.ai/",
-      "notes": "Pending integration research. Official AutoClaw promotional token drops are product-specific and must not be treated as generic API quota. Do not enable or add to AUTO until an official programmatic API endpoint, authentication method, model catalog, and quota accounting are verified. GLM-5.3-Flash and DeepSeek are advertised by AutoClaw; the promotional 200M/300M token campaign is not by itself evidence of reusable API credits."
+      "notes": "Pending integration research. Official AutoClaw promotional token drops are product-specific and must not be treated as generic API quota. Do not enable or add to AUTO until an official programmatic API endpoint, authentication method, model catalog, and quota accounting are verified. GLM-5.3-Flash and DeepSeek are advertised by AutoClaw; the promotional 200M/300M token campaign is not by itself evidence of reusable API credits.",
+      "websiteUrl": "https://autoclaw.z.ai/"
     },
     {
       "id": "top-tools-ai",
@@ -1209,7 +1244,8 @@
         "tools"
       ],
       "source": "https://top-tools-ai.com/",
-      "notes": "Research candidate. Official documentation describes an OpenAI-compatible multi-model gateway with model-specific access and a recurring 10M-token/day free allowance for Top-Tools-Ai, plus promotional welcome balance for other eligible models such as DeepSeek-V4.1-Flash. Provider endpoint, credential contract, live catalog, offer economics and runtime behavior remain unvalidated. Keep disabled and excluded from AUTO until a future runtime validation phase."
+      "notes": "Research candidate. Official documentation describes an OpenAI-compatible multi-model gateway with model-specific access and a recurring 10M-token/day free allowance for Top-Tools-Ai, plus promotional welcome balance for other eligible models such as DeepSeek-V4.1-Flash. Provider endpoint, credential contract, live catalog, offer economics and runtime behavior remain unvalidated. Keep disabled and excluded from AUTO until a future runtime validation phase.",
+      "websiteUrl": "https://top-tools-ai.com/"
     }
   ]
 }

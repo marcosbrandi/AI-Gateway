@@ -5,11 +5,13 @@ on:
     branches:
       - integration/consolidated
       - "security/**"
+      - integration/models-dev-catalog-reconciliation
   push:
     branches:
       - integration/consolidated
       - "security/**"
       - governance/consolidated-memory-sync
+      - integration/models-dev-catalog-reconciliation
   workflow_dispatch:
 
 permissions:

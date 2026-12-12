@@ -23,8 +23,27 @@ public sealed class AdminUserTests
         Assert.Equal("Google", user.ExternalProvider);
         Assert.Equal("google-subject", user.ExternalSubject);
         Assert.True(user.IsActive);
+        Assert.True(user.IsAdmin);
         Assert.InRange(user.CreatedAt, nowBefore, nowAfter);
         Assert.Equal(user.CreatedAt, user.LastLoginAt);
+    }
+
+    [Fact]
+    public void Ordinary_user_can_be_created_without_admin_privileges()
+    {
+        var user = new AdminUser("user@example.com", "Ordinary User", "Google", "google-user", isAdmin: false);
+        Assert.True(user.IsActive);
+        Assert.False(user.IsAdmin);
+    }
+
+    [Fact]
+    public void Promote_and_demote_change_admin_privilege()
+    {
+        var user = new AdminUser("user@example.com", "Ordinary User", "Google", "google-user", isAdmin: false);
+        user.PromoteToAdmin();
+        Assert.True(user.IsAdmin);
+        user.DemoteFromAdmin();
+        Assert.False(user.IsAdmin);
     }
 
     [Fact]

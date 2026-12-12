@@ -3,3 +3,27 @@ html, body {
     padding: 0;
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
+
+.playground-chat-transcript {
+    min-height: 24rem;
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+.playground-chat-message {
+    max-width: min(88%, 52rem);
+}
+
+.playground-chat-message-user {
+    margin-left: auto;
+}
+
+.playground-chat-message-assistant {
+    margin-right: auto;
+}
+
+@media (max-width: 600px) {
+    .playground-chat-message {
+        max-width: 100%;
+    }
+}

@@ -18,6 +18,7 @@ public static class ProviderDiscoveryRegistration
 
         services.AddSingleton<ICredentialEncryption, AesGcmCredentialEncryption>();
         services.AddSingleton<IProviderCredentialStore, PostgresProviderCredentialStore>();
+        services.AddSingleton<IUserProviderConfigurationStore, PostgresUserProviderConfigurationStore>();
         services.AddSingleton<IProviderDiscovery, OpenAiCompatibleProviderDiscovery>();
         services.AddSingleton<IOfferDiscovery, OpenAiCompatibleOfferDiscovery>();
         services.AddSingleton<IOfferDiscovery, AntseedOfferDiscovery>();

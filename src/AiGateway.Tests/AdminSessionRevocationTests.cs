@@ -20,67 +20,106 @@ public sealed class AdminSessionRevocationTests
     public async Task Inactive_admin_is_rejected_by_an_existing_cookie_session()
     {
         await using var app = CreateApp();
-
-        var userId = Guid.NewGuid();
-
-        await using (var db = await app.Services
-                         .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
-                         .CreateDbContextAsync())
-        {
-            var user = new AdminUser(
-                "admin@example.test",
-                "Test Admin",
-                "Test",
-                "test-subject");
-
-            userId = user.Id;
-            db.AdminUsers.Add(user);
-            await db.SaveChangesAsync();
-        }
+        var user = new AdminUser("admin@example.test", "Test Admin", "Test", "test-subject");
+        await SaveUserAsync(app, user);
 
         var client = app.GetTestClient();
+        await SignInAsync(client, user.Id);
 
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/test/protected")).StatusCode);
+
+        await UpdateUserAsync(app, user.Id, account => account.Deactivate());
+
+        var revoked = await client.GetAsync("/test/protected");
+        Assert.Equal(HttpStatusCode.Unauthorized, revoked.StatusCode);
+    }
+
+    [Fact]
+    public async Task Demoted_admin_loses_admin_access_without_signing_out()
+    {
+        await using var app = CreateApp();
+        var user = new AdminUser("admin@example.test", "Test Admin", "Test", "demoted-subject");
+        await SaveUserAsync(app, user);
+
+        var client = app.GetTestClient();
+        await SignInAsync(client, user.Id);
+
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/test/protected")).StatusCode);
+
+        await UpdateUserAsync(app, user.Id, account => account.DemoteFromAdmin());
+
+        var denied = await client.GetAsync("/test/protected");
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+    }
+
+    [Fact]
+    public async Task Promoted_user_receives_admin_access_in_an_existing_cookie_session()
+    {
+        await using var app = CreateApp();
+        var user = new AdminUser(
+            "user@example.test",
+            "Test User",
+            "Test",
+            "promoted-subject",
+            isAdmin: false);
+        await SaveUserAsync(app, user);
+
+        var client = app.GetTestClient();
+        await SignInAsync(client, user.Id);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/test/protected")).StatusCode);
+
+        await UpdateUserAsync(app, user.Id, account => account.PromoteToAdmin());
+
+        var authorized = await client.GetAsync("/test/protected");
+        Assert.Equal(HttpStatusCode.OK, authorized.StatusCode);
+    }
+
+    private static async Task SaveUserAsync(WebApplication app, AdminUser user)
+    {
+        await using var db = await app.Services
+            .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
+            .CreateDbContextAsync();
+        db.AdminUsers.Add(user);
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task UpdateUserAsync(
+        WebApplication app,
+        Guid userId,
+        Action<AdminUser> update)
+    {
+        await using var db = await app.Services
+            .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
+            .CreateDbContextAsync();
+        var user = await db.AdminUsers.SingleAsync(item => item.Id == userId);
+        update(user);
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SignInAsync(HttpClient client, Guid userId)
+    {
         var login = await client.GetAsync($"/test/login/{userId}");
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        Assert.True(login.Headers.TryGetValues("Set-Cookie", out var setCookies));
 
-        Assert.True(
-            login.Headers.TryGetValues("Set-Cookie", out var setCookies));
-
-        var adminCookie = setCookies!
+        var cookie = setCookies!
             .Select(value => value.Split(';', 2)[0])
             .Single(value => value.StartsWith(
                 "ai-gateway-admin=",
                 StringComparison.OrdinalIgnoreCase));
 
         client.DefaultRequestHeaders.Remove("Cookie");
-        client.DefaultRequestHeaders.Add("Cookie", adminCookie);
-
-        var authenticated = await client.GetAsync("/test/protected");
-        Assert.Equal(HttpStatusCode.OK, authenticated.StatusCode);
-
-        await using (var db = await app.Services
-                         .GetRequiredService<IDbContextFactory<AiGatewayDbContext>>()
-                         .CreateDbContextAsync())
-        {
-            var user = await db.AdminUsers.SingleAsync(item => item.Id == userId);
-            user.Deactivate();
-            await db.SaveChangesAsync();
-        }
-
-        var revoked = await client.GetAsync("/test/protected");
-
-        Assert.Equal(HttpStatusCode.Unauthorized, revoked.StatusCode);
+        client.DefaultRequestHeaders.Add("Cookie", cookie);
     }
 
     private static WebApplication CreateApp()
     {
         var builder = WebApplication.CreateBuilder();
-
         builder.WebHost.UseTestServer();
 
         builder.Services.AddDbContextFactory<AiGatewayDbContext>(options =>
             options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
-
         builder.Services.AddScoped<AdminCookieEvents>();
 
         builder.Services
@@ -94,6 +133,11 @@ public sealed class AdminSessionRevocationTests
                     context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                     return Task.CompletedTask;
                 };
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                };
             });
 
         builder.Services.AddAuthorizationBuilder()
@@ -101,25 +145,28 @@ public sealed class AdminSessionRevocationTests
                 policy.RequireAuthenticatedUser().RequireRole("Admin"));
 
         var app = builder.Build();
-
         app.UseAuthentication();
         app.UseAuthorization();
 
         app.MapGet("/test/login/{userId:guid}", async (
             Guid userId,
-            HttpContext httpContext) =>
+            HttpContext httpContext,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory) =>
         {
-            var claims = new[]
+            await using var db = await dbContextFactory.CreateDbContextAsync();
+            var user = await db.AdminUsers.SingleAsync(item => item.Id == userId);
+            var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
-                new Claim(ClaimTypes.Name, "Test Admin"),
-                new Claim(ClaimTypes.Role, "Admin")
+                new(ClaimTypes.NameIdentifier, userId.ToString()),
+                new(ClaimTypes.Name, user.DisplayName)
             };
+
+            if (user.IsAdmin)
+                claims.Add(new Claim(ClaimTypes.Role, "Admin"));
 
             await httpContext.SignInAsync(
                 "Admin",
-                new ClaimsPrincipal(
-                    new ClaimsIdentity(claims, "Admin")));
+                new ClaimsPrincipal(new ClaimsIdentity(claims, "Admin")));
 
             return Results.Ok();
         });

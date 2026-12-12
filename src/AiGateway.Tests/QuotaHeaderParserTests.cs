@@ -8,6 +8,7 @@ namespace AiGateway.Tests;
 
 public sealed class QuotaHeaderParserTests
 {
+    private static readonly Guid TestUserId = Guid.Parse("018e7c6a-2d4a-7b51-8d7c-6a2d4a7b51aa");
     [Fact]
     public void Parses_request_and_token_headers()
     {
@@ -21,6 +22,7 @@ public sealed class QuotaHeaderParserTests
 
         var observedAt = new DateTimeOffset(2026, 9, 26, 21, 0, 0, TimeSpan.Zero);
         var result = QuotaHeaderParser.Parse(
+            TestUserId,
             "groq",
             "model-a",
             response.Headers,
@@ -37,6 +39,7 @@ public sealed class QuotaHeaderParserTests
         Assert.Equal(6000, tokens.Limit);
         Assert.Equal(4200, tokens.Remaining);
         Assert.Equal(QuotaConfidence.Observed, requests.Confidence);
+        Assert.Equal<Guid?>(TestUserId, requests.UserId);
         Assert.Equal(QuotaScope.Model, requests.Scope);
     }
 
@@ -50,6 +53,7 @@ public sealed class QuotaHeaderParserTests
 
         var observedAt = new DateTimeOffset(2026, 9, 26, 21, 0, 0, TimeSpan.Zero);
         var result = QuotaHeaderParser.Parse(
+            TestUserId,
             "provider",
             null,
             response.Headers,
@@ -73,6 +77,7 @@ public sealed class QuotaHeaderParserTests
 
         var observedAt = new DateTimeOffset(2026, 9, 26, 21, 0, 0, TimeSpan.Zero);
         var result = QuotaHeaderParser.Parse(
+            TestUserId,
             "provider",
             "model-a",
             response.Headers,
@@ -97,6 +102,7 @@ public sealed class QuotaHeaderParserTests
 
         var observedAt = new DateTimeOffset(2026, 9, 26, 21, 0, 0, TimeSpan.Zero);
         var result = QuotaHeaderParser.Parse(
+            TestUserId,
             "provider",
             null,
             response.Headers,
@@ -115,6 +121,7 @@ public sealed class QuotaHeaderParserTests
         response.Headers.Add("x-ratelimit-remaining-requests", "also-invalid");
 
         var result = QuotaHeaderParser.Parse(
+            TestUserId,
             "provider",
             "model-a",
             response.Headers,

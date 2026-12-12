@@ -10,67 +10,72 @@ A client should not need to know which upstream provider or model is serving a r
 
 ## Repository memory and branch handoff
 
-The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md), with its detailed policies in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch owns its implementation status and technical plans. Before every task or continuation, read the live global memory, this branch's `AGENTS.md`, README and `docs/project-status.md`, then verify the live remote SHA and PR/base relationships. Update this branch's status and relevant plans as work changes; global branch/PR/decision changes require a separate reviewable PR to `main`. See [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This integration branch combines the verified PR #15 implementation baseline and PR #16 follow-up with the current consolidated architecture baseline. It preserves the original PR #15 → PR #16 stacked relationship and leaves both source branches and PRs unchanged. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
 
 ## Current status
 
-The repository has completed the **foundation + free-hosting architecture consolidation** on:
+This is the consolidated reconciliation branch:
 
-`integration/consolidated`
+`integration/models-dev-catalog-reconciliation`
 
-This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
+It was created from `integration/consolidated` HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; its second parent is the validated PR #15 + PR #16 reconciliation tree `0a273ff34d34dbe6302503897941e91afda79f33`. The first-parent architecture, hosting and governance changes are preserved. PR #15 and PR #16 remain open and Draft, with their original head/base relationships and source branches unchanged. This branch is a candidate integration tree; it has not been merged back into `integration/consolidated`. No production migration or deployment has been performed.
 
-The verified `integration/consolidated` base for the current CI/CD work was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; **Build #1451** passed on that exact base ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46996895828)). Stage 2 security hardening is proposed separately in [PR #37](https://github.com/marcosbrandi/AI-Gateway/pull/37), whose exact head `c237d60ad17110913df119a79b58f75b79f8812a` passed Build #1614 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804)), Documentation Governance #157 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816)) and FreeLLM Semantic Diff Validation #17 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885)). Stage 3 efficiency is proposed in [PR #39](https://github.com/marcosbrandi/AI-Gateway/pull/39), stacked on Stage 2 PR #37. Its reconciled code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` passed Build #1622 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013858)), Documentation Governance #164 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013842)) and FreeLLM Semantic Diff Validation #24 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013852)). Earlier independent-branch checks are historical and do not replace these exact-head results. Each result applies only to its stated SHA. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
+The original PR #16 base snapshot was `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`; PR #15 advanced 42 commits from that point and PR #16 contains 64 commits from the same merge base. This branch reconciles their current exact heads without rewriting either source history.
+
+This branch contains the reconciled PR #15/#16 multi-user and catalog implementation, plus the account-scoped multi-turn Playground, API request validation, and corrective hardening for catalog bootstrap concurrency, snapshot lifecycle, configured-admin identity registration, and frontend initialization gating.
 
 ### Current validation state
 
 | Area | Status |
 |---|---|
-| Architecture consolidation | ✅ Complete |
-| Local Aspire topology | ✅ Implemented |
-| Admin UI | ✅ Implemented |
-| Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Build #1622 passed on reconciled PR #39 code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` |
-| Production Compose structure | ✅ Validated |
-| Production API/Admin images | ✅ Built in CI |
-| Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
-| Deterministic provider/model catalog tests | ✅ Passing |
-| Credentialed real provider/model validation | ⏸️ Pending |
-| GHCR publish | ⏸️ Pending |
-| Contabo deployment | ⏸️ Pending |
-| Production HTTPS/DNS/browser validation | ⏸️ Pending |
-| Rollback/recovery validation | ⏸️ Pending |
+| Public models.dev provider/model catalog | Implemented; separate from runtime configuration |
+| Multi-user identity, user-owned Gateway keys and provider credentials | Implemented in code |
+| Shared user-scoped eligibility for Playground and external inference | Implemented in code |
+| Multi-turn Playground chat | Implemented; full conversation history forwarded; browser SSE streaming now implemented; multimodal content and tool calls remain deferred |
+| Catalog bootstrap, synchronization and initialization hardening | Implemented in code |
+| Home Dashboard and detail popups | Implemented in code |
+| Playground response handling | Upstream SSE is proxied directly to the browser response stream; the Admin client consumes deltas incrementally without buffering the full response |
+| Dedicated real-provider validation | Deferred |
+| Production migration, GHCR publication and deployment | Not performed |
 
-Build #1043 passed for implementation snapshot `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)). This includes trusted-proxy configuration and network isolation changes. CI success does not prove real upstream-provider behavior, external OAuth, or a production deployment.
+PR #29 remains open and Draft. The latest code checkpoint `24be64a617487ac5cb5b9cc3f9467f73057f4880` passed [Build #49009368701](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49009368701) and [Documentation Governance #49009368698](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49009368698): 0 warnings, 0 errors, 388 tests passed (0 failed, 0 skipped), research-script validation, production Compose validation and both API/Admin production image builds. The subsequent documentation-only branch head `6a04899aaf18da7d650c4dbbcdc26a1ba8417b78` passed [Documentation Governance #49009743742](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49009743742). These checks are CI evidence only; real-provider SSE/authentication and production validation remain deferred.
 
-## Product and identity architecture — approved target
+The Playground response path copies upstream content directly to `HttpResponse.Body`. Browser Playground requests now set `stream=true`; the account-scoped endpoint proxies the upstream `text/event-stream` response and the Blazor client applies OpenAI Chat Completions delta content incrementally. Cancellation remains tied to the browser request token. Multimodal content and tool calls remain deferred.
 
-The following is the approved product direction, **not a claim about the current implementation**. The current code remains an Admin-oriented foundation; public multi-user registration and user-owned provider credentials have not yet been implemented.
+Historical push-triggered runs for commits `8c36c92acd0b624e9ad3dfefd928b25cfdfd62e8`, `756e851243128045bba77b32498ea66575d6254c` and `4ac2eb86e688b94a409a8396c3ba9c13cad54960` ended in `startup_failure` before creating jobs. The current exact-head Build and Documentation Governance runs listed above passed; retain the older failures only as historical CI context.
 
-- The product remains free and publicly accessible for now. Ordinary users may register; there are no subscriptions, billing plans, per-user quotas, or commercial entitlements.
-- The approved target configures the single master administrator through `AdminUser:Email`. Public registration must always create an ordinary active user, never an administrator. The configured master remains an administrator and cannot be demoted or deactivated through the UI; the master may promote ordinary users through the `IsAdmin` flag.
+**Current PR #29 base comparison (2026-12-12):** PR #29 targets `integration/consolidated` at `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. Its current branch head `6a04899aaf18da7d650c4dbbcdc26a1ba8417b78` is ahead by 341 commits and behind by 0; GitHub reports `mergeable=true` and `mergeable_state=unstable`. No merge, rebase or retarget has been performed. PR #30 remains stacked on PR #29 but still records the older base SHA `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a`; its stack synchronization is separate and has not been changed.
 
-Example `appsettings.json`:
+**PR #30 stack:** PR #30 remains open and Draft at head `32d32f4026ef6a7487531fe874c2517baab59b0f`. Its base branch is PR #29's live `integration/models-dev-catalog-reconciliation` ref. PR #30 has not yet synchronized the recent PR #29 closeout commits; re-run the live branch comparison before stack synchronization. No PR #30 branch changes have been made.
 
-```json
-{
-  "AdminUser": {
-    "Email": "master@example.com"
-  }
-}
-```
+PR #15 and PR #16 remain open and Draft with their original source branch relationships unchanged. Real upstream authentication and credentials, production migrations, GHCR publication, deployment, HTTPS, backup/restore and rollback remain deferred.
 
-This is the approved target configuration, not the current bootstrap implementation. The current external sign-in bootstrap uses `AI_GATEWAY_ADMIN_EMAIL` and creates the first `AdminUser` only while the `AdminUsers` table is empty. Do not interpret the table name as a configuration key or CSV list.
-- External identities are linked by stable `(provider, subject)` identity, never by email alone. Admin sign-in requires a verified email from the identity provider.
-- Each user owns their AI-Gateway API keys. Existing Gateway API keys are to be assigned to the master during migration without changing their IDs, hashes, prefixes, status, or timestamps. A Gateway API key authenticates its owner for inference; it never grants Admin UI privileges.
-- Provider registration and homologation remain Admin-only. Ordinary users may register their own upstream provider credentials only for already homologated providers. One active credential is allowed per `(UserId, ProviderId)`; replacement rotates that user's credential.
-- Existing global provider credentials are to be assigned to the master after their persisted inventory and provenance are checked. New credentials are user-owned and encrypted at rest.
-- Registering a user's provider credential makes the corresponding provider models visible to that user immediately; it does not prove the credential is valid or guarantee successful execution. Readiness and execution remain separate operational states.
-- Model catalog visibility, candidate generation, credential resolution, routing, execution, and audit/usage records must all carry the authenticated Gateway API key owner's user context. No user's credentials or model access may leak to another user.
-- Provider homologation is distinct from operational enablement and AUTO candidacy. The planned review states are `NotReviewed`, `Approved`, and `Rejected`; seed entries begin as `NotReviewed`. Approval alone does not enable a provider.
-- Provider/account quota observations must be scoped to the relevant upstream account or credential where appropriate. They are not user quotas and must not block users through invented per-user limits.
+## Approved M3 mapping contract
 
-Until implementation and migration are complete, describe these points as target architecture only. Existing behavior described in the local-development instructions below is the current implementation baseline.
+The approved source-mapping decision is preserved in [Models.dev mapping contract v1](docs/plans/models-dev-mapping-contract-v1.md). The Application parser is the single runtime implementation; the earlier Infrastructure parser prototype was retired during reconciliation to avoid duplicate implementations. The synthetic nested-shape fixture is retained and exercised by the Application parser tests.
+
+## Parser contract conformance follow-up
+
+The application models.dev parser has been aligned with the approved M3 mapping contract on this branch. The correction preserves provider `doc`, source-reference provider-model `cost`, complete independent-model `weights`, fractional non-negative limits, strict modality/cost/reasoning-option validation and bounded unknown-field path diagnostics. `reasoning_options` is validation-only; cost remains reference metadata and never affects operational offers, internal economics, free/paid classification, quota or routing. Deterministic positive/negative tests were added. Parser correction code SHA is `7e0a6d1fd35d7370b8d886d67edf35f0702973cb`; later documentation-only commits advanced the branch. The parser implementation was included in the PR #15 selected-ref validation of `1c9864a8555d97b2a3554209488b93a0e1a94b25`; [run #46628659671](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46628659671) passed the full validation, including the complete gzip seed and test suite. This evidence applies to the PR #15 source SHA, not by itself to the combined integration commit.
+
+## Product, identity and inference architecture
+
+The product remains free and publicly accessible for now. Ordinary users may register; there are no subscriptions, billing plans, per-user quotas or commercial entitlements.
+
+- Configure the master administrator through `AdminUser:Email`, falling back to `AI_GATEWAY_ADMIN_EMAIL`. A verified external identity matching that email receives Admin privileges. Other verified external identities create ordinary users.
+- External identities are linked by stable `(provider, subject)` values, never by matching email alone.
+- The browser session cookie and Gateway API keys are separate authentication domains.
+- Each user owns their Gateway API keys. The full key is shown only once; only a hash is stored. A Gateway API key identifies its owner for inference and never grants Admin privileges.
+- Each user owns their upstream provider credentials. They are encrypted at rest and stored by `(UserId, ProviderId)`.
+- Provider enablement is per user. The global `Provider.Enabled` flag remains an Admin-controlled platform gate; a provider is operational for a user only when that gate is enabled, the user enabled it, and the user has an active credential.
+- The public models.dev catalog remains global and informational. It does not depend on API keys or operational enablement.
+- Playground and external inference use the same user-scoped eligibility service. The browser session identifies the Playground user; the validated Gateway API key identifies the external caller. Direct model IDs, AUTO routing and fallback cannot bypass eligibility.
+- Upstream quota observations are scoped to the user-owned provider credential; provider-wide infrastructure health remains shared. The Gateway does not impose per-user quotas or billing.
+- The home Dashboard separates public catalog totals from the current user's operational providers/models and invalid provider keys. Each metric has a detail popup.
+- Saving an upstream key sets its state to Unknown. Observed successful upstream responses mark it Valid; HTTP 401 marks it Invalid; HTTP 403 is not automatically treated as an invalid key. No dedicated live validation occurs on save.
+- Provider homologation and Admin user-promotion UI are not part of the current implementation.
+
+The authoritative implementation sequence, migration behavior, API contracts, work-package status and acceptance criteria are in [Multi-user Provider Access and Dashboard](docs/plans/multi-user-provider-access.md).
 
 ## Architecture
 
@@ -86,7 +91,7 @@ Until implementation and migration are complete, describe these points as target
           +---- HTTP-API -----+
 ```
 
-Aspire is the local orchestration boundary. The Admin application is Blazor WebAssembly and communicates with the API.
+Aspire is the mandatory local orchestration boundary. Docker is mandatory for the API, Admin frontend and PostgreSQL workloads. **Current individual-mode topology:** the AppHost now builds API and Admin from their Dockerfiles and runs both as containers alongside PostgreSQL. Runtime validation is being added through a Docker-backed AppHost smoke test; do not treat image-build CI alone as proof of container networking, readiness or persistence. See [Development Environment — Aspire + Docker](docs/development-environment.md).
 
 ### Production target
 
@@ -213,7 +218,6 @@ docs/
   deployment/
     execution-checklist.md
     aspire-contabo-plan.md
-    ci-cd-efficiency-plan.md
   plans/
   research/
 
@@ -377,16 +381,16 @@ http://localhost:5100/admin/auth/external-callback/github
 
 GitHub is usually the faster path because it does not require a verified app.
 
-### 4. Set the bootstrap administrator
+### 4. Configure the master administrator
 
-The **first** successful external sign-in creates the administrator. Bootstrap requires
-**both** conditions (`AdminAuthenticationService`):
+Public external sign-in creates an ordinary user unless the verified email matches the configured master email. The master can be created even after ordinary users already exist; the AdminUsers table does not need to be empty.
 
-1. `AI_GATEWAY_ADMIN_EMAIL` matches the signing-in account's email, and
-2. the `AdminUsers` table is **empty** (first user wins).
+Configuration precedence:
 
-The AppHost supplies this as a parameter with a development default of
-`admin@example.com`. Override it with an environment variable in the same command:
+1. `AdminUser:Email`
+2. `AI_GATEWAY_ADMIN_EMAIL` (used by the local AppHost parameter)
+
+The AppHost supplies `AI_GATEWAY_ADMIN_EMAIL` as a parameter with a development default of `admin@example.com`. Override it with an environment variable in the same command:
 
 ```powershell
 ${env:Parameters__admin-email} = "you@example.com"
@@ -394,8 +398,9 @@ dotnet run --project src\AiGateway.AppHost\AiGateway.AppHost.csproj
 ```
 
 > The `${env:...}` braces are **required** — the parameter key contains a hyphen.
-> Set it to the **same address** you will sign in with. If any admin row already
-> exists, bootstrap is refused.
+> Set it to the same verified address you will use for the master sign-in. Other users may sign in with their own verified Google/GitHub accounts and receive ordinary-user access.
+
+Existing pre-multi-user Admin accounts retain Admin status during migration. External identities are never linked solely by email; the stable provider/subject pair must match. If the configured master email is already associated with a different external subject, the login fails closed rather than creating or linking a duplicate account.
 
 ### 5. Verify sign-in
 
@@ -412,7 +417,7 @@ dotnet run --project src\AiGateway.AppHost\AiGateway.AppHost.csproj
 | Development bypass returns `401` | `AI_GATEWAY_ADMIN_BYPASS_EMAIL` is empty | Set it in `src/AiGateway.Api/appsettings.Development.json` |
 | `/admin/auth/dev-login` returns `404` | Not running in the Development environment | Set `ASPNETCORE_ENVIRONMENT=Development` |
 | Sign-in 404s | Callback URI mismatch | Must match `/admin/auth/external-callback/{provider}` exactly |
-| Sign-in returns "Forbidden" | `AI_GATEWAY_ADMIN_EMAIL` mismatch, or `AdminUsers` not empty | Set the configured development administrator email correctly; use a separate disposable development database for a fresh bootstrap. Do not clear identity tables in a shared or persistent database. |
+| Master sign-in returns "Forbidden" | Verified email does not match the configured master email, or that email is already linked to a different external subject | Confirm AdminUser:Email / AI_GATEWAY_ADMIN_EMAIL and use the same external identity that owns the configured master account. Do not clear identity tables in a shared or persistent database. |
 | Browser blocks `/admin/auth/me` (CORS) | Admin origin not allowed | Ensure `AiGateway__AdminOrigins` includes the Admin origin (`http://localhost:5200`) |
 | `401` on `/admin/auth/me` while signed out | Expected | The Admin cookie answers `401` rather than redirecting to a non-existent login page |
 
@@ -461,12 +466,12 @@ dotnet test src\AiGateway.Tests\AiGateway.Tests.csproj
 - [Model Availability](docs/model-availability.md)
 - [Quota and Policy](docs/quota-policy.md)
 - [Security](docs/security.md)
+- [Multi-user Provider Access and Dashboard Plan](docs/plans/multi-user-provider-access.md)
 - [Cloud Platform Evaluations](docs/research/cloud-platform-evaluations-2026-10-14.md)
 
 ### Deployment and validation
 
 - [Deployment Execution Checklist](docs/deployment/execution-checklist.md)
-- [CI/CD Efficiency Plan](docs/deployment/ci-cd-efficiency-plan.md)
 - [Project Status](docs/project-status.md)
 
 The deployment checklist is the operational source of truth for the current consolidation and the remaining validation work.
@@ -826,21 +831,23 @@ Real validation is intentionally not mixed into the consolidation work.
 - Each validation failure is retried at the smallest relevant layer before moving forward.
 - The last known-good production version must remain available before deployment changes are applied.
 
-## Branch strategy
+## Branch strategy and handoff
 
-Current working branch:
+The canonical global branch map, PR inventory and governance rules are maintained on
+[`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md) and
+[`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance).
+This README is branch-specific and must not be used as a substitute for live GitHub
+metadata.
 
-`integration/consolidated`
+The current task-owning branch is `integration/models-dev-catalog-reconciliation`,
+reviewed through [PR #29](https://github.com/marcosbrandi/AI-Gateway/pull/29) against
+`integration/consolidated`. PR #29 remains open and Draft. Its live base is
+`ab3a55e019b727b59159267cefe3ef7cecbeff5b`; the current branch head and exact CI
+evidence are recorded in [project status](docs/project-status.md).
 
-Historical source branches:
-
-- `foundation/architecture`
-- `deployment/free-hosting`
-- `integration/free-hosting-architecture` (immediate parent)
-
-The new branch preserves the prior integration baseline and adds the cloud-platform evaluation research. PR #13 still points from the predecessor branch to `foundation/architecture`; it remains an open review gate and has not been merged or closed. Do not merge, close, or delete branches without explicit authorization.
-
-The next authorized implementation/validation work should continue from `integration/consolidated`.
+PR #30 is a separate Draft child of PR #29. Its recorded base SHA is older than the
+current PR #29 head. Preserve this parent-child relationship and do not synchronize,
+rebase or retarget it implicitly.
 
 ## Guiding principle
 
@@ -866,17 +873,34 @@ Operational Hardening
 
 Each stage must provide evidence before the next stage begins.
 
-## Global repository governance
 
-The global repository memory and governance rules are maintained on `main`, separately from this implementation branch. Before starting work, consult the current versions of:
+## Consolidation validation boundary
 
-- [Global repository map](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md)
-- [Current repository state](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/CURRENT-STATE.md)
-- [Branch strategy and authority](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/BRANCH-STRATEGY.md)
-- [Mandatory development preflight](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DEVELOPMENT-RULES.md)
-- [Global decision index](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DECISION-INDEX.md)
+The PR #15 + PR #16 integration code was validated on exact code SHA `abee87f245b9e561d8179f9c881ee5c1d62f2d33` by [selected-ref run #46990997388](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990997388) and [Build #46990982562](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46990982562). Documentation follow-up HEAD `0a273ff34d34dbe6302503897941e91afda79f33` passed [Build #46991788600](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46991788600). These runs validate the source reconciliation branch only, not the new two-parent integration commit. The new two-parent code commit `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` passed exact-SHA [Build #1452](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335719) and [Documentation Governance #50](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46998335745). Build #1452 completed restore/build, all 337 tests, research-script checks, production Compose validation and both production image builds. The PostgreSQL integration service ran PostgreSQL 18.7, aligned with production Compose.
 
-These links point to `main`; do not assume equivalent files in this branch are current.
+## Exact-head validation closeout — 2026-12-09
+
+The regression-test checkpoint and the documentation checkpoint were validated on the exact branch head `b231a4c438ef02361bba00cad0835753e12e3d9b`:
+
+- [Build #1549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308195036) passed: restore and build succeeded with 0 warnings / 0 errors; 385 tests passed, 0 failed, 0 skipped; research scripts, production Compose validation, FreeLLM semantic diff tests, API production image and Admin web production image all passed.
+- [Documentation Governance #108](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48308194947) passed on the same exact SHA.
+- The added regression test covers login by an already-existing configured master Admin while ownerless legacy Gateway API keys remain. It verifies identity reuse, assignment of only ownerless keys, preservation of key identity/metadata/revocation state and absence of a duplicate Admin.
+- These checks validate the stated SHA only. Subsequent documentation commits require their own exact-head checks.
+
+PR #29 remains open and Draft. No PR merge, production migration, GHCR publication or deployment was performed.
+
+## Final exact-head validation — 2026-12-09
+
+The current PR #29 head `48767c9b5de1d29ace522f74e3e935e1191cf8d5` passed [Build #1558](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893406) and [Documentation Governance #115](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48311893399).
+
+- Build succeeded with 0 warnings and 0 errors.
+- 385 tests passed; 0 failed and 0 skipped.
+- FreeLLM semantic diff tests passed.
+- Research-script validation, production Compose validation, API production image and Admin web production image all passed.
+
+The earlier code checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b` also passed Build #1549 and Documentation Governance #108. The current HEAD now has its own successful Build #1558 and Governance #115 evidence.
+
+PR #29 remains open and Draft. No PR merge, production migration, GHCR publication or deployment was performed.
 
 
 ## CI/CD implementation integration — 2026-12-12
@@ -884,3 +908,26 @@ These links point to `main`; do not assume equivalent files in this branch are c
 Stage 2 PR #37 has been merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. Stage 3 PR #39 is retargeted to that implementation branch. Its reconciliation commit is `1272563a6b2d47192930326dfa5a3fcfac469591`; the tree is unchanged from the prior Stage 3 head and the new base is now an ancestor. The resulting PR comparison is ahead-only (24 commits ahead, zero behind) and the diff contains only Stage 3 files.
 
 The retargeted PR #39 head passed Build #1628, Documentation Governance #170 and FreeLLM Semantic Diff Validation #31. See the [Stage 3 efficiency plan](docs/deployment/ci-cd-efficiency-plan.md) for exact evidence and remaining closeout. PR #39 remains open; no GHCR publication or deployment has occurred.
+
+
+## Current handoff — 2026-12-12
+
+The current PR #29 implementation head is `b4bc9328e5bf2ed33d86f5df0a2ca6401a413f77`.
+The individual DEV AppHost now declares API, Admin and PostgreSQL as Docker containers:
+API host port 5100 → container 8080; Admin host port 5200 → Nginx port 80; PostgreSQL
+retains the pinned 18.7 image and persistent named volume. The API has an Aspire
+readiness probe; Admin waits for API readiness. Nginx proxies same-origin `/api/`
+requests and root-level `/admin/auth/` callback paths. AppHost shares the API User
+Secrets ID and forwards local OAuth settings only in Development.
+
+Exact-head CI passed [Build #49011659645](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659645):
+0 warnings/errors, 388 tests passed, research scripts, production Compose and both
+production images. [Documentation Governance #49011659655](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659655)
+also passed. This does not prove the Aspire AppHost has been run; container inventory,
+DNS, health-aware startup, browser routing/sign-in and database persistence still
+require a Docker-backed runtime smoke test. Integrated shared-PostgreSQL composition
+and containerized migration workflows remain pending.
+
+PR #29 remains open and Draft. PR #30 remains its open Draft child with stale recorded
+base SHA; no merge, rebase, retarget, GHCR publication, production migration or
+deployment was performed.
