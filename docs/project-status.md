@@ -5,7 +5,8 @@
 This status belongs to `feature/auth-gateway-integration` (PR #30). It carries the reconciled catalog/multi-user/Playground baseline from PR #29 and adds AI-Gateway's consumer-side identity mapping and provisioning preparation. PR #29 and PR #30 remain open and Draft; neither original PR has been merged.
 
 **Active work branch:** `feature/auth-gateway-integration`  
-**PR #30 current head:** verify from live PR #30 metadata; the stack-sync merge commit is recorded below.  
+**PR #30 current head:** `8005ba8fd51b904d4d76cb9caf5c0642bc3ccdc0`.  
+**PR #30 latest documentation head:** `8005ba8fd51b904d4d76cb9caf5c0642bc3ccdc0`. Documentation Governance #228 passed on this exact SHA; Build #1685 is in progress on this exact SHA. Earlier Build #1683 / Governance #226 apply only to `05171ae53d779410ccdfa050faf047d731ba1e6c`.  
 **PR #30 pre-sync exact-head validation:** [Build #1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) passed 412 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose validation and both production image builds. This evidence applies only to the pre-sync SHA above.  
 **PR #29 base:** `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.  
 **PR #29 latest head:** `a21ffa00dca70438e3994393df220b1250fb369f` (test + README + project-status closeout).  
