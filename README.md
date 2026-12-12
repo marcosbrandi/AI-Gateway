@@ -247,3 +247,12 @@ The following supersedes the earlier December 12 supplemental PR #39 head refere
 - The code-bearing predecessor head `b34e83de026d1a365fc35cdea3598317e6ac45a2` also passed Build #1623, Documentation Governance #165 and FreeLLM Semantic Diff Validation #25; these are historical predecessor checks, not a substitute for the final-head runs above.
 
 No PR was merged. No GHCR image was published and no deployment or migration was performed.
+
+
+## Main governance activation — 2026-12-12
+
+PR #33 was merged into `main` at merge commit `f96b3781aa6b1d7c19b2e0c7a4d7b2dd8a622fec`. The Global Governance workflow is now active on the default branch; the push-triggered validation on that merge commit passed as run [#4](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968929405).
+
+PR #38 and PR #40 were opened before the workflow existed on `main`, so neither received a retroactive pull-request run merely because PR #33 merged. Each PR must produce a new head commit and pass Global Governance on that exact head before integration. PR #38 received a documentation-comment closeout commit to trigger a fresh PR validation. PR #40 receives this state refresh for the same reason.
+
+The implementation stack remains separate: PR #37 Stage 2 precedes PR #39 Stage 3. No implementation PR is merged by this governance update.
