@@ -11,7 +11,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Run FreeLLM scan
         shell: pwsh
         run: ./tools/research/scan-freellm.ps1 -OutputPath artifacts/freellm-scan.json
@@ -30,7 +30,7 @@ jobs:
           "baseline_initialized=$($comparison.BaselineInitialized.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           Copy-Item artifacts/freellm-scan.json $previousPath -Force
       - name: Upload scan and semantic diff
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: freellm-scan
           path: |
