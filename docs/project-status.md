@@ -120,3 +120,10 @@ A separate security-hardening slice is in progress on `security/ci-hardening-202
 - Preserve GHCR publication as manual-only and use SHA-addressed image tags. No GHCR publication, secret provisioning, migration or deployment was performed.
 
 Build #1601, Documentation Governance #144 and FreeLLM Semantic Diff Validation #4 passed on exact PR head `8c72dfaaa1ce1007e05a3b156f8ad1301c34cacc` ([Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420551), [Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420539), [FreeLLM](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420578)). Build covered restore, compilation, tests, research scripts, Compose and both local production image builds. The subsequent documentation-only closeout commit must be validated on its own exact SHA; do not attribute these runs to a later HEAD. PR #37 remains open for review. PR #38 proposes default-branch Dependabot configuration for scheduled version updates targeting `integration/consolidated`; it is not active until merged. Security-update PRs remain default-branch-only and were not configured or verified here. See [CI/CD Hardening Plan](deployment/ci-cd-hardening-plan.md) for the staged work and acceptance boundaries.
+
+
+## CI/CD efficiency cross-reference — 2026-12-11
+
+The three-stage CI/CD hardening plan's Stage 3 is implemented separately in PR #39 on branch `ci/efficiency-2026-12-11`, based on the same consolidated implementation SHA as this Stage 2 proposal. PR #39 exact final head `28d5ede6cf20920053572c844f0516f1c92d6ccd` passed Build #1613, Documentation Governance #156 and FreeLLM Semantic Diff Validation #16. Stage 3 remains a separate, open review; its changes are not part of this branch or PR #37. See [CI/CD Hardening Plan](deployment/ci-cd-hardening-plan.md) and [PR #39](https://github.com/marcosbrandi/AI-Gateway/pull/39).
+
+PR #37 itself remains an independent Stage 2 security-hardening proposal. No merge, GHCR publication, migration or deployment has occurred.

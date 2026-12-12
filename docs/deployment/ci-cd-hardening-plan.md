@@ -53,7 +53,7 @@ Scope:
 - Add dependency/build caching only where it is deterministic and produces a measurable benefit.
 - Review path filters and job dependencies to avoid unnecessary work while retaining required checks.
 
-Status: pending; do not mix these optimizations into the security PR unless a security dependency requires them.
+Status: implemented as a separate review proposal in [PR #39](https://github.com/marcosbrandi/AI-Gateway/pull/39), branch `ci/efficiency-2026-12-11`, based on `integration/consolidated` SHA `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Its exact final head `28d5ede6cf20920053572c844f0516f1c92d6ccd` passed Build #1613, Documentation Governance #156 and FreeLLM Semantic Diff Validation #16. PR #39 remains open and unmerged. Stage 3 was intentionally kept out of this Stage 2 security PR; the separate review boundary is preserved.
 
 ## Acceptance and closeout
 
