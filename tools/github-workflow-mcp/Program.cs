@@ -76,7 +76,7 @@ app.Use(async (context, next) =>
         return;
     }
 
-    await next();
+    await next(context);
 });
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
