@@ -26,6 +26,8 @@ builder.Services
     .Validate(options => Uri.TryCreate(options.Authority, UriKind.Absolute, out var authority) && authority.Scheme == Uri.UriSchemeHttps,
         "MCP OAuth authority must be an HTTPS URL.")
     .Validate(options => !string.IsNullOrWhiteSpace(options.Audience), "MCP OAuth audience is required.")
+    .Validate(options => string.Equals(options.Audience, options.ResourceUri, StringComparison.Ordinal),
+        "MCP OAuth audience must exactly match the canonical resource URI.")
     .Validate(options => string.Equals(options.Audience, options.ResourceUri, StringComparison.Ordinal), "MCP OAuth audience must exactly match the protected resource URI.")
     .Validate(options => Uri.TryCreate(options.ResourceUri, UriKind.Absolute, out var resource) && resource.Scheme == Uri.UriSchemeHttps,
         "MCP resource URI must be an HTTPS URL.")
@@ -34,6 +36,8 @@ builder.Services
 
 var authOptions = builder.Configuration.GetSection(McpAuthOptions.SectionName).Get<McpAuthOptions>()
     ?? throw new InvalidOperationException("MCP OAuth configuration is missing.");
+var resourceUri = new Uri(authOptions.ResourceUri);
+var resourceMetadataPath = $"/.well-known/oauth-protected-resource{resourceUri.AbsolutePath.TrimEnd('/')}";
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -46,6 +50,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
             ClockSkew = TimeSpan.FromMinutes(2)
         };
         options.Events = new JwtBearerEvents
@@ -54,7 +60,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             {
                 context.HandleResponse();
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                var resourceMetadataUri = new Uri(new Uri(authOptions.ResourceUri).GetLeftPart(UriPartial.Authority) + "/.well-known/oauth-protected-resource");
+                var resourceMetadataUri = new Uri(resourceUri.GetLeftPart(UriPartial.Authority) + resourceMetadataPath);
                 context.Response.Headers.WWWAuthenticate =
                     $"Bearer resource_metadata=\"{resourceMetadataUri}\", scope=\"{authOptions.RequiredScope}\"";
                 return Task.CompletedTask;
@@ -96,7 +102,7 @@ app.UseAuthorization();
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
 
-app.MapGet("/.well-known/oauth-protected-resource", (IOptions<McpAuthOptions> configured) =>
+app.MapGet(resourceMetadataPath, (IOptions<McpAuthOptions> configured) =>
 {
     var auth = configured.Value;
     return Results.Json(new
@@ -104,6 +110,7 @@ app.MapGet("/.well-known/oauth-protected-resource", (IOptions<McpAuthOptions> co
         resource = auth.ResourceUri,
         authorization_servers = new[] { auth.Authority },
         scopes_supported = new[] { auth.RequiredScope },
+        bearer_methods_supported = new[] { "header" },
     });
 });
 
