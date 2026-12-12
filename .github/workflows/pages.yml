@@ -19,11 +19,13 @@ concurrency:
 
 jobs:
   deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     permissions:
       contents: read
       pages: write
       id-token: write
-    runs-on: windows-latest
 
     environment:
       name: github-pages

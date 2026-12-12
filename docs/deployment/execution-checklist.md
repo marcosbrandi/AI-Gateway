@@ -447,3 +447,45 @@ No real validation is considered complete merely from static inspection or CI bu
 ## CI/CD hardening workstream
 
 The separate three-stage workflow-hardening plan is maintained in [CI/CD Hardening Plan](ci-cd-hardening-plan.md). It covers CI coverage/reliability, security and efficiency without changing the ordered real-validation groups above. GHCR publication and Contabo deployment remain deferred to the authorized production-validation stage.
+
+
+## CI/CD efficiency — Stage 3
+
+See [CI/CD Efficiency Plan](ci-cd-efficiency-plan.md).
+
+- [x] Add concurrency cancellation for obsolete validation runs.
+- [x] Serialize scheduled/manual FreeLLM baseline scans and manual image publication.
+- [x] Set explicit workflow job timeouts.
+- [x] Add deterministic NuGet package caching keyed by project/package/build inputs.
+- [x] Restrict application Build to implementation branches and relevant file changes; keep global `main` governance separate.
+- [x] Review runner selection and move the static GitHub Pages job to Ubuntu.
+- [x] Validate Build #1622, Documentation Governance #164 and FreeLLM Semantic Diff Validation #24 on reconciled PR #39 code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887`.
+- [x] Keep GHCR publication, deployment, migrations and production-secret operations deferred; none was executed or authorized.
+
+This workflow-efficiency stage does not replace the ordered real-validation groups above and does not authorize publishing or deployment.
+
+
+
+## CI/CD stack validation update — 2026-12-12
+
+The Stage 3 efficiency PR is now deliberately stacked on Stage 2 security hardening:
+
+- [x] PR #37 Stage 2 exact head `c237d60ad17110913df119a79b58f75b79f8812a`: Build #1614, Documentation Governance #157 and FreeLLM Semantic Diff Validation #17 passed.
+- [x] PR #39 Stage 3 exact head `b34e83de026d1a365fc35cdea3598317e6ac45a2`: Build #1623, Documentation Governance #165 and FreeLLM Semantic Diff Validation #25 passed.
+- [x] Preserve stack order: integrate #37 before #39. PR #39 base is `security/ci-hardening-2026-12-11`, not `integration/consolidated`.
+- [ ] Validate any later documentation closeout commit on its exact resulting HEAD.
+
+These are repository-contained CI checks only. They do not authorize GHCR publication, production deployment, migrations or production-secret operations.
+
+
+## CI/CD integration closeout — 2026-12-12
+
+- [x] Stage 2 PR #37 merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`; its exact PR head checks had all passed.
+- [x] Retarget Stage 3 PR #39 to `integration/consolidated`.
+- [x] Reconcile the Stage 3 branch with the target merge commit using a non-force-pushed merge commit; resulting head `1272563a6b2d47192930326dfa5a3fcfac469591`.
+- [x] Verify the new PR diff is ahead-only, 24 commits ahead / zero behind, and contains only the 11 Stage 3 workflow/documentation files.
+- [x] Build #1628 passed on the retargeted exact head, including both local production-image builds.
+- [x] Documentation Governance #170 and FreeLLM Semantic Diff Validation #31 passed on the retargeted exact head.
+- [ ] Validate the documentation closeout commit on its exact resulting head before merging PR #39.
+
+No GHCR image was published. Production deployment, migrations and production-secret operations remain outside this CI/CD PR sequence.

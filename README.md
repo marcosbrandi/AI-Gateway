@@ -20,7 +20,7 @@ The repository has completed the **foundation + free-hosting architecture consol
 
 This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
 
-The live remote branch HEAD was `9e54b17deac7881487ec5600f5d0f60de4690d27` when this README was reconciled on 2026-11-30. The latest successful parser/build validation found in this review is **Build #1398** on code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878)). Later commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` updated documentation. No CI run for the exact live HEAD was verified in this reconciliation. Do not describe Build #1398 as validation of the later HEAD. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
+The verified `integration/consolidated` base for the current CI/CD work was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; **Build #1451** passed on that exact base ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46996895828)). Stage 2 security hardening is proposed separately in [PR #37](https://github.com/marcosbrandi/AI-Gateway/pull/37), whose exact head `c237d60ad17110913df119a79b58f75b79f8812a` passed Build #1614 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804)), Documentation Governance #157 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816)) and FreeLLM Semantic Diff Validation #17 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885)). Stage 3 efficiency is proposed in [PR #39](https://github.com/marcosbrandi/AI-Gateway/pull/39), stacked on Stage 2 PR #37. Its reconciled code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` passed Build #1622 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013858)), Documentation Governance #164 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013842)) and FreeLLM Semantic Diff Validation #24 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013852)). Earlier independent-branch checks are historical and do not replace these exact-head results. Each result applies only to its stated SHA. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
 
 ### Current validation state
 
@@ -30,7 +30,7 @@ The live remote branch HEAD was `9e54b17deac7881487ec5600f5d0f60de4690d27` when 
 | Local Aspire topology | ✅ Implemented |
 | Admin UI | ✅ Implemented |
 | Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Build #1398 passed on parser code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`; exact live HEAD CI remains unverified |
+| Automated tests | ✅ Build #1622 passed on reconciled PR #39 code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` |
 | Production Compose structure | ✅ Validated |
 | Production API/Admin images | ✅ Built in CI |
 | Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
@@ -213,6 +213,7 @@ docs/
   deployment/
     execution-checklist.md
     aspire-contabo-plan.md
+    ci-cd-efficiency-plan.md
   plans/
   research/
 
@@ -465,6 +466,7 @@ dotnet test src\AiGateway.Tests\AiGateway.Tests.csproj
 ### Deployment and validation
 
 - [Deployment Execution Checklist](docs/deployment/execution-checklist.md)
+- [CI/CD Efficiency Plan](docs/deployment/ci-cd-efficiency-plan.md)
 - [Project Status](docs/project-status.md)
 
 The deployment checklist is the operational source of truth for the current consolidation and the remaining validation work.
@@ -875,3 +877,10 @@ The global repository memory and governance rules are maintained on `main`, sepa
 - [Global decision index](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DECISION-INDEX.md)
 
 These links point to `main`; do not assume equivalent files in this branch are current.
+
+
+## CI/CD implementation integration — 2026-12-12
+
+Stage 2 PR #37 has been merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. Stage 3 PR #39 is retargeted to that implementation branch. Its reconciliation commit is `1272563a6b2d47192930326dfa5a3fcfac469591`; the tree is unchanged from the prior Stage 3 head and the new base is now an ancestor. The resulting PR comparison is ahead-only (24 commits ahead, zero behind) and the diff contains only Stage 3 files.
+
+The retargeted PR #39 head passed Build #1628, Documentation Governance #170 and FreeLLM Semantic Diff Validation #31. See the [Stage 3 efficiency plan](docs/deployment/ci-cd-efficiency-plan.md) for exact evidence and remaining closeout. PR #39 remains open; no GHCR publication or deployment has occurred.

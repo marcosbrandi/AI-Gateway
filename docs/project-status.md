@@ -121,9 +121,40 @@ A separate security-hardening slice is in progress on `security/ci-hardening-202
 
 Build #1601, Documentation Governance #144 and FreeLLM Semantic Diff Validation #4 passed on exact PR head `8c72dfaaa1ce1007e05a3b156f8ad1301c34cacc` ([Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420551), [Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420539), [FreeLLM](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420578)). Build covered restore, compilation, tests, research scripts, Compose and both local production image builds. The subsequent documentation-only closeout commit must be validated on its own exact SHA; do not attribute these runs to a later HEAD. PR #37 remains open for review. PR #38 proposes default-branch Dependabot configuration for scheduled version updates targeting `integration/consolidated`; it is not active until merged. Security-update PRs remain default-branch-only and were not configured or verified here. See [CI/CD Hardening Plan](deployment/ci-cd-hardening-plan.md) for the staged work and acceptance boundaries.
 
+## CI/CD efficiency — Stage 3 (2026-12-11)
 
-## CI/CD efficiency cross-reference — 2026-12-11
+Stage 3 is implemented on the dedicated review branch `ci/efficiency-2026-12-11`, stacked on Stage 2 PR #37, whose head is `c237d60ad17110913df119a79b58f75b79f8812a`. PR #39 remains open for review with PR #37 as its base; integrate #37 before #39. Neither PR is merged by this work.
 
-The three-stage CI/CD hardening plan's Stage 3 is implemented separately in PR #39 on branch `ci/efficiency-2026-12-11`, based on the same consolidated implementation SHA as this Stage 2 proposal. PR #39 exact final head `28d5ede6cf20920053572c844f0516f1c92d6ccd` passed Build #1613, Documentation Governance #156 and FreeLLM Semantic Diff Validation #16. Stage 3 remains a separate, open review; its changes are not part of this branch or PR #37. See [CI/CD Hardening Plan](deployment/ci-cd-hardening-plan.md) and [PR #39](https://github.com/marcosbrandi/AI-Gateway/pull/39).
+- Build now runs only for implementation branches and relevant source, project, research, Docker and workflow changes. The global-memory `main` branch is excluded from application Build; its governance check remains separate.
+- Obsolete Build, documentation-governance and FreeLLM semantic-diff runs are cancelled by concurrency group. The scheduled/manual FreeLLM scan and manual GHCR publication are serialized rather than cancelled while active.
+- Explicit job timeouts bound every implementation workflow.
+- NuGet package caching is keyed by project/package/build configuration inputs. The repository has no `packages.lock.json`; therefore the cache uses the centrally managed project/package files rather than enabling setup-dotnet's lock-file-dependent cache mode.
+- GitHub Pages uses Ubuntu because its workflow is composed only of supported Pages actions and static artifact operations.
+- GHCR publication remains `workflow_dispatch` only. No image publication or deployment was executed.
 
-PR #37 itself remains an independent Stage 2 security-hardening proposal. No merge, GHCR publication, migration or deployment has occurred.
+The efficiency plan is [CI/CD Efficiency Plan](deployment/ci-cd-efficiency-plan.md). PR #39 is stacked on PR #37. Reconciled code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` passed Build #1622 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013858)), Documentation Governance #164 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013842)) and FreeLLM Semantic Diff Validation #24 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013852)). These results apply to that exact code SHA.
+
+
+## Supplemental CI/CD review state — 2026-12-12
+
+This section supersedes the older CI/CD status paragraphs above where they describe Stage 3 as independently based on `integration/consolidated`, and supersedes their older run/head references.
+
+- **Stage 2 / PR #37:** `security/ci-hardening-2026-12-11` → `integration/consolidated`; exact head `c237d60ad17110913df119a79b58f75b79f8812a`. Build #1614, Documentation Governance #157 and FreeLLM Semantic Diff Validation #17 passed on that exact head.
+- **Stage 3 / PR #39:** `ci/efficiency-2026-12-11` → `security/ci-hardening-2026-12-11` (PR #37). It is stacked on Stage 2; integrate #37 before #39. Exact head `b34e83de026d1a365fc35cdea3598317e6ac45a2` passed Build #1623, Documentation Governance #165 and FreeLLM Semantic Diff Validation #25.
+- **Dependabot / PR #38:** separate proposal to `main`; scheduled version updates target `integration/consolidated`. It is not active until merged to the default branch.
+
+All three implementation checks for each listed PR passed on the exact SHA stated. Both PR #37 and #39 remain open and unmerged. No GHCR publication, migration, production-secret operation or deployment was performed. A later documentation-only commit requires fresh exact-head validation.
+
+
+## CI/CD integration state — 2026-12-12
+
+Stage 2 security PR #37 has been integrated into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. The exact PR #37 head `c237d60ad17110913df119a79b58f75b79f8812a` passed Build #1614, Documentation Governance #157 and FreeLLM Semantic Diff Validation #17 before merge.
+
+Stage 3 efficiency PR #39 is now retargeted directly to `integration/consolidated`. A merge commit `1272563a6b2d47192930326dfa5a3fcfac469591` records the new base as an ancestor without changing the Stage 3 tree. Comparison against the new base is ahead-only (24 commits ahead, zero behind), and the PR diff contains only the 11 Stage 3 workflow/documentation files.
+
+The retargeted PR #39 exact head passed:
+- Build #1628 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634642)).
+- Documentation Governance #170 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634625)).
+- FreeLLM Semantic Diff Validation #31 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634626)).
+
+PR #39 remains open and unmerged pending final documentation closeout validation. No GHCR publication, deployment, migration or production-secret operation was performed.
