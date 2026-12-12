@@ -251,3 +251,14 @@ This section supersedes earlier supplemental statements that PR #33/#38 were sti
 PR #38 now activates scheduled Dependabot version updates targeting `integration/consolidated`; no scheduled update run is claimed. PR #40 is the remaining governance snapshot proposal and must pass the corrected Global Governance workflow on its latest exact head before merge.
 
 Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both remain open and unmerged. Integrate #37 first, then retarget and revalidate #39.
+
+
+## GitHub Actions dispatch capability — 2026-12-12
+
+- PR #49 merged into `main` at `d2200cef402278bf1d8d31c61faf834fd7ba793e`, generalizing the owner-comment trigger for `.github/workflows/validate-selected-models-dev.yml` from a single PR to **any open PR** in this repository.
+- The supported comment syntax is exactly `/validate-models-dev <40-character-commit-SHA>`. Only a newly created top-level comment authored by the repository owner is accepted. The workflow checks out and logs the exact requested/resolved commit SHA.
+- The same workflow also exposes `workflow_dispatch`. ChatGPT can trigger repository workflows through the connected GitHub integration when the workflow has a supported trigger and the integration has the required permission; this is not a claim of arbitrary workflow dispatch.
+- The selected-ref validation includes .NET restore/build, the full test suite and committed models.dev gzip-seed provenance test (10,162 provider models), research-script validation, Compose validation and local API/Admin Docker image builds. It is read-only for repository contents, does not persist checkout credentials, and does not publish/deploy images or use provider credentials.
+- Confirmed use: comment-triggered run [#48988959907](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48988959907) completed successfully for selected SHA `b91fe7da3e8e64d2a584ff1db09b2f30d57e6b74`.
+- Optional MCP proposal PR #48 remains open and Draft, branch `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`, exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`. Its exact-head Build #1673 passed, including the GitHub Workflow MCP Docker image: [run #48991507618](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48991507618). PR #48 has not been merged or deployed. It is optional and is not a prerequisite for ChatGPT to use the existing comment-command trigger.
+- Operating rule: inspect the live workflow and authorization first; choose an existing trigger; submit through the GitHub integration; verify the run, exact checkout SHA and job conclusions; inspect logs and fix failures on the owning branch. Do not create extra infrastructure where the existing trigger already solves the task. Never claim a run or success without GitHub evidence.
