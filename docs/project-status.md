@@ -132,4 +132,4 @@ Stage 3 is implemented on the dedicated review branch `ci/efficiency-2026-12-11`
 - GitHub Pages uses Ubuntu because its workflow is composed only of supported Pages actions and static artifact operations.
 - GHCR publication remains `workflow_dispatch` only. No image publication or deployment was executed.
 
-The efficiency plan is [CI/CD Efficiency Plan](deployment/ci-cd-efficiency-plan.md). PR #39 is stacked on PR #37; exact-head validation of the reconciled branch is pending. Earlier independent-branch checks remain historical and must not be attributed to the new head.
+The efficiency plan is [CI/CD Efficiency Plan](deployment/ci-cd-efficiency-plan.md). PR #39 is stacked on PR #37. Reconciled code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` passed Build #1622 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013858)), Documentation Governance #164 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013842)) and FreeLLM Semantic Diff Validation #24 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013852)). These results apply to that exact code SHA.

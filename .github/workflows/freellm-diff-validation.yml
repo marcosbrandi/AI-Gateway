@@ -3,6 +3,7 @@ name: FreeLLM Semantic Diff Validation
 on:
   push:
     branches:
+      # Temporary review target for stacked PR #39 on PR #37.
       - "security/**"
       - "foundation/**"
       - "integration/**"
