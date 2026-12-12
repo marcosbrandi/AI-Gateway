@@ -102,6 +102,14 @@ Use ChatGPT on the web and add a custom MCP server/plugin:
 
 Availability and workspace policies are controlled by ChatGPT. The ChatGPT client performs OAuth 2.1 Authorization Code + PKCE; this service validates the resulting access token.
 
+**Plan limitation:** OpenAI's current Help Center states that custom MCP server connections are available to ChatGPT Business and Enterprise/Edu customers on the web, not Free accounts. If you are using a Free account, this hosted MCP service cannot be connected directly to that account today. The repository already has a no-hosting alternative: use the connected GitHub app to add this exact top-level comment to an open PR:
+
+```text
+/validate-models-dev <40-character-commit-sha>
+```
+
+Only the repository owner can trigger it; the workflow checks out the exact SHA and runs the full safe validation. See [Workflow Dispatch](../../docs/governance/WORKFLOW-DISPATCH.md). The comment is visible in the PR conversation.
+
 **ChatGPT availability note:** Current ChatGPT documentation limits custom MCP server connections to eligible Business and Enterprise/Edu workspaces on ChatGPT web; mobile clients cannot create these connections. If custom MCP access is unavailable, use the repository-owner PR-comment dispatch documented in [`docs/governance/WORKFLOW-DISPATCH.md`](../../docs/governance/WORKFLOW-DISPATCH.md), which works through the existing connected GitHub app.
 
 ## Operational limits
