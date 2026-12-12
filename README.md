@@ -193,7 +193,7 @@ During and after work:
 **Repository memory principle:** start from this global memory, then use the task-owning branch's live code and branch-specific documentation. Neither one replaces the other.
 
 
-## Supplemental live PR update — 2026-11-30
+## Historical live PR update — 2026-11-30 (superseded by the 2026-12-12 branch/PR map)
 
 This update supersedes the older PR #23/open-PR snapshot above. The live `main` HEAD is `91618b3dbac9bf3c5badc6149a7faed519b1c8a5`.
 
@@ -207,18 +207,19 @@ The live PR list and exact branch SHAs must still be rechecked before subsequent
 
 ## Manual models.dev validation
 
-The selected-ref validation workflow can be started from PR #15 by the repository owner using a top-level conversation comment:
+The existing default-branch workflow currently accepts an owner-authored comment on PR #15 using:
 
 ```text
 /validate-models-dev <40-character-commit-SHA>
 ```
 
-The command accepts a full commit SHA only. The workflow checks out that exact commit and runs the .NET restore/build, full gzip-seed test, complete test suite, PowerShell research-script checks, Docker Compose validation, and API/Admin image builds. The comment trigger is restricted to PR #15 and the repository owner's GitHub login. The workflow keeps read-only repository permissions and does not publish images or access provider credentials.
+PR #46 proposes expanding this trigger to any open PR, while checking that the supplied SHA exactly matches that PR's current HEAD before checkout. **Until PR #46 is merged, the comment trigger remains restricted to PR #15.** After merge, the same command will work on any open PR through the connected GitHub app's comment operation.
 
-The existing Actions `workflow_dispatch` entry point remains available for manual UI/API dispatch with a branch, tag, or SHA.
+The workflow checks out the exact SHA and runs .NET restore/build, the full gzip-seed test, the complete test suite, PowerShell research-script checks, Docker Compose validation, and API/Admin image builds. It has only `contents: read` and `pull-requests: read` permissions and does not publish images or access provider credentials. The existing `workflow_dispatch` entry point remains available for manual UI/API dispatch with a branch, tag, or SHA.
 
 
-## Supplemental live PR update — 2026-12-11 (CI/CD review workstreams)
+
+## Historical live PR update — 2026-12-11 (superseded by the 2026-12-12 branch/PR map)
 
 This section supersedes older supplemental PR snapshots above. Live GitHub refs and open PR metadata were rechecked on 2026-12-11 local time. The global main HEAD is **1042aedd535c3742a6a23905e1509d4899a666d9**; the implementation branch integration/consolidated remains at **dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421**.
 
