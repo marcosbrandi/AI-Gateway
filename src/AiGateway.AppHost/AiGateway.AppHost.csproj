@@ -3,6 +3,9 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>AiGateway.AppHost</RootNamespace>
     <AspireUseCliBundle>true</AspireUseCliBundle>
+    <!-- Share the API's per-developer secrets store so containerized local runs
+         can forward OAuth credentials without committing them to configuration. -->
+    <UserSecretsId>aigateway-api-dev</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" />

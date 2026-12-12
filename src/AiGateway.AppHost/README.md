@@ -36,6 +36,12 @@ The API container receives the AppHost environment, database connection referenc
 Admin origin/CORS settings, bootstrap email and credential-encryption key. The
 Development bypass email is aligned with the configured bootstrap Admin email.
 
+AppHost shares the API project's `aigateway-api-dev` User Secrets ID. OAuth client IDs
+and secrets configured through the existing API User Secrets workflow are forwarded
+only during Development; client secrets are represented as secret parameters rather
+than committed configuration or Docker build arguments. The PostgreSQL password and
+credential-encryption master key are also secret parameters.
+
 The Admin container serves the published Blazor WebAssembly files through Nginx. Its
 browser API base is same-origin `/api/`; Nginx removes that prefix before proxying to
 the API container. OAuth middleware callback paths under `/admin/auth/` are also routed

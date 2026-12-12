@@ -276,7 +276,7 @@ PR #39 remains open and unmerged pending final documentation closeout validation
 - Added the centrally pinned `Aspire.Hosting.Docker` 17.0.0 integration.
 - API host port 5100 maps to container port 8080; Aspire probes `/health/ready`, injects the PostgreSQL database reference and preserves Development environment and Admin-origin settings.
 - Admin host port 5200 maps to Nginx port 80 and waits for API readiness. Same-origin `/api/` requests are proxied to the API container; root-level `/admin/auth/` paths are also proxied for OAuth middleware callbacks.
-- Development bypass is opt-in through the local AppHost container environment and is disabled in the static appsettings default. The Nginx startup script applies the opt-in only inside the local container.
+- Development bypass is opt-in through the local AppHost container environment and is disabled in the static appsettings default. The Nginx startup script applies the opt-in only inside the local container. AppHost shares the API project's User Secrets ID and forwards configured OAuth client IDs/secrets to the API container only in Development; password/master-key values use secret parameters.
 - PostgreSQL remains pinned to 18.7 with the existing persistent named volume.
 
 **Not yet validated:** actual Docker container inventory/network DNS, Nginx-to-API routing, health-aware startup, browser sign-in, OAuth callback routing, database persistence across container replacement, and end-to-end startup on a developer machine. No local processes were started or stopped. Integrated shared-PostgreSQL/AppHost composition remains an open cross-repository decision. Containerized test/migration workflows remain pending.
