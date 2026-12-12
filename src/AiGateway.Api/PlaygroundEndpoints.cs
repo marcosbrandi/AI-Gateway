@@ -162,14 +162,32 @@ public static class PlaygroundEndpoints
 
             httpResponse.StatusCode = result.StatusCode;
 
+            var hopByHopHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Connection",
+                "Keep-Alive",
+                "Proxy-Authenticate",
+                "Proxy-Authorization",
+                "TE",
+                "Trailer",
+                "Transfer-Encoding",
+                "Upgrade",
+                "Content-Length"
+            };
+
+            if (result.Headers.TryGetValue("Connection", out var connectionValues))
+            {
+                foreach (var connectionToken in connectionValues.SelectMany(
+                             value => value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+                {
+                    hopByHopHeaders.Add(connectionToken);
+                }
+            }
+
             foreach (var header in result.Headers)
             {
-                if (header.Key.Equals("Content-Length", StringComparison.OrdinalIgnoreCase) ||
-                    header.Key.Equals("Transfer-Encoding", StringComparison.OrdinalIgnoreCase) ||
-                    header.Key.Equals("Connection", StringComparison.OrdinalIgnoreCase))
-                {
+                if (hopByHopHeaders.Contains(header.Key))
                     continue;
-                }
 
                 httpResponse.Headers[header.Key] = header.Value.ToArray();
             }

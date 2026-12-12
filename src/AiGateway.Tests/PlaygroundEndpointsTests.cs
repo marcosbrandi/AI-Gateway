@@ -156,6 +156,8 @@ public sealed class PlaygroundEndpointsTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/event-stream", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("test-request-123", response.Headers.GetValues("X-Request-Id").Single());
+        Assert.False(response.Headers.Contains("X-Hop-By-Hop"));
         Assert.Equal(
             "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\ndata: [DONE]\n\n",
             await response.Content.ReadAsStringAsync());
@@ -443,7 +445,14 @@ public sealed class PlaygroundEndpointsTests
                     ResponseStatusCode,
                     isStreaming ? "text/event-stream" : "application/json",
                     content,
-                    new Dictionary<string, IEnumerable<string>>()));
+                    isStreaming
+                        ? new Dictionary<string, IEnumerable<string>>
+                        {
+                            ["X-Request-Id"] = ["test-request-123"],
+                            ["Connection"] = ["X-Hop-By-Hop"],
+                            ["X-Hop-By-Hop"] = ["must-not-be-forwarded"]
+                        }
+                        : new Dictionary<string, IEnumerable<string>>()));
         }
     }
 
