@@ -8,6 +8,8 @@
 
 The connected ChatGPT GitHub app exposes repository reads, PR operations and workflow reruns, but does not expose the GitHub Actions `workflow_dispatch` operation. The GitHub connection's ChatGPT permission setting cannot add an operation that the connector does not implement.
 
+An immediate ChatGPT-compatible alternative is now available: the repository-owner can post `/validate-models-dev <40-character-commit-sha>` as a top-level comment on any open PR. The existing workflow on `main` accepts that command and validates the exact SHA. See [PR-comment dispatch instructions](../governance/WORKFLOW-DISPATCH.md). This route requires no separate MCP hosting or OAuth provider.
+
 ## Decision
 
 Provide a small, standalone .NET 11 MCP server using the official C# MCP SDK over Streamable HTTP. The service is independent of the AI-Gateway inference API and Admin UI.
@@ -37,7 +39,7 @@ GitHub only receives `workflow_dispatch` for a workflow file present on the defa
 - The service publishes OAuth protected-resource metadata and a `WWW-Authenticate` challenge so ChatGPT can discover the authorization server.
 - ChatGPT performs Authorization Code + PKCE; the service does not implement an authorization server or store user passwords.
 - Target refs are limited to approved implementation/review prefixes or a full 40-character SHA.
-- Dispatch is limited to the manual validation workflow; no arbitrary workflow, inputs, repository or ref selection.
+- Dispatch is limited to the manual validation workflow; the only input is a target ref validated against approved branch prefixes or a full commit SHA. Callers cannot choose a workflow, repository or arbitrary inputs.
 - Reruns are restricted to Build, Documentation Governance, FreeLLM Semantic Diff Validation and Validate selected models.dev.
 - FreeLLM Discovery Scan (which updates its baseline) and Publish Production Images (GHCR) are excluded.
 - Health endpoint exposes only a generic status; MCP endpoint requires authentication.
