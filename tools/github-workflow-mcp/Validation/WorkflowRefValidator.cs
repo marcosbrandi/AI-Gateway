@@ -42,6 +42,8 @@ public static partial class WorkflowRefValidator
             || targetRef.Split('/').Any(segment =>
                 segment.Length == 0
                 || segment is "." or ".."
+                || segment.StartsWith(".", StringComparison.Ordinal)
+                || segment.EndsWith(".", StringComparison.Ordinal)
                 || segment.EndsWith(".lock", StringComparison.OrdinalIgnoreCase)))
         {
             throw new ArgumentException("The requested branch name is not a valid safe Git ref.", nameof(targetRef));
