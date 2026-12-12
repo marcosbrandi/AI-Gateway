@@ -220,7 +220,7 @@ public static class PlaygroundEndpoints
             }
 
             return Results.Empty;
-        }).RequireRateLimiting(RateLimitingConfiguration.GatewayPolicy);
+        }).RequireRateLimiting(RateLimitingConfiguration.PlaygroundPolicy);
 
         return endpoints;
     }

@@ -147,7 +147,8 @@ these controls; abuse is bounded instead. Fixed-window, per-minute limits
 | `auth` | anonymous auth + catalog status | remote IP | 20/min |
 | `account` | `/account/api-keys`, `/account/providers`, session | user | 120/min |
 | `expensive` | dashboard, catalog reads, management sync | user | 30/min |
-| `gateway` | `/v1/*`, Playground chat | Gateway API key hash | 60/min |
+| `gateway` | `/v1/*` | remote IP + Gateway API key hash | 60/min |
+| `playground` | Playground chat | authenticated user | 60/min |
 
 Creation is also bounded per account (configurable under
 `AiGateway:AccountLimits`): at most 20 active Gateway API keys and 100

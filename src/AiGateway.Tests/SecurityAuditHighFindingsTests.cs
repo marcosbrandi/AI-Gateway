@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Claims;
 using AiGateway.Api;
 using AiGateway.Domain.Providers;
 using AiGateway.Infrastructure.Persistence;
@@ -171,6 +172,68 @@ public sealed class SecurityAuditHighFindingsTests
         var rejected = await client.GetAsync("/probe");
         Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
         Assert.True(rejected.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
+    public async Task Playground_rate_limit_partitions_by_user_not_authorization_header()
+    {
+        // Regression test for the pre-merge review of PR #52: Playground
+        // chat authenticates by cookie and ignores Authorization, so a
+        // partition keyed by that header could be escaped by rotating
+        // fake values. The partition must follow the authenticated user.
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Configuration["AiGateway:RateLimiting:GatewayPermitLimit"] = "2";
+        builder.Services.AddAiGatewayRateLimiting(builder.Configuration);
+
+        await using var app = builder.Build();
+        app.Use(async (context, next) =>
+        {
+            var userId = context.Request.Headers["X-Test-User"].ToString();
+            if (!string.IsNullOrWhiteSpace(userId))
+            {
+                context.User = new ClaimsPrincipal(new ClaimsIdentity(
+                    [new Claim(ClaimTypes.NameIdentifier, userId)],
+                    authenticationType: "Test"));
+            }
+
+            await next();
+        });
+        app.UseRateLimiter();
+        app.MapPost("/playground-probe", () => Results.Ok())
+            .RequireRateLimiting(RateLimitingConfiguration.PlaygroundPolicy);
+        await app.StartAsync();
+
+        using var client = app.GetTestClient();
+
+        async Task<HttpStatusCode> SendAsync(string userId, string? authorization)
+        {
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post, "/playground-probe");
+            request.Headers.Add("X-Test-User", userId);
+            if (authorization is not null)
+                request.Headers.Add("Authorization", authorization);
+            using var response = await client.SendAsync(request);
+            return response.StatusCode;
+        }
+
+        var userId = Guid.NewGuid().ToString();
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(userId, "Bearer fake-one"));
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(userId, "Bearer fake-two"));
+
+        // Rotating (or dropping) the ignored header must not reset the
+        // user's allowance.
+        Assert.Equal(
+            HttpStatusCode.TooManyRequests,
+            await SendAsync(userId, "Bearer fake-three"));
+        Assert.Equal(
+            HttpStatusCode.TooManyRequests,
+            await SendAsync(userId, authorization: null));
+
+        // A different authenticated user keeps an independent allowance.
+        Assert.Equal(
+            HttpStatusCode.OK,
+            await SendAsync(Guid.NewGuid().ToString(), "Bearer fake-one"));
     }
 
     [Theory]

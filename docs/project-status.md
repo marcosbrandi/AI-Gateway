@@ -32,7 +32,10 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
   zero rate limiting — registration policy is unchanged (owner decision
   pending), fixed-window rate limits (auth/account/expensive/gateway) and
   per-account creation bounds (20 active API keys, 100 provider
-  credentials, configurable) were added, catalog name lookups are scoped to
+  credentials, configurable) were added (Playground chat partitions by
+  authenticated user, not by the Authorization header it ignores, and
+  `/v1/*` by remote IP plus key hash, per the pre-merge review), catalog
+  name lookups are scoped to
   the returned page and quota history scans are bounded; (3) development
   bypass/AppHost defaults not failing closed — dev-login now requires the
   explicit `AiGateway:DevelopmentAuth:Enabled` opt-in in addition to

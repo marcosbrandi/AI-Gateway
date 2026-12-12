@@ -24,7 +24,13 @@ public sealed class RateLimitingOptions
     /// <summary>Authenticated account endpoints, partitioned by user.</summary>
     public int AccountPermitLimit { get; set; } = 120;
 
-    /// <summary>Data-plane inference, partitioned by Gateway API key.</summary>
+    /// <summary>
+    /// Data-plane inference: <c>/v1/*</c> partitioned by remote IP plus
+    /// Gateway API key hash, Playground chat partitioned by authenticated
+    /// user. The Playground authenticates by cookie and ignores the
+    /// Authorization header, so keying it by that header would let a user
+    /// rotate fake values to escape the limit.
+    /// </summary>
     public int GatewayPermitLimit { get; set; } = 60;
 
     /// <summary>
@@ -56,6 +62,7 @@ public static class RateLimitingConfiguration
     public const string AuthPolicy = "auth";
     public const string AccountPolicy = "account";
     public const string GatewayPolicy = "gateway";
+    public const string PlaygroundPolicy = "playground";
     public const string ExpensivePolicy = "expensive";
 
     public static IServiceCollection AddAiGatewayRateLimiting(
@@ -100,7 +107,16 @@ public static class RateLimitingConfiguration
 
             limiter.AddPolicy(GatewayPolicy, httpContext =>
                 FixedWindow(
-                    $"gateway:{PartitionByApiKeyOrIp(httpContext)}",
+                    $"gateway:{PartitionByIpAndApiKey(httpContext)}",
+                    options.GatewayPermitLimit));
+
+            // Same permit limit as the data plane, but partitioned by the
+            // authenticated user: Playground requests carry a session
+            // cookie, not a Gateway API key, so an Authorization-based
+            // partition could be rotated at will.
+            limiter.AddPolicy(PlaygroundPolicy, httpContext =>
+                FixedWindow(
+                    $"playground:{PartitionByUserOrIp(httpContext)}",
                     options.GatewayPermitLimit));
         });
 
@@ -131,16 +147,18 @@ public static class RateLimitingConfiguration
             : $"user:{userId}";
     }
 
-    private static string PartitionByApiKeyOrIp(HttpContext httpContext)
+    private static string PartitionByIpAndApiKey(HttpContext httpContext)
     {
-        // Partition by a hash of the presented key, never the key itself:
-        // partition keys can surface in diagnostics and must not become a
-        // second copy of the secret.
+        // Partition by remote IP plus a hash of the presented key, never
+        // the key itself: partition keys can surface in diagnostics and
+        // must not become a second copy of the secret. Including the IP
+        // keeps one presented key from multiplying its allowance across
+        // source addresses.
         var authorization = httpContext.Request.Headers.Authorization.ToString();
         if (string.IsNullOrWhiteSpace(authorization))
             return $"ip:{RemoteIp(httpContext)}";
 
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(authorization));
-        return $"key:{Convert.ToHexString(hash)[..16]}";
+        return $"ip:{RemoteIp(httpContext)}:key:{Convert.ToHexString(hash)[..16]}";
     }
 }
