@@ -60,3 +60,17 @@ The checkboxes above distinguish code/configuration implementation from runtime 
 ## 6. Environment boundary
 
 This document decides DEV only. HML and PRD hosting, domains, registry, reverse proxy, CI/CD, deployment and shared infrastructure must be decided together across AI-Gateway, Auth-Gateway and RockPedia. Existing VPS/production Compose material is not a DEV architecture decision.
+
+
+## 7. Exact-head CI evidence
+
+The individual container implementation at `b4bc9328e5bf2ed33d86f5df0a2ca6401a413f77`
+passed [Build #49011659645](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659645):
+0 warnings/errors, 388 tests passed, and both API/Admin production Docker images built.
+[Documentation Governance #49011659655](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659655)
+also passed on that exact SHA.
+
+CI validates compilation, automated tests, Compose configuration and image construction.
+It does not validate an Aspire AppHost runtime. The runtime acceptance criteria in
+section 5 remain unchecked until a Docker-backed AppHost smoke test exercises the
+actual containers, network routing, readiness and persistent data.

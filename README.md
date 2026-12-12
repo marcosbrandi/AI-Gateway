@@ -831,21 +831,23 @@ Real validation is intentionally not mixed into the consolidation work.
 - Each validation failure is retried at the smallest relevant layer before moving forward.
 - The last known-good production version must remain available before deployment changes are applied.
 
-## Branch strategy
+## Branch strategy and handoff
 
-Current working branch:
+The canonical global branch map, PR inventory and governance rules are maintained on
+[`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md) and
+[`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance).
+This README is branch-specific and must not be used as a substitute for live GitHub
+metadata.
 
-`integration/consolidated`
+The current task-owning branch is `integration/models-dev-catalog-reconciliation`,
+reviewed through [PR #29](https://github.com/marcosbrandi/AI-Gateway/pull/29) against
+`integration/consolidated`. PR #29 remains open and Draft. Its live base is
+`ab3a55e019b727b59159267cefe3ef7cecbeff5b`; the current branch head and exact CI
+evidence are recorded in [project status](docs/project-status.md).
 
-Historical source branches:
-
-- `foundation/architecture`
-- `deployment/free-hosting`
-- `integration/free-hosting-architecture` (immediate parent)
-
-The new branch preserves the prior integration baseline and adds the cloud-platform evaluation research. PR #13 still points from the predecessor branch to `foundation/architecture`; it remains an open review gate and has not been merged or closed. Do not merge, close, or delete branches without explicit authorization.
-
-The next authorized implementation/validation work should continue from `integration/consolidated`.
+PR #30 is a separate Draft child of PR #29. Its recorded base SHA is older than the
+current PR #29 head. Preserve this parent-child relationship and do not synchronize,
+rebase or retarget it implicitly.
 
 ## Guiding principle
 
@@ -906,3 +908,26 @@ PR #29 remains open and Draft. No PR merge, production migration, GHCR publicati
 Stage 2 PR #37 has been merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. Stage 3 PR #39 is retargeted to that implementation branch. Its reconciliation commit is `1272563a6b2d47192930326dfa5a3fcfac469591`; the tree is unchanged from the prior Stage 3 head and the new base is now an ancestor. The resulting PR comparison is ahead-only (24 commits ahead, zero behind) and the diff contains only Stage 3 files.
 
 The retargeted PR #39 head passed Build #1628, Documentation Governance #170 and FreeLLM Semantic Diff Validation #31. See the [Stage 3 efficiency plan](docs/deployment/ci-cd-efficiency-plan.md) for exact evidence and remaining closeout. PR #39 remains open; no GHCR publication or deployment has occurred.
+
+
+## Current handoff — 2026-12-12
+
+The current PR #29 implementation head is `b4bc9328e5bf2ed33d86f5df0a2ca6401a413f77`.
+The individual DEV AppHost now declares API, Admin and PostgreSQL as Docker containers:
+API host port 5100 → container 8080; Admin host port 5200 → Nginx port 80; PostgreSQL
+retains the pinned 18.7 image and persistent named volume. The API has an Aspire
+readiness probe; Admin waits for API readiness. Nginx proxies same-origin `/api/`
+requests and root-level `/admin/auth/` callback paths. AppHost shares the API User
+Secrets ID and forwards local OAuth settings only in Development.
+
+Exact-head CI passed [Build #49011659645](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659645):
+0 warnings/errors, 388 tests passed, research scripts, production Compose and both
+production images. [Documentation Governance #49011659655](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659655)
+also passed. This does not prove the Aspire AppHost has been run; container inventory,
+DNS, health-aware startup, browser routing/sign-in and database persistence still
+require a Docker-backed runtime smoke test. Integrated shared-PostgreSQL composition
+and containerized migration workflows remain pending.
+
+PR #29 remains open and Draft. PR #30 remains its open Draft child with stale recorded
+base SHA; no merge, rebase, retarget, GHCR publication, production migration or
+deployment was performed.

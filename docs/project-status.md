@@ -5,7 +5,7 @@
 This status belongs to the reconciliation candidate `integration/models-dev-catalog-reconciliation`. It combines the consolidated architecture baseline with the PR #15 + PR #16 implementation tree. PR #29 remains open and Draft; it has not been merged into `integration/consolidated`.
 
 **Active work branch:** `integration/models-dev-catalog-reconciliation`  
-**PR #29 base:** `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
+**PR #29 base:** `integration/consolidated` at `ab3a55e019b727b59159267cefe3ef7cecbeff5b`  
 **Current PR #29 head:** always verify from live PR #29 metadata; this document records state, not a substitute for the remote ref.  
 **Reconciliation commit:** `9df7060ff1a7c0cec4d6ed2599b7384918334a9c` (first parent: consolidated baseline; second parent: PR #15 + PR #16 reconciliation tree).  
 **PR #15:** open, Draft; head `7b77e0e294069ae3758b5de8a11707dbe745b023`, base `9e2e799701a646e3f4759c0193a7ae08d179dd6f`.  
@@ -19,12 +19,12 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 - Push-triggered Build runs #48993187546, #48993191060 and #48993641860, and Documentation Governance runs #48993188550, #48993191969 and #48993642911, ended in `startup_failure` with zero jobs. These are workflow startup failures, not test failures. The selected-ref validations above are the successful full validation evidence; the ordinary push workflow startup issue remains separately visible.
 - Earlier exact-SHA evidence remains historical: Build #1536 and Documentation Governance #102 passed on `cdc23e6d6cb402cf2078d71aab853cb491c3b224`; Build #1549 and Documentation Governance #108 passed on `b231a4c438ef02361bba00cad0835753e12e3d9b`; Build #1558 and Documentation Governance #115 passed on `48767c9b5de1d29ace522f74e3e935e1191cf8d5`. Do not substitute those earlier SHAs for the current head.
 
-### PR #29 base drift and PR #30 stacked state
+### PR #29 current base and PR #30 stacked state
 
-- PR #29 remains open and Draft: `integration/models-dev-catalog-reconciliation` → `integration/consolidated`. The current branch tip is a documentation-only closeout after the validated code-bearing checkpoint `4ac2eb86e688b94a409a8396c3ba9c13cad54960`; it does not inherit that checkpoint's CI status.
-- PR #29's original base was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; live `integration/consolidated` is now `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, 52 commits ahead. Compare reports PR #29 as 52 commits behind the live base; GitHub reports `mergeable_state=dirty`. Recalculate the ahead count from live refs before integration. The base-side changes span 11 workflow/documentation files. No merge, rebase or retarget was performed.
-- PR #30 remains open and Draft: `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`. Current head: `32d32f4026ef6a7487531fe874c2517baab59b0f`; its base is the live PR #29 branch. PR #30 has not yet synchronized the recent PR #29 closeout commits. Re-run the live compare before stack synchronization; preserve the stack.
-- PR #15 and PR #16 remain open and Draft with their original head/base relationships unchanged.
+- PR #29 is open and Draft: `integration/models-dev-catalog-reconciliation` → `integration/consolidated`. Live head at this status refresh: `b4bc9328e5bf2ed33d86f5df0a2ca6401a413f77`; live base: `ab3a55e019b727b59159267cefe3ef7cecbeff5b`.
+- The exact live comparison is ahead-only: 347 commits ahead, 0 behind. GitHub reports `mergeable=true`, `mergeable_state=unstable`. This is not approval to merge; no merge, rebase or retarget was performed.
+- PR #30 remains open and Draft: `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`. Its current head is `c0114b7f4d9ca9f7c2e187c8692e9294aaf9bafb`, while its recorded base SHA `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a` is older than the live PR #29 head. Preserve the stack and defer synchronization; no PR #30 changes were made.
+- PR #15 and PR #16 remain open and Draft with their original source branch relationships unchanged.
 
 ### Production and external-validation boundary
 
@@ -69,9 +69,11 @@ The current feature work implements the multi-user model described in [Multi-use
 
 The accepted cross-project DEV baseline requires .NET Aspire for orchestration and Docker for application/infrastructure execution. See [Development Environment](development-environment.md).
 
-**Current compliance gap:** the AppHost currently starts PostgreSQL as a container but uses AddDotnetProject for API and Admin, so both application processes run on the host. This does not yet meet the Docker-only application runtime requirement. Existing API and Admin Dockerfiles are candidate build definitions; AppHost container integration, Development configuration, Nginx/API routing and container-based build/test/migration workflows remain to be implemented and validated.
+**Individual-mode code/configuration is now implemented on this branch:** API and Admin are Dockerfile-backed Aspire container resources; PostgreSQL remains a persistent Aspire-managed container. The API maps host port 5100 to container port 8080 and is health-probed at `/health/ready`. Admin maps host port 5200 to Nginx port 80, waits for API readiness, and uses same-origin `/api/` routing. Nginx also forwards root-level `/admin/auth/` callback paths. Development configuration and User Secrets are forwarded without committing OAuth secrets or exposing secret parameters in the Aspire dashboard.
 
-The integrated DEV workflow must eventually share one PostgreSQL container with Auth-Gateway and Rockpedia, using separate databases and login roles. Integrated AppHost ownership remains a cross-repository decision. HML and PRD hosting decisions are deferred.
+**Runtime validation remains pending:** actual AppHost startup, Docker resource inventory/DNS, health-aware ordering, Nginx-to-API requests, Development bypass/browser sign-in, OAuth callback behavior, and database persistence across container replacement have not yet been exercised through the AppHost. The exact-head CI build compiles the AppHost and builds both images, but does not prove the running topology.
+
+The integrated DEV workflow must eventually share one PostgreSQL container with Auth-Gateway and Rockpedia, using separate databases and login roles. Integrated AppHost ownership remains a cross-repository decision. Containerized test/migration workflows remain pending. HML and PRD hosting decisions are deferred.
 
 ### Environment and authentication policy
 
@@ -146,16 +148,14 @@ New deterministic positive and negative cases cover the nested contract, includi
 
 ## Immediate next steps
 
-1. Perform the independent review of the completed corrective implementation in PR #29; keep it Draft until review is complete and a separate decision authorizes changing its status.
-2. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
-3. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
-4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-5. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
-6. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
+1. Add a Docker-backed AppHost smoke test that verifies container inventory, internal service DNS, API readiness, Admin same-origin routing and the Development bypass.
+2. Verify persistent PostgreSQL data across container replacement; do not claim this from the configured named volume alone.
+3. Provide reproducible containerized restore/build/test/EF migration workflows and useful logs/debugging.
+4. Keep integrated shared-PostgreSQL/AppHost composition pending until the cross-repository ownership decision is made; do not create competing shared database containers.
+5. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
+6. Keep production migration, GHCR publication, Contabo deployment, HTTPS, backup/restore and rollback deferred until explicitly authorized.
 
 The README and deployment checklist remain the operational references for phase order and detailed validation criteria. The branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
-
-
 
 ## Consolidated foundation and branch history
 
@@ -280,3 +280,14 @@ PR #39 remains open and unmerged pending final documentation closeout validation
 - PostgreSQL remains pinned to 18.7 with the existing persistent named volume.
 
 **Not yet validated:** actual Docker container inventory/network DNS, Nginx-to-API routing, health-aware startup, browser sign-in, OAuth callback routing, database persistence across container replacement, and end-to-end startup on a developer machine. No local processes were started or stopped. Integrated shared-PostgreSQL/AppHost composition remains an open cross-repository decision. Containerized test/migration workflows remain pending.
+
+
+## Aspire Docker individual-mode implementation — exact-head CI
+
+The implementation checkpoint `b4bc9328e5bf2ed33d86f5df0a2ca6401a413f77` passed:
+
+- [Build #49011659645](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659645): restore and Release build succeeded with 0 warnings / 0 errors; **388 tests passed, 0 failed, 0 skipped**; research-script validation, production Compose validation, API production image build and Admin web production image build all passed.
+- [Documentation Governance #49011659655](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659655) passed on the same exact SHA.
+- [FreeLLM Semantic Diff Validation #49011689659](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011689659) is not recorded here; use the exact run inventory rather than assuming this check is part of the required implementation validation.
+
+These checks validate compilation, automated tests, static repository checks and production image builds. They do **not** validate starting the Aspire AppHost or exercising Docker networking, Nginx proxying, browser authentication or persistence. The AppHost runtime smoke test remains the immediate next step.
