@@ -9,7 +9,11 @@ public interface IAiGatewayAdminClient
     Task RenameGatewayApiKeyAsync(Guid keyId, string name, CancellationToken cancellationToken = default);
     Task RevokeGatewayApiKeyAsync(Guid keyId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<PlaygroundModel>> GetPlaygroundModelsAsync(CancellationToken cancellationToken = default);
-    Task<string> ExecutePlaygroundAsync(string model, IReadOnlyList<PlaygroundChatMessage> messages, CancellationToken cancellationToken = default);
+    Task StreamPlaygroundAsync(
+        string model,
+        IReadOnlyList<PlaygroundChatMessage> messages,
+        Func<string, Task> onDelta,
+        CancellationToken cancellationToken = default);
     Task<CatalogSyncResult> SynchronizeCatalogAsync(CancellationToken cancellationToken = default);
     Task<OfferSyncResult> SynchronizeOffersAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ProviderCredentialStatus>> GetProviderCredentialsAsync(CancellationToken cancellationToken = default);
