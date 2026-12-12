@@ -10,13 +10,13 @@ Stage 2 CI security hardening (PR #37) and Stage 3 CI efficiency (PR #39) are me
 
 ### GitHub Workflow MCP — 2026-12-12
 
-A standalone .NET 11 MCP server is implemented on `feature/github-workflow-mcp-2026-12-12`. It uses a dedicated GitHub App installation token and a separate MCP bearer token. Its tools dispatch the existing manual validation workflow against an approved branch or exact commit SHA, inspect validation runs, read run status and rerun only completed unsuccessful runs from an explicit safe allowlist.
+A standalone .NET 11 MCP server is under implementation on `feature/github-workflow-mcp-2026-12-12`. ChatGPT users authenticate through OAuth 2.1 JWT access tokens issued by an external provider (Auth0 is the documented configuration); the server validates issuer, audience, lifetime and the `workflow:manage` permission. GitHub API calls use a separate dedicated GitHub App installation token. Its tools dispatch the existing manual validation workflow against an approved branch or exact commit SHA, inspect validation runs, read run status and rerun only completed unsuccessful runs from an explicit safe allowlist.
 
-The implementation excludes the FreeLLM baseline scan and GHCR publication workflows. It has no deployment, migration, arbitrary workflow-dispatch or repository-write capability. The MCP service is not yet active: exact-HEAD CI, GitHub App creation/installation, protected secret configuration, HTTPS hosting and remote MCP registration remain pending. See [GitHub Workflow MCP plan](plans/github-workflow-mcp.md) and [service setup guide](../tools/github-workflow-mcp/README.md).
+The implementation excludes the FreeLLM baseline scan and GHCR publication workflows. It has no deployment, migration, arbitrary workflow-dispatch or repository-write capability. The MCP service is not yet active: exact-HEAD CI, Auth0 tenant/API/CIMD setup, GitHub App creation/installation, protected secret configuration, HTTPS hosting and remote MCP registration remain pending. See [GitHub Workflow MCP plan](plans/github-workflow-mcp.md) and [service setup guide](../tools/github-workflow-mcp/README.md).
 
 The GitHub dispatch workflow is executed from `main` because GitHub requires a `workflow_dispatch` workflow file on the default branch. The selected implementation ref is passed as an input and checked out by the workflow. Its manual run is not a PR check attached to the target SHA; the exact checked-out SHA must be verified in the run logs.
 
-No GitHub App, private key, MCP bearer token, hosted service, GHCR publication, Contabo deployment or migration was created/performed during this implementation slice.
+No GitHub App, Auth0 tenant/API/client, private key, hosted service, GHCR publication, Contabo deployment or migration was created/performed during this implementation slice.
 
 ### Environment and authentication policy
 
