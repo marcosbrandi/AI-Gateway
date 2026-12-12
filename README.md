@@ -34,16 +34,23 @@ This branch contains the reconciled PR #15/#16 multi-user and catalog implementa
 | Multi-turn Playground chat | Implemented; full conversation history forwarded; streaming, multimodal content and tool calls deferred |
 | Catalog bootstrap, synchronization and initialization hardening | Implemented in code |
 | Home Dashboard and detail popups | Implemented in code |
-| PR #29 last fully validated checkpoint | Build #1536 and Documentation Governance #102 passed on exact SHA `cdc23e6d6cb402cf2078d71aab853cb491c3b224` (384 tests, 0 failed, 0 skipped; 0 warnings / 0 errors) |
-| PR #29 latest test follow-up | Commit `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit assertions that invalid, streamed-oversized and misconfigured Playground requests never invoke provider execution; exact-SHA CI is pending verification |
+| PR #29 exact-head validation | Selected-ref run [#48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677) passed for requested SHA `756e851243128045bba77b32498ea66575d6254c`: restore/build, full tests, 10,162-model gzip seed, research scripts, Compose and both production-image builds |
+| Playground response handling | Non-streaming provider responses are copied directly to the HTTP response stream; the Playground no longer buffers the full response in memory |
 | Dedicated real-provider validation | Deferred |
 | Production migration, GHCR publication and deployment | Not performed |
 
-PR #29 remains open and Draft. Its current branch is `integration/models-dev-catalog-reconciliation`; the latest test follow-up is `902ceea4a26264f19bd895875a282d9fbdbc02aa`. Build #1536 and Documentation Governance #102 are historical exact-SHA evidence for the parent checkpoint `cdc23e6d6cb402cf2078d71aab853cb491c3b224`, not for the new test commit. The new assertions cover malformed/non-object and otherwise invalid requests (400), streaming requests (400), oversized requests with and without Content-Length (413), and invalid body-limit configuration (503), verifying an execution count of zero.
+PR #29 remains open and Draft at head `756e851243128045bba77b32498ea66575d6254c`. Its selected-ref validation passed in [run #48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677), including the full test suite, gzip seed, research scripts, Compose and both production-image builds. The run was requested for the exact SHA shown above; the workflow records the resolved checkout SHA.
 
-PR #30 remains a separate stacked feature PR. Its current head is `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`; it contains the prior PR #29 head `cdc23e6d6cb402cf2078d71aab853cb491c3b224`, but does not yet contain the new test follow-up `902ceea4a26264f19bd895875a282d9fbdbc02aa`. The planned branch-to-branch merge commit will synchronize that follow-up while preserving the stack. PR #15 and #16 remain open and Draft with their original source branch relationships unchanged.
+The selected-ref run passed, but the ordinary push-triggered Build and Documentation Governance runs for commits `8c36c92acd0b624e9ad3dfefd928b25cfdfd62e8` and `756e851243128045bba77b32498ea66575d6254c` ended in `startup_failure` before creating jobs. Do not describe those push-triggered checks as passing; the selected-ref run is the successful full validation evidence.
 
-The PR #29 and PR #30 work remains deterministic CI/code validation only. Real upstream authentication and credentials, production migrations, GHCR publication, deployment, HTTPS, backup/restore and rollback remain separate validation activities.
+The Playground response path was corrected after independent review: it now copies the upstream response stream directly to `HttpResponse.Body`, avoiding an unbounded `MemoryStream`, byte-array copy and UTF-16 string allocation. The content-type assertion was added to the Playground endpoint tests. Review thread for this finding was resolved after the fix.
+
+**Current base drift:** PR #29 still targets `integration/consolidated`, whose live HEAD is now `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. That base advanced 52 commits from the PR's original base `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. The current PR #29 head is 323 commits ahead and 52 behind the live base; GitHub reports `mergeable_state=dirty`. The 52 base-side commits change 11 workflow/documentation files, including overlapping README, project-status and workflow files. No merge, rebase or retarget has been performed. Reconcile this base drift before attempting integration.
+
+**PR #30 stack:** PR #30 remains open and Draft at head `32d32f4026ef6a7487531fe874c2517baab59b0f`. Its base branch is PR #29's `integration/models-dev-catalog-reconciliation`, now at `756e851243128045bba77b32498ea66575d6254c`. PR #30 is 75 commits ahead and 2 behind that updated base (merge base `a21ffa00dca70438e3994393df220b1250fb369f`). It therefore needs a deliberate stack synchronization after PR #29's base drift is resolved; no PR #30 branch changes have been made.
+
+PR #15 and PR #16 remain open and Draft with their original source branch relationships unchanged. Real upstream authentication and credentials, production migrations, GHCR publication, deployment, HTTPS, backup/restore and rollback remain deferred.
+
 ## Approved M3 mapping contract
 
 The approved source-mapping decision is preserved in [Models.dev mapping contract v1](docs/plans/models-dev-mapping-contract-v1.md). The Application parser is the single runtime implementation; the earlier Infrastructure parser prototype was retired during reconciliation to avoid duplicate implementations. The synthetic nested-shape fixture is retained and exercised by the Application parser tests.

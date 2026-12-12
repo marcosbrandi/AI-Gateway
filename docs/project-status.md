@@ -1,6 +1,6 @@
 # AI Gateway — Consolidated Integration Status
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-12
 
 This status belongs to the reconciliation candidate `integration/models-dev-catalog-reconciliation`. It combines the consolidated architecture baseline with the PR #15 + PR #16 implementation tree. PR #29 remains open and Draft; it has not been merged into `integration/consolidated`.
 
@@ -13,13 +13,17 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 
 ### Exact-SHA validation
 
-- The latest fully validated PR #29 checkpoint before the new provider-nonexecution assertions was `cdc23e6d6cb402cf2078d71aab853cb491c3b224`: [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) passed 384 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose validation, and API/Admin production image builds. [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on the same SHA.
-- Test follow-up `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit zero-execution assertions for invalid/malformed/non-object requests, streaming requests, oversized bodies with and without Content-Length, and invalid request-size configuration. It instruments the TestServer executor with an invocation counter. Exact-SHA CI has not yet been verified for this commit.
-- README documentation update: `e85fbdea2e9d7250cd4c0a8d8cf34bb1d2135d3f`. Project-status documentation is updated in the current closeout commit. Neither documentation commit inherits the parent checkpoint's exact-SHA validation; exact-head CI remains required.
+- PR #29 current head `756e851243128045bba77b32498ea66575d6254c` passed selected-ref validation [run #48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677). Restore, Release build, the full test suite, the committed 10,162-provider-model gzip seed, research-script validation, production Compose validation, API image build and Admin web image build all succeeded.
+- The exact-head code change replaces Playground response buffering with direct copying from the upstream stream to `HttpResponse.Body`. The associated content-type assertion is in `PlaygroundEndpointsTests`. The independent review thread for the unbounded response buffering finding was resolved after this fix.
+- Push-triggered Build runs #48993187546 and #48993191060, and Documentation Governance runs #48993188550 and #48993191969, ended in `startup_failure` with zero jobs. These are workflow startup failures, not test failures. The selected-ref validation above is the successful full validation evidence; the ordinary push workflow startup issue remains separately visible.
+- Earlier exact-SHA evidence remains historical: Build #1536 and Documentation Governance #102 passed on `cdc23e6d6cb402cf2078d71aab853cb491c3b224`; Build #1549 and Documentation Governance #108 passed on `b231a4c438ef02361bba00cad0835753e12e3d9b`; Build #1558 and Documentation Governance #115 passed on `48767c9b5de1d29ace522f74e3e935e1191cf8d5`. Do not substitute those earlier SHAs for the current head.
 
-### PR #30 stacked synchronization
+### PR #29 base drift and PR #30 stacked state
 
-PR #30 remains a separate Auth-Gateway identity feature PR, open and Draft. Its current head is `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`; its recorded base SHA is `23c3457c2c62654fb0fb78222915ef034133a8dc`. GitHub ancestry comparison confirms the previous PR #29 head `cdc23e6d6cb402cf2078d71aab853cb491c3b224` is already an ancestor of PR #30's head (72 commits ahead, 0 behind). The new PR #29 test and documentation commits are not yet present in PR #30. After validation on PR #29, create a branch-to-branch merge commit from the updated PR #29 head into `feature/auth-gateway-integration`, preserving the existing PR #30 head as first parent and the updated PR #29 head as second parent. Do not rebase or retarget either PR.
+- PR #29 remains open and Draft: `integration/models-dev-catalog-reconciliation` → `integration/consolidated`. Current head: `756e851243128045bba77b32498ea66575d6254c`.
+- PR #29's original base was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; live `integration/consolidated` is now `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, 52 commits ahead. Compare reports PR #29 as 323 commits ahead and 52 behind the live base; GitHub reports `mergeable_state=dirty`. The base-side changes span 11 workflow/documentation files. No merge, rebase or retarget was performed.
+- PR #30 remains open and Draft: `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`. Current head: `32d32f4026ef6a7487531fe874c2517baab59b0f`; current base is the updated PR #29 head `756e851243128045bba77b32498ea66575d6254c`. Compare reports 75 commits ahead and 2 behind, with merge base `a21ffa00dca70438e3994393df220b1250fb369f`. Preserve the stack; synchronization is pending.
+- PR #15 and PR #16 remain open and Draft with their original head/base relationships unchanged.
 
 ### Production and external-validation boundary
 
