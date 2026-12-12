@@ -41,6 +41,7 @@ on:
       - "global.json"
       - "src/**"
       - "tools/research/**"
+      - "tools/github-workflow-mcp/**"
       - "deploy/**"
       - "docker-compose.yml"
       - ".dockerignore"
