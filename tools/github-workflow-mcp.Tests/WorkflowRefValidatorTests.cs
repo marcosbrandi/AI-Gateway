@@ -25,6 +25,8 @@ public sealed class WorkflowRefValidatorTests
     [InlineData("integration/../main")]
     [InlineData("integration//branch")]
     [InlineData("integration/branch.lock")]
+    [InlineData("integration/.hidden/branch")]
+    [InlineData("integration/segment./branch")]
     [InlineData("integration/branch?input=true")]
     [InlineData("unknown/branch")]
     [InlineData("0123456789abcdef")]
