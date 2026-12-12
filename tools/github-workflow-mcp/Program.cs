@@ -5,6 +5,7 @@ using AiGateway.GitHubWorkflowMcp.Configuration;
 using AiGateway.GitHubWorkflowMcp.Services;
 using AiGateway.GitHubWorkflowMcp.Tools;
 using Microsoft.Extensions.Options;
+using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Server;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -79,7 +80,7 @@ app.Use(async (context, next) =>
 });
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
-app.MapMcp();
+app.MapMcp("/mcp");
 app.Run();
 
 public partial class Program { }
