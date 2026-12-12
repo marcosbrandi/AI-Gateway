@@ -2,7 +2,8 @@
 
 **Owning implementation branch:** `integration/consolidated`  
 **Execution branch:** `ci/efficiency-2026-12-11`  
-**Verified base SHA:** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
+**Stack base (PR #37):** `c237d60ad17110913df119a79b58f75b79f8812a`  
+**Original implementation base SHA:** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
 **Related security-hardening proposal:** [PR #37](https://github.com/marcosbrandi/AI-Gateway/pull/37), independently based on the same implementation SHA.  
 **Safety boundary:** no merge, GHCR publication, database migration, Contabo deployment or production-secret use is authorized by this stage.
 
@@ -72,4 +73,4 @@ Timeouts fail a hung job rather than leaving runners occupied indefinitely. They
 
 ## Status
 
-Implementation changes are present on the execution branch. Exact final PR #39 head `ab22b015e351a243695600f68ac2b318219aa4e7` passed Build #1615, Documentation Governance #158 and FreeLLM Semantic Diff Validation #18. The earlier Build #1612 recorded a ~888 MB NuGet cache hit. Exact final-head Build #1615 completed restore, Release build, tests, research-script validation, Compose validation and both local production-image builds. The earlier implementation-bearing SHA `db0fff45eeefaccf33b049c1ccb2861cd4bb4156` separately passed #1611/#154/#14. PR #39 remains open for review; no merge, GHCR publication, migration or deployment is part of this stage.
+The Stage 3 implementation has been reconciled on top of PR #37 so that the review stack is sequential: PR #37 (security) → PR #39 (efficiency). The previous independent-branch checks on `ab22b015e351a243695600f68ac2b318219aa4e7` (Build #1615, Documentation Governance #158 and FreeLLM Semantic Diff Validation #18) and earlier implementation checks on `db0fff45eeefaccf33b049c1ccb2861cd4bb4156` are historical only. Exact-head validation of the reconciled PR #39 is pending. No merge, GHCR publication, migration or deployment is part of this stage.

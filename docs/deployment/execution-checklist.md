@@ -454,7 +454,7 @@ See [CI/CD Efficiency Plan](ci-cd-efficiency-plan.md).
 - [x] Add deterministic NuGet package caching keyed by project/package/build inputs.
 - [x] Restrict application Build to implementation branches and relevant file changes; keep global `main` governance separate.
 - [x] Review runner selection and move the static GitHub Pages job to Ubuntu.
-- [x] Validate Build #1615, Documentation Governance #158 and FreeLLM Semantic Diff Validation #18 on exact final PR #39 head `ab22b015e351a243695600f68ac2b318219aa4e7`.
+- [ ] Validate Build, Documentation Governance and FreeLLM Semantic Diff Validation on the reconciled PR #39 head stacked on PR #37.
 - [x] Keep GHCR publication, deployment, migrations and production-secret operations deferred; none was executed or authorized.
 
 This workflow-efficiency stage does not replace the ordered real-validation groups above and does not authorize publishing or deployment.
