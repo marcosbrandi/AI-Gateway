@@ -46,7 +46,10 @@ jobs:
           cd "$repository_dir"
 
           if [[ -n "$BASE_SHA" ]]; then
-            pwsh -NoLogo -NoProfile -File ./tools/validation/Validate-GlobalGovernance.ps1 -BaseSha "$BASE_SHA" -HeadSha "$HEAD_SHA"
+            # Run the validator from the trusted target branch, not from the PR head.
+            # Existing PR branches may predate the validator's introduction on main.
+            git -C "$repository_dir" show "refs/remotes/origin/pr-base:tools/validation/Validate-GlobalGovernance.ps1" > "$RUNNER_TEMP/Validate-GlobalGovernance.ps1"
+            pwsh -NoLogo -NoProfile -File "$RUNNER_TEMP/Validate-GlobalGovernance.ps1" -BaseSha "$BASE_SHA" -HeadSha "$HEAD_SHA"
           else
             pwsh -NoLogo -NoProfile -File ./tools/validation/Validate-GlobalGovernance.ps1
           fi
