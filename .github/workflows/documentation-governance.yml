@@ -4,11 +4,9 @@ on:
   pull_request:
     branches:
       - integration/consolidated
-      - "security/**"
   push:
     branches:
       - integration/consolidated
-      - "security/**"
       - governance/consolidated-memory-sync
   workflow_dispatch:
 

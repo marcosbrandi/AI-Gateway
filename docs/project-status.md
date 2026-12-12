@@ -4,8 +4,8 @@
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
-**Verified implementation base HEAD for the CI/CD efficiency stage (2026-12-11):** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.  
-**Stage 3 PR #39 pre-reconciliation validation (historical):** independent-branch head `ab22b015e351a243695600f68ac2b318219aa4e7` passed Build #1615 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906510372)), Documentation Governance #158 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906510389)) and FreeLLM Semantic Diff Validation #18 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906510380)). These checks do not validate the reconciled stack. Earlier implementation checks on `db0fff45eeefaccf33b049c1ccb2861cd4bb4156` (#1611/#154/#14) are historical. Stage 2 PR #37 exact head `c237d60ad17110913df119a79b58f75b79f8812a` passed Build #1614 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804)), Documentation Governance #157 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816)) and FreeLLM Semantic Diff Validation #17 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885)). Build #1451 passed on the verified implementation base `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Every run applies only to its stated SHA. PR #39 remains open for review; no merge, GHCR publication, migration or deployment has occurred.
+**Live remote HEAD at this reconciliation (2026-11-30):** `9e54b17deac7881487ec5600f5d0f60de4690d27`.  
+**Latest relevant successful CI evidence:** [Build #1398](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878) passed on parser implementation commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. Documentation commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` followed; no CI run for the exact live HEAD was verified. [Build #1384](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46501482220) passed on earlier commit `63e603b502843f4b1902284a8d3bae601e5b5b4b`; it is historical evidence, not validation of the current HEAD. [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) validated earlier code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` with 222 tests and build, research, Compose and production-image checks. Do not attribute any of these runs to a different SHA.
 
 ### Environment and authentication policy
 
@@ -108,9 +108,22 @@ The user explicitly authorized implementation after approval of the M3 mapping c
 Build #1398 passed on exact HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The parser does not fetch the live source, persist snapshots, alter operational providers/models/offers, or implement Admin/API/UI, bootstrap, scheduling or deployment. Those remain subsequent slices under the approved architecture and validation gates.
 
 
+## CI/CD security hardening — 2026-12-11
+
+A separate security-hardening slice is in progress on `security/ci-hardening-2026-12-11`, based on the verified `integration/consolidated` HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. It is proposed for review against `integration/consolidated`; it is not part of the base branch until merged.
+
+- Pin all Actions used by the implementation-branch workflows to verified full commit SHAs with version comments.
+- Restrict workflow/job token permissions; repository-content write is limited to the scheduled/manual FreeLLM baseline update job, Pages deployment permissions to the Pages job, and `packages: write` to the manual GHCR publish job.
+- Remove the unused `issues: write` permission from the FreeLLM scan workflow.
+- Disable persisted checkout credentials in jobs that do not push to the repository.
+- Add Dependabot scheduled version updates in separate PR #38 to `main`, targeting `integration/consolidated` (Dependabot reads configuration from the repository default branch). Security-update PRs always target `main`; repository security-update settings were not changed or verified.
+- Preserve GHCR publication as manual-only and use SHA-addressed image tags. No GHCR publication, secret provisioning, migration or deployment was performed.
+
+Build #1601, Documentation Governance #144 and FreeLLM Semantic Diff Validation #4 passed on exact PR head `8c72dfaaa1ce1007e05a3b156f8ad1301c34cacc` ([Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420551), [Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420539), [FreeLLM](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420578)). Build covered restore, compilation, tests, research scripts, Compose and both local production image builds. The subsequent documentation-only closeout commit must be validated on its own exact SHA; do not attribute these runs to a later HEAD. PR #37 remains open for review. PR #38 proposes default-branch Dependabot configuration for scheduled version updates targeting `integration/consolidated`; it is not active until merged. Security-update PRs remain default-branch-only and were not configured or verified here. See [CI/CD Hardening Plan](deployment/ci-cd-hardening-plan.md) for the staged work and acceptance boundaries.
+
 ## CI/CD efficiency — Stage 3 (2026-12-11)
 
-Stage 3 is implemented on the dedicated review branch `ci/efficiency-2026-12-11`, created from the verified `integration/consolidated` base `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. PR #39 remains open for review, based on that same implementation SHA; it is a separate change from the Stage 2 security-hardening proposal in PR #37. Neither PR is merged by this work.
+Stage 3 is implemented on the dedicated review branch `ci/efficiency-2026-12-11`, stacked on Stage 2 PR #37, whose head is `c237d60ad17110913df119a79b58f75b79f8812a`. PR #39 remains open for review with PR #37 as its base; integrate #37 before #39. Neither PR is merged by this work.
 
 - Build now runs only for implementation branches and relevant source, project, research, Docker and workflow changes. The global-memory `main` branch is excluded from application Build; its governance check remains separate.
 - Obsolete Build, documentation-governance and FreeLLM semantic-diff runs are cancelled by concurrency group. The scheduled/manual FreeLLM scan and manual GHCR publication are serialized rather than cancelled while active.

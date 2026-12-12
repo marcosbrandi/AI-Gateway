@@ -11,7 +11,7 @@
 
 Reduce unnecessary CI work and bound execution time without weakening application, documentation, research-script, Compose or image-build validation.
 
-This is a focused Stage 3 change. The security hardening and dependency-update proposals remain separate review items; this plan does not change their PR relationships. Action SHA references currently mirror the exact versions proposed in PR #37 so validation can run while both reviews remain open; the identical pins converge when either change is merged.
+This is a focused Stage 3 change. Security hardening remains a separate review in PR #37, and PR #39 is deliberately stacked on it so the security change is reviewed/integrated first. Dependabot remains a separate default-branch proposal in PR #38. Action SHA references match the pinned versions introduced by PR #37.
 
 ## Changes
 
@@ -21,7 +21,7 @@ This is a focused Stage 3 change. The security hardening and dependency-update p
 - Pull requests targeting global-memory `main` do not run the application Build because `main` is not the implementation branch and does not contain `AiGateway.sln`. Global governance validation remains separate.
 - Build is limited to application source, solution/project/build configuration, research scripts, Docker/Compose assets and the Build workflow itself. Documentation-only edits do not consume a full application Build.
 - FreeLLM semantic-diff validation is limited to implementation-branch pushes/PRs and its own relevant scripts/workflow. Its existing path filters are retained.
-- Documentation Governance remains independent and continues to run for all pull requests targeting `integration/consolidated`; it is not path-filtered because it also enforces documentation closeout when code changes.
+- Documentation Governance remains independent and runs for all pull requests targeting `integration/consolidated` and the stacked `security/**` review branches; it is not path-filtered because it also enforces documentation closeout when code changes.
 
 ### 2. Concurrency and cancellation
 
