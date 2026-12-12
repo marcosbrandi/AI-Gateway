@@ -11,7 +11,8 @@ public sealed class PlaygroundStreamingClientTests
     public async Task StreamPlaygroundAsync_EmitsContentDeltasAndSendsStreamRequest()
     {
         const string eventStream = """
-            data: {"choices":[{"delta":{"role":"assistant"}}]}
+            data: {"choices":[
+            data: {"delta":{"role":"assistant"}}]}
 
             data: {"choices":[{"delta":{"content":"Hello"}}]}
 

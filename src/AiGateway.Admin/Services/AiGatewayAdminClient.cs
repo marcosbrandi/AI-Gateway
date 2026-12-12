@@ -86,7 +86,7 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var payload = string.Join("\\n", dataLines);
+        var payload = string.Join("\n", dataLines);
         if (string.Equals(payload, "[DONE]", StringComparison.Ordinal))
             return;
 
