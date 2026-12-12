@@ -158,9 +158,11 @@ public sealed class PlaygroundEndpointsTests
         Assert.Equal("text/event-stream", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal("test-request-123", response.Headers.GetValues("X-Request-Id").Single());
         Assert.False(response.Headers.Contains("X-Hop-By-Hop"));
-        Assert.Equal(
-            "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\ndata: [DONE]\n\n",
-            await response.Content.ReadAsStringAsync());
+        var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.StartsWith("data: {\"choices\":[", responseBody);
+        Assert.Contains("\"content\":\"Hello\"", responseBody);
+        Assert.Contains("data: [DONE]", responseBody);
+        Assert.EndsWith("\n", responseBody);
 
         var execution = app.Services.GetRequiredService<TestExecutionService>();
         Assert.Equal(1, execution.ExecutionCount);

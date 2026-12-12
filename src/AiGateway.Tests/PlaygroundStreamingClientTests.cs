@@ -48,7 +48,7 @@ public sealed class PlaygroundStreamingClientTests
         Assert.Equal(HttpMethod.Post, handler.Request!.Method);
         Assert.Equal("/account/playground/chat/completions", handler.Request.RequestUri!.AbsolutePath);
 
-        using var requestBody = JsonDocument.Parse(await handler.Request.Content!.ReadAsStringAsync());
+        using var requestBody = JsonDocument.Parse(handler.RequestBody!);
         Assert.True(requestBody.RootElement.GetProperty("stream").GetBoolean());
         Assert.Equal("provider/model", requestBody.RootElement.GetProperty("model").GetString());
         Assert.Equal(
@@ -108,13 +108,17 @@ public sealed class PlaygroundStreamingClientTests
         Func<HttpRequestMessage, HttpResponseMessage> createResponse) : HttpMessageHandler
     {
         public HttpRequestMessage? Request { get; private set; }
+        public string? RequestBody { get; private set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(
+        protected override async Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
             Request = request;
-            return Task.FromResult(createResponse(request));
+            RequestBody = request.Content is null
+                ? null
+                : await request.Content.ReadAsStringAsync(cancellationToken);
+            return createResponse(request);
         }
     }
 }
