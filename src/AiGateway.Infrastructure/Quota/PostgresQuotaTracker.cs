@@ -9,6 +9,8 @@ public sealed class PostgresQuotaTracker(
     IDbContextFactory<AiGatewayDbContext> dbContextFactory)
     : IQuotaTracker
 {
+    private const int MaximumHistoryScan = 5_000;
+
     public async Task<IReadOnlyCollection<QuotaObservation>> GetAsync(
         string providerId,
         string? modelId,
@@ -29,6 +31,10 @@ public sealed class PostgresQuotaTracker(
 
         var observations = await query
             .OrderByDescending(x => x.ObservedAt)
+            // Bounded scan: callers only need the latest observation per
+            // scope/unit, so an ever-growing history must not be loaded
+            // whole on every routing decision.
+            .Take(MaximumHistoryScan)
             .ToArrayAsync(cancellationToken);
 
         // History remains persisted; callers receive the latest observation
@@ -64,6 +70,10 @@ public sealed class PostgresQuotaTracker(
                         x.ModelId != null &&
                         requestedModelIds.Contains(x.ModelId))
             .OrderByDescending(x => x.ObservedAt)
+            // Bounded scan: callers only need the latest observation per
+            // scope/unit, so an ever-growing history must not be loaded
+            // whole on every routing decision.
+            .Take(MaximumHistoryScan)
             .ToArrayAsync(cancellationToken);
 
         // ModelId is part of the grouping key: one model's exhausted quota

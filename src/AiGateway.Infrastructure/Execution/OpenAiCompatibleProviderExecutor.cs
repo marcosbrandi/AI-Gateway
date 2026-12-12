@@ -7,6 +7,7 @@ using AiGateway.Application.Health;
 using AiGateway.Application.Providers;
 using AiGateway.Application.Quota;
 using AiGateway.Application.Routing;
+using AiGateway.Infrastructure.Security;
 using Microsoft.Extensions.Logging;
 
 namespace AiGateway.Infrastructure.Execution;
@@ -17,7 +18,8 @@ public sealed class OpenAiCompatibleProviderExecutor(
     IHttpClientFactory httpClientFactory,
     IProviderHealthTracker healthTracker,
     IQuotaResponseObserver quotaObserver,
-    ILogger<OpenAiCompatibleProviderExecutor> logger)
+    ILogger<OpenAiCompatibleProviderExecutor> logger,
+    ProviderEndpointSecurityOptions? endpointSecurity = null)
     : IProviderExecutor
 {
     public async Task<ProviderExecutionResult> ExecuteAsync(
@@ -57,9 +59,13 @@ public sealed class OpenAiCompatibleProviderExecutor(
                 $"Execution protocol '{request.Protocol}' is not supported.")
         };
 
-        var endpoint = new Uri(
-            $"{provider.BaseUrl.AbsoluteUri.TrimEnd('/')}/{path.TrimStart('/')}",
-            UriKind.Absolute);
+        // SSRF guard: HTTPS (or an explicitly allowlisted local host), no
+        // private/reserved target, and no path escape from the base URL.
+        // Throws before any credential is attached or sent.
+        var endpoint = ProviderEndpointGuard.BuildEndpointUri(
+            provider.BaseUrl,
+            path,
+            endpointSecurity ?? new ProviderEndpointSecurityOptions());
 
         using var message = new HttpRequestMessage(HttpMethod.Post, endpoint);
         message.Content = new ByteArrayContent(BuildRequestBody(request.Body, decision.ActualModel));
@@ -84,7 +90,9 @@ public sealed class OpenAiCompatibleProviderExecutor(
                 response,
                 cancellationToken);
 
-            if ((int)response.StatusCode is >= 200 and < 400)
+            // Redirects are not followed (handler policy); a 3xx is an
+            // upstream failure, never a success.
+            if ((int)response.StatusCode is >= 200 and < 300)
             {
                 await healthTracker.RecordSuccessAsync(provider.Id, cancellationToken);
                 await RecordCredentialOutcomeAsync(provider.Id, request.UserId, credential.Version, true, cancellationToken);

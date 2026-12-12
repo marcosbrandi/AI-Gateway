@@ -32,12 +32,16 @@ public static class ExternalCatalogAdminEndpoints
                                 : "initializing";
 
             return Results.Ok(new { status });
-        }).AllowAnonymous().WithName("GetCatalogInitializationStatus");
+        }).AllowAnonymous()
+            .RequireRateLimiting(RateLimitingConfiguration.AuthPolicy)
+            .WithName("GetCatalogInitializationStatus");
 
         var catalog = endpoints.MapGroup("/internal/external-catalog")
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .RequireRateLimiting(RateLimitingConfiguration.ExpensivePolicy);
         var admin = endpoints.MapGroup("/internal/external-catalog")
-            .RequireAuthorization("Admin");
+            .RequireAuthorization("Admin")
+            .RequireRateLimiting(RateLimitingConfiguration.ExpensivePolicy);
 
         admin.MapGet("", async (
             [FromServices] IExternalCatalogSourceStateReader reader,
@@ -65,8 +69,13 @@ public static class ExternalCatalogAdminEndpoints
             var providerModels = await db.ExternalCatalogProviderModels.AsNoTracking()
                 .Where(x => x.SnapshotId == snapshotId && providerIds.Contains(x.ExternalProviderId))
                 .Select(x => new { x.ExternalProviderId, x.ExternalModelId, x.CanonicalModelId }).ToListAsync(ct);
+            var pageModelIds = providerModels
+                .Select(x => x.CanonicalModelId ?? x.ExternalModelId)
+                .Distinct(StringComparer.Ordinal).ToArray();
             var modelNames = await db.ExternalCatalogIndependentModels.AsNoTracking()
-                .Where(x => x.SnapshotId == snapshotId).Select(x => new { x.ExternalModelId, x.Name })
+                .Where(x => x.SnapshotId == snapshotId &&
+                            pageModelIds.Contains(x.ExternalModelId))
+                .Select(x => new { x.ExternalModelId, x.Name })
                 .ToDictionaryAsync(x => x.ExternalModelId, ct);
             var modelsByProvider = providerModels.GroupBy(x => x.ExternalProviderId)
                 .ToDictionary(g => g.Key, g => g.Select(x =>
@@ -95,7 +104,12 @@ public static class ExternalCatalogAdminEndpoints
             var rows = await db.ExternalCatalogProviderModels.AsNoTracking()
                 .Where(x => x.SnapshotId == snapshotId && x.ExternalProviderId == providerId)
                 .Select(x => new { x.ExternalModelId, x.CanonicalModelId }).ToListAsync(ct);
-            var names = await db.ExternalCatalogIndependentModels.AsNoTracking().Where(x => x.SnapshotId == snapshotId)
+            var rowModelIds = rows
+                .Select(x => x.CanonicalModelId ?? x.ExternalModelId)
+                .Distinct(StringComparer.Ordinal).ToArray();
+            var names = await db.ExternalCatalogIndependentModels.AsNoTracking()
+                .Where(x => x.SnapshotId == snapshotId &&
+                            rowModelIds.Contains(x.ExternalModelId))
                 .Select(x => new { x.ExternalModelId, x.Name }).ToDictionaryAsync(x => x.ExternalModelId, ct);
             var items = rows.Select(x =>
                 {

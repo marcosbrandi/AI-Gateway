@@ -33,7 +33,7 @@ The individual AI-Gateway AppHost now declares all application/infrastructure wo
 - API is built from `deploy/api/Dockerfile` with the repository root as its build context. The AppHost publishes host port `5100` to container port `8080`, injects the database reference and Development configuration, and probes `/health/ready`.
 - Admin is built from `deploy/web/Dockerfile`. The AppHost publishes host port `5200` to Nginx port `80` and waits for the API health check.
 - Nginx routes same-origin browser API calls under `/api/` to the API container. It also routes root-level `/admin/auth/` paths so OAuth middleware callback redirects reach the API.
-- The Admin browser configuration defaults Development authentication to disabled. The local Aspire Development AppHost opts in through a container environment variable; an Nginx entrypoint script applies that setting to the static Blazor configuration. Production Compose leaves the option disabled unless explicitly set.
+- The development login bypass is off by default, including in Development. It requires the explicit opt-in `AiGateway:DevelopmentAuth:Enabled=true` (environment variable `AiGateway__DevelopmentAuth__Enabled=true`) on the AppHost; only then does the AppHost inject the bypass email and enable the Admin UI affordance. The smoke test sets this opt-in explicitly. Production Compose leaves the option disabled.
 - No API, Admin or PostgreSQL host process is intentionally started by Aspire.
 
 **Validation boundary:** this is an implementation description, not yet proof that Docker networking, container DNS, health-aware ordering, persistent-volume behavior, browser sign-in or OAuth callback routing works at runtime. Those require an actual Docker-backed AppHost run.
@@ -85,7 +85,7 @@ The Build workflow builds the solution and both production images in Release, th
 - The API and Admin endpoints answer on the fixed host ports 5100 and 5200 (Aspire/DCP publishes the 8080/80 container ports on ephemeral host ports and proxies the fixed endpoint ports), and both container target ports are published.
 - API readiness reports the database dependency as ready.
 - Admin serves the Blazor root and its same-origin '/api/health/ready' route reaches the API through Docker service DNS/Nginx.
-- The Development-only login bypass is reachable through the Admin Nginx route and redirects to the configured Admin origin without contacting an external identity provider.
+- The Development-only login bypass (explicitly opted in by the script via `AiGateway__DevelopmentAuth__Enabled=true`) is reachable through the Admin Nginx route and redirects to the configured Admin origin without contacting an external identity provider.
 
 The script stops/removes only containers created by that run and deliberately preserves the named PostgreSQL volume. It does not claim persistence across container replacement; that remains a separate runtime acceptance test. OAuth provider callbacks and real credentials remain deferred.
 
