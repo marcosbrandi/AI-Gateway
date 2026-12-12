@@ -2,6 +2,16 @@
 
 ## Latest cross-branch verification — 2026-12-12
 
+### Auth-Gateway POC refresh-gate follow-up — 2026-12-12
+
+- The CI #233 browser refresh timeout was traced to test topology: the primary issuer intentionally delays successful refresh responses by 50 seconds for a crash-recovery test, while the BFF backchannel timeout is 30 seconds. Auth-Gateway POC commit `f934fe252198211d2f6a0844500e930f8fcc5336` routes the browser-test BFF's server-to-server backchannel to the no-delay issuer replica while preserving the primary public issuer for browser redirects.
+- Auth-Gateway POC branch head after its memory/status follow-up: `83206081c24fdb86a305521855d4d2b4b1638547`. CI #234 failed before any job steps started; no tests or browser validation executed. Gate B remains open and the fix is unvalidated.
+- Auth-Gateway architecture branch head after its memory/status follow-up: `93a2aa3211c68e656fedeea4d1aa5af2c388a77c`; its Proposed BFF contract includes pre-session consumer provisioning and one-time account-linking transaction requirements. No API signatures are frozen.
+- AI-Gateway PR #30 docs follow-up head: `d056170245f74ae4a6d64c014cb6f29387f858b4`; no exact-head CI run found. Build #1683 and Governance #226 validate only its preceding head `05171ae53d779410ccdfa050faf047d731ba1e6c`.
+- This PR #31 memory follow-up advances its head to `e326b0717f74e4b5648380fb8bfb825a0ee303b3`; no exact-head Global Governance run found. The previous run #27 applies only to pre-follow-up head `56b2a550a1f094e62906c6ae6fad1a29d271391c`.
+
+
+
 ## Shared Auth-Gateway integration checkpoint — 2026-12-12
 
 - Auth-Gateway architecture PR [#1](https://github.com/marcosbrandi/Auth-Gateway/pull/1) remains open/Draft. Its `foundation/identity-architecture` branch now has head `c4252d9ca9869c54b750af2cdfb9ba45b0626a78`; the Proposed `AuthGateway.Bff` contract explicitly includes a pre-session consumer identity-provisioning hook and protected one-time account-linking challenge/callback support. Exact signatures remain open; no package is implemented or approved.
