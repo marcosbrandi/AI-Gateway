@@ -135,7 +135,7 @@ This section supersedes the earlier open-PR snapshot above. Live GitHub refs and
 | ci/restore-main-build-validation | f916ca5eec15b4a0a8ef625da84d424393bd990a |
 | security/ci-hardening-2026-12-11 | c237d60ad17110913df119a79b58f75b79f8812a |
 | security/dependabot-target-integration-2026-12-11 | 44f3477764bef8169b59f4a3d10868e6506eccd9 |
-| ci/efficiency-2026-12-11 | 28d5ede6cf20920053572c844f0516f1c92d6ccd |
+| ci/efficiency-2026-12-11 | ab22b015e351a243695600f68ac2b318219aa4e7 |
 | integration/models-dev-catalog-reconciliation | a21ffa00dca70438e3994393df220b1250fb369f |
 | feature/auth-gateway-integration | 32d32f4026ef6a7487531fe874c2517baab59b0f |
 
@@ -172,7 +172,7 @@ PR #23 is merged; PR #25 is no longer open. No PR in this inventory is implied t
 - PR #33 validates global governance on main; it deliberately does not run the application Build there.
 - PR #37 is Stage 2 workflow security hardening, based on the consolidated implementation SHA above. Its exact final head c237d60ad17110913df119a79b58f75b79f8812a passed Build #1614 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804)), Documentation Governance #157 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816)) and FreeLLM Semantic Diff Validation #17 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885)).
 - PR #38 adds Dependabot configuration on main and directs scheduled updates to integration/consolidated.
-- PR #39 is Stage 3 CI/CD efficiency, independently based on the same consolidated SHA. Its exact final head `28d5ede6cf20920053572c844f0516f1c92d6ccd` passed Build #1613 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48905550485)), Documentation Governance #156 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48905550570)) and FreeLLM Semantic Diff Validation #16 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48905550809)). PR #39 remains open and unmerged for review.
+- PR #39 is Stage 3 CI/CD efficiency, independently based on the same consolidated SHA. Its exact final head `ab22b015e351a243695600f68ac2b318219aa4e7` passed Build #1615 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906510372)), Documentation Governance #158 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906510389)) and FreeLLM Semantic Diff Validation #18 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906510380)). PR #39 remains open and unmerged for review.
 - GHCR publication, production deployment, migrations and production-secret operations remain separate and are not authorized by these PRs.
 
 
