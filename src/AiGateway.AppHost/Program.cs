@@ -91,7 +91,7 @@ var admin = builder.AddDockerfile("admin", "../..", "deploy/web/Dockerfile")
     // sign-in affordance explicit and disabled in every non-Development AppHost run.
     .WithEnvironment(
         "AI_GATEWAY_DEVELOPMENT_AUTH_ENABLED",
-        builder.Environment.IsDevelopment() ? "true" : "false")
+        isDevelopment ? "true" : "false")
     .WaitFor(api);
 
 builder.Build().Run();
