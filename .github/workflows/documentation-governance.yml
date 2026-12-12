@@ -5,6 +5,7 @@ on:
     branches:
       - integration/consolidated
       - "security/**"
+      - integration/models-dev-catalog-reconciliation
   push:
     branches:
       - integration/consolidated
