@@ -234,3 +234,16 @@ This update supersedes the December 11 CI/CD branch relationship and validation 
 - **PR #40:** this global governance snapshot remains open and unmerged. Its inventory above is a dated December 11 snapshot, not a live exhaustive PR list; consult GitHub before any subsequent integration.
 
 The former statement that PR #39 was independently based on `integration/consolidated` is superseded. PR #39 now has PR #37 as its base, and its ancestry was reconciled without force-pushing. Both implementation PRs remain open. No merge, GHCR publication, migration, production-secret operation or deployment was performed.
+
+
+## CI/CD review validation refresh — 2026-12-12
+
+The following supersedes the earlier December 12 supplemental PR #39 head reference above. PR #39 received a documentation-only closeout commit to correct the staged plan and operational references.
+
+- PR #39 current exact head: `1577ed705cbf35f7a025eff51d2ea19aaa1bdff2`, based on PR #37 branch `security/ci-hardening-2026-12-11`.
+- Exact-head checks all succeeded: [Build #1625](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968366418), [Documentation Governance #167](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968366473), [FreeLLM Semantic Diff Validation #27](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968366440).
+- The Build included restore, Release compilation, tests, research-script validation, Compose validation and local API/Admin production-image builds.
+- PR #39 remains open, unmerged, non-Draft and mergeable. PR #37 remains its parent and must be integrated first.
+- The code-bearing predecessor head `b34e83de026d1a365fc35cdea3598317e6ac45a2` also passed Build #1623, Documentation Governance #165 and FreeLLM Semantic Diff Validation #25; these are historical predecessor checks, not a substitute for the final-head runs above.
+
+No PR was merged. No GHCR image was published and no deployment or migration was performed.
