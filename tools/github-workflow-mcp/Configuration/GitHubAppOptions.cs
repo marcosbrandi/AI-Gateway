@@ -15,5 +15,8 @@ public sealed class McpAuthOptions
 {
     public const string SectionName = "McpAuth";
 
-    public string BearerToken { get; init; } = string.Empty;
+    public string Authority { get; init; } = string.Empty;
+    public string Audience { get; init; } = string.Empty;
+    public string ResourceUri { get; init; } = string.Empty;
+    public string RequiredScope { get; init; } = "workflow:manage";
 }
