@@ -1,9 +1,9 @@
 using System.Net.Http.Headers;
-using System.Security.Cryptography;
-using System.Text;
 using AiGateway.GitHubWorkflowMcp.Configuration;
 using AiGateway.GitHubWorkflowMcp.Services;
 using AiGateway.GitHubWorkflowMcp.Tools;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Options;
 using ModelContextProtocol.AspNetCore;
 using ModelContextProtocol.Server;
@@ -23,8 +23,53 @@ builder.Services
 builder.Services
     .AddOptions<McpAuthOptions>()
     .BindConfiguration(McpAuthOptions.SectionName)
-    .Validate(options => options.BearerToken.Length >= 32, "MCP bearer token must contain at least 32 characters.")
+    .Validate(options => Uri.TryCreate(options.Authority, UriKind.Absolute, out var authority) && authority.Scheme == Uri.UriSchemeHttps,
+        "MCP OAuth authority must be an HTTPS URL.")
+    .Validate(options => !string.IsNullOrWhiteSpace(options.Audience), "MCP OAuth audience is required.")
+    .Validate(options => Uri.TryCreate(options.ResourceUri, UriKind.Absolute, out var resource) && resource.Scheme == Uri.UriSchemeHttps,
+        "MCP resource URI must be an HTTPS URL.")
+    .Validate(options => !string.IsNullOrWhiteSpace(options.RequiredScope), "MCP OAuth scope is required.")
     .ValidateOnStart();
+
+var authOptions = builder.Configuration.GetSection(McpAuthOptions.SectionName).Get<McpAuthOptions>()
+    ?? throw new InvalidOperationException("MCP OAuth configuration is missing.");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.Authority = authOptions.Authority;
+        options.Audience = authOptions.Audience;
+        options.RequireHttpsMetadata = true;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(2)
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = context =>
+            {
+                context.HandleResponse();
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.Headers.WWWAuthenticate =
+                    $"Bearer resource_metadata=\"{authOptions.ResourceUri.TrimEnd('/')}/../.well-known/oauth-protected-resource\", scope=\"{authOptions.RequiredScope}\"";
+                return Task.CompletedTask;
+            }
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("workflow-manage", policy =>
+        policy.RequireAuthenticatedUser().RequireAssertion(context =>
+            context.User.Claims.Any(claim =>
+                (claim.Type == "permissions" && claim.Value == authOptions.RequiredScope)
+                || ((claim.Type == "scope" || claim.Type == "scp")
+                    && claim.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                        .Contains(authOptions.RequiredScope, StringComparer.Ordinal)))));
+});
 
 builder.Services.AddHttpClient("GitHubApi", client =>
 {
@@ -43,44 +88,25 @@ builder.Services
     .WithTools<GitHubActionsTools>();
 
 var app = builder.Build();
-var authOptions = app.Services.GetRequiredService<IOptions<McpAuthOptions>>().Value;
-var expectedToken = Encoding.UTF8.GetBytes(authOptions.BearerToken);
 
-app.Use(async (context, next) =>
-{
-    if (string.Equals(context.Request.Path.Value, "/healthz", StringComparison.OrdinalIgnoreCase))
-    {
-        await next(context);
-        return;
-    }
-
-    if (!context.Request.Path.StartsWithSegments("/mcp"))
-    {
-        context.Response.StatusCode = StatusCodes.Status404NotFound;
-        return;
-    }
-
-    if (!AuthenticationHeaderValue.TryParse(context.Request.Headers.Authorization, out var authorization)
-        || !string.Equals(authorization.Scheme, "Bearer", StringComparison.OrdinalIgnoreCase)
-        || string.IsNullOrEmpty(authorization.Parameter))
-    {
-        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        return;
-    }
-
-    var suppliedToken = Encoding.UTF8.GetBytes(authorization.Parameter);
-    if (suppliedToken.Length != expectedToken.Length
-        || !CryptographicOperations.FixedTimeEquals(suppliedToken, expectedToken))
-    {
-        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        return;
-    }
-
-    await next(context);
-});
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
-app.MapMcp("/mcp");
+
+app.MapGet("/.well-known/oauth-protected-resource", (IOptions<McpAuthOptions> configured) =>
+{
+    var auth = configured.Value;
+    return Results.Json(new
+    {
+        resource = auth.ResourceUri,
+        authorization_servers = new[] { auth.Authority },
+        scopes_supported = new[] { auth.RequiredScope },
+        resource_documentation = $"{auth.ResourceUri}/../docs"
+    });
+});
+
+app.MapMcp("/mcp").RequireAuthorization("workflow-manage");
 app.Run();
 
 public partial class Program { }
