@@ -18,6 +18,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiGateway.Tests", "src\AiGa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiGateway.GitHubWorkflowMcp", "tools\github-workflow-mcp\GitHubWorkflowMcp.csproj", "{D2B9C6A1-3F5E-4D8B-9A71-2C4E6F8B0A13}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AiGateway.GitHubWorkflowMcp.Tests", "tools\github-workflow-mcp.Tests\GitHubWorkflowMcp.Tests.csproj", "{A7E2B9C4-1D63-4F80-9A52-6C3E8D1F0B74}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -56,6 +58,10 @@ Global
 		{D2B9C6A1-3F5E-4D8B-9A71-2C4E6F8B0A13}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D2B9C6A1-3F5E-4D8B-9A71-2C4E6F8B0A13}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D2B9C6A1-3F5E-4D8B-9A71-2C4E6F8B0A13}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7E2B9C4-1D63-4F80-9A52-6C3E8D1F0B74}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7E2B9C4-1D63-4F80-9A52-6C3E8D1F0B74}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7E2B9C4-1D63-4F80-9A52-6C3E8D1F0B74}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7E2B9C4-1D63-4F80-9A52-6C3E8D1F0B74}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
