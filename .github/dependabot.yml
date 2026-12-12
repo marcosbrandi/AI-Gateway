@@ -1,0 +1,70 @@
+version: 2
+
+# GitHub reads this file from the default branch, so keep it on main.
+
+# Scheduled version updates target the implementation branch; security updates remain governed by GitHub's default-branch behavior.
+
+updates:
+  # target-branch controls scheduled version updates only; Dependabot security PRs always target the default branch (main).
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: integration/consolidated
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+    open-pull-requests-limit: 10
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "chore(deps-actions)"
+
+  - package-ecosystem: nuget
+    directory: /
+    target-branch: integration/consolidated
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:30"
+    open-pull-requests-limit: 10
+    groups:
+      nuget:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "chore(deps-nuget)"
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: integration/consolidated
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps-docker)"
+
+  - package-ecosystem: docker
+    directory: /deploy/api
+    target-branch: integration/consolidated
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps-api-image)"
+
+  - package-ecosystem: docker
+    directory: /deploy/web
+    target-branch: integration/consolidated
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps-web-image)"
