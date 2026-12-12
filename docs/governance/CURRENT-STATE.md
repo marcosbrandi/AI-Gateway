@@ -177,3 +177,37 @@ PR #23 is merged; PR #25 is no longer open. No PR in this inventory is implied t
 
 
 PR #40 is the delivery PR for this snapshot and was opened after the inventory was captured; it is intentionally excluded from the inventory above. Its live metadata is authoritative for its own head/base and review state.
+
+
+## Supplemental live CI/CD state — 2026-12-12
+
+This section supersedes the December 11 CI/CD relationship and validation statements above. The following PR metadata and workflow results were rechecked on December 12.
+
+### Stage 2 — PR #37
+
+- State: open, unmerged, non-Draft, mergeable.
+- Branch: `security/ci-hardening-2026-12-11` → `integration/consolidated`.
+- Exact head: `c237d60ad17110913df119a79b58f75b79f8812a`.
+- Exact-head checks: Build #1614 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804)), Documentation Governance #157 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816)), FreeLLM Semantic Diff Validation #17 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885)); all succeeded.
+
+### Stage 3 — PR #39
+
+- State: open, unmerged, non-Draft, mergeable.
+- Branch: `ci/efficiency-2026-12-11` → `security/ci-hardening-2026-12-11`.
+- Exact head: `b34e83de026d1a365fc35cdea3598317e6ac45a2`.
+- PR #39 is stacked on PR #37. Preserve the order: integrate #37 before #39.
+- Exact-head checks: Build #1623 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248607)), Documentation Governance #165 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248652)), FreeLLM Semantic Diff Validation #25 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248628)); all succeeded.
+- The Build run included the API and Admin production-image builds. These were local CI builds only; no image was published.
+
+### Dependabot — PR #38
+
+- State: open, unmerged, non-Draft, mergeable.
+- Branch: `security/dependabot-target-integration-2026-12-11` → `main`.
+- Exact head: `44f3477764bef8169b59f4a3d10868e6506eccd9`.
+- Scheduled version updates target `integration/consolidated`; the configuration remains inactive until merged into the default branch. Security-update PRs remain subject to GitHub's default-branch behavior and repository security settings.
+
+### Governance snapshot — PR #40
+
+PR #40 remains open and unmerged. The December 11 inventory above is historical and is not a claim that every listed PR state or branch ref remains current. Re-query live metadata and exact-head CI before future review or integration.
+
+The earlier statement that PR #39 was independently based on `integration/consolidated` is superseded. Its base is now PR #37's branch, and the stack ancestry has been reconciled without force-pushing. No merge, GHCR publication, migration, production-secret operation or deployment was performed.
