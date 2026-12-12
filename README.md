@@ -14,34 +14,18 @@ The canonical global repository memory is [`main/README.md`](https://github.com/
 
 ## Current status
 
-The repository has completed the **foundation + free-hosting architecture consolidation** on:
+The implementation baseline is `integration/consolidated`, currently at exact remote HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. Stage 2 CI security hardening (PR #37) and Stage 3 CI efficiency (PR #39) are merged into this branch with merge commits; neither was squashed or rebased.
 
-`integration/consolidated`
+Post-merge workflows passed on the exact integration HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b`:
+- Build #1632 — build, tests, scripts, Compose and both local production image builds ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230254)).
+- Documentation Governance #174 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230178)).
+- FreeLLM Semantic Diff Validation #34 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230189)).
 
-This branch is based on `integration/free-hosting-architecture` and preserves the cloud-platform evaluation research from `deployment/free-hosting`. The earlier source branches remain historical references; no source branch has been deleted. PR #13 remains an open review gate against `foundation/architecture` and has not been merged.
+These checks do not prove real provider credentials, external OAuth, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore or rollback. GHCR publication remains manual-only and is not authorized by ordinary validation work.
 
-The verified `integration/consolidated` base for the current CI/CD work was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; **Build #1451** passed on that exact base ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46996895828)). Stage 2 security hardening is proposed separately in [PR #37](https://github.com/marcosbrandi/AI-Gateway/pull/37), whose exact head `c237d60ad17110913df119a79b58f75b79f8812a` passed Build #1614 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804)), Documentation Governance #157 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816)) and FreeLLM Semantic Diff Validation #17 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885)). Stage 3 efficiency is proposed in [PR #39](https://github.com/marcosbrandi/AI-Gateway/pull/39), stacked on Stage 2 PR #37. Its reconciled code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` passed Build #1622 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013858)), Documentation Governance #164 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013842)) and FreeLLM Semantic Diff Validation #24 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013852)). Earlier independent-branch checks are historical and do not replace these exact-head results. Each result applies only to its stated SHA. CI does not prove real provider credentials, external OAuth/browser behavior, GHCR publication, Contabo deployment, production HTTPS, PostgreSQL runtime persistence, backup/restore, or rollback. Those remain separate validation work.
+The global `main` branch remains governance/memory-only; do not add an application Build trigger to `main`. Existing review PRs and their stacked ancestry must be refreshed from live GitHub before any integration. In particular, PR #15 → #16 and PR #29 → #30 are stacked chains and must remain intact.
 
-### Current validation state
-
-| Area | Status |
-|---|---|
-| Architecture consolidation | ✅ Complete |
-| Local Aspire topology | ✅ Implemented |
-| Admin UI | ✅ Implemented |
-| Provider/model discovery implementation | ✅ Implemented |
-| Automated tests | ✅ Build #1622 passed on reconciled PR #39 code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` |
-| Production Compose structure | ✅ Validated |
-| Production API/Admin images | ✅ Built in CI |
-| Real local/UI execution | ✅ Complete (2026-10-07; development authentication bypass) |
-| Deterministic provider/model catalog tests | ✅ Passing |
-| Credentialed real provider/model validation | ⏸️ Pending |
-| GHCR publish | ⏸️ Pending |
-| Contabo deployment | ⏸️ Pending |
-| Production HTTPS/DNS/browser validation | ⏸️ Pending |
-| Rollback/recovery validation | ⏸️ Pending |
-
-Build #1043 passed for implementation snapshot `562b897bdfb55e35b775cc9380ab319d638870fa` ([workflow run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/44092219830)). This includes trusted-proxy configuration and network isolation changes. CI success does not prove real upstream-provider behavior, external OAuth, or a production deployment.
+The independent GitHub Workflow MCP is being implemented on `feature/github-workflow-mcp-2026-12-12`; its plan is [GitHub Workflow MCP](docs/plans/github-workflow-mcp.md). It dispatches the existing manual validation workflow against a selected branch/SHA, inspects runs and safely reruns failed validations. ChatGPT authentication uses OAuth 2.1 (Auth0 is the documented provider setup); GitHub API access uses a separate, repository-restricted GitHub App. It does not publish GHCR or deploy. Auth0 setup, GitHub App creation, secret configuration, hosting and ChatGPT connection remain activation gates. OpenAI currently limits custom MCP server connections to ChatGPT Business and Enterprise/Edu on the web; for a Free account, use the existing owner-only PR comment command `/validate-models-dev <40-character-commit-sha>` described in [Workflow Dispatch](docs/governance/WORKFLOW-DISPATCH.md).
 
 ## Product and identity architecture — approved target
 

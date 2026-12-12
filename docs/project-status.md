@@ -1,11 +1,22 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-12  
+**Active work branch:** `feature/github-workflow-mcp-2026-12-12`  
+**Consolidated implementation branch:** `integration/consolidated`  
+**Live implementation HEAD:** `ab3a55e019b727b59159267cefe3ef7cecbeff5b`  
+**Current feature work:** `feature/github-workflow-mcp-2026-12-12` (independent GitHub Actions MCP; PR/CI pending).
 
-Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
-**Active work branch:** `integration/consolidated`  
-**Live remote HEAD at this reconciliation (2026-11-30):** `9e54b17deac7881487ec5600f5d0f60de4690d27`.  
-**Latest relevant successful CI evidence:** [Build #1398](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878) passed on parser implementation commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. Documentation commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` followed; no CI run for the exact live HEAD was verified. [Build #1384](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46501482220) passed on earlier commit `63e603b502843f4b1902284a8d3bae601e5b5b4b`; it is historical evidence, not validation of the current HEAD. [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) validated earlier code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` with 222 tests and build, research, Compose and production-image checks. Do not attribute any of these runs to a different SHA.
+Stage 2 CI security hardening (PR #37) and Stage 3 CI efficiency (PR #39) are merged into `integration/consolidated`. The final merge HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b` passed all three post-merge workflows on that exact SHA: Build #1632 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230254)), Documentation Governance #174 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230178)), and FreeLLM Semantic Diff Validation #34 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230189)). Build included tests, research scripts, Compose validation and local API/Admin image builds.
+
+### GitHub Workflow MCP — 2026-12-12
+
+A standalone .NET 11 MCP server is under implementation on `feature/github-workflow-mcp-2026-12-12`. ChatGPT users authenticate through OAuth 2.1 JWT access tokens issued by an external provider (Auth0 is the documented configuration); the server validates issuer, audience, lifetime and the `workflow:manage` permission. GitHub API calls use a separate dedicated GitHub App installation token. Its tools dispatch the existing manual validation workflow against an approved branch or exact commit SHA, inspect validation runs, read run status and rerun only completed unsuccessful runs from an explicit safe allowlist.
+
+The implementation excludes the FreeLLM baseline scan and GHCR publication workflows. It has no deployment, migration, arbitrary workflow-dispatch or repository-write capability. The MCP service is not yet active: exact-HEAD CI, Auth0 tenant/API/CIMD setup, GitHub App creation/installation, protected secret configuration, HTTPS hosting and remote MCP registration remain pending. OpenAI currently limits custom MCP server connections to ChatGPT Business and Enterprise/Edu on the web, so this hosted route is not available to the current Free account. The immediate supported path is the existing owner-only PR comment command `/validate-models-dev <40-character-commit-sha>` documented in [Workflow Dispatch](governance/WORKFLOW-DISPATCH.md); it needs no new hosting or credentials. See [GitHub Workflow MCP plan](plans/github-workflow-mcp.md) and [service setup guide](../tools/github-workflow-mcp/README.md).
+
+The GitHub dispatch workflow is executed from `main` because GitHub requires a `workflow_dispatch` workflow file on the default branch. The selected implementation ref is passed as an input and checked out by the workflow. Its manual run is not a PR check attached to the target SHA; the exact checked-out SHA must be verified in the run logs.
+
+No GitHub App, Auth0 tenant/API/client, private key, hosted service, GHCR publication, Contabo deployment or migration was created/performed during this implementation slice.
 
 ### Environment and authentication policy
 
@@ -108,53 +119,16 @@ The user explicitly authorized implementation after approval of the M3 mapping c
 Build #1398 passed on exact HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The parser does not fetch the live source, persist snapshots, alter operational providers/models/offers, or implement Admin/API/UI, bootstrap, scheduling or deployment. Those remain subsequent slices under the approved architecture and validation gates.
 
 
-## CI/CD security hardening — 2026-12-11
-
-A separate security-hardening slice is in progress on `security/ci-hardening-2026-12-11`, based on the verified `integration/consolidated` HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. It is proposed for review against `integration/consolidated`; it is not part of the base branch until merged.
-
-- Pin all Actions used by the implementation-branch workflows to verified full commit SHAs with version comments.
-- Restrict workflow/job token permissions; repository-content write is limited to the scheduled/manual FreeLLM baseline update job, Pages deployment permissions to the Pages job, and `packages: write` to the manual GHCR publish job.
-- Remove the unused `issues: write` permission from the FreeLLM scan workflow.
-- Disable persisted checkout credentials in jobs that do not push to the repository.
-- Add Dependabot scheduled version updates in separate PR #38 to `main`, targeting `integration/consolidated` (Dependabot reads configuration from the repository default branch). Security-update PRs always target `main`; repository security-update settings were not changed or verified.
-- Preserve GHCR publication as manual-only and use SHA-addressed image tags. No GHCR publication, secret provisioning, migration or deployment was performed.
-
-Build #1601, Documentation Governance #144 and FreeLLM Semantic Diff Validation #4 passed on exact PR head `8c72dfaaa1ce1007e05a3b156f8ad1301c34cacc` ([Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420551), [Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420539), [FreeLLM](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420578)). Build covered restore, compilation, tests, research scripts, Compose and both local production image builds. The subsequent documentation-only closeout commit must be validated on its own exact SHA; do not attribute these runs to a later HEAD. PR #37 remains open for review. PR #38 proposes default-branch Dependabot configuration for scheduled version updates targeting `integration/consolidated`; it is not active until merged. Security-update PRs remain default-branch-only and were not configured or verified here. See [CI/CD Hardening Plan](deployment/ci-cd-hardening-plan.md) for the staged work and acceptance boundaries.
-
-## CI/CD efficiency — Stage 3 (2026-12-11)
-
-Stage 3 is implemented on the dedicated review branch `ci/efficiency-2026-12-11`, stacked on Stage 2 PR #37, whose head is `c237d60ad17110913df119a79b58f75b79f8812a`. PR #39 remains open for review with PR #37 as its base; integrate #37 before #39. Neither PR is merged by this work.
-
-- Build now runs only for implementation branches and relevant source, project, research, Docker and workflow changes. The global-memory `main` branch is excluded from application Build; its governance check remains separate.
-- Obsolete Build, documentation-governance and FreeLLM semantic-diff runs are cancelled by concurrency group. The scheduled/manual FreeLLM scan and manual GHCR publication are serialized rather than cancelled while active.
-- Explicit job timeouts bound every implementation workflow.
-- NuGet package caching is keyed by project/package/build configuration inputs. The repository has no `packages.lock.json`; therefore the cache uses the centrally managed project/package files rather than enabling setup-dotnet's lock-file-dependent cache mode.
-- GitHub Pages uses Ubuntu because its workflow is composed only of supported Pages actions and static artifact operations.
-- GHCR publication remains `workflow_dispatch` only. No image publication or deployment was executed.
-
-The efficiency plan is [CI/CD Efficiency Plan](deployment/ci-cd-efficiency-plan.md). PR #39 is stacked on PR #37. Reconciled code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` passed Build #1622 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013858)), Documentation Governance #164 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013842)) and FreeLLM Semantic Diff Validation #24 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013852)). These results apply to that exact code SHA.
-
-
-## Supplemental CI/CD review state — 2026-12-12
-
-This section supersedes the older CI/CD status paragraphs above where they describe Stage 3 as independently based on `integration/consolidated`, and supersedes their older run/head references.
-
-- **Stage 2 / PR #37:** `security/ci-hardening-2026-12-11` → `integration/consolidated`; exact head `c237d60ad17110913df119a79b58f75b79f8812a`. Build #1614, Documentation Governance #157 and FreeLLM Semantic Diff Validation #17 passed on that exact head.
-- **Stage 3 / PR #39:** `ci/efficiency-2026-12-11` → `security/ci-hardening-2026-12-11` (PR #37). It is stacked on Stage 2; integrate #37 before #39. Exact head `b34e83de026d1a365fc35cdea3598317e6ac45a2` passed Build #1623, Documentation Governance #165 and FreeLLM Semantic Diff Validation #25.
-- **Dependabot / PR #38:** separate proposal to `main`; scheduled version updates target `integration/consolidated`. It is not active until merged to the default branch.
-
-All three implementation checks for each listed PR passed on the exact SHA stated. Both PR #37 and #39 remain open and unmerged. No GHCR publication, migration, production-secret operation or deployment was performed. A later documentation-only commit requires fresh exact-head validation.
-
-
 ## CI/CD integration state — 2026-12-12
 
-Stage 2 security PR #37 has been integrated into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. The exact PR #37 head `c237d60ad17110913df119a79b58f75b79f8812a` passed Build #1614, Documentation Governance #157 and FreeLLM Semantic Diff Validation #17 before merge.
+Stage 2 security hardening (PR #37) and Stage 3 CI efficiency (PR #39) are both merged into `integration/consolidated`. PR #37 was merged with a merge commit at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`; PR #39 was merged with a merge commit at `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, preserving both parent histories.
 
-Stage 3 efficiency PR #39 is now retargeted directly to `integration/consolidated`. A merge commit `1272563a6b2d47192930326dfa5a3fcfac469591` records the new base as an ancestor without changing the Stage 3 tree. Comparison against the new base is ahead-only (24 commits ahead, zero behind), and the PR diff contains only the 11 Stage 3 workflow/documentation files.
+Post-merge validation passed on exact final integration HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b`:
+- Build #1632 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230254)).
+- Documentation Governance #174 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230178)).
+- FreeLLM Semantic Diff Validation #34 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230189)).
 
-The retargeted PR #39 exact head passed:
-- Build #1628 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634642)).
-- Documentation Governance #170 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634625)).
-- FreeLLM Semantic Diff Validation #31 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634626)).
+PR #38 Dependabot configuration is merged into `main`; its scheduled updates are configured but must not be described as already executed. GHCR publication remains manual-only. No GHCR publication, production-secret operation, migration or deployment was performed during the CI/CD integrations.
 
-PR #39 remains open and unmerged pending final documentation closeout validation. No GHCR publication, deployment, migration or production-secret operation was performed.
+The standalone GitHub Workflow MCP is tracked separately in [GitHub Workflow MCP plan](plans/github-workflow-mcp.md). It is implemented on its feature branch, with PR and exact-HEAD CI pending. Its hosting and GitHub App activation remain deferred.
+

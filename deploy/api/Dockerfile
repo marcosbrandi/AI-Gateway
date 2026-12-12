@@ -7,7 +7,7 @@ COPY global.json Directory.Build.props Directory.Packages.props AiGateway.sln ./
 COPY src/ src/
 COPY tools/seed/ tools/seed/
 
-RUN dotnet restore AiGateway.sln
+RUN dotnet restore src/AiGateway.Api/AiGateway.Api.csproj
 RUN dotnet publish src/AiGateway.Api/AiGateway.Api.csproj \
     --configuration Release \
     --no-restore \
