@@ -1,5 +1,7 @@
 version: 2
 
+# GitHub reads this file from the default branch, so keep it on main.
+
 # Scheduled version updates target the implementation branch; security updates remain governed by GitHub's default-branch behavior.
 
 updates:
