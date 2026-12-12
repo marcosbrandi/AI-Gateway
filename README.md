@@ -270,3 +270,41 @@ This section supersedes the earlier supplemental status where it conflicts.
 - PR #38 (Dependabot configuration) merged into `main` at `a4ef5bb1f1677488ddaa9b6194caddb741b74660`. Global Governance passed on exact PR head `7a721ad27291dc3866c1f41b8fa69b8f46a84186` ([run #9](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969349919)); the main push validation after merge also passed ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969403349)). This activates the Dependabot configuration on the default branch; it does not claim that a scheduled update has already run.
 - PR #40 is the remaining governance snapshot proposal. Its current content is being refreshed to record these merges and must pass Global Governance on its new exact head before merge.
 - Implementation PRs #37 (Stage 2) and #39 (Stage 3) remain open and unmerged. Preserve #37 → #39; do not integrate #39 before #37.
+
+
+## GitHub Actions dispatch from ChatGPT / repository automation
+
+ChatGPT can operate GitHub Actions through the connected GitHub integration. This is a usable capability, not merely a proposed future integration. Use the repository's existing, explicitly authorized trigger before considering new infrastructure.
+
+### Required procedure
+
+1. Read the live repository memory and inspect the target workflow on its default branch. Confirm its triggers, accepted inputs/ref format, authorization conditions and permissions.
+2. Identify the owning branch and the exact commit to validate. Prefer a full 40-character SHA when the goal is to validate a particular code state.
+3. Use the connected GitHub integration to invoke an existing supported trigger:
+   - Prefer `workflow_dispatch` when the workflow exposes it and the GitHub integration supports dispatching that workflow.
+   - Otherwise use the repository's documented PR-comment command, if its authorization and scope match the task.
+4. Confirm that GitHub accepted the trigger and created a workflow run. Capture its run ID/URL, requested ref and resolved checkout SHA.
+5. Poll the run/jobs until completion; inspect failed-step logs when needed. Report success only when the run concludes successfully on the intended SHA.
+6. If it fails, diagnose the root cause, make a scoped change on the owning branch, and rerun the same supported validation path. Do not silently change branches or validate a different SHA.
+7. If no authorized trigger exists, explain the concrete limitation and propose a repository-native, least-privilege mechanism as a separately reviewable change.
+
+### Current built-in selected-ref validation trigger
+
+The workflow is `.github/workflows/validate-selected-models-dev.yml`. It supports both `workflow_dispatch` and a PR `issue_comment` trigger.
+
+For a comment-triggered run, post this exact top-level comment on **any open PR** in this repository:
+
+```text
+/validate-models-dev <40-character-commit-SHA>
+```
+
+The comment must be newly created by the repository owner, and the SHA must be exactly 40 hexadecimal characters. The workflow checks out that exact SHA, records the resolved checkout SHA, and runs restore/build, the full test suite (including the committed 10,162-model gzip-seed provenance test), research-script validation, production Compose validation, and local API/Admin Docker image builds. The workflow uses read-only `contents` permission and checkout with `persist-credentials: false`; it does not publish images, access provider credentials, or deploy.
+
+This comment command became available on any open PR after PR #49 merged into `main`. It is the preferred immediate route when ChatGPT needs to validate a selected commit and avoids requiring a custom MCP server, OAuth setup, browser automation, or new credentials.
+
+### Boundaries
+
+- This does **not** mean ChatGPT can dispatch every arbitrary workflow. A workflow must expose a supported trigger, and the connected GitHub integration must have the necessary permission.
+- Do not invent workflow names, inputs, commands, SHA values, run IDs or success states.
+- Do not build or activate a separate MCP service merely to perform a task already supported by an existing repository trigger.
+- The optional OAuth-protected GitHub Workflow MCP proposal in PR #48 is separate work; it is not required for the comment-command validation path.
