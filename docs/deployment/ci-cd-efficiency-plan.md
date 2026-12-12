@@ -74,3 +74,17 @@ Timeouts fail a hung job rather than leaving runners occupied indefinitely. They
 ## Status
 
 The Stage 3 implementation has been reconciled on top of PR #37 so that the review stack is sequential: PR #37 (security) → PR #39 (efficiency). The reconciled PR #39 code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` passed Build #1622, Documentation Governance #164 and FreeLLM Semantic Diff Validation #24. The previous independent-branch checks on `ab22b015e351a243695600f68ac2b318219aa4e7` and earlier implementation checks on `db0fff45eeefaccf33b049c1ccb2861cd4bb4156` are historical only. No merge, GHCR publication, migration or deployment is part of this stage.
+
+
+## Supplemental integration state — 2026-12-12
+
+PR #37 (Stage 2 security) has been merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. PR #39 has been retargeted to `integration/consolidated`. To preserve the review ancestry, the Stage 3 branch received a merge commit `1272563a6b2d47192930326dfa5a3fcfac469591` with the current implementation branch as its second parent. The merge commit's tree is unchanged from the prior Stage 3 head; it only records the now-integrated Stage 2 base.
+
+The exact PR #39 head `1272563a6b2d47192930326dfa5a3fcfac469591` has a clean ahead-only comparison against the new implementation base `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad` (24 commits ahead, zero behind; merge base equals the new base). Its 11-file diff contains only Stage 3 workflow efficiency and its related documentation; no Stage 2 changes are duplicated.
+
+Exact-head validation on this retargeted PR head:
+- Build #1628 — [success](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634642), including restore, Release build, tests, research scripts, Compose validation and both local production-image builds.
+- Documentation Governance #170 — [success](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634625).
+- FreeLLM Semantic Diff Validation #31 — [success](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634626).
+
+PR #39 remains open and unmerged pending final documentation closeout validation. No GHCR publication, migration, production-secret operation or deployment was performed.
