@@ -119,3 +119,11 @@ The policy applies repository-wide. Automated enforcement is being introduced br
 - **PR #14:** its target is `integration/consolidated`; it is covered by the consolidated guard after PR #20 is merged. Its branch-specific README, status and `AGENTS.md` were reconciled, but its exact updated head still requires CI.
 
 The presence of a workflow file is not evidence that it ran. Always verify the run and exact commit. Until a guard is present in the PR's base branch and a successful run is visible, use the manual checklist as mandatory.
+
+
+### Global `main` governance validation
+
+- PR #33 introduces `.github/workflows/global-governance.yml` and `tools/validation/Validate-GlobalGovernance.ps1` for pull requests targeting `main` and pushes to `main`.
+- The validator checks the required global memory/governance/ADR files, required governance references and sections, a dated `CURRENT-STATE.md` snapshot, and relative Markdown links across the root memory, governance documents and decision records. For pull requests it also inspects the exact base-to-head diff.
+- The workflow uses runner-provided Git and PowerShell without third-party Actions. This is intentionally a **global documentation/governance check**, not an application Build/test workflow. Full application Build/test validation belongs to the implementation branch that contains `AiGateway.sln` and the application projects.
+- PR #33 remains open; its exact-head workflow result must be verified before describing this guard as validated or merged.
