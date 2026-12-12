@@ -262,3 +262,12 @@ Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both 
 - Confirmed use: comment-triggered run [#48988959907](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48988959907) completed successfully for selected SHA `b91fe7da3e8e64d2a584ff1db09b2f30d57e6b74`.
 - Optional MCP proposal PR #48 remains open and Draft, branch `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`, exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`. Its exact-head Build #1673 passed, including the GitHub Workflow MCP Docker image: [run #48991507618](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48991507618). PR #48 has not been merged or deployed. It is optional and is not a prerequisite for ChatGPT to use the existing comment-command trigger.
 - Operating rule: inspect the live workflow and authorization first; choose an existing trigger; submit through the GitHub integration; verify the run, exact checkout SHA and job conclusions; inspect logs and fix failures on the owning branch. Do not create extra infrastructure where the existing trigger already solves the task. Never claim a run or success without GitHub evidence.
+
+## Repository security and community files — 2026-12-12
+
+- Branch `governance/security-community-files-2026-12-12` was created from `main` at `332b89356cd1169b2783c5e9251a345f4ce3c76c` to propose repository-level security and contribution files through a Draft pull request targeting `main`. Live pull-request metadata is authoritative for its number, exact head, review state and checks.
+- Proposed files: `SECURITY.md`, `CONTRIBUTING.md`, `.github/CODEOWNERS`, issue templates under `.github/ISSUE_TEMPLATE/`, and `.github/pull_request_template.md`.
+- `SECURITY.md` directs vulnerability reports to GitHub private vulnerability reporting and explicitly prohibits posting real provider credentials, Gateway API keys, tokens or personal data in public issues. Enabling private vulnerability reporting itself is a repository setting handled separately from this documentation branch; the file does not by itself enable that setting.
+- `.github/CODEOWNERS` is ownership routing only. It does not, by itself, require code-owner review; any required-review rule remains a separate repository-settings decision.
+- This proposal does not change application code, workflows, branch protection, Actions settings or the stacked implementation PR relationships. It is not merged or approved merely because the branch or Draft PR exists.
+
