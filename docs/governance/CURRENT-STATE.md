@@ -1,253 +1,79 @@
 # AI-Gateway — Global Repository State
 
-**Snapshot date:** 2026-11-30 (post-merge reconciliation)  
-**Source:** live GitHub branch refs and pull-request metadata queried on this date.  
-**Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
-**Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
+**Snapshot date:** 2026-12-12  
+**Source:** live GitHub branch refs and PR metadata queried on this date.  
+**Purpose:** current branch/PR navigation and governance snapshot; revalidate live refs before every task.  
+**Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. An open PR does not make its work part of the base branch.
 
 ## Live branch snapshot
 
-| Ref | Live HEAD at snapshot | Responsibility / note |
+| Ref | Live HEAD | Responsibility / note |
 |---|---|---|
-| `main` | `3f2e5bf993db26620bfd68439cafd5b16f76497a` | Canonical global memory and governance; includes PR #22 |
-| `integration/consolidated` | `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` | Consolidated implementation workstream |
-| `foundation/architecture` | `7fee494ef7e74d1fa0ec9817aed9210e131b5543` | Foundation architecture review baseline |
-| `integration/free-hosting-architecture` | `25dc28f344f25215c35e4b247828769c1a828cc7` | Head of PR #13 after branch-memory reconciliation |
-| `deployment/free-hosting` | `d02eec2981d8fe23c5885ae7ab041267456668bd` | Earlier hosting workstream/reference |
-| `integration/models-dev-catalog-m6` | `6babc96a35642e3af907adb4af18087b8c0cd8ac` | Head of PR #14 after branch-memory reconciliation |
-| `feature/models-dev-catalog-persistence` | `ca2ec53a886da3ca62b61534093bc53f2b6a5796` | Head of PR #15 after branch-specific documentation/guard updates |
-| `fix/pr15-review-followups` | `34dd97ffa5f937708e07d70a19cca27c1f869d7a` | Head of PR #16 after branch-specific documentation updates; stacked on PR #15 |
-| `governance/post-merge-memory-snapshot` | `8f0592d5a9b8e0b446db526978c10de94383c9c7` | Completed PR #21 global snapshot correction; merged into `main` |
-| `governance/finalize-main-snapshot` | `0c2220e4e751f2c1924ac7d999dd3ef6b311563a` | Completed PR #22 global snapshot correction; merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a` |
-| `governance/post-pr22-memory-snapshot` | Open PR #23 head (read live PR metadata) | Documentation-only reconciliation after PR #22; SHA intentionally not duplicated in this self-updating snapshot |
+| `main` | `41bb616765708c4ffe7238c0d5b57d8c725e2437` | Canonical global memory and governance; no application Build |
+| `integration/consolidated` | `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Consolidated implementation baseline; Stage 2 and Stage 3 merged |
+| `feature/github-workflow-mcp-2026-12-12` | `a0eb4e430bd3185163c2e1ccea77fe877873d41e` | Superseded standalone MCP attempt; PR #45 closed unmerged; branch retained |
+| `feature/pr-comment-workflow-dispatch-2026-12-12` | `3d2874c351c4405eff7525ee55adc2f3877d22d8` | PR #46 head; native owner-comment validation trigger to main |
+| `governance/github-workflow-mcp-2026-12-12` | See live PR #47 head | Self-updating global branch/PR map snapshot |
+| `integration/models-dev-catalog-reconciliation` | `a21ffa00dca70438e3994393df220b1250fb369f` | PR #29 head; base is integration/consolidated |
+| `feature/auth-gateway-integration` | `32d32f4026ef6a7487531fe874c2517baab59b0f` | PR #30 head; stacked on PR #29 |
+| `integration/models-dev-catalog-m6` | `317d832580209795591f51dfa707877cba38d9a2` | PR #14 head |
+| `feature/models-dev-catalog-persistence` | `7b77e0e294069ae3758b5de8a11707dbe745b023` | PR #15 head |
+| `fix/pr15-review-followups` | `143fe31065e351ce076e06682a3ce0030f055b24` | PR #16 head; stacked on PR #15 |
+| `integration/free-hosting-architecture` | `25dc28f344f25215c35e4b247828769c1a828cc7` | PR #13 head |
+| `foundation/architecture` | `7fee494ef7e74d1fa0ec9817aed9210e131b5543` | PR #13 base |
+| `governance/post-pr23-memory-snapshot` | `c4380a10b892c574d11d72e46736f10049ecab75` | PR #24 head |
+| `research/vps-market-review-2026-12-02` | `2aa58cea70c1bb7067fee3dbc79ac62538835d71` | PR #27 head |
+| `governance/auth-gateway-integration-memory` | `552425b41073ed327ae728e88f8e6ee31f9b7193` | PR #31 head |
+| `governance/pr15-validation-status-2026-12-11` | `f03fce7882bd4251cf34535116b7bf1f070d3596` | PR #34 head |
+
+This is not a complete branch inventory. Historical source branches remain intact.
+
+## Open pull requests
+
+| PR | Head → base | State | Exact head | Mergeability / relationship |
+|---|---|---|---|---|
+| [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13) | `integration/free-hosting-architecture` → `foundation/architecture` | Open, ready | `25dc28f344f25215c35e4b247828769c1a828cc7` | Mergeable; separate architecture review |
+| [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | `integration/models-dev-catalog-m6` → `integration/consolidated` | Open, Draft | `317d832580209795591f51dfa707877cba38d9a2` | Not mergeable; stale base |
+| [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | `feature/models-dev-catalog-persistence` → `integration/consolidated` | Open, Draft | `7b77e0e294069ae3758b5de8a11707dbe745b023` | Not mergeable; stale base |
+| [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence` | Open, Draft | `143fe31065e351ce076e06682a3ce0030f055b24` | Not mergeable; stacked child of #15 |
+| [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | `governance/post-pr23-memory-snapshot` → `main` | Open | `c4380a10b892c574d11d72e46736f10049ecab75` | Mergeable; stale base |
+| [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | `research/vps-market-review-2026-12-02` → `main` | Open | `2aa58cea70c1bb7067fee3dbc79ac62538835d71` | Mergeable; stale base |
+| [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | `integration/models-dev-catalog-reconciliation` → `integration/consolidated` | Open, Draft | `a21ffa00dca70438e3994393df220b1250fb369f` | Not mergeable; stale base |
+| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | `32d32f4026ef6a7487531fe874c2517baab59b0f` | Mergeable; stacked child of #29 |
+| [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open | `552425b41073ed327ae728e88f8e6ee31f9b7193` | Not mergeable; divergent base |
+| [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | `governance/pr15-validation-status-2026-12-11` → `main` | Open | `f03fce7882bd4251cf34535116b7bf1f070d3596` | Not mergeable; divergent base |
+| [#46](https://github.com/marcosbrandi/AI-Gateway/pull/46) | `feature/pr-comment-workflow-dispatch-2026-12-12` → `main` | Open, Draft | `3d2874c351c4405eff7525ee55adc2f3877d22d8` | Mergeable; native PR-comment validation trigger |
+| [#47](https://github.com/marcosbrandi/AI-Gateway/pull/47) | `governance/github-workflow-mcp-2026-12-12` → `main` | Open, Draft | See live PR head (self-updating snapshot branch) | Global branch/PR memory update |
+
+### Stacked PR constraints
+
+- PR #16 is a child of PR #15. Preserve its base/head relationship.
+- PR #30 is a child of PR #29. Preserve its base/head relationship.
+- PR #14, #15 and #29 record base SHAs older than live `integration/consolidated` HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b`; perform fresh merge-base/diff analysis before review or integration.
+- PR #24, #27, #31 and #34 record base SHAs older than live `main` HEAD `41bb616765708c4ffe7238c0d5b57d8c725e2437`; refresh their diffs before review or integration.
+- PR #45 was closed unmerged as superseded by PR #46; its branch remains intact. No branch was deleted. PR #46 is the active implementation. Mergeability metadata is not approval.
+
+## Merged implementation and governance work
+
+- PR #37 — Stage 2 CI security hardening — merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`.
+- PR #39 — Stage 3 CI efficiency — merged into `integration/consolidated` at `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, preserving the two-parent merge ancestry.
+- PR #38 — Dependabot configuration — merged into `main`; scheduled version updates are configured, not presumed to have run.
+- PRs #33, #40 and #41 — global governance/memory and validator bootstrap — merged into `main`.
+
+Post-merge validation passed on exact implementation HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b`:
+- Build #1632 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230254)).
+- Documentation Governance #174 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230178)).
+- FreeLLM Semantic Diff Validation #34 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230189)).
+
+## ChatGPT-triggered PR validation — PR #46
+
+PR #46 (`feature/pr-comment-workflow-dispatch-2026-12-12`) expands the existing `/validate-models-dev <SHA>` issue-comment trigger from PR #15 to any open pull request. Only the repository owner can invoke it, and the workflow verifies the supplied 40-character SHA against the PR's live HEAD before checkout. The workflow's GitHub token is limited to `contents: read` and `pull-requests: read`.
+
+The existing validation pipeline then runs restore, build, full tests, research-script validation, Compose validation and local API/Admin image builds. It does not publish GHCR, update the FreeLLM baseline, deploy or migrate. ChatGPT can trigger it using the already-connected GitHub app's `add_comment_to_issue` operation.
+
+PR #46 is open as a Draft, base `main`, exact head `3d2874c351c4405eff7525ee55adc2f3877d22d8`. Global Governance run #48972481594 passed on that exact head ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48972481594)). The comment-trigger path cannot be exercised until PR #46 is merged because GitHub evaluates `issue_comment` workflows from the default branch.
+
+PR #45, the separate .NET MCP server attempt, was closed unmerged as superseded. Its branch is retained for historical reference. No GitHub App, OAuth provider, private key, MCP bearer token or hosting resource was created.
+
+PR #47 updates this canonical state snapshot. Global Governance run #48972576604 passed on the preceding PR #47 snapshot head `bbbb3e1b18cc11640279f631d0da6c8ccaa35535` ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48972576604)); the final snapshot commit requires its own fresh check.
 
-Other branches exist. This table lists the refs material to the open review chain and current governance snapshot; it is not a complete branch inventory.
-
-`foundation/architecture` is the base review baseline for PR #13. Its project-status document was last updated on 2026-09-30; it is treated as a historical baseline, not the active implementation status. It was not modified in this recovery because changing PR #13's target branch while that review is open would alter the review base. Reconcile it through a separately scoped change if work is assigned there.
-
-## Open pull requests at snapshot
-
-| PR | Head → base | State | Important relationship |
-|---|---|---|---|
-| [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13) | `integration/free-hosting-architecture` → `foundation/architecture` | Open, ready for review | Separate legacy/free-hosting architecture review |
-| [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | `integration/models-dev-catalog-m6` → `integration/consolidated` | Open, Draft | Separate M6 manual-provider discovery work |
-| [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | `feature/models-dev-catalog-persistence` → `integration/consolidated` | Open, Draft | Catalog persistence and multi-user implementation |
-| [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence` | Open, Draft | **Stacked child of PR #15; not independent** |
-| [#23](https://github.com/marcosbrandi/AI-Gateway/pull/23) | `governance/post-pr22-memory-snapshot` → `main` | Open, ready for review | Post-PR #22 global memory reconciliation; documentation-only |
-
-### Merged governance pull requests
-
-| PR | Head → base | Result |
-|---|---|---|
-| [#17](https://github.com/marcosbrandi/AI-Gateway/pull/17) | `governance/global-memory` → `main` | Merged; merge commit `cc3ba3a73daaa79427c2269daab956cc523e7c9d` |
-| [#18](https://github.com/marcosbrandi/AI-Gateway/pull/18) | `governance/agent-preflight` → `integration/consolidated` | Merged; merge commit `f5737e6fc9d3aa30df23b171b9979dd38adfe1e3` |
-| [#19](https://github.com/marcosbrandi/AI-Gateway/pull/19) | `governance/memory-workflow-recovery` → `main` | Merged; merge commit `6904cc298fef123feda2f234d88ad3c2c12e02c0` |
-| [#20](https://github.com/marcosbrandi/AI-Gateway/pull/20) | `governance/consolidated-memory-sync` → `integration/consolidated` | Merged; merge commit `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` |
-| [#21](https://github.com/marcosbrandi/AI-Gateway/pull/21) | `governance/post-merge-memory-snapshot` → `main` | Merged; merge commit `9bf4a12cb4dabab755d0b4a7e326d7351634a141` |
-| [#22](https://github.com/marcosbrandi/AI-Gateway/pull/22) | `governance/finalize-main-snapshot` → `main` | Merged; merge commit `3f2e5bf993db26620bfd68439cafd5b16f76497a` |
-
-PR #17 established the initial global governance layer. PR #18 added mandatory remote preflight to `integration/consolidated`. PR #19 completed the global memory/governance recovery, and PR #20 added automated documentation-contract validation to `integration/consolidated`. All six PRs (#17–#22) are merged and must not be described as open work.
-
-## Base/head drift that must be respected
-
-PR #14 and PR #15 still record base SHA `9e2e799701a646e3f4759c0193a7ae08d179dd6f`. The live `integration/consolidated` HEAD is now `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421` after PR #20 merged. Both PRs have mergeability conflicts and require a fresh merge-base/diff analysis before further review or integration. Re-evaluate the merge base and diff before reviewing or changing either PR; do not assume the old base snapshot is current.
-
-PR #16's recorded base SHA is `68ff254f29dfea5e96a3fe877494ed1a2e0946ca`, while the live PR #15 branch HEAD is `ca2ec53a886da3ca62b61534093bc53f2b6a5796`. This is base drift caused by documentation/workflow updates on PR #15. Preserve the stacked relationship and re-evaluate the merge base before any future review/integration; do not rebase or retarget implicitly.
-
-## Validation evidence and limits
-
-- PR #13 current head `25dc28f344f25215c35e4b247828769c1a828cc7`: Build #1076 passed on the pre-documentation code SHA `11dc072c15dc6f47ccf6ccec20438127af583e4d`. Build #1416 ran on intermediate documentation head `68d6013e3cad3a8bfab390d687f77efa8a4ffab4`; later AGENTS.md process-safety updates changed the branch head. No exact-current-head run was verified.
-- PR #14 current head `6babc96a35642e3af907adb4af18087b8c0cd8ac`: no workflow run was found for its original code SHA `062f460dc55a07f20213d6ae1ac2c204529ee8d4`; documentation-only updates followed. No exact-current-head run was verified.
-- PR #15 current head `ca2ec53a886da3ca62b61534093bc53f2b6a5796`: Build #1339 passed on the pre-documentation code SHA `68ff254f29dfea5e96a3fe877494ed1a2e0946ca` (build, 303 tests, research scripts, Compose and API/Admin image builds). The subsequent PR #15 branch commits are documentation/workflow-only (including its documentation guard); no exact-current-head run was found.
-- PR #16 current head `34dd97ffa5f937708e07d70a19cca27c1f869d7a`: Build #1375 passed on pre-documentation code SHA `c90f88942b1010339174283f77c1ae211380758d` (build, tests, research scripts, Compose and API/Admin image builds). The subsequent PR #16 branch commits are documentation-only; no workflow run for the current head was found.
-- `integration/consolidated` current HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`: Build #1398 passed on earlier parser code commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. PR #20's Documentation Governance run #8 and Build #1421 passed on exact PR head `0fa3580f39fbc28abe4a77afe60ef447173adda7`, which was merged as `dc7aab2...`. The merge commit is not the same SHA as the tested PR head; do not claim a push-triggered run for the merge commit without separate evidence.
-- PR #19 merged into `main` at `6904cc298fef123feda2f234d88ad3c2c12e02c0`. No workflow run was associated with its exact head; it is documentation/governance-only.
-- PR #20 merged into `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. Documentation Governance run #8 and Build #1421 both passed on exact PR head `0fa3580f39fbc28abe4a77afe60ef447173adda7` before merge. The merge commit is a new SHA; the PR-head checks are evidence for the reviewed content, not a claim that a push-triggered workflow ran on the merge commit.
-- PR #21 merged into `main` at `9bf4a12cb4dabab755d0b4a7e326d7351634a141`. It changed only `README.md` and `docs/governance/CURRENT-STATE.md`. No workflow run was associated with exact PR head `8f0592d5a9b8e0b446db526978c10de94383c9c7` or the merge commit when queried; this documentation-only merge is not CI-verified.
-- PR #22 merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a`. It changed only `README.md` and `docs/governance/CURRENT-STATE.md`. No workflow run was associated with its exact head `0c2220e4e751f2c1924ac7d999dd3ef6b311563a` or merge commit `3f2e5bf993db26620bfd68439cafd5b16f76497a`; this documentation-only merge is not CI-verified.
-
-Always query CI for the exact live head before claiming it is green. External provider credentials, real OAuth, production migration/deployment and rollback remain separate real-validation gates.
-
-## Technology baseline
-
-- .NET 11; SDK baseline `11.0.100`.
-- .NET Aspire 17; package baseline `17.0.0`.
-- Consolidated implementation evidence lives in `global.json`, project/package configuration, workflows and the owning branch's project status.
-- The approved technology decision is [ADR-001](../decisions/ADR-001-dotnet11-aspire17.md).
-
-## Authority and operating rules
-
-- Global repository memory and branch/PR map: live `main/README.md` and this governance directory.
-- Implementation status: code/configuration and project status on the owning branch at a verified SHA.
-- Approved decisions: applicable global ADR, with explicit approval and scope.
-- Work in progress: owning branch's plan and live PR.
-- Conversation summaries: discovery hints only.
-- Do not merge, rebase, cherry-pick, retarget, close or delete branches/PRs without explicit authorization.
-- Do not synchronize divergent branches implicitly.
-- Do not claim CI, implementation or documentation synchronization without exact evidence.
-
-See [Branch Strategy](BRANCH-STRATEGY.md), [Development Rules](DEVELOPMENT-RULES.md), [Documentation Sync Contract](DOCUMENTATION-SYNC.md), and [Decision Index](DECISION-INDEX.md).
-
-
-## Supplemental live state — 2026-11-30 (after PR #25 creation)
-
-This section supersedes conflicting branch/PR entries in the earlier snapshot above. It records only the changes and live references rechecked for this task; it is not a full replacement for the PR #24 reconciliation.
-
-| Ref / PR | Verified state |
-|---|---|
-| `main` | HEAD `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
-| PR #23 | Merged into `main` at `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
-| PR #24 | Open; `governance/post-pr23-memory-snapshot` → `main`; documentation-only |
-| `ci/manual-models-dev-validation` | Open PR #25 head (read live PR metadata); owns the manual selected-ref validation workflow |
-| PR #25 | Open, Draft; `ci/manual-models-dev-validation` → `main`; independent of PRs #15/#16 and does not change their stack |
-
-The live PR #15 head recorded during this task is `1c9864a8555d97b2a3554209488b93a0e1a94b25`; PR #16 remains `143fe31065e351ce076e06682a3ce0030f055b24`, stacked on PR #15. No changes were made to either branch.
-
-### PR #25 validation boundary
-
-- The workflow file is `.github/workflows/validate-selected-models-dev.yml`.
-- It is manual-only and becomes dispatchable after the workflow exists on the default branch. It has not been dispatched from this PR.
-- No CI run is claimed for the current PR #25 head; the workflow is manual-only and cannot be dispatched until it exists on the default branch.
-- The workflow validates the selected ref's .NET build, full test suite, the committed gzip seed test asserting 10,162 provider-model records, research scripts, Compose configuration, and API/Admin Docker image builds.
-- Provider credentials, OAuth, GHCR publication, production deployment, and production operational validation remain deferred.
-
-
-## Supplemental live state — 2026-12-01 (comment-command dispatch)
-
-- PR #25 was merged into `main` at `95396c134544cd69ec1ac99aa7ef6f16c1d21dff`; its manual workflow is now present on the default branch.
-- The workflow currently exposes `workflow_dispatch`. This follow-up adds a narrowly scoped `issue_comment` command on PR #15: only a newly created top-level comment by the repository owner, on PR #15, beginning with `/validate-models-dev `, is accepted.
-- Comment commands must supply exactly one 40-character hexadecimal commit SHA. The workflow checks out that exact SHA, logs the resolved checkout SHA, and retains read-only `contents` permissions and `persist-credentials: false`.
-- Existing workflow validation steps are retained: .NET restore/build, full gzip-seed provenance test, complete test suite, PowerShell script checks, Compose configuration, and API/Admin Docker builds.
-- No provider credentials, OAuth, GHCR publishing or production deployment are introduced.
-- Implementation is on `ci/comment-command-validation`; PR and exact head SHA must be read from live GitHub metadata before claiming it is integrated or validated.
-
-
-## Supplemental live PR state — 2026-12-11 (CI/CD review workstreams)
-
-This section supersedes the earlier open-PR snapshot above. Live GitHub refs and open PR metadata were queried on 2026-12-11 local time.
-
-### Current branch refs
-
-| Ref | Verified HEAD |
-|---|---|
-| main | 1042aedd535c3742a6a23905e1509d4899a666d9 |
-| integration/consolidated | dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421 |
-| ci/restore-main-build-validation | f916ca5eec15b4a0a8ef625da84d424393bd990a |
-| security/ci-hardening-2026-12-11 | c237d60ad17110913df119a79b58f75b79f8812a |
-| security/dependabot-target-integration-2026-12-11 | 44f3477764bef8169b59f4a3d10868e6506eccd9 |
-| ci/efficiency-2026-12-11 | ab22b015e351a243695600f68ac2b318219aa4e7 |
-| integration/models-dev-catalog-reconciliation | a21ffa00dca70438e3994393df220b1250fb369f |
-| feature/auth-gateway-integration | 32d32f4026ef6a7487531fe874c2517baab59b0f |
-
-### Open PR inventory
-
-| PR | Head → base | State |
-|---|---|---|
-| [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13) | integration/free-hosting-architecture → foundation/architecture | Open, ready |
-| [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | integration/models-dev-catalog-m6 → integration/consolidated | Open, Draft |
-| [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | feature/models-dev-catalog-persistence → integration/consolidated | Open, Draft |
-| [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | fix/pr15-review-followups → feature/models-dev-catalog-persistence | Open, Draft; stacked on #15 |
-| [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | governance/post-pr23-memory-snapshot → main | Open, ready |
-| [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | research/vps-market-review-2026-12-02 → main | Open, ready |
-| [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | integration/models-dev-catalog-reconciliation → integration/consolidated | Open, Draft |
-| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | feature/auth-gateway-integration → integration/models-dev-catalog-reconciliation | Open, Draft; stacked on #29 |
-| [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | governance/auth-gateway-integration-memory → main | Open, ready |
-| [#33](https://github.com/marcosbrandi/AI-Gateway/pull/33) | ci/restore-main-build-validation → main | Open, ready |
-| [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | governance/pr15-validation-status-2026-12-11 → main | Open, ready |
-| [#37](https://github.com/marcosbrandi/AI-Gateway/pull/37) | security/ci-hardening-2026-12-11 → integration/consolidated | Open, ready |
-| [#38](https://github.com/marcosbrandi/AI-Gateway/pull/38) | security/dependabot-target-integration-2026-12-11 → main | Open, ready |
-| [#39](https://github.com/marcosbrandi/AI-Gateway/pull/39) | ci/efficiency-2026-12-11 → integration/consolidated | Open, ready |
-
-PR #23 is merged; PR #25 is no longer open. No PR in this inventory is implied to be approved or merged.
-
-### Base/head drift and review dependencies
-
-- PRs #14 and #15 retain recorded base SHA 9e2e799701a646e3f4759c0193a7ae08d179dd6f, while integration/consolidated is at dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421. Recompute merge bases and diffs before reviewing/integrating them.
-- PR #16 remains stacked on PR #15, but recorded base SHA 68ff254f29dfea5e96a3fe877494ed1a2e0946ca differs from current PR #15 head 7b77e0e294069ae3758b5de8a11707dbe745b023. Preserve the stack and re-evaluate ancestry before action.
-- PR #30 is stacked on PR #29 at base SHA a21ffa00dca70438e3994393df220b1250fb369f. Preserve the stack.
-- PR #24's base SHA is 91618b3dbac9bf3c5badc6149a7faed519b1c8a5; PRs #27 and #31 use b501f75a924e857982564e590e13c7a4aad9a9cb. Current main is 1042aedd535c3742a6a23905e1509d4899a666d9; refresh merge bases before reviewing/integrating those PRs.
-
-### CI/CD workstream separation
-
-- PR #33 validates global governance on main; it deliberately does not run the application Build there.
-- PR #37 is Stage 2 workflow security hardening, based on the consolidated implementation SHA above. Its exact final head c237d60ad17110913df119a79b58f75b79f8812a passed Build #1614 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804)), Documentation Governance #157 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816)) and FreeLLM Semantic Diff Validation #17 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885)).
-- PR #38 adds Dependabot configuration on main and directs scheduled updates to integration/consolidated.
-- PR #39 is Stage 3 CI/CD efficiency, independently based on the same consolidated SHA. Its exact final head `ab22b015e351a243695600f68ac2b318219aa4e7` passed Build #1615 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906510372)), Documentation Governance #158 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906510389)) and FreeLLM Semantic Diff Validation #18 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906510380)). PR #39 remains open and unmerged for review.
-- GHCR publication, production deployment, migrations and production-secret operations remain separate and are not authorized by these PRs.
-
-
-PR #40 is the delivery PR for this snapshot and was opened after the inventory was captured; it is intentionally excluded from the inventory above. Its live metadata is authoritative for its own head/base and review state.
-
-
-## Supplemental live CI/CD state — 2026-12-12
-
-This section supersedes the December 11 CI/CD relationship and validation statements above. The following PR metadata and workflow results were rechecked on December 12.
-
-### Stage 2 — PR #37
-
-- State: open, unmerged, non-Draft, mergeable.
-- Branch: `security/ci-hardening-2026-12-11` → `integration/consolidated`.
-- Exact head: `c237d60ad17110913df119a79b58f75b79f8812a`.
-- Exact-head checks: Build #1614 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804)), Documentation Governance #157 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816)), FreeLLM Semantic Diff Validation #17 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885)); all succeeded.
-
-### Stage 3 — PR #39
-
-- State: open, unmerged, non-Draft, mergeable.
-- Branch: `ci/efficiency-2026-12-11` → `security/ci-hardening-2026-12-11`.
-- Exact head: `b34e83de026d1a365fc35cdea3598317e6ac45a2`.
-- PR #39 is stacked on PR #37. Preserve the order: integrate #37 before #39.
-- Exact-head checks: Build #1623 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248607)), Documentation Governance #165 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248652)), FreeLLM Semantic Diff Validation #25 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248628)); all succeeded.
-- The Build run included the API and Admin production-image builds. These were local CI builds only; no image was published.
-
-### Dependabot — PR #38
-
-- State: open, unmerged, non-Draft, mergeable.
-- Branch: `security/dependabot-target-integration-2026-12-11` → `main`.
-- Exact head: `44f3477764bef8169b59f4a3d10868e6506eccd9`.
-- Scheduled version updates target `integration/consolidated`; the configuration remains inactive until merged into the default branch. Security-update PRs remain subject to GitHub's default-branch behavior and repository security settings.
-
-### Governance snapshot — PR #40
-
-PR #40 remains open and unmerged. The December 11 inventory above is historical and is not a claim that every listed PR state or branch ref remains current. Re-query live metadata and exact-head CI before future review or integration.
-
-The earlier statement that PR #39 was independently based on `integration/consolidated` is superseded. Its base is now PR #37's branch, and the stack ancestry has been reconciled without force-pushing. No merge, GHCR publication, migration, production-secret operation or deployment was performed.
-
-
-## CI/CD validation refresh — 2026-12-12
-
-This supersedes the earlier December 12 supplemental reference to PR #39 head `b34e83de026d1a365fc35cdea3598317e6ac45a2`.
-
-PR #39 current exact head is `1577ed705cbf35f7a025eff51d2ea19aaa1bdff2`, based on PR #37 branch `security/ci-hardening-2026-12-11`. All three exact-head checks passed:
-
-- Build #1625 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968366418)) — restore, Release build, tests, research scripts, Compose and both local production-image builds.
-- Documentation Governance #167 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968366473)).
-- FreeLLM Semantic Diff Validation #27 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968366440)).
-
-PR #39 remains open, unmerged, non-Draft and mergeable. Preserve the integration order: PR #37 before PR #39. The prior `b34e83de...` exact-head checks remain valid for that predecessor only. No merge, GHCR publication, migration, production-secret operation or deployment was performed.
-
-
-## Main governance activation — 2026-12-12
-
-- PR #33 merged into `main` at `f96b3781aa6b1d7c19b2e0c7a4d7b2dd8a622fec`.
-- Global Governance push run #4 passed on that exact merge commit: [run #4](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968929405).
-- PRs #38 and #40 predate the workflow's presence on `main`; no retroactive PR validation is inferred from the merge. Each must trigger and pass Global Governance on its own exact updated head before merge.
-- PR #38 received a documentation-only comment in `.github/dependabot.yml` to create a new head and trigger the validator. PR #40 receives this snapshot refresh to do the same.
-- PR #37 → #39 remains the implementation integration order. Neither implementation PR is merged here.
-
-
-Global Governance validator correction: PR #41 merged into main at `c21f377a3ce5aeed66b224b136d1bc66239dc9bd`. The validator is loaded from the trusted target branch, while PR files are read from the exact PR head. Main push validation passed ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969296194)). PR #38 and PR #40 each require a new successful Global Governance run on their latest exact head after their synchronization commits; prior failures are historical diagnostics.
-
-
-## Governance integration progress — 2026-12-12
-
-This section supersedes earlier supplemental statements that PR #33/#38 were still open or that PR #40 could not be validated because the workflow was absent.
-
-| PR | Result | Evidence |
-|---|---|---|
-| #33 — Global Governance workflow | Merged to `main` at `f96b3781aa6b1d7c19b2e0c7a4d7b2dd8a622fec` | Main push Global Governance run #4 passed |
-| #41 — validator bootstrap fix | Merged to `main` at `c21f377a3ce5aeed66b224b136d1bc66239dc9bd` | PR Global Governance run #7 and main push run passed |
-| #38 — Dependabot configuration | Merged to `main` at `a4ef5bb1f1677488ddaa9b6194caddb741b74660` | Exact PR-head Global Governance run #9 passed; post-merge main push run passed |
-
-PR #38 now activates scheduled Dependabot version updates targeting `integration/consolidated`; no scheduled update run is claimed. PR #40 is the remaining governance snapshot proposal and must pass the corrected Global Governance workflow on its latest exact head before merge.
-
-Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both remain open and unmerged. Integrate #37 first, then retarget and revalidate #39.
