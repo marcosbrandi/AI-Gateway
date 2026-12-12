@@ -30,6 +30,7 @@
     <ProjectReference Include="../AiGateway.Domain/AiGateway.Domain.csproj" />
     <ProjectReference Include="../AiGateway.Infrastructure/AiGateway.Infrastructure.csproj" />
     <ProjectReference Include="../AiGateway.Api/AiGateway.Api.csproj" />
+    <ProjectReference Include="../../tools/github-workflow-mcp/GitHubWorkflowMcp.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="../../docs/plans/validation/fixtures/models-dev/catalog-v1/catalog.json"
