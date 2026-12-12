@@ -45,7 +45,7 @@ The following live snapshot was refreshed on 2026-12-12. Recheck refs and PR met
 | `integration/consolidated` | Consolidated implementation baseline; HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Stage 2 and Stage 3 are merged |
 | `feature/github-workflow-mcp-2026-12-12` | Superseded standalone MCP attempt; branch retained | PR #45 closed unmerged after choosing the native PR-comment route |
 | `feature/pr-comment-workflow-dispatch-2026-12-12` | Owner-authored PR-comment validation trigger; PR #46 head `3d2874c351c4405eff7525ee55adc2f3877d22d8` | Draft PR to `main`; exact PR HEAD is checked before checkout |
-| `governance/github-workflow-mcp-2026-12-12` | Global branch/PR map update; PR #47 head `bbbb3e1b18cc11640279f631d0da6c8ccaa35535` | Draft governance PR to `main` |
+| `governance/github-workflow-mcp-2026-12-12` | Global branch/PR map update; PR #47 | Draft governance PR to `main`; its own head changes as this snapshot is updated |
 | `integration/models-dev-catalog-reconciliation` | Models.dev reconciliation; PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f` | PR #29 targets `integration/consolidated`; merge conflict/base drift |
 | `feature/auth-gateway-integration` | Auth-Gateway identity mapping; PR #30 head `32d32f4026ef6a7487531fe874c2517baab59b0f` | **Stacked child of PR #29**; base is PR #29 head branch |
 | `integration/models-dev-catalog-m6` | Manual-provider discovery proof; PR #14 head `317d832580209795591f51dfa707877cba38d9a2` | Draft PR to `integration/consolidated`; stale base |
@@ -76,7 +76,7 @@ The following live snapshot was refreshed on 2026-12-12. Recheck refs and PR met
 | [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open | `552425b41073ed327ae728e88f8e6ee31f9b7193` | Not mergeable; divergent base |
 | [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | `governance/pr15-validation-status-2026-12-11` → `main` | Open | `f03fce7882bd4251cf34535116b7bf1f070d3596` | Not mergeable; divergent base |
 | [#46](https://github.com/marcosbrandi/AI-Gateway/pull/46) | `feature/pr-comment-workflow-dispatch-2026-12-12` → `main` | Open, Draft | `3d2874c351c4405eff7525ee55adc2f3877d22d8` | Mergeable; native PR-comment validation trigger |
-| [#47](https://github.com/marcosbrandi/AI-Gateway/pull/47) | `governance/github-workflow-mcp-2026-12-12` → `main` | Open, Draft | `bbbb3e1b18cc11640279f631d0da6c8ccaa35535` | Mergeable; global branch/PR memory update |
+| [#47](https://github.com/marcosbrandi/AI-Gateway/pull/47) | `governance/github-workflow-mcp-2026-12-12` → `main` | Open, Draft | See live PR head (self-updating snapshot branch) | Global branch/PR memory update |
 
 **Preserve both stacked chains:** PR #16 remains based on PR #15's branch; PR #30 remains based on PR #29's branch. Do not retarget, rebase, merge or synchronize either chain implicitly.
 
