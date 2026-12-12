@@ -1,6 +1,7 @@
 
 
 
+
 # AI Gateway — Consolidated Integration Status
 
 **Last updated:** 2026-12-12
@@ -315,3 +316,5 @@ Exact head `7e9eaa96efeee6dbff6441c09814467e5e617ae4` failed Build runs [4901395
 Exact head `ae7f1f6511337fab495ebd0ef6dfc10b721d1bf4` still failed the smoke step in Build runs [49022533686](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49022533686) and [49022528809](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49022528809) (Documentation Governance passed): the API container was up and repeatedly returned HTTP 200 on `/health/ready` with database checks passing, so the remaining blocker is Admin startup or the Nginx same-origin proxy to the API, not API/PostgreSQL readiness. The smoke script now probes API, Admin and proxy independently and records each status/body in the failure annotation, and the default startup timeout is 300 seconds (API readiness was observed well within that window). Assertions remain unchanged; exact-head result pending.
 
 Root cause found at exact head `a3493436a05006236193addff88b8a696e4b20a0` (Build [49025130191](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49025130191)): API and Admin both returned HTTP 200 and the Nginx proxy also returned HTTP 200, but with the API root route-catalog body instead of readiness — with a variable in `proxy_pass`, Nginx does not perform location-prefix substitution and the URI part replaced the whole request path, so `/api/health/ready` reached the API as `/` (and `/admin/auth/...` would lose its suffix the same way). `deploy/web/nginx.conf` now strips the `/api/` prefix with an explicit `rewrite ... break` and proxies without a URI part in both locations, preserving runtime DNS resolution. The same diagnostics showed Aspire/DCP publishes container ports on ephemeral host ports and proxies the fixed 5100/5200 endpoint ports, so the smoke test now asserts the 8080/tcp and 80/tcp target ports are published (fixed-port reachability is already proven by the readiness probes) instead of expecting 5100/5200 host bindings in `docker inspect`. Exact-head CI result pending.
+
+Exact head `3e9f222f61bbfc0e085ff2b6d85280b497b531ff` (Build [49026059246](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026059246)) proved the Nginx fix: API, Admin and same-origin proxy readiness all returned HTTP 200 with `database=ok`, and the Development bypass returned HTTP 302 through Nginx. The smoke test then failed only its PostgreSQL inventory assertion because `docker inspect` reports the image as `docker.io/library/postgres:18.7`, which the `postgres:18.7*` wildcard did not match; the pattern now allows the registry prefix. Exact-head CI result pending.

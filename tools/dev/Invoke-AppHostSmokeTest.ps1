@@ -1,6 +1,7 @@
 
 
 
+
 [CmdletBinding()]
 # API readiness was observed within about a minute in CI; 300s leaves ample
 # headroom for image builds while failing faster on a stuck topology.
@@ -132,7 +133,7 @@ try {
         if ($LASTEXITCODE -ne 0 -or $null -eq $details) { throw "Could not inspect container $id." }
         [pscustomobject]@{ Id = $id; Name = $details.Name.TrimStart('/'); Image = $details.Config.Image; Ports = $details.NetworkSettings.Ports }
     }
-    $postgres = $containers | Where-Object { $_.Image -like 'postgres:18.7*' } | Select-Object -First 1
+    $postgres = $containers | Where-Object { $_.Image -like '*postgres:18.7*' } | Select-Object -First 1
     # Aspire/DCP publishes container ports on ephemeral host ports and proxies
     # the fixed endpoint ports (5100/5200, already proven by the readiness
     # probes above), so docker inspect does not show 5100/5200 host bindings.
