@@ -55,7 +55,7 @@ Configure these environment variables in the hosting platform:
 | `McpAuth__RequiredScope` | `workflow:manage` |
 | `AllowedHosts` | Exact public hostname(s), separated by semicolons |
 
-The service publishes `/.well-known/oauth-protected-resource` and returns a `WWW-Authenticate` challenge pointing to it. Auth0 provides the authorization-server discovery document and performs the user login, consent, PKCE and token issuance.
+The service publishes RFC 9728 protected-resource metadata at `/.well-known/oauth-protected-resource/mcp` (derived from the configured resource URI) and returns a `WWW-Authenticate` challenge pointing to that exact URL. Auth0 provides the authorization-server discovery document and performs the user login, consent, PKCE and token issuance.
 
 ### GitHub App setup
 
@@ -88,7 +88,7 @@ docker run --rm -p 8080:8080 `
   ai-gateway-workflow-mcp:local
 ```
 
-Terminate TLS at a trusted HTTPS reverse proxy. Do not expose the MCP endpoint over plain public HTTP. The `/healthz` and protected-resource metadata endpoints are public; `/mcp` requires a valid OAuth access token and the `workflow:manage` permission.
+Terminate TLS at a trusted HTTPS reverse proxy. Do not expose the MCP endpoint over plain public HTTP. The `/healthz` and `/.well-known/oauth-protected-resource/mcp` metadata endpoints are public; `/mcp` requires a valid RS256 OAuth access token with the configured issuer, audience and `workflow:manage` permission.
 
 ## Connect ChatGPT
 
