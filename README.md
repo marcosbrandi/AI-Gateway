@@ -217,3 +217,14 @@ This is a mandatory operating rule for every active branch. Any meaningful work 
 ## Latest full repository snapshot — 2026-12-06
 
 The complete 24-branch inventory, all 9 open PRs, current PR #29/#30 heads, exact-SHA CI evidence, the completed PR #29 → PR #30 branch merge and remaining validation boundaries are recorded in docs/governance/CURRENT-STATE.md under “Full live repository snapshot — 2026-12-06”. PR #29 Build #1528 and Documentation Governance #94 both passed on exact current head dba1e039.... PR #30 current head e1eda987... had no exact-head run; Build #1526 passed only on previous SHA 01ccec60.... PR #30's recorded base SHA also lagged the live PR #29 head.
+
+## Latest verified implementation-stack state — 2026-12-12
+
+Live GitHub metadata and exact-head Actions runs were rechecked on 2026-12-12:
+
+- **PR #29** — `integration/models-dev-catalog-reconciliation` → `integration/consolidated`, open/Draft. HEAD `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a`; base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`; 0 commits behind. Exact-head Build #1682 and Documentation Governance #225 passed.
+- **PR #30** — `feature/auth-gateway-integration` → PR #29 branch, open/Draft. HEAD `05171ae53d779410ccdfa050faf047d731ba1e6c`; base PR #29 HEAD `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a`; 0 commits behind. Exact-head Build #1683 and Documentation Governance #226 passed.
+- PR #29's current HEAD is fully incorporated into PR #30. Neither PR has been merged into `integration/consolidated` or `main`.
+- **PR #31** remains the open, ready-for-review global-memory PR. Its previous HEAD `552425b41073ed327ae728e88f8e6ee31f9b7193` had no associated workflow run or combined status; this documentation refresh requires exact-head validation of the resulting commit.
+
+See [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) for the full dated record. The older branch inventory and PR snapshots in that file are explicitly historical; always query live refs before acting. No production migration, GHCR publication or deployment was performed.
