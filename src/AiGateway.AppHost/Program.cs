@@ -1,4 +1,8 @@
 var builder = DistributedApplication.CreateBuilder(args);
+var isDevelopment = string.Equals(
+    builder.Environment.EnvironmentName,
+    "Development",
+    StringComparison.OrdinalIgnoreCase);
 
 const string defaultDevPassword = "aigateway_dev_only_password";
 
@@ -56,7 +60,7 @@ var api = builder.AddDockerfile("api", "../..", "deploy/api/Dockerfile")
 // AppHost and API intentionally share the API project's UserSecretsId. Forward
 // locally configured OAuth credentials into the API container as secret parameters;
 // no OAuth value is copied into appsettings or a committed Docker build argument.
-if (builder.Environment.IsDevelopment())
+if (isDevelopment)
 {
     var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
     var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
