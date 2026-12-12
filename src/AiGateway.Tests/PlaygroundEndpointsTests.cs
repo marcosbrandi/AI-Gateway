@@ -189,6 +189,7 @@ public sealed class PlaygroundEndpointsTests
             content);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal("""{"id":"test-response"}""", await response.Content.ReadAsStringAsync());
 
         var execution = app.Services.GetRequiredService<TestExecutionService>();
