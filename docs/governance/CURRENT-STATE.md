@@ -1,11 +1,23 @@
 # AI-Gateway — Global Repository State
 
-**Snapshot date:** 2026-12-09  
-**Source:** live GitHub branch refs, pull-request metadata and exact-SHA GitHub Actions checks queried on 2026-12-06.  
+**Snapshot date:** 2026-12-12  
+**Source:** live GitHub branch refs, pull-request metadata and exact-SHA GitHub Actions checks queried on 2026-12-12.  
 **Purpose:** canonical navigation snapshot; revalidate live refs and checks before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
-## Latest cross-branch verification — 2026-12-09
+## Latest cross-branch verification — 2026-12-12
+
+This is the current verified checkpoint for the active implementation stack. It supersedes the dated 2026-12-09 and 2026-12-06 snapshots retained below. Exact branch refs, PR metadata and workflow runs were queried live on 2026-12-12.
+
+- **PR #29** — `integration/models-dev-catalog-reconciliation` → `integration/consolidated`. Open, Draft; current HEAD `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a`; base HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. The base is fully incorporated (0 behind). Exact-HEAD Build #1682 and Documentation Governance #225 both completed successfully: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48999510266), [Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48999510277).
+- **PR #30** — `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`. Open, Draft; current HEAD `05171ae53d779410ccdfa050faf047d731ba1e6c`; base HEAD `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a`. PR #29's exact HEAD is fully incorporated (0 behind). Exact-HEAD Build #1683 and Documentation Governance #226 both completed successfully: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48999528924), [Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48999528890).
+- **Stack relationship:** PR #29 → PR #30 is synchronized. Both PRs remain open and Draft; neither was merged into `integration/consolidated` or `main`. No rebase, retarget or force-push was performed.
+- **PR #31** — `governance/auth-gateway-integration-memory` → `main`. Open and ready for review; pre-refresh HEAD `552425b41073ed327ae728e88f8e6ee31f9b7193`. No workflow run or combined status was found for that exact SHA. This documentation refresh requires its own exact-HEAD Build/Documentation Governance checks before it can be described as validated.
+- **Scope boundary:** no PR was merged; no production migration, GHCR publication or deployment was performed.
+
+The branch inventory, open-PR list and validation table below are retained as the historical 2026-12-09 snapshot. Use the current bullets above for PRs #29–#31 and query live GitHub refs before any further action.
+
+## Historical cross-branch verification — 2026-12-09
 
 This section is the authoritative live checkpoint. Older dated snapshots below are retained as history and must not be mistaken for current refs or CI state.
 
@@ -22,7 +34,7 @@ This section is the authoritative live checkpoint. Older dated snapshots below a
 - PR #30 remains stacked on PR #29. Its merge commit includes PR #29 HEAD `cdc23e6`; PR #29's later docs-only HEAD `b567a80` is not yet included. No rebase, retarget, PR merge, or branch-history rewrite was performed.
 - Both implementation PRs remain open and Draft. No production migration, publication, or deployment was performed.
 
-## Repository and active implementation state
+## Historical repository and implementation snapshot — 2026-12-09
 
 The repository currently has 23 live branches. The main active implementation chain is:
 
@@ -32,7 +44,7 @@ The repository currently has 23 live branches. The main active implementation ch
 
 PR #29's current HEAD is also a documentation-only status refresh after Build #1494 and Documentation Governance #92 passed on its preceding code SHA. No merge, GHCR publication, production migration or deployment has been performed for PR #29 or #30.
 
-## Live branch inventory
+## Branch inventory snapshot — 2026-12-09 (historical)
 
 | Branch | Current HEAD | Responsibility / note |
 |---|---|---|
@@ -61,7 +73,7 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 | `main` | `b501f75a924e857982564e590e13c7a4aad9a9cb` | Canonical global memory and governance |
 | `research/vps-market-review-2026-12-02` | `2aa58cea70c1bb7067fee3dbc79ac62538835d71` | PR #27 VPS market review |
 
-## Open pull requests and exact relationships
+## Open pull requests and exact relationships — 2026-12-09 (historical)
 
 | PR | Head → base | State | Notes |
 |---|---|---|---|
@@ -89,7 +101,7 @@ PR #29's current HEAD is also a documentation-only status refresh after Build #1
 - PR #24 recorded base SHA `91618b3dbac9bf3c5badc6149a7faed519b1c8a5`, while live `main` is `b501f75a924e857982564e590e13c7a4aad9a9cb`. It is an older global-memory snapshot PR and needs review against the current base before any action.
 - PR #13 targets the live `foundation/architecture` HEAD; PR #27 and PR #31 target `main` at its current HEAD.
 
-## Exact-SHA CI evidence and boundaries
+## Exact-SHA CI evidence and boundaries — 2026-12-09 (historical)
 
 - **PR #29:** Current HEAD `cdc23e6d6cb402cf2078d71aab853cb491c3b224` has Build #1536 in progress and Documentation Governance #102 passed on the exact SHA. The immediately preceding docs checkpoint `20f3dc7b1feb061d6e6edcc389c770fdcf84f2fa` has Build #1533 in progress and Documentation Governance #99 passed. Earlier Build #1528 / Documentation Governance #94 passed on `dba1e039dfefb4ccf19a7cf7b6ede2ec6e4e4fe9`; that evidence is historical for the current HEAD.
 - **PR #30:** Current HEAD `d824f44db4dd31f8674b864878b4760592f2a2b3` has Build #1550 queued. Parent `ea4b434` passed Build #1545 (412 tests, 0 failed, 0 skipped; 0 warnings / 0 errors). Earlier Build #1542 and #1526 are historical.
