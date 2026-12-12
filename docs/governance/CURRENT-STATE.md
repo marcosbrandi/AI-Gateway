@@ -271,7 +271,7 @@ Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both 
 |---|---|---|
 | `main` | `332b89356cd1169b2783c5e9251a345f4ce3c76c` | Canonical global memory/governance; includes PR #50 |
 | `integration/consolidated` | `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Consolidated implementation branch after PR #37 and #39 |
-| `integration/models-dev-catalog-reconciliation` | `d8e571d552b6564730f4a563ea0c5febdd23db0f` | PR #29 reconciliation candidate |
+| `integration/models-dev-catalog-reconciliation` | `0b78efb622caf3fd1086ee89871546232238723a` | PR #29 reconciliation candidate |
 | `feature/auth-gateway-integration` | `32d32f4026ef6a7487531fe874c2517baab59b0f` | PR #30; stacked on PR #29 |
 | `feature/github-workflow-mcp-2026-12-12` | `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3` | Optional PR #48 MCP proposal |
 
@@ -297,10 +297,10 @@ Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both 
 
 ### PR #29 / PR #30 integration constraints
 
-- PR #29 head is `d8e571d552b6564730f4a563ea0c5febdd23db0f`; its original base was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.
-- Live `integration/consolidated` is `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, 52 commits beyond PR #29's original base. The base-side delta is 11 workflow/documentation files. Compare reports PR #29 as 325 commits ahead and 52 behind the live base; GitHub reports `mergeable_state=dirty`. Do not merge, rebase or retarget implicitly.
+- PR #29 head is `0b78efb622caf3fd1086ee89871546232238723a`; its original base was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.
+- Live `integration/consolidated` is `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, 52 commits beyond PR #29's original base. The base-side delta is 11 workflow/documentation files. Compare reports PR #29 as 326 commits ahead and 52 behind the live base; GitHub reports `mergeable_state=dirty`. Do not merge, rebase or retarget implicitly.
 - PR #30 head is `32d32f4026ef6a7487531fe874c2517baab59b0f`; its base branch now points to PR #29 head `4ac2eb86e688b94a409a8396c3ba9c13cad54960`. Compare reports 75 commits ahead and 3 behind, with merge base `a21ffa00dca70438e3994393df220b1250fb369f`. Preserve the stacked relationship; synchronization is pending.
-- PR #29's selected-ref validation for code head `756e851243128045bba77b32498ea66575d6254c` passed [run #48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677). The documentation-only head `4ac2eb86e688b94a409a8396c3ba9c13cad54960` passed selected-ref run #48993652549. The subsequent documentation-only snapshot commit `d8e571d552b6564730f4a563ea0c5febdd23db0f` has not itself been validated; do not inherit the previous SHA's CI status.
+- PR #29's selected-ref validation for code head `756e851243128045bba77b32498ea66575d6254c` passed [run #48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677). The code-bearing documentation snapshot head `4ac2eb86e688b94a409a8396c3ba9c13cad54960` passed selected-ref run #48993652549. The subsequent documentation-only closeout commits `d8e571d552b6564730f4a563ea0c5febdd23db0f` and `0b78efb622caf3fd1086ee89871546232238723a` have not themselves been validated; do not inherit the previous SHA's CI status.
 - PR #29 remains Draft and no merge, rebase, retarget or production operation has been performed.
 
 ### Merged PRs and governance updates since the earlier snapshot
