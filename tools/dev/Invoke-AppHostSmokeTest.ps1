@@ -1,5 +1,6 @@
 
 
+
 [CmdletBinding()]
 # API readiness was observed within about a minute in CI; 300s leaves ample
 # headroom for image builds while failing faster on a stuck topology.
@@ -132,11 +133,15 @@ try {
         [pscustomobject]@{ Id = $id; Name = $details.Name.TrimStart('/'); Image = $details.Config.Image; Ports = $details.NetworkSettings.Ports }
     }
     $postgres = $containers | Where-Object { $_.Image -like 'postgres:18.7*' } | Select-Object -First 1
-    $apiContainer = $containers | Where-Object { Test-HostPort -PortBindings (Get-PortBindings -Ports $_.Ports -ContainerPort '8080/tcp') -ExpectedPort '5100' } | Select-Object -First 1
-    $adminContainer = $containers | Where-Object { Test-HostPort -PortBindings (Get-PortBindings -Ports $_.Ports -ContainerPort '80/tcp') -ExpectedPort '5200' } | Select-Object -First 1
+    # Aspire/DCP publishes container ports on ephemeral host ports and proxies
+    # the fixed endpoint ports (5100/5200, already proven by the readiness
+    # probes above), so docker inspect does not show 5100/5200 host bindings.
+    # Assert the container target ports are published instead.
+    $apiContainer = $containers | Where-Object { $null -ne (Get-PortBindings -Ports $_.Ports -ContainerPort '8080/tcp') } | Select-Object -First 1
+    $adminContainer = $containers | Where-Object { $null -ne (Get-PortBindings -Ports $_.Ports -ContainerPort '80/tcp') } | Select-Object -First 1
     if ($null -eq $postgres) { throw 'PostgreSQL 18.7 container was not found.' }
-    if ($null -eq $apiContainer) { throw 'API container mapping 5100 -> 8080 was not found.' }
-    if ($null -eq $adminContainer) { throw 'Admin container mapping 5200 -> 80 was not found.' }
+    if ($null -eq $apiContainer) { throw 'API container publishing 8080/tcp was not found.' }
+    if ($null -eq $adminContainer) { throw 'Admin container publishing 80/tcp was not found.' }
 
     Write-Host 'Docker-backed Aspire smoke test passed:'
     Write-Host "  API: $($apiContainer.Name) ($($apiContainer.Image))"
