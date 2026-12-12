@@ -28,7 +28,6 @@ builder.Services
     .Validate(options => !string.IsNullOrWhiteSpace(options.Audience), "MCP OAuth audience is required.")
     .Validate(options => string.Equals(options.Audience, options.ResourceUri, StringComparison.Ordinal),
         "MCP OAuth audience must exactly match the canonical resource URI.")
-    .Validate(options => string.Equals(options.Audience, options.ResourceUri, StringComparison.Ordinal), "MCP OAuth audience must exactly match the protected resource URI.")
     .Validate(options => Uri.TryCreate(options.ResourceUri, UriKind.Absolute, out var resource) && resource.Scheme == Uri.UriSchemeHttps,
         "MCP resource URI must be an HTTPS URL.")
     .Validate(options => !string.IsNullOrWhiteSpace(options.RequiredScope), "MCP OAuth scope is required.")
@@ -36,7 +35,11 @@ builder.Services
 
 var authOptions = builder.Configuration.GetSection(McpAuthOptions.SectionName).Get<McpAuthOptions>()
     ?? throw new InvalidOperationException("MCP OAuth configuration is missing.");
-var resourceUri = new Uri(authOptions.ResourceUri);
+if (!Uri.TryCreate(authOptions.ResourceUri, UriKind.Absolute, out var resourceUri)
+    || resourceUri.Scheme != Uri.UriSchemeHttps)
+{
+    throw new InvalidOperationException("MCP OAuth resource URI must be configured as an absolute HTTPS URL.");
+}
 var resourceMetadataPath = $"/.well-known/oauth-protected-resource{resourceUri.AbsolutePath.TrimEnd('/')}";
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
