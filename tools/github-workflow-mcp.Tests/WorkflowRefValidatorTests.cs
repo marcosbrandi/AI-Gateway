@@ -1,0 +1,34 @@
+using AiGateway.GitHubWorkflowMcp.Validation;
+
+namespace AiGateway.GitHubWorkflowMcp.Tests;
+
+public sealed class WorkflowRefValidatorTests
+{
+    [Theory]
+    [InlineData("integration/models-dev-catalog-reconciliation")]
+    [InlineData("feature/auth-gateway-integration")]
+    [InlineData("fix/pr15-review-followups")]
+    [InlineData("security/ci-hardening-2026-12-11")]
+    [InlineData("governance/post-pr23-memory-snapshot")]
+    [InlineData("0123456789abcdef0123456789abcdef01234567")]
+    public void Validate_accepts_approved_branch_prefixes_and_full_commit_shas(string targetRef)
+    {
+        var result = WorkflowRefValidator.Validate(targetRef);
+
+        Assert.Equal(targetRef, result);
+    }
+
+    [Theory]
+    [InlineData("main")]
+    [InlineData("refs/heads/integration/branch")]
+    [InlineData("integration/../main")]
+    [InlineData("integration//branch")]
+    [InlineData("integration/branch.lock")]
+    [InlineData("integration/branch?input=true")]
+    [InlineData("unknown/branch")]
+    [InlineData("0123456789abcdef")]
+    public void Validate_rejects_unapproved_or_malformed_refs(string targetRef)
+    {
+        Assert.Throws<ArgumentException>(() => WorkflowRefValidator.Validate(targetRef));
+    }
+}
