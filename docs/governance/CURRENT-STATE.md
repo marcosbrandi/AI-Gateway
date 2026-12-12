@@ -236,3 +236,18 @@ PR #39 remains open, unmerged, non-Draft and mergeable. Preserve the integration
 
 
 Global Governance validator correction: PR #41 merged into main at `c21f377a3ce5aeed66b224b136d1bc66239dc9bd`. The validator is loaded from the trusted target branch, while PR files are read from the exact PR head. Main push validation passed ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969296194)). PR #38 and PR #40 each require a new successful Global Governance run on their latest exact head after their synchronization commits; prior failures are historical diagnostics.
+
+
+## Governance integration progress — 2026-12-12
+
+This section supersedes earlier supplemental statements that PR #33/#38 were still open or that PR #40 could not be validated because the workflow was absent.
+
+| PR | Result | Evidence |
+|---|---|---|
+| #33 — Global Governance workflow | Merged to `main` at `f96b3781aa6b1d7c19b2e0c7a4d7b2dd8a622fec` | Main push Global Governance run #4 passed |
+| #41 — validator bootstrap fix | Merged to `main` at `c21f377a3ce5aeed66b224b136d1bc66239dc9bd` | PR Global Governance run #7 and main push run passed |
+| #38 — Dependabot configuration | Merged to `main` at `a4ef5bb1f1677488ddaa9b6194caddb741b74660` | Exact PR-head Global Governance run #9 passed; post-merge main push run passed |
+
+PR #38 now activates scheduled Dependabot version updates targeting `integration/consolidated`; no scheduled update run is claimed. PR #40 is the remaining governance snapshot proposal and must pass the corrected Global Governance workflow on its latest exact head before merge.
+
+Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both remain open and unmerged. Integrate #37 first, then retarget and revalidate #39.
