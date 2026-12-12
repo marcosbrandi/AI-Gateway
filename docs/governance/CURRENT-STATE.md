@@ -14,7 +14,7 @@
 
 ## Shared Auth-Gateway integration checkpoint — 2026-12-12
 
-- Auth-Gateway architecture PR [#1](https://github.com/marcosbrandi/Auth-Gateway/pull/1) remains open/Draft. Its `foundation/identity-architecture` branch now has head `c4252d9ca9869c54b750af2cdfb9ba45b0626a78`; the Proposed `AuthGateway.Bff` contract explicitly includes a pre-session consumer identity-provisioning hook and protected one-time account-linking challenge/callback support. Exact signatures remain open; no package is implemented or approved.
+- Auth-Gateway architecture PR [#1](https://github.com/marcosbrandi/Auth-Gateway/pull/1) remains open/Draft. Its `foundation/identity-architecture` branch now has head `52070e2672c61428b4d0ba8e877461ef99179e53`; the Proposed `AuthGateway.Bff` contract includes pre-session consumer identity provisioning, protected one-time account-linking challenge/callback support, and preservation of the original consumer-local session after successful linking. Exact signatures remain open; no package is implemented or approved.
 - Auth-Gateway POC branch `poc/openiddict-dotnet11` has code HEAD `f3c0fc9860ea2f965d189ea1a1a81042eb6797c6` and a memory/status-only follow-up. CI #233 passed build and 26 protocol/security tests but failed the Aspire/Chromium browser refresh test. Gate B remains open; do not claim real-browser BFF validation passed.
 - AI-Gateway PR #30's consumer plan already defines both required flows. Its branch must continue to avoid reimplementing OIDC callback plumbing or depending on POC internals; integration waits for a reviewed, compiled public package contract and successful browser gate.
 - No PR was merged, no API signature frozen, and no package extracted or published.
