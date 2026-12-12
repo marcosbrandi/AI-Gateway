@@ -1,6 +1,6 @@
 # AI Gateway — Auth-Gateway Integration Status
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-12
 
 This status belongs to `feature/auth-gateway-integration` (PR #30). It carries the reconciled catalog/multi-user/Playground baseline from PR #29 and adds AI-Gateway's consumer-side identity mapping and provisioning preparation. PR #29 and PR #30 remain open and Draft; neither original PR has been merged.
 
@@ -13,6 +13,16 @@ This status belongs to `feature/auth-gateway-integration` (PR #30). It carries t
 **PR #29 test follow-up:** `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit assertions that rejected Playground requests do not invoke provider execution. The assertions cover malformed/invalid JSON and unsupported streaming (400), oversized requests with and without Content-Length (413), and invalid body-limit configuration (503). Exact-head Build #1590 (`48859560822`) and Documentation Governance #136 (`48859562460`) were created for PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`, but both ended in `startup_failure` before creating any job. No tests or documentation checks executed; no combined status is present. The older green runs do not validate the follow-up.  
 **Completed stack-sync merge:** [commit `506e9666e6f3f6f865eeb8543b3c620039e4c403`](https://github.com/marcosbrandi/AI-Gateway/commit/506e9666e6f3f6f865eeb8543b3c620039e4c403). First parent: PR #30 pre-sync HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`. Second parent: sync branch HEAD `1242078e41c1920e2bddfc4ebd9bd84fdbdfa1a0`, based on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`. The merge tree retains PR #30's Auth-Gateway identity changes and test claim, adds the PR #29 Playground provider-nonexecution assertions and existing-master legacy-key recovery regression test, and reconciles README/project-status.  
 **PR #15 / #16:** both remain open and Draft with their source branch relationship unchanged.
+
+## Shared Auth-Gateway dependency — 2026-12-12
+
+The consumer plan's two required BFF lifecycle capabilities are now explicitly included in the Proposed Auth-Gateway public contract on `foundation/identity-architecture` (PR #1), latest contract branch head `c4252d9ca9869c54b750af2cdfb9ba45b0626a78`:
+- Consumer-owned identity resolution/provisioning after OIDC validation and before BFF ticket persistence/session-cookie issuance.
+- Explicit one-time account-linking challenge/callback support bound to the existing local user and exact local session.
+
+This remains a proposal, not an approved or implemented package API. Exact method/interface signatures require a compiled consumer sample and security review. AI-Gateway's local user, activation, roles and account-linking policy remain consumer-owned.
+
+The Auth-Gateway .NET 11 POC is at code commit `f3c0fc9860ea2f965d189ea1a1a81042eb6797c6`; CI [#233](https://github.com/marcosbrandi/Auth-Gateway/actions/runs/48303164794) passed build and 26 protocol/security tests but failed the Chromium browser refresh scenario. Gate B remains open. Therefore PR #30 does not replace the current Google/GitHub login path or implement the BFF callback integration yet.
 
 ### Synchronization and validation boundary
 

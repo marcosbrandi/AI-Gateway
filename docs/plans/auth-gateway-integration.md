@@ -5,6 +5,8 @@
 **Central identity source:** [marcosbrandi/Auth-Gateway](https://github.com/marcosbrandi/Auth-Gateway).  
 **Technology baseline:** .NET 11 / ASP.NET Core 11.
 
+> **Shared BFF contract checkpoint — 2026-12-12:** Auth-Gateway's architecture branch PR [#1](https://github.com/marcosbrandi/Auth-Gateway/pull/1) has revised the Proposed [`AuthGateway.Bff` public contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/bff-public-api-contract.md) to explicitly require (a) consumer-owned identity provisioning after successful OIDC validation but before ticket/session issuance, and (b) a protected, one-time linking challenge/callback transaction bound to the existing local user and session. The proposal remains unapproved and exact public signatures remain open. Auth-Gateway POC code HEAD `f3c0fc9860ea2f965d189ea1a1a81042eb6797c6` passed build and 26 protocol tests in CI #233, but its real Chromium refresh test failed; Gate B remains open. AI-Gateway must not implement OIDC callback plumbing or depend on POC internals. Continue to wait for a reviewed, compiled public contract and successful browser validation before replacing the temporary Google/GitHub login path.
+
 ## 1. Objective
 
 Make Auth-Gateway the sole central identity and interactive authentication authority for AI-Gateway, while preserving AI-Gateway's local user model, authorization, data ownership and public inference authentication.
