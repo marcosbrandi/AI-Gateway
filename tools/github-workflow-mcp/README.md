@@ -102,6 +102,8 @@ Use ChatGPT on the web and add a custom MCP server/plugin:
 
 Availability and workspace policies are controlled by ChatGPT. The ChatGPT client performs OAuth 2.1 Authorization Code + PKCE; this service validates the resulting access token.
 
+**ChatGPT availability note:** Current ChatGPT documentation limits custom MCP server connections to eligible Business and Enterprise/Edu workspaces on ChatGPT web; mobile clients cannot create these connections. If custom MCP access is unavailable, use the repository-owner PR-comment dispatch documented in [`docs/governance/WORKFLOW-DISPATCH.md`](../../docs/governance/WORKFLOW-DISPATCH.md), which works through the existing connected GitHub app.
+
 ## Operational limits
 
 - The service is fixed to one repository; callers cannot choose an owner or repository.
