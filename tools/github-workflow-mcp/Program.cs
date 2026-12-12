@@ -49,7 +49,7 @@ app.Use(async (context, next) =>
 {
     if (context.Request.Path.Equals("/healthz", StringComparison.OrdinalIgnoreCase))
     {
-        await next(context);
+        await next();
         return;
     }
 
@@ -75,7 +75,7 @@ app.Use(async (context, next) =>
         return;
     }
 
-    await next(context);
+    await next();
 });
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
