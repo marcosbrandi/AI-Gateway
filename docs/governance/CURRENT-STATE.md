@@ -174,3 +174,6 @@ PR #23 is merged; PR #25 is no longer open. No PR in this inventory is implied t
 - PR #38 adds Dependabot configuration on main and directs scheduled updates to integration/consolidated.
 - PR #39 is Stage 3 CI/CD efficiency, independently based on the same consolidated SHA. Its exact final head `28d5ede6cf20920053572c844f0516f1c92d6ccd` passed Build #1613 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48905550485)), Documentation Governance #156 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48905550570)) and FreeLLM Semantic Diff Validation #16 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48905550809)). PR #39 remains open and unmerged for review.
 - GHCR publication, production deployment, migrations and production-secret operations remain separate and are not authorized by these PRs.
+
+
+PR #40 is the delivery PR for this snapshot and was opened after the inventory was captured; it is intentionally excluded from the inventory above. Its live metadata is authoritative for its own head/base and review state.

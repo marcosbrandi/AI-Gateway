@@ -219,3 +219,6 @@ Base/head drift to retain as explicit review gates:
 - PR #30 is stacked on PR #29 at base SHA a21ffa00dca70438e3994393df220b1250fb369f; preserve that parent-child relationship.
 
 Stage 2 PR #37 and Stage 3 PR #39 are separate review proposals based on integration/consolidated SHA dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421. PR #38 separately configures Dependabot on main to target integration/consolidated. None of these PRs is merged by this update. Consult each live PR and exact-head checks before review or integration.
+
+
+PR #40 is the delivery PR for this snapshot and was opened after the inventory was captured; it is intentionally excluded from the inventory above. Its live metadata is authoritative for its own head/base and review state.
