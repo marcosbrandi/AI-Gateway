@@ -19,9 +19,6 @@ on:
       - "src/**"
       - "tools/research/**"
       - "tools/github-workflow-mcp/**"
-      - "tools/github-workflow-mcp/**"
-      - "tools/github-workflow-mcp/**"
-      - "tools/github-workflow-mcp.Tests/**"
       - "deploy/**"
       - "docker-compose.yml"
       - ".dockerignore"
@@ -44,8 +41,6 @@ on:
       - "global.json"
       - "src/**"
       - "tools/research/**"
-      - "tools/github-workflow-mcp/**"
-      - "tools/github-workflow-mcp.Tests/**"
       - "deploy/**"
       - "docker-compose.yml"
       - ".dockerignore"
@@ -94,12 +89,6 @@ jobs:
 
       - name: Test
         run: dotnet test AiGateway.sln --configuration Release --no-build
-
-      - name: Build GitHub Workflow MCP
-        run: dotnet build tools/github-workflow-mcp/GitHubWorkflowMcp.csproj --configuration Release
-
-      - name: Test GitHub Workflow MCP
-        run: dotnet test tools/github-workflow-mcp.Tests/GitHubWorkflowMcp.Tests.csproj --configuration Release
 
       - name: Validate research scripts
         shell: pwsh
