@@ -26,6 +26,7 @@ builder.Services
     .Validate(options => Uri.TryCreate(options.Authority, UriKind.Absolute, out var authority) && authority.Scheme == Uri.UriSchemeHttps,
         "MCP OAuth authority must be an HTTPS URL.")
     .Validate(options => !string.IsNullOrWhiteSpace(options.Audience), "MCP OAuth audience is required.")
+    .Validate(options => string.Equals(options.Audience, options.ResourceUri, StringComparison.Ordinal), "MCP OAuth audience must exactly match the protected resource URI.")
     .Validate(options => Uri.TryCreate(options.ResourceUri, UriKind.Absolute, out var resource) && resource.Scheme == Uri.UriSchemeHttps,
         "MCP resource URI must be an HTTPS URL.")
     .Validate(options => !string.IsNullOrWhiteSpace(options.RequiredScope), "MCP OAuth scope is required.")
