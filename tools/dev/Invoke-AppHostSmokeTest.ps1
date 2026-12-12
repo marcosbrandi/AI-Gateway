@@ -59,7 +59,7 @@ try {
     $env:ASPIRE_ALLOW_UNSECURED_TRANSPORT = 'true'
 
     Write-Host "Starting Docker-backed Aspire AppHost from $repoRoot"
-    $arguments = @('run', '--project', 'src/AiGateway.AppHost/AiGateway.AppHost.csproj', '--configuration', 'Release', '--no-build', '--no-restore', '--no-launch-profile')
+    $arguments = @('run', '--project', 'src/AiGateway.AppHost/AiGateway.AppHost.csproj')
     $process = Start-Process -FilePath 'dotnet' -ArgumentList $arguments -WorkingDirectory $repoRoot -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
 
     $deadline = [DateTimeOffset]::UtcNow.AddSeconds($StartupTimeoutSeconds)

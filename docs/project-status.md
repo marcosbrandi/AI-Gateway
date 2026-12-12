@@ -298,3 +298,8 @@ These checks validate compilation, automated tests, static repository checks and
 Added 'tools/dev/Invoke-AppHostSmokeTest.ps1' and wired it into the Build workflow after the Release build, automated tests and production image builds. The script starts the individual Aspire AppHost in Development, inspects only containers created by the test, verifies API/Admin/PostgreSQL inventory and port mappings, checks API/database readiness, exercises Admin root and same-origin Nginx-to-API routing, and confirms the Development-only bypass redirect. Cleanup removes only test-created containers and preserves the named PostgreSQL data volume.
 
 **Validation state:** pending the Build and Documentation Governance workflows for the resulting branch HEAD. The test does not yet validate data persistence across container replacement, integrated shared-PostgreSQL mode, external OAuth callbacks or real provider credentials. Those remain separate acceptance/deferred items.
+
+
+### AppHost smoke-test startup diagnosis — 2026-12-12
+
+The first Docker-backed attempt reached the smoke-test launcher but the Aspire CLI tried to execute 'src/AiGateway.AppHost/bin/Debug/net11.0/AiGateway.AppHost', which was absent because the Build job had compiled only Release. This was an invocation/build-configuration mismatch, not a Docker or PostgreSQL failure. The CI workflow now builds the AppHost in Debug before invoking the documented Aspire CLI entry point; Release build, tests and production image builds remain unchanged. The corrected exact-head runtime result is pending.

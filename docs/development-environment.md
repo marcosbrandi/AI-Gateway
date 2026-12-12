@@ -78,7 +78,7 @@ actual containers, network routing, readiness and persistent data.
 
 ## 8. Automated Docker-backed AppHost smoke test
 
-The Build workflow runs 'tools/dev/Invoke-AppHostSmokeTest.ps1' after building the solution and both production images. The script starts the Release AppHost with the Development environment and verifies:
+The Build workflow builds the solution and both production images in Release, then builds the AppHost in Debug because the bundled Aspire CLI launches the AppHost from its Debug output by default. It then runs 'tools/dev/Invoke-AppHostSmokeTest.ps1'. The script starts the Release AppHost with the Development environment and verifies:
 
 - Three new running Docker workloads exist: API, Admin and PostgreSQL 18.7.
 - The API and Admin host/container port mappings are 5100→8080 and 5200→80.
@@ -87,3 +87,6 @@ The Build workflow runs 'tools/dev/Invoke-AppHostSmokeTest.ps1' after building t
 - The Development-only login bypass is reachable through the Admin Nginx route and redirects to the configured Admin origin without contacting an external identity provider.
 
 The script stops/removes only containers created by that run and deliberately preserves the named PostgreSQL volume. It does not claim persistence across container replacement; that remains a separate runtime acceptance test. OAuth provider callbacks and real credentials remain deferred.
+
+
+The smoke-test launcher intentionally uses the repository's documented 'dotnet run --project src/AiGateway.AppHost/AiGateway.AppHost.csproj' entry point. Do not assume that passing a Release configuration to this Aspire CLI wrapper selects the Release AppHost executable; the CI job prepares the expected Debug AppHost output separately while retaining the Release application/image validation.
