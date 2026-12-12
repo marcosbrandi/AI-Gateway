@@ -1,11 +1,21 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-12  
+**Active implementation branch:** `integration/consolidated`  
+**Live implementation HEAD:** `ab3a55e019b727b59159267cefe3ef7cecbeff5b`  
+**Current feature work:** `feature/github-workflow-mcp-2026-12-12` (independent GitHub Actions MCP; PR/CI pending).
 
-Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
-**Active work branch:** `integration/consolidated`  
-**Live remote HEAD at this reconciliation (2026-11-30):** `9e54b17deac7881487ec5600f5d0f60de4690d27`.  
-**Latest relevant successful CI evidence:** [Build #1398](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46509833878) passed on parser implementation commit `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. Documentation commits `eed3fe29c9f87ee8294ae3ce6bed27d5f04a7fae` and `9e54b17deac7881487ec5600f5d0f60de4690d27` followed; no CI run for the exact live HEAD was verified. [Build #1384](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46501482220) passed on earlier commit `63e603b502843f4b1902284a8d3bae601e5b5b4b`; it is historical evidence, not validation of the current HEAD. [Build #1166](https://github.com/marcosbrandi/AI-Gateway/actions/runs/46020429540) validated earlier code baseline `a5e30f0c5e2ba002f53cfdceb129bd450ee32cdd` with 222 tests and build, research, Compose and production-image checks. Do not attribute any of these runs to a different SHA.
+Stage 2 CI security hardening (PR #37) and Stage 3 CI efficiency (PR #39) are merged into `integration/consolidated`. The final merge HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b` passed all three post-merge workflows on that exact SHA: Build #1632 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230254)), Documentation Governance #174 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230178)), and FreeLLM Semantic Diff Validation #34 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230189)). Build included tests, research scripts, Compose validation and local API/Admin image builds.
+
+### GitHub Workflow MCP — 2026-12-12
+
+A standalone .NET 11 MCP server is implemented on `feature/github-workflow-mcp-2026-12-12`. It uses a dedicated GitHub App installation token and a separate MCP bearer token. Its tools dispatch the existing manual validation workflow against an approved branch or exact commit SHA, inspect validation runs, read run status and rerun only completed unsuccessful runs from an explicit safe allowlist.
+
+The implementation excludes the FreeLLM baseline scan and GHCR publication workflows. It has no deployment, migration, arbitrary workflow-dispatch or repository-write capability. The MCP service is not yet active: exact-HEAD CI, GitHub App creation/installation, protected secret configuration, HTTPS hosting and remote MCP registration remain pending. See [GitHub Workflow MCP plan](plans/github-workflow-mcp.md) and [service setup guide](../tools/github-workflow-mcp/README.md).
+
+The GitHub dispatch workflow is executed from `main` because GitHub requires a `workflow_dispatch` workflow file on the default branch. The selected implementation ref is passed as an input and checked out by the workflow. Its manual run is not a PR check attached to the target SHA; the exact checked-out SHA must be verified in the run logs.
+
+No GitHub App, private key, MCP bearer token, hosted service, GHCR publication, Contabo deployment or migration was created/performed during this implementation slice.
 
 ### Environment and authentication policy
 
