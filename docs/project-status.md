@@ -1,7 +1,8 @@
 # AI Gateway — Project Status
 
 **Last updated:** 2026-12-12  
-**Active implementation branch:** `integration/consolidated`  
+**Active work branch:** `feature/github-workflow-mcp-2026-12-12`  
+**Consolidated implementation branch:** `integration/consolidated`  
 **Live implementation HEAD:** `ab3a55e019b727b59159267cefe3ef7cecbeff5b`  
 **Current feature work:** `feature/github-workflow-mcp-2026-12-12` (independent GitHub Actions MCP; PR/CI pending).
 
