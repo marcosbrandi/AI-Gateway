@@ -224,3 +224,12 @@ PR #39 current exact head is `1577ed705cbf35f7a025eff51d2ea19aaa1bdff2`, based o
 - FreeLLM Semantic Diff Validation #27 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968366440)).
 
 PR #39 remains open, unmerged, non-Draft and mergeable. Preserve the integration order: PR #37 before PR #39. The prior `b34e83de...` exact-head checks remain valid for that predecessor only. No merge, GHCR publication, migration, production-secret operation or deployment was performed.
+
+
+## Main governance activation — 2026-12-12
+
+- PR #33 merged into `main` at `f96b3781aa6b1d7c19b2e0c7a4d7b2dd8a622fec`.
+- Global Governance push run #4 passed on that exact merge commit: [run #4](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48968929405).
+- PRs #38 and #40 predate the workflow's presence on `main`; no retroactive PR validation is inferred from the merge. Each must trigger and pass Global Governance on its own exact updated head before merge.
+- PR #38 received a documentation-only comment in `.github/dependabot.yml` to create a new head and trigger the validator. PR #40 receives this snapshot refresh to do the same.
+- PR #37 → #39 remains the implementation integration order. Neither implementation PR is merged here.
