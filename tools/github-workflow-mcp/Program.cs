@@ -47,7 +47,7 @@ var expectedToken = Encoding.UTF8.GetBytes(authOptions.BearerToken);
 
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.Equals("/healthz", StringComparison.OrdinalIgnoreCase))
+    if (string.Equals(context.Request.Path.Value, "/healthz", StringComparison.OrdinalIgnoreCase))
     {
         await next();
         return;
@@ -82,4 +82,4 @@ app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
 app.MapMcp();
 app.Run();
 
-public partial class Program;
+public partial class Program { }
