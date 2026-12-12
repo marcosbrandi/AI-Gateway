@@ -8,7 +8,7 @@
 - Auth-Gateway POC branch head after its memory/status follow-up: `83206081c24fdb86a305521855d4d2b4b1638547`. CI #234 failed before any job steps started; no tests or browser validation executed. Gate B remains open and the fix is unvalidated.
 - Auth-Gateway architecture branch head after its memory/status follow-up: `93a2aa3211c68e656fedeea4d1aa5af2c388a77c`; its Proposed BFF contract includes pre-session consumer provisioning and one-time account-linking transaction requirements. No API signatures are frozen.
 - AI-Gateway PR #30 docs follow-up head: `d056170245f74ae4a6d64c014cb6f29387f858b4`; no exact-head CI run found. Build #1683 and Governance #226 validate only its preceding head `05171ae53d779410ccdfa050faf047d731ba1e6c`.
-- This PR #31 memory follow-up advances its head to `e326b0717f74e4b5648380fb8bfb825a0ee303b3`; no exact-head Global Governance run found. The previous run #27 applies only to pre-follow-up head `56b2a550a1f094e62906c6ae6fad1a29d271391c`.
+- Global Governance #29 passed on exact PR #31 head `0a071f0e93e9fd87a5fd5719c23fe3153ea34c08`. This documentation update advances PR #31 again; recheck CI for the resulting head before claiming exact-head validation.
 
 
 
