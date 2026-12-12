@@ -4,7 +4,7 @@
 **Execution branch:** `ci/efficiency-2026-12-11`  
 **Stack base (PR #37):** `c237d60ad17110913df119a79b58f75b79f8812a`  
 **Original implementation base SHA:** `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`  
-**Related security-hardening proposal:** [PR #37](https://github.com/marcosbrandi/AI-Gateway/pull/37), independently based on the same implementation SHA.  
+**Related security-hardening proposal:** [PR #37](https://github.com/marcosbrandi/AI-Gateway/pull/37), which is the base/parent review for this stacked PR.  
 **Safety boundary:** no merge, GHCR publication, database migration, Contabo deployment or production-secret use is authorized by this stage.
 
 ## Objective

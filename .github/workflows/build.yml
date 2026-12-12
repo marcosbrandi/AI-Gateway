@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "security/**"
+      - "security/**"
       - "foundation/**"
       - "integration/**"
       - "deployment/**"
@@ -26,6 +27,7 @@ on:
       - "**/*.targets"
   pull_request:
     branches:
+      - "security/**"
       - "security/**"
       - "foundation/**"
       - "integration/**"
