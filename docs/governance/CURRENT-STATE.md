@@ -11,7 +11,8 @@
 |---|---|---|
 | `main` | `41bb616765708c4ffe7238c0d5b57d8c725e2437` | Canonical global memory and governance; no application Build |
 | `integration/consolidated` | `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Consolidated implementation baseline; Stage 2 and Stage 3 merged |
-| `feature/github-workflow-mcp-2026-12-12` | `04674c4004600fb8bd353a4878f05d5d1ab2ec1d` | Independent GitHub Workflow MCP; PR #45 to integration/consolidated |
+| `feature/github-workflow-mcp-2026-12-12` | `a0eb4e430bd3185163c2e1ccea77fe877873d41e` | Superseded standalone MCP attempt; PR #45 closed unmerged; branch retained |
+| `feature/pr-comment-workflow-dispatch-2026-12-12` | `3d2874c351c4405eff7525ee55adc2f3877d22d8` | PR #46 head; native owner-comment validation trigger to main |
 | `integration/models-dev-catalog-reconciliation` | `a21ffa00dca70438e3994393df220b1250fb369f` | PR #29 head; base is integration/consolidated |
 | `feature/auth-gateway-integration` | `32d32f4026ef6a7487531fe874c2517baab59b0f` | PR #30 head; stacked on PR #29 |
 | `integration/models-dev-catalog-m6` | `317d832580209795591f51dfa707877cba38d9a2` | PR #14 head |
@@ -40,7 +41,7 @@ This is not a complete branch inventory. Historical source branches remain intac
 | [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | `32d32f4026ef6a7487531fe874c2517baab59b0f` | Mergeable; stacked child of #29 |
 | [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open | `552425b41073ed327ae728e88f8e6ee31f9b7193` | Not mergeable; divergent base |
 | [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | `governance/pr15-validation-status-2026-12-11` → `main` | Open | `f03fce7882bd4251cf34535116b7bf1f070d3596` | Not mergeable; divergent base |
-| [#45](https://github.com/marcosbrandi/AI-Gateway/pull/45) | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated` | Open, Draft | `04674c4004600fb8bd353a4878f05d5d1ab2ec1d` | Mergeable; independent MCP implementation |
+| [#46](https://github.com/marcosbrandi/AI-Gateway/pull/46) | `feature/pr-comment-workflow-dispatch-2026-12-12` → `main` | Open, Draft | `3d2874c351c4405eff7525ee55adc2f3877d22d8` | Mergeable; native PR-comment validation trigger |
 
 ### Stacked PR constraints
 
@@ -48,7 +49,7 @@ This is not a complete branch inventory. Historical source branches remain intac
 - PR #30 is a child of PR #29. Preserve its base/head relationship.
 - PR #14, #15 and #29 record base SHAs older than live `integration/consolidated` HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b`; perform fresh merge-base/diff analysis before review or integration.
 - PR #24, #27, #31 and #34 record base SHAs older than live `main` HEAD `41bb616765708c4ffe7238c0d5b57d8c725e2437`; refresh their diffs before review or integration.
-- Mergeability metadata is not approval. No branch/PR above was merged, retargeted or closed during the creation of PR #45.
+- PR #45 was closed unmerged as superseded by PR #46; its branch remains intact. No branch was deleted. PR #46 is the active implementation. Mergeability metadata is not approval.
 
 ## Merged implementation and governance work
 
@@ -62,17 +63,13 @@ Post-merge validation passed on exact implementation HEAD `ab3a55e019b727b591592
 - Documentation Governance #174 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230178)).
 - FreeLLM Semantic Diff Validation #34 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48970230189)).
 
-## GitHub Workflow MCP — PR #45
+## ChatGPT-triggered PR validation — PR #46
 
-The new independent .NET 11 MCP server is being reviewed on `feature/github-workflow-mcp-2026-12-12`. It provides a safe manual-validation dispatch, workflow-run inspection and constrained reruns through a dedicated GitHub App. It does not publish GHCR, update the FreeLLM baseline, deploy, migrate or write repository contents.
+PR #46 (`feature/pr-comment-workflow-dispatch-2026-12-12`) expands the existing `/validate-models-dev <SHA>` issue-comment trigger from PR #15 to any open pull request. Only the repository owner can invoke it, and the workflow verifies the supplied 40-character SHA against the PR's live HEAD before checkout. The workflow's GitHub token is limited to `contents: read` and `pull-requests: read`.
 
-For exact PR head `04674c4004600fb8bd353a4878f05d5d1ab2ec1d`, Documentation Governance run #177 passed ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48972238120)). Build #1635 was queued/in progress at this snapshot; do not claim the MCP build/tests passed until the exact-head run completes successfully. An earlier documentation run on superseded head `67d3c7ae7d487a23e260fd981167bdcd09858f53` failed the status-branch naming contract; that was corrected on the current head and the current documentation run passed.
+The existing validation pipeline then runs restore, build, full tests, research-script validation, Compose validation and local API/Admin image builds. It does not publish GHCR, update the FreeLLM baseline, deploy or migrate. ChatGPT can trigger it using the already-connected GitHub app's `add_comment_to_issue` operation.
 
-The service is not activated. No GitHub App, private key, MCP bearer token or hosting resource was created. App setup, protected secrets, HTTPS hosting and ChatGPT remote-MCP registration remain pending.
+PR #46 is open as a Draft, base `main`, exact head `3d2874c351c4405eff7525ee55adc2f3877d22d8`. Global Governance validation is pending at this snapshot. The comment-trigger path cannot be exercised until PR #46 is merged because GitHub evaluates `issue_comment` workflows from the default branch.
 
-## Validation boundaries
+PR #45, the separate .NET MCP server attempt, was closed unmerged as superseded. Its branch is retained for historical reference. No GitHub App, OAuth provider, private key, MCP bearer token or hosting resource was created.
 
-- A passing workflow applies only to its exact tested SHA.
-- CI does not prove external provider credentials, OAuth, PostgreSQL runtime persistence, production HTTPS, backup/restore, rollback or production deployment.
-- GHCR publication remains manual-only and requires separate explicit authorization.
-- Do not infer application Build on `main`; `main` remains the governance/memory branch.
