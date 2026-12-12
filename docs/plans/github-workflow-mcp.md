@@ -54,6 +54,12 @@ GitHub only receives `workflow_dispatch` for a workflow file present on the defa
 - `.github/workflows/build.yml`: builds/tests the independent MCP project and includes its paths in CI.
 - `docs/project-status.md`: records implementation and activation gates.
 
+## ChatGPT plan availability and immediate fallback
+
+OpenAI's current Help Center limits custom MCP server connections to ChatGPT Business and Enterprise/Edu on ChatGPT web. A Free account cannot connect this hosted MCP service directly. For the current Free account, use the already available repository-owner PR-comment command instead: add `/validate-models-dev <40-character-commit-sha>` as a top-level comment to an open PR. The workflow is defined on `main`, accepts only owner-authored comments on open PRs, checks out the exact SHA and runs the safe validation suite. This requires no new service, Auth0 tenant or GitHub App. See [Workflow Dispatch](../governance/WORKFLOW-DISPATCH.md).
+
+The standalone MCP server remains an optional route for a future eligible Business or Enterprise/Edu workspace; it is not required to overcome the current GitHub connector's missing `workflow_dispatch` operation for this Free account.
+
 ## Validation and activation gates
 
 1. Build and test the MCP host and its tests in GitHub Actions for the exact PR head SHA.
