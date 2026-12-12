@@ -5,18 +5,22 @@ declares resources, endpoints and environment, and contains no business logic.
 
 ## Resources
 
-| Resource | Endpoint | Notes |
-|---|---|---|
-| `api` | `http://localhost:5100` | Gateway and Admin API; health-checked on `/health` |
-| `admin` | `http://localhost:5200` | Blazor WebAssembly UI; waits for the API |
-| `postgres` | container-managed | PostgreSQL hosting the `ai-gateway` database |
+| Resource | Execution | Host endpoint | Internal endpoint / notes |
+|---|---|---|---|
+| `api` | Dockerfile container | `http://localhost:5100` | Container port 8080; readiness at `/health/ready` |
+| `admin` | Dockerfile container | `http://localhost:5200` | Nginx on port 80; proxies `/api/` and OAuth callback paths to the API |
+| `postgres` | Aspire-managed Docker container | Not published | PostgreSQL database `ai-gateway`; persistent volume `aigateway-postgres-data` |
+
+The AppHost itself runs as developer tooling. API, Admin and PostgreSQL workloads run in
+Docker. The API and Admin host ports are published for local browser/API access; the
+API-to-PostgreSQL and Admin-to-API traffic remains on the Aspire container network.
 
 ## Parameters
 
 | Parameter | Default | Purpose |
 |---|---|---|
 | `postgres-password` | `aigateway_dev_only_password` | PostgreSQL password |
-| `admin-email` | `admin@example.com` | Bootstrap administrator email |
+| `admin-email` | `admin@example.com` | Bootstrap and Development-bypass administrator email |
 | `credential-master-key` | `dev-only-master-key-not-for-production` | Credential-encryption key |
 
 Override a parameter with an environment variable whose name contains a hyphen, e.g.:
@@ -26,14 +30,18 @@ ${env:Parameters__admin-email} = "you@example.com"
 dotnet run --project src\AiGateway.AppHost\AiGateway.AppHost.csproj
 ```
 
-## Environment wiring
+## Environment and routing
 
-Aspire starts projects with `--no-launch-profile`, so the AppHost explicitly propagates
-`ASPNETCORE_ENVIRONMENT`/`DOTNET_ENVIRONMENT` to the API and Admin (otherwise a local run
-silently becomes Production). It also sets `AiGateway__AdminOrigins`,
-`AI_GATEWAY_ADMIN_EMAIL` and `AI_GATEWAY_CREDENTIAL_MASTER_KEY`, and pins the PostgreSQL
-data volume (`aigateway-postgres-data`) so data survives across runs.
+The API container receives the AppHost environment, database connection reference,
+Admin origin/CORS settings, bootstrap email and credential-encryption key. The
+Development bypass email is aligned with the configured bootstrap Admin email.
 
-Google/GitHub OAuth client secrets are deliberately **not** defaulted here; supply them
-through user secrets or the environment. See the root [README](../../README.md) for the
-full local tutorial.
+The Admin container serves the published Blazor WebAssembly files through Nginx. Its
+browser API base is same-origin `/api/`; Nginx removes that prefix before proxying to
+the API container. OAuth middleware callback paths under `/admin/auth/` are also routed
+to the API because the provider redirects the browser to those root-level paths.
+
+The Development bypass button is enabled only when the AppHost runs in Development.
+The production Docker image defaults it to disabled. Google/GitHub OAuth client secrets
+are deliberately **not** defaulted here; supply them through user secrets or the
+environment. See the root [README](../../README.md) for the full local tutorial.

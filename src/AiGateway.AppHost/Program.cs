@@ -30,32 +30,33 @@ var postgres = builder.AddPostgres("postgres", password: postgresPassword)
     .WithDataVolume("aigateway-postgres-data")
     .AddDatabase("ai-gateway");
 
-var api = builder.AddDotnetProject(
-        "api",
-        "../AiGateway.Api/AiGateway.Api.csproj",
-        options => options.ExcludeLaunchProfile = true)
-    // Aspire starts projects with --no-launch-profile, so a launch profile's
-    // ASPNETCORE_ENVIRONMENT never reaches the API (and local runs silently become
-    // Production). Propagate the AppHost environment instead: Development locally,
-    // the deployment environment when publishing.
+// Build both application workloads from the same Dockerfiles used by the production
+// images. The repository root is the build context because the Dockerfiles copy the
+// solution, central package versions, seed data and deployment configuration.
+var api = builder.AddDockerfile("api", "../..", "deploy/api/Dockerfile")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
     .WithEnvironment("DOTNET_ENVIRONMENT", builder.Environment.EnvironmentName)
-    .WithHttpEndpoint(port: 5100, name: "gateway-http")
+    .WithHttpEndpoint(port: 5100, targetPort: 8080, name: "gateway-http")
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/health/ready", endpointName: "gateway-http")
     // Comma-separated: IConfiguration binds string[] values on ',', not ';'.
     .WithEnvironment("AiGateway__AdminOrigins", "http://localhost:5200,https://localhost:5200")
+    .WithEnvironment("AiGateway__AdminOrigin", "http://localhost:5200")
     .WithEnvironment("AI_GATEWAY_ADMIN_EMAIL", adminEmail)
+    .WithEnvironment("AI_GATEWAY_ADMIN_BYPASS_EMAIL", adminEmail)
     .WithEnvironment("AI_GATEWAY_CREDENTIAL_MASTER_KEY", credentialMasterKey)
     .WithReference(postgres)
     .WaitFor(postgres);
 
-builder.AddDotnetProject(
-        "admin",
-        "../AiGateway.Admin/AiGateway.Admin.csproj",
-        options => options.ExcludeLaunchProfile = true)
-    .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
-    .WithHttpEndpoint(port: 5200, name: "admin-http")
+var admin = builder.AddDockerfile("admin", "../..", "deploy/web/Dockerfile")
+    .WithHttpEndpoint(port: 5200, targetPort: 80, name: "admin-http")
+    .WithExternalHttpEndpoints()
+    .WithHttpHealthCheck("/", endpointName: "admin-http")
+    // The browser client is static content served by Nginx. Keep its development
+    // sign-in affordance explicit and disabled in every non-Development AppHost run.
+    .WithEnvironment(
+        "AI_GATEWAY_DEVELOPMENT_AUTH_ENABLED",
+        builder.Environment.IsDevelopment() ? "true" : "false")
     .WaitFor(api);
 
 builder.Build().Run();

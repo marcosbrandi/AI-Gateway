@@ -266,3 +266,17 @@ PR #39 remains open and unmerged pending final documentation closeout validation
 - The Blazor page removes an empty assistant bubble if the stream fails or is cancelled before any content arrives; partial content already received is retained.
 
 **Validation:** exact head `24be64a617487ac5cb5b9cc3f9467f73057f4880` passed [Build #49009368701](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49009368701) and [Documentation Governance #49009368698](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49009368698). Build succeeded with 0 warnings / 0 errors; **388 tests passed, 0 failed, 0 skipped**; research scripts, production Compose, API image and Admin web image all passed. No credentialed real-provider call, production migration, publication or deployment was performed.
+
+
+## Aspire + Docker — individual DEV container topology implementation
+
+**Status:** Implemented in code/configuration on this branch; runtime verification pending.
+
+- Replaced the API and Admin `AddDotnetProject` host-process resources with Dockerfile-backed Aspire container resources. Both use the repository root as build context and reuse the existing production Dockerfiles.
+- Added the centrally pinned `Aspire.Hosting.Docker` 17.0.0 integration.
+- API host port 5100 maps to container port 8080; Aspire probes `/health/ready`, injects the PostgreSQL database reference and preserves Development environment and Admin-origin settings.
+- Admin host port 5200 maps to Nginx port 80 and waits for API readiness. Same-origin `/api/` requests are proxied to the API container; root-level `/admin/auth/` paths are also proxied for OAuth middleware callbacks.
+- Development bypass is opt-in through the local AppHost container environment and is disabled in the static appsettings default. The Nginx startup script applies the opt-in only inside the local container.
+- PostgreSQL remains pinned to 18.7 with the existing persistent named volume.
+
+**Not yet validated:** actual Docker container inventory/network DNS, Nginx-to-API routing, health-aware startup, browser sign-in, OAuth callback routing, database persistence across container replacement, and end-to-end startup on a developer machine. No local processes were started or stopped. Integrated shared-PostgreSQL/AppHost composition remains an open cross-repository decision. Containerized test/migration workflows remain pending.
