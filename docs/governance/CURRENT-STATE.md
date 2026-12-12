@@ -294,3 +294,28 @@ Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both 
 - Confirmed use: comment-triggered run [#48988959907](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48988959907) completed successfully for selected SHA `b91fe7da3e8e64d2a584ff1db09b2f30d57e6b74`.
 - Optional MCP proposal PR #48 remains open and Draft, branch `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`, exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`. Its exact-head Build #1673 passed, including the GitHub Workflow MCP Docker image: [run #48991507618](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48991507618). PR #48 has not been merged or deployed. It is optional and is not a prerequisite for ChatGPT to use the existing comment-command trigger.
 - Operating rule: inspect the live workflow and authorization first; choose an existing trigger; submit through the GitHub integration; verify the run, exact checkout SHA and job conclusions; inspect logs and fix failures on the owning branch. Do not create extra infrastructure where the existing trigger already solves the task. Never claim a run or success without GitHub evidence.
+
+
+## Auth-Gateway / AI-Gateway integration — live reconciliation 2026-12-12
+
+This update supersedes older cross-project branch and CI snapshots above where they conflict. All references below were checked against live GitHub metadata.
+
+### Auth-Gateway
+
+- POC branch `poc/openiddict-dotnet11` is now at `77931fc000791d0d48b1c334d55e9efa0284b4b1`; the executable browser-backchannel change remains `f934fe252198211d2f6a0844500e930f8fcc5336`.
+- CI #233 passed build and 26 protocol/security tests but failed the real Chromium refresh assertion. Root cause was the browser-test BFF calling the primary issuer's injected 50-second refresh delay against a 30-second backchannel timeout. The missing-CSRF logout 400 was expected.
+- CI #234 attempts 1–3 failed before any job steps: build/protocol jobs had no steps, Aspire smoke was skipped, and no test evidence was produced. The fix routing only the browser BFF's server-to-server backchannel to the no-delay issuer replica remains **unvalidated**; Gate B is open.
+- Architecture PR [#1](https://github.com/marcosbrandi/Auth-Gateway/pull/1) is open/Draft at `cdc0619744c646a3d87220ce276e075999cbb7ae`, targeting `master` at `1c66d9541596971a9bde700d3bfea9b2a1682830`. Its Proposed BFF public contract now includes pre-session consumer identity resolution and explicit one-time account linking bound to the existing local user/session. It remains unapproved; exact signatures are open.
+
+### AI-Gateway consumer integration
+
+- PR [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) remains open/Draft at `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a`.
+- PR [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) remains open/Draft at `c0114b7f4d9ca9f7c2e187c8692e9294aaf9bafb`, stacked on PR #29. Its latest exact-head Build #1688 and Documentation Governance #231 were in progress when this snapshot was written; the preceding head `ddd8190021aaa4c9716629e9203de4710f16e1b9` passed Build #1687 and Documentation Governance #230.
+- The consumer plan and Auth-Gateway proposal are aligned at the requirements level: validated identity provisioning must complete before BFF session issuance; local identity/roles/activation remain consumer-owned; email is never an account-linking key; linking is one-time and bound to the original local user/session; successful linking preserves the original consumer-local session.
+- This alignment is design documentation only. No compiled public API, package extraction, login cutover or merge has occurred.
+
+### Governance PR state
+
+- This PR #31 branch remains open, non-Draft and unmerged, targeting `main` at `332b89356cd1169b2783c5e9251a345f4ce3c76c`.
+- Global Governance #31 passed on the previous exact head `fb9a6a3d9276921002c1301b20d1af0ab660f025`. This documentation refresh advances the PR head and therefore requires a new exact-head governance run before merge.
+- Preserve PR #29 → PR #30 stacking. Do not merge PR #30 independently or merge PR #31 without explicit authorization.
