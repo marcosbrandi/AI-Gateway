@@ -1,3 +1,4 @@
+
 # AI Gateway — Consolidated Integration Status
 
 **Last updated:** 2026-12-12
@@ -303,3 +304,8 @@ Added 'tools/dev/Invoke-AppHostSmokeTest.ps1' and wired it into the Build workfl
 ### AppHost smoke-test startup diagnosis — 2026-12-12
 
 The first Docker-backed attempt reached the smoke-test launcher but the Aspire CLI tried to execute 'src/AiGateway.AppHost/bin/Debug/net11.0/AiGateway.AppHost', which was absent because the Build job had compiled only Release. This was an invocation/build-configuration mismatch, not a Docker or PostgreSQL failure. The CI workflow now builds the AppHost in Debug before invoking the documented Aspire CLI entry point; Release build, tests and production image builds remain unchanged. The corrected exact-head runtime result is pending.
+
+
+### AppHost smoke-test headless launch — 2026-12-12
+
+Exact head `7e9eaa96efeee6dbff6441c09814467e5e617ae4` failed Build runs [49013957104](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49013957104) and [49013951908](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49013951908) only in the Docker-backed AppHost smoke-test step: restore, Release build, tests, research scripts, Compose validation and both production image builds passed, and the smoke step ran for the full 600-second startup timeout without complete API/Admin/proxy readiness. The smoke launcher now passes `--no-launch-profile` so a headless CI runner does not bind the Aspire dashboard/resource service to the committed HTTPS launch profile (which requires a trusted developer certificate); it sets `ASPIRE_ENVIRONMENT=Development` explicitly and keeps unsecured transport for the local orchestration endpoints. The script also logs readiness progress every 30 seconds and, on failure, dumps container inventory/logs plus AppHost stdout/stderr, surfacing a bounded summary as a GitHub Actions error annotation. The smoke-test assertions are unchanged. Exact-head CI result for this change is pending.

@@ -1,3 +1,4 @@
+
 [CmdletBinding()]
 param([ValidateRange(60, 1800)][int]$StartupTimeoutSeconds = 600)
 
@@ -8,7 +9,7 @@ $stdoutPath = Join-Path $logRoot "ai-gateway-apphost-$PID.stdout.log"
 $stderrPath = Join-Path $logRoot "ai-gateway-apphost-$PID.stderr.log"
 $process = $null
 $originalEnvironment = @{}
-$environmentNames = @('ASPNETCORE_ENVIRONMENT', 'DOTNET_ENVIRONMENT', 'ASPIRE_ALLOW_UNSECURED_TRANSPORT')
+$environmentNames = @('ASPNETCORE_ENVIRONMENT', 'DOTNET_ENVIRONMENT', 'ASPIRE_ENVIRONMENT', 'ASPIRE_ALLOW_UNSECURED_TRANSPORT')
 foreach ($name in $environmentNames) {
     $originalEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
@@ -56,13 +57,22 @@ try {
     Set-Location $repoRoot
     $env:ASPNETCORE_ENVIRONMENT = 'Development'
     $env:DOTNET_ENVIRONMENT = 'Development'
+    $env:ASPIRE_ENVIRONMENT = 'Development'
     $env:ASPIRE_ALLOW_UNSECURED_TRANSPORT = 'true'
 
     Write-Host "Starting Docker-backed Aspire AppHost from $repoRoot"
-    $arguments = @('run', '--project', 'src/AiGateway.AppHost/AiGateway.AppHost.csproj')
+    # --no-launch-profile: the committed launch profile binds the Aspire dashboard
+    # and resource service to HTTPS endpoints that require a trusted developer
+    # certificate, which a headless CI runner does not have. The smoke test only
+    # needs the orchestrated containers, so it runs the AppHost with unsecured
+    # transport (ASPIRE_ALLOW_UNSECURED_TRANSPORT) and explicit Development
+    # environment variables instead of the interactive dashboard profile.
+    $arguments = @('run', '--project', 'src/AiGateway.AppHost/AiGateway.AppHost.csproj', '--no-launch-profile')
     $process = Start-Process -FilePath 'dotnet' -ArgumentList $arguments -WorkingDirectory $repoRoot -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
 
     $deadline = [DateTimeOffset]::UtcNow.AddSeconds($StartupTimeoutSeconds)
+    $lastProgress = [DateTimeOffset]::MinValue
+    $lastStatus = 'no response yet'
     $apiReady = $false
     $adminReady = $false
     $proxyReady = $false
@@ -75,9 +85,14 @@ try {
             $apiReady = $api.StatusCode -eq 200 -and $api.Body -match '"status"\s*:\s*"ready"'
             $adminReady = $admin.StatusCode -eq 200
             $proxyReady = $proxy.StatusCode -eq 200 -and $proxy.Body -match '"database"\s*:\s*"ok"'
+            $lastStatus = "api=$($api.StatusCode) admin=$($admin.StatusCode) proxy=$($proxy.StatusCode)"
             if ($apiReady -and $adminReady -and $proxyReady) { break }
         }
-        catch { }
+        catch { $lastStatus = "waiting: $($_.Exception.Message)" }
+        if ([DateTimeOffset]::UtcNow -ge $lastProgress.AddSeconds(30)) {
+            $lastProgress = [DateTimeOffset]::UtcNow
+            Write-Host "Smoke test progress: $lastStatus"
+        }
         Start-Sleep -Seconds 5
     }
 
@@ -117,13 +132,35 @@ try {
 }
 catch {
     $failureMessage = $_.Exception.Message
-    if (Test-Path $stdoutPath) {
-        Write-Host '--- AppHost stdout (last 120 lines) ---'
-        Get-Content $stdoutPath -Tail 120
+    $diagnostics = [System.Collections.Generic.List[string]]::new()
+    $diagnostics.Add("Failure: $failureMessage")
+    $diagnostics.Add("Last readiness status: $lastStatus")
+    try {
+        $diagnostics.Add('--- docker ps -a ---')
+        $diagnostics.Add((& docker ps -a --format '{{.Names}} | {{.Image}} | {{.Status}} | {{.Ports}}' 2>&1 | Out-String))
+        $atFailure = @(& docker ps -aq 2>$null)
+        foreach ($id in @($atFailure | Where-Object { $_ -notin $containersBefore })) {
+            $name = (& docker inspect --format '{{.Name}} {{.Config.Image}} {{.State.Status}} exit={{.State.ExitCode}}' $id 2>&1 | Out-String).Trim()
+            $diagnostics.Add("--- container $name (last 40 log lines) ---")
+            $diagnostics.Add((& docker logs --tail 40 $id 2>&1 | Out-String))
+        }
     }
-    if (Test-Path $stderrPath) {
-        Write-Host '--- AppHost stderr (last 120 lines) ---'
-        Get-Content $stderrPath -Tail 120
+    catch { $diagnostics.Add("Docker diagnostics unavailable: $($_.Exception.Message)") }
+    foreach ($path in @($stdoutPath, $stderrPath)) {
+        if (Test-Path $path) {
+            $diagnostics.Add("--- $path (last 60 lines) ---")
+            $diagnostics.Add((Get-Content $path -Tail 60 | Out-String))
+        }
+    }
+    $diagnosticText = ($diagnostics -join "`n")
+    Write-Host $diagnosticText
+    if ($env:GITHUB_ACTIONS -eq 'true') {
+        # Surface a bounded diagnostic summary as a workflow annotation so the
+        # failure cause is visible without downloading the full job log.
+        $annotation = $diagnosticText
+        if ($annotation.Length -gt 6000) { $annotation = $annotation.Substring($annotation.Length - 6000) }
+        $annotation = $annotation.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+        Write-Host "::error title=AppHost smoke test diagnostics::$annotation"
     }
     throw $failureMessage
 }
