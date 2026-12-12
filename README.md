@@ -222,3 +222,15 @@ Stage 2 PR #37 and Stage 3 PR #39 are separate review proposals based on integra
 
 
 PR #40 is the delivery PR for this snapshot and was opened after the inventory was captured; it is intentionally excluded from the inventory above. Its live metadata is authoritative for its own head/base and review state.
+
+
+## Supplemental live CI/CD review update — 2026-12-12
+
+This update supersedes the December 11 CI/CD branch relationship and validation statements above. Live PR metadata and exact-head workflow runs were rechecked on December 12.
+
+- **PR #37 — Stage 2 security:** open, unmerged, non-Draft, mergeable. Branch `security/ci-hardening-2026-12-11` → `integration/consolidated`; head `c237d60ad17110913df119a79b58f75b79f8812a`. Exact-head checks passed: [Build #1614](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098804), [Documentation Governance #157](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098816), [FreeLLM Semantic Diff Validation #17](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48906098885).
+- **PR #39 — Stage 3 efficiency:** open, unmerged, non-Draft, mergeable. Branch `ci/efficiency-2026-12-11` → `security/ci-hardening-2026-12-11`; head `b34e83de026d1a365fc35cdea3598317e6ac45a2`. It is deliberately stacked on PR #37; integrate #37 before #39. All exact-head checks passed: [Build #1623](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248607), [Documentation Governance #165](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248652), [FreeLLM Semantic Diff Validation #25](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967248628).
+- **PR #38 — Dependabot:** remains open, unmerged, non-Draft, mergeable; branch `security/dependabot-target-integration-2026-12-11` → `main`, head `44f3477764bef8169b59f4a3d10868e6506eccd9`. Scheduled version updates target `integration/consolidated`; configuration is not active until merged into `main`.
+- **PR #40:** this global governance snapshot remains open and unmerged. Its inventory above is a dated December 11 snapshot, not a live exhaustive PR list; consult GitHub before any subsequent integration.
+
+The former statement that PR #39 was independently based on `integration/consolidated` is superseded. PR #39 now has PR #37 as its base, and its ancestry was reconciled without force-pushing. Both implementation PRs remain open. No merge, GHCR publication, migration, production-secret operation or deployment was performed.
