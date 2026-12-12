@@ -37,40 +37,56 @@ The separate AI-gateway product research notes (including hosted gateway/provide
 
 ## 3. Branch map and ownership
 
-Branch ownership is task-specific. The following map is a navigation snapshot; the live refs and PR relationships in [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) must be rechecked before acting.
+The following live snapshot was refreshed on 2026-12-12. Recheck refs and PR metadata before acting; the table is a navigation aid, not a substitute for live verification.
 
-| Branch / workstream | Responsibility at the snapshot | Relationship / constraint |
+| Branch / workstream | Responsibility | Relationship / constraint |
 |---|---|---|
-| `main` | Global memory, governance, ADR index and repository-wide rules | Not the default implementation branch |
-| `integration/consolidated` | Consolidated product/deployment implementation workstream | Owns its own code, CI evidence, README, AGENTS.md and project status |
-| `foundation/architecture` | Foundation architecture review baseline | PR #13 targets this branch |
-| `integration/free-hosting-architecture` | Free-hosting architecture review work | PR #13 head; do not merge/retarget implicitly |
+| `main` | Canonical global memory, governance and ADR index; HEAD `41bb616765708c4ffe7238c0d5b57d8c725e2437` | Not the implementation branch; no application Build on main |
+| `integration/consolidated` | Consolidated implementation baseline; HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Stage 2 and Stage 3 are merged |
+| `feature/github-workflow-mcp-2026-12-12` | Independent GitHub Actions MCP; PR #45 head `04674c4004600fb8bd353a4878f05d5d1ab2ec1d` | Draft PR to `integration/consolidated`; no App/hosting activation yet |
+| `integration/models-dev-catalog-reconciliation` | Models.dev reconciliation; PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f` | PR #29 targets `integration/consolidated`; merge conflict/base drift |
+| `feature/auth-gateway-integration` | Auth-Gateway identity mapping; PR #30 head `32d32f4026ef6a7487531fe874c2517baab59b0f` | **Stacked child of PR #29**; base is PR #29 head branch |
+| `integration/models-dev-catalog-m6` | Manual-provider discovery proof; PR #14 head `317d832580209795591f51dfa707877cba38d9a2` | Draft PR to `integration/consolidated`; stale base |
+| `feature/models-dev-catalog-persistence` | External catalog persistence and multi-user work; PR #15 head `7b77e0e294069ae3758b5de8a11707dbe745b023` | Draft PR to `integration/consolidated`; stale base |
+| `fix/pr15-review-followups` | PR #15 follow-up fixes; PR #16 head `143fe31065e351ce076e06682a3ce0030f055b24` | **Stacked child of PR #15**; preserve base/head relationship |
+| `integration/free-hosting-architecture` | Free-hosting architecture review; PR #13 head `25dc28f344f25215c35e4b247828769c1a828cc7` | PR #13 targets `foundation/architecture` |
+| `foundation/architecture` | Foundation architecture review baseline | PR #13 base |
+| `governance/post-pr23-memory-snapshot` | Global memory reconciliation; PR #24 head `c4380a10b892c574d11d72e46736f10049ecab75` | Open PR to `main`; stale base |
+| `research/vps-market-review-2026-12-02` | VPS hosting market review; PR #27 head `2aa58cea70c1bb7067fee3dbc79ac62538835d71` | Open PR to `main`; stale base |
+| `governance/auth-gateway-integration-memory` | Auth-Gateway integration memory; PR #31 head `552425b41073ed327ae728e88f8e6ee31f9b7193` | Open PR to `main`; divergent base |
+| `governance/pr15-validation-status-2026-12-11` | PR #15 validation status; PR #34 head `f03fce7882bd4251cf34535116b7bf1f070d3596` | Open PR to `main`; divergent base |
 | `deployment/free-hosting` | Earlier hosting research/workstream | Historical source; preserve as reference |
-| `integration/models-dev-catalog-m6` | M6 manual-provider discovery proof | PR #14 targets `integration/consolidated` |
-| `feature/models-dev-catalog-persistence` | External catalog persistence and multi-user work | PR #15 targets `integration/consolidated` |
-| `fix/pr15-review-followups` | Follow-up fixes for PR #15 | PR #16 is stacked on PR #15; its base is the PR #15 head branch |
-| `governance/global-memory` | Completed global governance change | PR #17 merged into `main`; retain as history |
-| `governance/agent-preflight` | Completed preflight change | PR #18 merged into `integration/consolidated`; retain as history |
-| `governance/memory-workflow-recovery` | Completed global memory/governance recovery | PR #19 merged into `main`; retain as history |
-| `governance/consolidated-memory-sync` | Completed consolidated-branch documentation guard | PR #20 merged into `integration/consolidated`; retain as history |
-| `governance/post-merge-memory-snapshot` | Completed post-merge global memory reconciliation | PR #21 merged into `main`; retain as history |
-| `governance/finalize-main-snapshot` | Completed final main-HEAD snapshot correction | PR #22 merged into `main`; merge commit `3f2e5bf993db26620bfd68439cafd5b16f76497a` |
-| `governance/post-pr22-memory-snapshot` | Post-PR #22 global memory reconciliation | PR #23 open against `main`; documentation-only |
-
-**Never infer task ownership from the default branch, branch name, commit count, recency, or an old conversation.** Select the branch from the requested task, current PR lineage, live refs and its own status document.
 
 ## 4. Pull requests and lineage
 
-The authoritative live snapshot is [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
+### Open pull requests — refreshed 2026-12-12
 
-Important relationship:
-- PR #15: `feature/models-dev-catalog-persistence` → `integration/consolidated`.
-- PR #16: `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence`.
+| PR | Head → base | State | Current head SHA | Mergeability / relationship |
+|---|---|---|---|---|
+| [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13) | `integration/free-hosting-architecture` → `foundation/architecture` | Open, ready | `25dc28f344f25215c35e4b247828769c1a828cc7` | Mergeable; separate architecture review |
+| [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | `integration/models-dev-catalog-m6` → `integration/consolidated` | Open, Draft | `317d832580209795591f51dfa707877cba38d9a2` | Not mergeable; base SHA is stale |
+| [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | `feature/models-dev-catalog-persistence` → `integration/consolidated` | Open, Draft | `7b77e0e294069ae3758b5de8a11707dbe745b023` | Not mergeable; base SHA is stale |
+| [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence` | Open, Draft | `143fe31065e351ce076e06682a3ce0030f055b24` | Not mergeable; stacked on #15 |
+| [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | `governance/post-pr23-memory-snapshot` → `main` | Open | `c4380a10b892c574d11d72e46736f10049ecab75` | Mergeable; base SHA is stale |
+| [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | `research/vps-market-review-2026-12-02` → `main` | Open | `2aa58cea70c1bb7067fee3dbc79ac62538835d71` | Mergeable; base SHA is stale |
+| [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | `integration/models-dev-catalog-reconciliation` → `integration/consolidated` | Open, Draft | `a21ffa00dca70438e3994393df220b1250fb369f` | Not mergeable; base SHA is stale |
+| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | `32d32f4026ef6a7487531fe874c2517baab59b0f` | Mergeable; **stacked on #29** |
+| [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open | `552425b41073ed327ae728e88f8e6ee31f9b7193` | Not mergeable; divergent base |
+| [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | `governance/pr15-validation-status-2026-12-11` → `main` | Open | `f03fce7882bd4251cf34535116b7bf1f070d3596` | Not mergeable; divergent base |
+| [#45](https://github.com/marcosbrandi/AI-Gateway/pull/45) | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated` | Open, Draft | `04674c4004600fb8bd353a4878f05d5d1ab2ec1d` | Mergeable; independent MCP implementation |
 
-**PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
+**Preserve both stacked chains:** PR #16 remains based on PR #15's branch; PR #30 remains based on PR #29's branch. Do not retarget, rebase, merge or synchronize either chain implicitly.
 
-PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17, PR #18, PR #19 and PR #20 are already merged governance changes, not open review gates. PR #19 established the global memory and synchronization contract; PR #20 activated the documentation validator/workflow on `integration/consolidated`. PR #21 reconciled the global snapshot after those merges and is itself merged into `main`. PR #22 recorded the resulting `main` merge SHA and closed the self-referential snapshot gap; it merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a`. No workflow run was found for its exact head or merge commit; it is not CI-verified. PR #23 is the current documentation-only reconciliation PR for the resulting `main` state.
+PRs #14, #15 and #29 record older `integration/consolidated` base SHAs than its live HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b`; they require fresh merge-base/diff analysis. PRs #24, #27, #31 and #34 also record older `main` base SHAs than live `main` HEAD `41bb616765708c4ffe7238c0d5b57d8c725e2437`. Mergeability metadata alone is not approval.
 
+### Recently merged implementation and governance work
+
+- PR #37 — Stage 2 CI security hardening — merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`.
+- PR #39 — Stage 3 CI efficiency — merged into `integration/consolidated` at `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, preserving its merge ancestry.
+- PR #38 — Dependabot configuration — merged into `main`; scheduled updates are configured, not presumed to have executed.
+- PRs #33, #40 and #41 — global governance/memory and validator bootstrap — merged into `main`.
+
+No PR was merged, retargeted or closed during the creation of PR #45.
 ## 5. Technology and architecture baseline
 
 The current approved technology baseline is recorded in [ADR-001](docs/decisions/ADR-001-dotnet11-aspire17.md):
