@@ -1,0 +1,9 @@
+{
+  "source": "https://freellm.sh/",
+  "scannedAt": "2026-09-28T00:00:00Z",
+  "contentSha256": null,
+  "modelCount": 153,
+  "providerCount": 18,
+  "sourceStatus": 200,
+  "notes": "Initial baseline. The first scheduled run will establish the content hash."
+}

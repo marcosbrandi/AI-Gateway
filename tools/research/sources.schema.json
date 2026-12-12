@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Gateway Research Source Registry",
+  "type": "object",
+  "required": ["schemaVersion", "sources"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "url", "type", "frequency", "authority", "lastScanned", "nextReview"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "format": "uri" },
+          "type": { "type": "string", "minLength": 1 },
+          "purpose": { "type": "string" },
+          "scanUrl": { "type": "string", "format": "uri" },
+          "finderUrl": { "type": "string", "format": "uri" },
+          "frequency": { "type": "string", "enum": ["daily", "weekly", "monthly", "manual"] },
+          "authority": { "type": "string", "enum": ["discovery-only", "official", "mixed"] },
+          "verificationPolicy": { "type": "array", "items": { "type": "string" } },
+          "lastScanned": { "type": "string", "format": "date" },
+          "nextReview": { "type": "string", "format": "date" },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

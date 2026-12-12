@@ -1,0 +1,191 @@
+@page "/account/api-keys"
+@using System.Net
+@inject IAiGatewayAdminClient GatewayClient
+@inject AdminSession Session
+
+<PageTitle>Gateway API keys</PageTitle>
+
+@if (_user is null)
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6">
+        <MudPaper Class="pa-6">
+            <MudText Typo="Typo.h5">Gateway API keys</MudText>
+            <MudText Class="mb-4">Sign in to manage the keys used by VS Code and other external clients.</MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/catalog">Sign in</MudButton>
+            @if (!string.IsNullOrWhiteSpace(_message))
+            {
+                <MudAlert Severity="@_severity" Class="mt-4">@_message</MudAlert>
+            }
+        </MudPaper>
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h4">Gateway API keys</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">Each key identifies your account to external clients.</MudText>
+            </MudStack>
+            <MudStack Row="true" Spacing="2">
+                <MudButton Variant="Variant.Outlined" Href="/">Dashboard</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/playground">Playground</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/catalog">Provider settings</MudButton>
+                <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
+            </MudStack>
+        </MudStack>
+
+        @if (!string.IsNullOrWhiteSpace(_message))
+        {
+            <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
+        }
+
+        @if (_createdKey is not null)
+        {
+            <MudAlert Severity="Severity.Success" Class="mb-4">
+                <MudText Typo="Typo.subtitle1">Copy this API key now. It will not be shown again.</MudText>
+                <MudTextField Value="@_createdKey.ApiKey" ReadOnly="true" Variant="Variant.Outlined" Class="mt-2" />
+                <MudText Typo="Typo.caption">Name: @_createdKey.Name · Prefix: @_createdKey.KeyPrefix</MudText>
+            </MudAlert>
+        }
+
+        <MudPaper Class="pa-4 mb-4">
+            <MudText Typo="Typo.h6" GutterBottom="true">Create a key</MudText>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudTextField T="string" @bind-Value="_newName" Label="Key name (e.g. VS Code)" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="@(_busy || string.IsNullOrWhiteSpace(_newName))" OnClick="CreateAsync">Create API key</MudButton>
+            </MudStack>
+        </MudPaper>
+
+        <MudText Typo="Typo.h6" Class="mb-2">Your keys</MudText>
+        @if (_loading)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else if (_keys.Count == 0)
+        {
+            <MudAlert Severity="Severity.Info">You have not created any Gateway API keys yet.</MudAlert>
+        }
+        else
+        {
+            <MudTable Items="_keys" Dense="true" Hover="true">
+                <HeaderContent>
+                    <MudTh>Name</MudTh><MudTh>Prefix</MudTh><MudTh>Created</MudTh><MudTh>Last used</MudTh><MudTh>Status</MudTh><MudTh></MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd>
+                        <MudTextField T="string" Value="@GetRenameValue(context)" ValueChanged="value => _renameValues[context.Id] = value" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudTd>
+                    <MudTd>@context.KeyPrefix</MudTd>
+                    <MudTd>@context.CreatedAt.ToLocalTime().ToString("g")</MudTd>
+                    <MudTd>@(context.LastUsedAt?.ToLocalTime().ToString("g") ?? "Never")</MudTd>
+                    <MudTd>@(context.IsActive ? "Active" : "Revoked")</MudTd>
+                    <MudTd>
+                        <MudStack Row="true" Spacing="1">
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(!_renameValues.TryGetValue(context.Id, out var value) || string.IsNullOrWhiteSpace(value) || value == context.Name || _busy)" OnClick="() => RenameAsync(context.Id)">Rename</MudButton>
+                            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error" Disabled="@(!context.IsActive || _busy)" OnClick="() => RevokeAsync(context.Id)">Revoke</MudButton>
+                        </MudStack>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        }
+    </MudContainer>
+}
+
+@code {
+    private AdminUserInfo? _user;
+    private IReadOnlyList<GatewayApiKeySummary> _keys = [];
+    private readonly Dictionary<Guid, string> _renameValues = [];
+    private string _newName = string.Empty;
+    private bool _loading = true;
+    private bool _busy;
+    private GatewayApiKeyCreated? _createdKey;
+    private string? _message;
+    private Severity _severity = Severity.Info;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _user = await Session.GetCurrentUserAsync();
+            if (_user is not null)
+                await LoadAsync();
+        }
+        catch (Exception exception) { HandleError(exception); }
+        finally { _loading = false; }
+    }
+
+    private async Task LoadAsync()
+    {
+        _keys = await GatewayClient.GetGatewayApiKeysAsync();
+        foreach (var key in _keys)
+            _renameValues[key.Id] = key.Name;
+    }
+
+    private string GetRenameValue(GatewayApiKeySummary key) =>
+        _renameValues.GetValueOrDefault(key.Id, key.Name);
+
+    private async Task CreateAsync()
+    {
+        await ExecuteAsync(async () =>
+        {
+            _createdKey = await GatewayClient.CreateGatewayApiKeyAsync(_newName.Trim());
+            _newName = string.Empty;
+            await LoadAsync();
+            _message = "API key created.";
+        });
+    }
+
+    private async Task RenameAsync(Guid keyId)
+    {
+        if (!_renameValues.TryGetValue(keyId, out var name))
+            return;
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.RenameGatewayApiKeyAsync(keyId, name.Trim());
+            await LoadAsync();
+            _message = "API key renamed.";
+        });
+    }
+
+    private async Task RevokeAsync(Guid keyId)
+    {
+        await ExecuteAsync(async () =>
+        {
+            await GatewayClient.RevokeGatewayApiKeyAsync(keyId);
+            await LoadAsync();
+            _message = "API key revoked.";
+        });
+    }
+
+    private async Task ExecuteAsync(Func<Task> action)
+    {
+        _busy = true;
+        _message = null;
+        try { await action(); _severity = Severity.Success; }
+        catch (Exception exception) { HandleError(exception); }
+        finally { _busy = false; }
+    }
+
+    private async Task LogoutAsync()
+    {
+        try { await Session.LogoutAsync(); }
+        catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized) { }
+        _user = null;
+        _keys = [];
+    }
+
+    private void HandleError(Exception exception)
+    {
+        if (exception is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized })
+        {
+            _user = null;
+            _keys = [];
+            _severity = Severity.Warning;
+            _message = "Your session expired. Sign in again to continue.";
+            return;
+        }
+        _severity = Severity.Error;
+        _message = exception.Message;
+    }
+}

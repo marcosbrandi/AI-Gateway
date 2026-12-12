@@ -1,0 +1,62 @@
+# Development Environment — Aspire + Docker
+
+**Status:** Accepted cross-project DEV baseline  
+**Scope:** Local development only  
+**Date:** 2026-12-04
+
+## 1. Baseline
+
+.NET Aspire is mandatory for DEV orchestration. Docker is mandatory for application and infrastructure execution. Aspire AppHost is the entry point and source of truth for the local application model, dependencies, service references, startup ordering and health-aware orchestration.
+
+Application workloads must run as Docker/container resources. Aspire's default project resource can launch .NET applications as host processes; that behavior does not satisfy the accepted Docker-first runtime rule. Use Dockerfile-backed or other supported container resources and verify the actual containers.
+
+The AppHost/IDE/CLI control-plane process is developer tooling. Its exact execution location may be host-side; this does not permit application services or databases to run outside Docker.
+
+## 2. Individual and integrated workflows
+
+### Individual project workflow
+
+AI-Gateway must remain independently runnable through its own Aspire AppHost. Its API, Admin frontend and PostgreSQL run in Docker containers. The workflow must not require Auth-Gateway or Rockpedia application containers.
+
+### Integrated ecosystem workflow
+
+When AI-Gateway, Auth-Gateway and Rockpedia are developed together, one shared PostgreSQL container serves all three projects. It contains a separate database and least-privilege login role for each application. No application tables, credentials or migrations are shared.
+
+The final integrated Aspire AppHost ownership and cross-repository resource composition are open decisions. Do not create three competing copies of the shared PostgreSQL service. Individual project AppHosts must be able to attach to the shared infrastructure when running in integrated mode.
+
+## 3. Individual AppHost container implementation
+
+The individual AI-Gateway AppHost now declares all application/infrastructure workloads as containers:
+
+- PostgreSQL remains the Aspire PostgreSQL resource with pinned image tag `18.7`, health-aware startup and persistent volume `aigateway-postgres-data`.
+- API is built from `deploy/api/Dockerfile` with the repository root as its build context. The AppHost publishes host port `5100` to container port `8080`, injects the database reference and Development configuration, and probes `/health/ready`.
+- Admin is built from `deploy/web/Dockerfile`. The AppHost publishes host port `5200` to Nginx port `80` and waits for the API health check.
+- Nginx routes same-origin browser API calls under `/api/` to the API container. It also routes root-level `/admin/auth/` paths so OAuth middleware callback redirects reach the API.
+- The Admin browser configuration defaults Development authentication to disabled. The local Aspire Development AppHost opts in through a container environment variable; an Nginx entrypoint script applies that setting to the static Blazor configuration. Production Compose leaves the option disabled unless explicitly set.
+- No API, Admin or PostgreSQL host process is intentionally started by Aspire.
+
+**Validation boundary:** this is an implementation description, not yet proof that Docker networking, container DNS, health-aware ordering, persistent-volume behavior, browser sign-in or OAuth callback routing works at runtime. Those require an actual Docker-backed AppHost run.
+
+## 4. Remaining implementation work
+
+1. Provide containerized restore/build/test/EF migration workflows and useful logs/debugging.
+2. Add an integrated mode that consumes the shared PostgreSQL resource rather than creating a competing server. Integrated AppHost ownership and cross-repository resource composition remain open decisions.
+3. Verify individual mode and integrated mode independently. Individual-mode verification must cover container inventory, host ports, API readiness, Admin same-origin API routing, Development bypass, OAuth callback routing when credentials are available, and database persistence across container replacement.
+
+## 5. Acceptance criteria
+
+- [ ] `dotnet run --project src/AiGateway.AppHost/AiGateway.AppHost.csproj` starts Aspire and all application/infrastructure workloads appear as Docker containers, except the AppHost control-plane tooling itself.
+- [ ] No API, Admin web server or PostgreSQL process runs directly on the host.
+- [ ] API and Admin are reachable through documented host ports and service routing.
+- [ ] The API reports readiness only after its own database is reachable.
+- [ ] Database data persists across container replacement.
+- [x] AI-Gateway has an individual AppHost model and does not require Auth-Gateway or Rockpedia application containers.
+- [ ] Integrated mode shares one PostgreSQL container with Auth-Gateway and Rockpedia, with isolated databases/users.
+- [ ] Build, test and EF migration workflows are reproducible in containers.
+- [x] HML and PRD are not prerequisites for local development.
+
+The checkboxes above distinguish code/configuration implementation from runtime validation. The container topology is implemented in the AppHost, but the runtime criteria remain unchecked until Docker-backed verification.
+
+## 6. Environment boundary
+
+This document decides DEV only. HML and PRD hosting, domains, registry, reverse proxy, CI/CD, deployment and shared infrastructure must be decided together across AI-Gateway, Auth-Gateway and RockPedia. Existing VPS/production Compose material is not a DEV architecture decision.

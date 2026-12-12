@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>AiGateway.Api</RootNamespace>
+    <!-- Enables `dotnet user-secrets` so OAuth and admin bootstrap credentials can be
+         kept out of appsettings.json and the repository. Per-developer, not deployed. -->
+    <UserSecretsId>aigateway-api-dev</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+
+    <ProjectReference Include="..\AiGateway.Application\AiGateway.Application.csproj" />
+    <ProjectReference Include="..\AiGateway.Infrastructure\AiGateway.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\tools\seed\providers.json"
+             Link="providers.json"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\data\external-catalog\models-dev\2026-11-27\catalog.json.gz"
+             Link="data/external-catalog/models-dev/2026-11-27/catalog.json.gz"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\data\external-catalog\models-dev\2026-11-27\manifest.json"
+             Link="data/external-catalog/models-dev/2026-11-27/manifest.json"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
