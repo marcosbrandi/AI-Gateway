@@ -133,3 +133,14 @@ Stage 3 is implemented on the dedicated review branch `ci/efficiency-2026-12-11`
 - GHCR publication remains `workflow_dispatch` only. No image publication or deployment was executed.
 
 The efficiency plan is [CI/CD Efficiency Plan](deployment/ci-cd-efficiency-plan.md). PR #39 is stacked on PR #37. Reconciled code head `87816e48e8b39fdfe8ba7ca7b440dddf61d0b887` passed Build #1622 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013858)), Documentation Governance #164 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013842)) and FreeLLM Semantic Diff Validation #24 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48967013852)). These results apply to that exact code SHA.
+
+
+## Supplemental CI/CD review state — 2026-12-12
+
+This section supersedes the older CI/CD status paragraphs above where they describe Stage 3 as independently based on `integration/consolidated`, and supersedes their older run/head references.
+
+- **Stage 2 / PR #37:** `security/ci-hardening-2026-12-11` → `integration/consolidated`; exact head `c237d60ad17110913df119a79b58f75b79f8812a`. Build #1614, Documentation Governance #157 and FreeLLM Semantic Diff Validation #17 passed on that exact head.
+- **Stage 3 / PR #39:** `ci/efficiency-2026-12-11` → `security/ci-hardening-2026-12-11` (PR #37). It is stacked on Stage 2; integrate #37 before #39. Exact head `b34e83de026d1a365fc35cdea3598317e6ac45a2` passed Build #1623, Documentation Governance #165 and FreeLLM Semantic Diff Validation #25.
+- **Dependabot / PR #38:** separate proposal to `main`; scheduled version updates target `integration/consolidated`. It is not active until merged to the default branch.
+
+All three implementation checks for each listed PR passed on the exact SHA stated. Both PR #37 and #39 remain open and unmerged. No GHCR publication, migration, production-secret operation or deployment was performed. A later documentation-only commit requires fresh exact-head validation.
