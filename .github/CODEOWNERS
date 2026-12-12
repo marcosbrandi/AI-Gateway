@@ -1,0 +1,4 @@
+# Repository-wide ownership routing.
+# This file does not by itself require code-owner review; required-review
+# rules are configured separately in repository settings.
+* @marcosbrandi
