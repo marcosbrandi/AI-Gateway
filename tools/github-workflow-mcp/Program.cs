@@ -38,7 +38,7 @@ builder.Services.AddSingleton<GitHubActionsClient>();
 
 builder.Services
     .AddMcpServer()
-    .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
+    .WithHttpTransport()
     .WithTools<GitHubActionsTools>();
 
 var app = builder.Build();
