@@ -31,6 +31,14 @@ function Get-HttpResponse {
     }
 }
 
+function Get-PortBindings {
+    param($Ports, [Parameter(Mandatory)][string]$ContainerPort)
+    if ($null -eq $Ports) { return $null }
+    $property = $Ports.PSObject.Properties[$ContainerPort]
+    if ($null -eq $property) { return $null }
+    return $property.Value
+}
+
 function Test-HostPort {
     param($PortBindings, [Parameter(Mandatory)][string]$ExpectedPort)
     if ($null -eq $PortBindings) { return $false }
@@ -40,6 +48,7 @@ function Test-HostPort {
     return $false
 }
 
+$originalLocation = Get-Location
 $containersBefore = @(& docker ps -aq)
 if ($LASTEXITCODE -ne 0) { throw 'Docker is unavailable; cannot run the Aspire container smoke test.' }
 
@@ -93,8 +102,8 @@ try {
         [pscustomobject]@{ Id = $id; Name = $details.Name.TrimStart('/'); Image = $details.Config.Image; Ports = $details.NetworkSettings.Ports }
     }
     $postgres = $containers | Where-Object { $_.Image -like 'postgres:18.7*' } | Select-Object -First 1
-    $apiContainer = $containers | Where-Object { Test-HostPort -PortBindings $_.Ports.PSObject.Properties['8080/tcp'].Value -ExpectedPort '5100' } | Select-Object -First 1
-    $adminContainer = $containers | Where-Object { Test-HostPort -PortBindings $_.Ports.PSObject.Properties['80/tcp'].Value -ExpectedPort '5200' } | Select-Object -First 1
+    $apiContainer = $containers | Where-Object { Test-HostPort -PortBindings (Get-PortBindings -Ports $_.Ports -ContainerPort '8080/tcp') -ExpectedPort '5100' } | Select-Object -First 1
+    $adminContainer = $containers | Where-Object { Test-HostPort -PortBindings (Get-PortBindings -Ports $_.Ports -ContainerPort '80/tcp') -ExpectedPort '5200' } | Select-Object -First 1
     if ($null -eq $postgres) { throw 'PostgreSQL 18.7 container was not found.' }
     if ($null -eq $apiContainer) { throw 'API container mapping 5100 -> 8080 was not found.' }
     if ($null -eq $adminContainer) { throw 'Admin container mapping 5200 -> 80 was not found.' }
@@ -126,5 +135,5 @@ finally {
         if ($null -eq $value) { Remove-Item "Env:$name" -ErrorAction SilentlyContinue }
         else { [Environment]::SetEnvironmentVariable($name, $value, 'Process') }
     }
-    Set-Location $repoRoot
+    Set-Location $originalLocation
 }
