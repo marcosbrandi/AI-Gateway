@@ -15,6 +15,10 @@ This status belongs to `feature/auth-gateway-integration` (PR #30). It carries t
 **Completed stack-sync merge:** [commit `506e9666e6f3f6f865eeb8543b3c620039e4c403`](https://github.com/marcosbrandi/AI-Gateway/commit/506e9666e6f3f6f865eeb8543b3c620039e4c403). First parent: PR #30 pre-sync HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`. Second parent: sync branch HEAD `1242078e41c1920e2bddfc4ebd9bd84fdbdfa1a0`, based on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`. The merge tree retains PR #30's Auth-Gateway identity changes and test claim, adds the PR #29 Playground provider-nonexecution assertions and existing-master legacy-key recovery regression test, and reconciles README/project-status.  
 **PR #15 / #16:** both remain open and Draft with their source branch relationship unchanged.
 
+## Auth-Gateway contract refinement — 2026-12-12
+
+**Latest Auth-Gateway contract branch:** `foundation/identity-architecture` head `52070e2672c61428b4d0ba8e877461ef99179e53`; PR #1 remains open/Draft. The Proposed contract now explicitly preserves the original consumer session after successful linking.  
+
 ## Auth-Gateway browser gate update — 2026-12-12
 
 Auth-Gateway POC code commit `f934fe252198211d2f6a0844500e930f8fcc5336` isolates the browser-test BFF from the primary issuer's injected 50-second refresh delay by using the no-delay issuer replica for server-to-server backchannel calls. The public browser redirect remains on the primary. CI #234 failed before any job steps started; no build/tests/browser validation ran. The latest POC branch memory/status head is `83206081c24fdb86a305521855d4d2b4b1638547`; Gate B remains open and the fix is unvalidated. Auth-Gateway's revised public contract remains Proposed on architecture branch head `93a2aa3211c68e656fedeea4d1aa5af2c388a77c`.
