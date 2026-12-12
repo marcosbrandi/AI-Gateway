@@ -256,3 +256,6 @@ PR #33 was merged into `main` at merge commit `f96b3781aa6b1d7c19b2e0c7a4d7b2dd8
 PR #38 and PR #40 were opened before the workflow existed on `main`, so neither received a retroactive pull-request run merely because PR #33 merged. Each PR must produce a new head commit and pass Global Governance on that exact head before integration. PR #38 received a documentation-comment closeout commit to trigger a fresh PR validation. PR #40 receives this state refresh for the same reason.
 
 The implementation stack remains separate: PR #37 Stage 2 precedes PR #39 Stage 3. No implementation PR is merged by this governance update.
+
+
+Global Governance validator correction: PR #41 was merged into main at `c21f377a3ce5aeed66b224b136d1bc66239dc9bd`. PR validation now runs the trusted validator script from the target branch while checking the PR head's content and exact base-to-head diff. The push-triggered Global Governance run on the merge commit passed ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969296194)). PR #38 and this PR were each advanced with a documentation-only commit after that fix to trigger fresh exact-head validation; their earlier failed runs are retained as historical diagnostics, not current validation results.
