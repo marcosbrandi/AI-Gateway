@@ -1,6 +1,9 @@
 
+
 [CmdletBinding()]
-param([ValidateRange(60, 1800)][int]$StartupTimeoutSeconds = 600)
+# API readiness was observed within about a minute in CI; 300s leaves ample
+# headroom for image builds while failing faster on a stuck topology.
+param([ValidateRange(60, 1800)][int]$StartupTimeoutSeconds = 300)
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
@@ -78,17 +81,29 @@ try {
     $proxyReady = $false
     while ([DateTimeOffset]::UtcNow -lt $deadline) {
         if ($process.HasExited) { throw "Aspire AppHost exited early with code $($process.ExitCode)." }
+        $probeResults = @()
         try {
             $api = Get-HttpResponse -Uri 'http://localhost:5100/health/ready'
-            $admin = Get-HttpResponse -Uri 'http://localhost:5200/'
-            $proxy = Get-HttpResponse -Uri 'http://localhost:5200/api/health/ready'
             $apiReady = $api.StatusCode -eq 200 -and $api.Body -match '"status"\s*:\s*"ready"'
-            $adminReady = $admin.StatusCode -eq 200
-            $proxyReady = $proxy.StatusCode -eq 200 -and $proxy.Body -match '"database"\s*:\s*"ok"'
-            $lastStatus = "api=$($api.StatusCode) admin=$($admin.StatusCode) proxy=$($proxy.StatusCode)"
-            if ($apiReady -and $adminReady -and $proxyReady) { break }
+            $probeResults += "api=$($api.StatusCode)"
         }
-        catch { $lastStatus = "waiting: $($_.Exception.Message)" }
+        catch { $probeResults += "api=error:$($_.Exception.Message)" }
+        try {
+            $admin = Get-HttpResponse -Uri 'http://localhost:5200/'
+            $adminReady = $admin.StatusCode -eq 200
+            $probeResults += "admin=$($admin.StatusCode)"
+        }
+        catch { $probeResults += "admin=error:$($_.Exception.Message)" }
+        try {
+            $proxy = Get-HttpResponse -Uri 'http://localhost:5200/api/health/ready'
+            $proxyReady = $proxy.StatusCode -eq 200 -and $proxy.Body -match '"database"\s*:\s*"ok"'
+            $proxyBody = $proxy.Body
+            if ($proxyBody.Length -gt 120) { $proxyBody = $proxyBody.Substring(0, 120) }
+            $probeResults += "proxy=$($proxy.StatusCode) body=$proxyBody"
+        }
+        catch { $probeResults += "proxy=error:$($_.Exception.Message)" }
+        $lastStatus = $probeResults -join ' '
+        if ($apiReady -and $adminReady -and $proxyReady) { break }
         if ([DateTimeOffset]::UtcNow -ge $lastProgress.AddSeconds(30)) {
             $lastProgress = [DateTimeOffset]::UtcNow
             Write-Host "Smoke test progress: $lastStatus"
@@ -141,15 +156,15 @@ catch {
         $atFailure = @(& docker ps -aq 2>$null)
         foreach ($id in @($atFailure | Where-Object { $_ -notin $containersBefore })) {
             $name = (& docker inspect --format '{{.Name}} {{.Config.Image}} {{.State.Status}} exit={{.State.ExitCode}}' $id 2>&1 | Out-String).Trim()
-            $diagnostics.Add("--- container $name (last 40 log lines) ---")
-            $diagnostics.Add((& docker logs --tail 40 $id 2>&1 | Out-String))
+            $diagnostics.Add("--- container $name (last 12 log lines) ---")
+            $diagnostics.Add((& docker logs --tail 12 $id 2>&1 | Out-String))
         }
     }
     catch { $diagnostics.Add("Docker diagnostics unavailable: $($_.Exception.Message)") }
     foreach ($path in @($stdoutPath, $stderrPath)) {
         if (Test-Path $path) {
-            $diagnostics.Add("--- $path (last 60 lines) ---")
-            $diagnostics.Add((Get-Content $path -Tail 60 | Out-String))
+            $diagnostics.Add("--- $path (last 25 lines) ---")
+            $diagnostics.Add((Get-Content $path -Tail 25 | Out-String))
         }
     }
     $diagnosticText = ($diagnostics -join "`n")
@@ -158,7 +173,7 @@ catch {
         # Surface a bounded diagnostic summary as a workflow annotation so the
         # failure cause is visible without downloading the full job log.
         $annotation = $diagnosticText
-        if ($annotation.Length -gt 6000) { $annotation = $annotation.Substring($annotation.Length - 6000) }
+        if ($annotation.Length -gt 5500) { $annotation = $annotation.Substring(0, 5500) }
         $annotation = $annotation.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
         Write-Host "::error title=AppHost smoke test diagnostics::$annotation"
     }

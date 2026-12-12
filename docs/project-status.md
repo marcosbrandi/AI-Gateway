@@ -1,4 +1,5 @@
 
+
 # AI Gateway — Consolidated Integration Status
 
 **Last updated:** 2026-12-12
@@ -309,3 +310,5 @@ The first Docker-backed attempt reached the smoke-test launcher but the Aspire C
 ### AppHost smoke-test headless launch — 2026-12-12
 
 Exact head `7e9eaa96efeee6dbff6441c09814467e5e617ae4` failed Build runs [49013957104](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49013957104) and [49013951908](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49013951908) only in the Docker-backed AppHost smoke-test step: restore, Release build, tests, research scripts, Compose validation and both production image builds passed, and the smoke step ran for the full 600-second startup timeout without complete API/Admin/proxy readiness. The smoke launcher now passes `--no-launch-profile` so a headless CI runner does not bind the Aspire dashboard/resource service to the committed HTTPS launch profile (which requires a trusted developer certificate); it sets `ASPIRE_ENVIRONMENT=Development` explicitly and keeps unsecured transport for the local orchestration endpoints. The script also logs readiness progress every 30 seconds and, on failure, dumps container inventory/logs plus AppHost stdout/stderr, surfacing a bounded summary as a GitHub Actions error annotation. The smoke-test assertions are unchanged. Exact-head CI result for this change is pending.
+
+Exact head `ae7f1f6511337fab495ebd0ef6dfc10b721d1bf4` still failed the smoke step in Build runs [49022533686](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49022533686) and [49022528809](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49022528809) (Documentation Governance passed): the API container was up and repeatedly returned HTTP 200 on `/health/ready` with database checks passing, so the remaining blocker is Admin startup or the Nginx same-origin proxy to the API, not API/PostgreSQL readiness. The smoke script now probes API, Admin and proxy independently and records each status/body in the failure annotation, and the default startup timeout is 300 seconds (API readiness was observed well within that window). Assertions remain unchanged; exact-head result pending.
