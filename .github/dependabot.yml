@@ -1,5 +1,7 @@
 version: 2
 
+# Scheduled version updates target the implementation branch; security updates remain governed by GitHub's default-branch behavior.
+
 updates:
   # target-branch controls scheduled version updates only; Dependabot security PRs always target the default branch (main).
   - package-ecosystem: github-actions
