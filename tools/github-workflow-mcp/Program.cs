@@ -53,8 +53,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             {
                 context.HandleResponse();
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                var resourceMetadataUri = new Uri(new Uri(authOptions.ResourceUri).GetLeftPart(UriPartial.Authority) + "/.well-known/oauth-protected-resource");
                 context.Response.Headers.WWWAuthenticate =
-                    $"Bearer resource_metadata=\"{authOptions.ResourceUri.TrimEnd('/')}/../.well-known/oauth-protected-resource\", scope=\"{authOptions.RequiredScope}\"";
+                    $"Bearer resource_metadata=\"{resourceMetadataUri}\", scope=\"{authOptions.RequiredScope}\"";
                 return Task.CompletedTask;
             }
         };
@@ -102,7 +103,6 @@ app.MapGet("/.well-known/oauth-protected-resource", (IOptions<McpAuthOptions> co
         resource = auth.ResourceUri,
         authorization_servers = new[] { auth.Authority },
         scopes_supported = new[] { auth.RequiredScope },
-        resource_documentation = $"{auth.ResourceUri}/../docs"
     });
 });
 
