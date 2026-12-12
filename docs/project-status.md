@@ -291,3 +291,10 @@ The implementation checkpoint `b4bc9328e5bf2ed33d86f5df0a2ca6401a413f77` passed:
 - [FreeLLM Semantic Diff Validation #49011689659](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011689659) is not recorded here; use the exact run inventory rather than assuming this check is part of the required implementation validation.
 
 These checks validate compilation, automated tests, static repository checks and production image builds. They do **not** validate starting the Aspire AppHost or exercising Docker networking, Nginx proxying, browser authentication or persistence. The AppHost runtime smoke test remains the immediate next step.
+
+
+## Docker-backed AppHost smoke-test automation — 2026-12-12
+
+Added 'tools/dev/Invoke-AppHostSmokeTest.ps1' and wired it into the Build workflow after the Release build, automated tests and production image builds. The script starts the individual Aspire AppHost in Development, inspects only containers created by the test, verifies API/Admin/PostgreSQL inventory and port mappings, checks API/database readiness, exercises Admin root and same-origin Nginx-to-API routing, and confirms the Development-only bypass redirect. Cleanup removes only test-created containers and preserves the named PostgreSQL data volume.
+
+**Validation state:** pending the Build and Documentation Governance workflows for the resulting branch HEAD. The test does not yet validate data persistence across container replacement, integrated shared-PostgreSQL mode, external OAuth callbacks or real provider credentials. Those remain separate acceptance/deferred items.

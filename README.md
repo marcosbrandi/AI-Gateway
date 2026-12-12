@@ -91,7 +91,7 @@ The authoritative implementation sequence, migration behavior, API contracts, wo
           +---- HTTP-API -----+
 ```
 
-Aspire is the mandatory local orchestration boundary. Docker is mandatory for the API, Admin frontend and PostgreSQL workloads. **Current gap:** this branch's AppHost still uses AddDotnetProject for API and Admin, which launches them as host processes; only PostgreSQL is currently containerized. The Docker-only application runtime is therefore not yet implemented. See [Development Environment — Aspire + Docker](docs/development-environment.md).
+Aspire is the mandatory local orchestration boundary. Docker is mandatory for the API, Admin frontend and PostgreSQL workloads. **Current individual-mode topology:** the AppHost now builds API and Admin from their Dockerfiles and runs both as containers alongside PostgreSQL. Runtime validation is being added through a Docker-backed AppHost smoke test; do not treat image-build CI alone as proof of container networking, readiness or persistence. See [Development Environment — Aspire + Docker](docs/development-environment.md).
 
 ### Production target
 

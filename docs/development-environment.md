@@ -74,3 +74,16 @@ CI validates compilation, automated tests, Compose configuration and image const
 It does not validate an Aspire AppHost runtime. The runtime acceptance criteria in
 section 5 remain unchecked until a Docker-backed AppHost smoke test exercises the
 actual containers, network routing, readiness and persistent data.
+
+
+## 8. Automated Docker-backed AppHost smoke test
+
+The Build workflow runs 'tools/dev/Invoke-AppHostSmokeTest.ps1' after building the solution and both production images. The script starts the Release AppHost with the Development environment and verifies:
+
+- Three new running Docker workloads exist: API, Admin and PostgreSQL 18.7.
+- The API and Admin host/container port mappings are 5100→8080 and 5200→80.
+- API readiness reports the database dependency as ready.
+- Admin serves the Blazor root and its same-origin '/api/health/ready' route reaches the API through Docker service DNS/Nginx.
+- The Development-only login bypass is reachable through the Admin Nginx route and redirects to the configured Admin origin without contacting an external identity provider.
+
+The script stops/removes only containers created by that run and deliberately preserves the named PostgreSQL volume. It does not claim persistence across container replacement; that remains a separate runtime acceptance test. OAuth provider callbacks and real credentials remain deferred.
