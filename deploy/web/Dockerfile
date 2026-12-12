@@ -6,7 +6,7 @@ WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props AiGateway.sln ./
 COPY src/ src/
 
-RUN dotnet restore AiGateway.sln
+RUN dotnet restore src/AiGateway.Admin/AiGateway.Admin.csproj
 RUN dotnet publish src/AiGateway.Admin/AiGateway.Admin.csproj \
     --configuration Release \
     --no-restore \
