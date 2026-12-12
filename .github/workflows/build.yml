@@ -19,6 +19,7 @@ on:
       - "src/**"
       - "tools/research/**"
       - "tools/github-workflow-mcp/**"
+      - "tools/github-workflow-mcp/**"
       - "tools/github-workflow-mcp.Tests/**"
       - "deploy/**"
       - "docker-compose.yml"
