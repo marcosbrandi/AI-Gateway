@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   validate:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.number == 15 && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, '/validate-models-dev ')) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && github.event.action == 'created' && github.event.issue.pull_request != null && github.event.issue.state == 'open' && github.event.comment.user.login == github.repository_owner && startsWith(github.event.comment.body, '/validate-models-dev ')) }}
     name: Build, test and package selected ref
     runs-on: ubuntu-latest
     timeout-minutes: 45
