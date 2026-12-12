@@ -55,7 +55,15 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 | `governance/consolidated-memory-sync` | Completed consolidated-branch documentation guard | PR #20 merged into `integration/consolidated`; retain as history |
 | `governance/post-merge-memory-snapshot` | Completed post-merge global memory reconciliation | PR #21 merged into `main`; retain as history |
 | `governance/finalize-main-snapshot` | Completed final main-HEAD snapshot correction | PR #22 merged into `main`; merge commit `3f2e5bf993db26620bfd68439cafd5b16f76497a` |
-| `governance/post-pr22-memory-snapshot` | Post-PR #22 global memory reconciliation | PR #23 open against `main`; documentation-only |
+| `governance/post-pr22-memory-snapshot` | Completed post-PR #22 global memory reconciliation | PR #23 merged into `main` at `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
+| `governance/post-pr23-memory-snapshot` | Post-PR #23 global memory reconciliation | PR #24 open against `main`; documentation-only |
+| `integration/models-dev-catalog-reconciliation` | Reconciliation candidate combining the consolidated baseline with PR #15/#16 implementation | PR #29 open Draft → `integration/consolidated`; base drift and merge conflicts are recorded in CURRENT-STATE |
+| `feature/auth-gateway-integration` | Auth-Gateway identity mapping integration for AI-Gateway | PR #30 open Draft, stacked on PR #29 |
+| `governance/auth-gateway-integration-memory` | Global memory update for Auth-Gateway integration | PR #31 open against `main` |
+| `governance/pr15-validation-status-2026-12-11` | Global validation-state reconciliation for PR #15 | PR #34 open against `main` |
+| `feature/github-workflow-mcp-2026-12-12` | Optional OAuth-protected GitHub Actions MCP controller | PR #48 open Draft → `integration/consolidated`; not required for the existing comment trigger |
+
+The reconciliation candidate PR #29 is separate from the original PR #15/#16 source PRs; it combines their implementation with the consolidated baseline without changing those source branches. PR #30 is a stacked Auth-Gateway identity feature on PR #29. PR #29 and PR #30 remain Draft and unmerged.
 
 **Never infer task ownership from the default branch, branch name, commit count, recency, or an old conversation.** Select the branch from the requested task, current PR lineage, live refs and its own status document.
 
@@ -69,7 +77,11 @@ Important relationship:
 
 **PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
 
-PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17, PR #18, PR #19 and PR #20 are already merged governance changes, not open review gates. PR #19 established the global memory and synchronization contract; PR #20 activated the documentation validator/workflow on `integration/consolidated`. PR #21 reconciled the global snapshot after those merges and is itself merged into `main`. PR #22 recorded the resulting `main` merge SHA and closed the self-referential snapshot gap; it merged into `main` at `3f2e5bf993db26620bfd68439cafd5b16f76497a`. No workflow run was found for its exact head or merge commit; it is not CI-verified. PR #23 is the current documentation-only reconciliation PR for the resulting `main` state.
+PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17–#23 are merged governance/memory changes; PR #24 is the current post-PR #23 documentation reconciliation PR. PR #29 is a separate reconciliation candidate combining the consolidated baseline with the original PR #15/#16 implementation tree; it remains open and Draft. PR #30 is its stacked Auth-Gateway identity feature child and also remains open and Draft. Do not treat either PR as merged into `integration/consolidated`.
+
+PR #37 and PR #39 merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad` and `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, respectively. PR #40 merged into `main` at `41bb616765708c4ffe7238c0d5b57d8c725e2437`. PR #49 generalized the selected-ref owner-comment workflow trigger and merged into `main` at `d2200cef402278bf1d8d31c61faf834fd7ba793e`; PR #50 documented the usable ChatGPT/GitHub Actions procedure and merged into `main` at `332b89356cd1169b2783c5e9251a345f4ce3c76c`.
+
+PR #46 and PR #47 remain open Draft proposals related to the comment-trigger workflow, but the supported selected-ref comment command is already available through merged PR #49. PR #48 is an optional MCP controller proposal; it is not a prerequisite for the existing trigger.
 
 ## 5. Technology and architecture baseline
 

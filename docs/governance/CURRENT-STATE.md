@@ -262,3 +262,58 @@ Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both 
 - Confirmed use: comment-triggered run [#48988959907](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48988959907) completed successfully for selected SHA `b91fe7da3e8e64d2a584ff1db09b2f30d57e6b74`.
 - Optional MCP proposal PR #48 remains open and Draft, branch `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`, exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`. Its exact-head Build #1673 passed, including the GitHub Workflow MCP Docker image: [run #48991507618](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48991507618). PR #48 has not been merged or deployed. It is optional and is not a prerequisite for ChatGPT to use the existing comment-command trigger.
 - Operating rule: inspect the live workflow and authorization first; choose an existing trigger; submit through the GitHub integration; verify the run, exact checkout SHA and job conclusions; inspect logs and fix failures on the owning branch. Do not create extra infrastructure where the existing trigger already solves the task. Never claim a run or success without GitHub evidence.
+
+## Live repository snapshot — 2026-12-12 (supersedes earlier branch/PR snapshots)
+
+**Live refs queried after PR #50 merged:**
+
+| Ref | Live HEAD | Current role |
+|---|---|---|
+| `main` | `332b89356cd1169b2783c5e9251a345f4ce3c76c` | Canonical global memory/governance; includes PR #50 |
+| `integration/consolidated` | `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Consolidated implementation branch after PR #37 and #39 |
+| `integration/models-dev-catalog-reconciliation` | `4ac2eb86e688b94a409a8396c3ba9c13cad54960` | PR #29 reconciliation candidate |
+| `feature/auth-gateway-integration` | `32d32f4026ef6a7487531fe874c2517baab59b0f` | PR #30; stacked on PR #29 |
+| `feature/github-workflow-mcp-2026-12-12` | `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3` | Optional PR #48 MCP proposal |
+
+### Current open pull requests
+
+| PR | Head → base | State | Notes |
+|---|---|---|---|
+| [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13) | `integration/free-hosting-architecture` → `foundation/architecture` | Open, ready | Separate architecture review |
+| [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | `integration/models-dev-catalog-m6` → `integration/consolidated` | Open, Draft | M6 manual-provider discovery |
+| [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | `feature/models-dev-catalog-persistence` → `integration/consolidated` | Open, Draft | Original catalog/multi-user source PR |
+| [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence` | Open, Draft | Stacked child of PR #15 |
+| [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | `governance/post-pr23-memory-snapshot` → `main` | Open, ready | Global memory reconciliation |
+| [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | `research/vps-market-review-2026-12-02` → `main` | Open, ready | Hosting research |
+| [#29](https://github.com/marcosbrandi/AI-Gateway/pull/29) | `integration/models-dev-catalog-reconciliation` → `integration/consolidated` | Open, Draft | Reconciliation candidate; base drift below |
+| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | Stacked Auth-Gateway identity feature |
+| [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open, ready | Global Auth-Gateway integration memory |
+| [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | `governance/pr15-validation-status-2026-12-11` → `main` | Open, ready | Global PR #15 validation snapshot |
+| [#43](https://github.com/marcosbrandi/AI-Gateway/pull/43) | Dependabot NuGet updates → `integration/consolidated` | Open, ready | Dependency updates |
+| [#44](https://github.com/marcosbrandi/AI-Gateway/pull/44) | Dependabot GitHub Actions updates → `integration/consolidated` | Open, ready | Dependency updates |
+| [#46](https://github.com/marcosbrandi/AI-Gateway/pull/46) | `feature/pr-comment-workflow-dispatch-2026-12-12` → `main` | Open, Draft | Older workflow proposal; merged PR #49 already provides the comment trigger |
+| [#47](https://github.com/marcosbrandi/AI-Gateway/pull/47) | `governance/github-workflow-mcp-2026-12-12` → `main` | Open, Draft | Older documentation proposal; merged PR #49/#50 establish current workflow procedure |
+| [#48](https://github.com/marcosbrandi/AI-Gateway/pull/48) | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated` | Open, Draft | Optional MCP proposal, not required for comment-trigger validation |
+
+### PR #29 / PR #30 integration constraints
+
+- PR #29 head is `4ac2eb86e688b94a409a8396c3ba9c13cad54960`; its original base was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.
+- Live `integration/consolidated` is `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, 52 commits beyond PR #29's original base. The base-side delta is 11 workflow/documentation files. Compare reports PR #29 as 324 commits ahead and 52 behind the live base; GitHub reports `mergeable_state=dirty`. Do not merge, rebase or retarget implicitly.
+- PR #30 head is `32d32f4026ef6a7487531fe874c2517baab59b0f`; its base branch now points to PR #29 head `4ac2eb86e688b94a409a8396c3ba9c13cad54960`. Compare reports 75 commits ahead and 3 behind, with merge base `a21ffa00dca70438e3994393df220b1250fb369f`. Preserve the stacked relationship; synchronization is pending.
+- PR #29's selected-ref validation for code head `756e851243128045bba77b32498ea66575d6254c` passed [run #48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677). The later documentation-only head `4ac2eb86e688b94a409a8396c3ba9c13cad54960` is undergoing its own selected-ref validation at the time of this snapshot. Exact-SHA status must be refreshed before relying on that newer head.
+- PR #29 remains Draft and no merge, rebase, retarget or production operation has been performed.
+
+### Merged PRs and governance updates since the earlier snapshot
+
+| PR | Result |
+|---|---|
+| #23 | Merged into `main` at `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
+| #37 | Merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad` |
+| #38 | Merged into `main` at `a4ef5bb1f1677488ddaa9b6194caddb741b74660` |
+| #39 | Merged into `integration/consolidated` at `ab3a55e019b727b59159267cefe3ef7cecbeff5b` |
+| #40 | Merged into `main` at `41bb616765708c4ffe7238c0d5b57d8c725e2437` |
+| #41 | Merged into `main` at `c21f377a3ce5aeed66b224b136d1bc66239dc9bd` |
+| #49 | Merged into `main` at `d2200cef402278bf1d8d31c61faf834fd7ba793e` |
+| #50 | Merged into `main` at `332b89356cd1169b2783c5e9251a345f4ce3c76c` |
+
+PR #37/#39 are no longer open review gates. PR #40 is no longer an open governance proposal. PR #49/#50 establish the working selected-ref comment trigger and document its use from ChatGPT. This snapshot supersedes earlier supplemental statements that #37/#39 or #40 remained open.
