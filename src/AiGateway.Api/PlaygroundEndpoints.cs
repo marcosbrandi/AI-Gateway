@@ -141,12 +141,9 @@ public static class PlaygroundEndpoints
             }
 
             if (root.TryGetProperty("stream", out var streamElement) &&
-                streamElement.ValueKind is not JsonValueKind.False)
+                streamElement.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
             {
-                return InvalidRequest(
-                    streamElement.ValueKind == JsonValueKind.True
-                        ? "Streaming is not supported by the browser Playground yet."
-                        : "The stream property must be a boolean set to false.");
+                return InvalidRequest("The stream property must be a boolean.");
             }
 
             var model = modelElement.GetString()!;
@@ -164,7 +161,29 @@ public static class PlaygroundEndpoints
                 cancellationToken);
 
             httpResponse.StatusCode = result.StatusCode;
+
+            foreach (var header in result.Headers)
+            {
+                if (header.Key.Equals("Content-Length", StringComparison.OrdinalIgnoreCase) ||
+                    header.Key.Equals("Transfer-Encoding", StringComparison.OrdinalIgnoreCase) ||
+                    header.Key.Equals("Connection", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                httpResponse.Headers[header.Key] = header.Value.ToArray();
+            }
+
             httpResponse.ContentType = result.ContentType ?? "application/json";
+
+            if (root.TryGetProperty("stream", out streamElement) &&
+                streamElement.ValueKind == JsonValueKind.True)
+            {
+                if (string.IsNullOrWhiteSpace(httpResponse.Headers.CacheControl))
+                    httpResponse.Headers.CacheControl = "no-cache";
+                httpResponse.Headers["X-Accel-Buffering"] = "no";
+            }
+
             await result.Content.CopyToAsync(httpResponse.Body, cancellationToken);
 
             return Results.Empty;
