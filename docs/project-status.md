@@ -21,9 +21,9 @@ This status belongs to the reconciliation candidate `integration/models-dev-cata
 
 ### PR #29 base drift and PR #30 stacked state
 
-- PR #29 remains open and Draft: `integration/models-dev-catalog-reconciliation` → `integration/consolidated`. Current head: `4ac2eb86e688b94a409a8396c3ba9c13cad54960`.
-- PR #29's original base was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; live `integration/consolidated` is now `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, 52 commits ahead. Compare reports PR #29 as 324 commits ahead and 52 behind the live base; GitHub reports `mergeable_state=dirty`. The base-side changes span 11 workflow/documentation files. No merge, rebase or retarget was performed.
-- PR #30 remains open and Draft: `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`. Current head: `32d32f4026ef6a7487531fe874c2517baab59b0f`; current base is the updated PR #29 head `4ac2eb86e688b94a409a8396c3ba9c13cad54960`. Compare reports 75 commits ahead and 3 behind, with merge base `a21ffa00dca70438e3994393df220b1250fb369f`. Preserve the stack; synchronization is pending.
+- PR #29 remains open and Draft: `integration/models-dev-catalog-reconciliation` → `integration/consolidated`. The current branch tip is a documentation-only closeout after the validated code-bearing checkpoint `4ac2eb86e688b94a409a8396c3ba9c13cad54960`; it does not inherit that checkpoint's CI status.
+- PR #29's original base was `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`; live `integration/consolidated` is now `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, 52 commits ahead. Compare reports PR #29 as 52 commits behind the live base; GitHub reports `mergeable_state=dirty`. Recalculate the ahead count from live refs before integration. The base-side changes span 11 workflow/documentation files. No merge, rebase or retarget was performed.
+- PR #30 remains open and Draft: `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation`. Current head: `32d32f4026ef6a7487531fe874c2517baab59b0f`; its base is the live PR #29 branch. PR #30 has not yet synchronized the recent PR #29 closeout commits. Re-run the live compare before stack synchronization; preserve the stack.
 - PR #15 and PR #16 remain open and Draft with their original head/base relationships unchanged.
 
 ### Production and external-validation boundary
