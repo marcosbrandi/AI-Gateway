@@ -1,3 +1,4 @@
+
 # Development Environment — Aspire + Docker
 
 **Status:** Accepted cross-project DEV baseline  
@@ -78,10 +79,10 @@ actual containers, network routing, readiness and persistent data.
 
 ## 8. Automated Docker-backed AppHost smoke test
 
-The Build workflow builds the solution and both production images in Release, then builds the AppHost in Debug because the bundled Aspire CLI launches the AppHost from its Debug output by default. It then runs 'tools/dev/Invoke-AppHostSmokeTest.ps1'. The script starts the Release AppHost with the Development environment and verifies:
+The Build workflow builds the solution and both production images in Release, then builds the AppHost in Debug because the bundled Aspire CLI launches the AppHost from its Debug output by default. It then runs 'tools/dev/Invoke-AppHostSmokeTest.ps1'. The script starts the AppHost with the Development environment (without the HTTPS launch profile, so headless CI needs no trusted developer certificate) and verifies:
 
 - Three new running Docker workloads exist: API, Admin and PostgreSQL 18.7.
-- The API and Admin host/container port mappings are 5100→8080 and 5200→80.
+- The API and Admin endpoints answer on the fixed host ports 5100 and 5200 (Aspire/DCP publishes the 8080/80 container ports on ephemeral host ports and proxies the fixed endpoint ports), and both container target ports are published.
 - API readiness reports the database dependency as ready.
 - Admin serves the Blazor root and its same-origin '/api/health/ready' route reaches the API through Docker service DNS/Nginx.
 - The Development-only login bypass is reachable through the Admin Nginx route and redirects to the configured Admin origin without contacting an external identity provider.
@@ -90,3 +91,7 @@ The script stops/removes only containers created by that run and deliberately pr
 
 
 The smoke-test launcher intentionally uses the repository's documented 'dotnet run --project src/AiGateway.AppHost/AiGateway.AppHost.csproj' entry point. Do not assume that passing a Release configuration to this Aspire CLI wrapper selects the Release AppHost executable; the CI job prepares the expected Debug AppHost output separately while retaining the Release application/image validation.
+
+Nginx note: because the API upstream is resolved at request time through a variable, `proxy_pass` must not carry a URI part — with a variable, Nginx replaces the whole request path instead of substituting the location prefix (observed in CI: `/api/health/ready` reached the API as `/`). The `/api/` location strips its prefix with an explicit `rewrite ... break` and both proxy locations forward the resulting path unchanged.
+
+Exact-head evidence: `61c26e4522d3891c3bc5681ab02896123979ca0a` passed Build runs [49026663398](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026663398) and [49026670529](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026670529), including this smoke test, plus Documentation Governance on the same SHA.
