@@ -43,7 +43,8 @@ The following live snapshot was refreshed on 2026-12-12. Recheck refs and PR met
 |---|---|---|
 | `main` | Canonical global memory, governance and ADR index; HEAD `41bb616765708c4ffe7238c0d5b57d8c725e2437` | Not the implementation branch; no application Build on main |
 | `integration/consolidated` | Consolidated implementation baseline; HEAD `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Stage 2 and Stage 3 are merged |
-| `feature/github-workflow-mcp-2026-12-12` | Independent GitHub Actions MCP; PR #45 head `04674c4004600fb8bd353a4878f05d5d1ab2ec1d` | Draft PR to `integration/consolidated`; no App/hosting activation yet |
+| `feature/github-workflow-mcp-2026-12-12` | Superseded standalone MCP attempt; branch retained | PR #45 closed unmerged after choosing the native PR-comment route |
+| `feature/pr-comment-workflow-dispatch-2026-12-12` | Owner-authored PR-comment validation trigger; PR #46 head `3d2874c351c4405eff7525ee55adc2f3877d22d8` | Draft PR to `main`; exact PR HEAD is checked before checkout |
 | `integration/models-dev-catalog-reconciliation` | Models.dev reconciliation; PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f` | PR #29 targets `integration/consolidated`; merge conflict/base drift |
 | `feature/auth-gateway-integration` | Auth-Gateway identity mapping; PR #30 head `32d32f4026ef6a7487531fe874c2517baab59b0f` | **Stacked child of PR #29**; base is PR #29 head branch |
 | `integration/models-dev-catalog-m6` | Manual-provider discovery proof; PR #14 head `317d832580209795591f51dfa707877cba38d9a2` | Draft PR to `integration/consolidated`; stale base |
@@ -73,7 +74,7 @@ The following live snapshot was refreshed on 2026-12-12. Recheck refs and PR met
 | [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` → `integration/models-dev-catalog-reconciliation` | Open, Draft | `32d32f4026ef6a7487531fe874c2517baab59b0f` | Mergeable; **stacked on #29** |
 | [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open | `552425b41073ed327ae728e88f8e6ee31f9b7193` | Not mergeable; divergent base |
 | [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | `governance/pr15-validation-status-2026-12-11` → `main` | Open | `f03fce7882bd4251cf34535116b7bf1f070d3596` | Not mergeable; divergent base |
-| [#45](https://github.com/marcosbrandi/AI-Gateway/pull/45) | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated` | Open, Draft | `04674c4004600fb8bd353a4878f05d5d1ab2ec1d` | Mergeable; independent MCP implementation |
+| [#46](https://github.com/marcosbrandi/AI-Gateway/pull/46) | `feature/pr-comment-workflow-dispatch-2026-12-12` → `main` | Open, Draft | `3d2874c351c4405eff7525ee55adc2f3877d22d8` | Mergeable; native PR-comment validation trigger |
 
 **Preserve both stacked chains:** PR #16 remains based on PR #15's branch; PR #30 remains based on PR #29's branch. Do not retarget, rebase, merge or synchronize either chain implicitly.
 
@@ -86,7 +87,21 @@ PRs #14, #15 and #29 record older `integration/consolidated` base SHAs than its 
 - PR #38 — Dependabot configuration — merged into `main`; scheduled updates are configured, not presumed to have executed.
 - PRs #33, #40 and #41 — global governance/memory and validator bootstrap — merged into `main`.
 
-No PR was merged, retargeted or closed during the creation of PR #45.
+PR #45 was closed unmerged as superseded; its branch is retained. PR #46 is the active implementation of the native PR-comment route. No branch was deleted.
+## 4.1 Trigger validation from ChatGPT
+
+The default-branch workflow `.github/workflows/validate-selected-models-dev.yml` accepts an owner-authored comment on any **open pull request**:
+
+```text
+/validate-models-dev <exact-current-40-character-PR-head-SHA>
+```
+
+The workflow checks that the comment is authored by the repository owner, that the issue is an open PR, that the command contains exactly one 40-character SHA, and that the SHA equals the PR's current HEAD before checking it out. It then runs restore, build, the full test suite, research-script validation, Compose validation and local API/Admin image builds.
+
+The ChatGPT GitHub app can post this PR comment through its existing `add_comment_to_issue` operation. This is the supported trigger path from this conversation; it avoids requiring a missing `workflow_dispatch` connector action, a separate MCP server, OAuth hosting or new credentials. The workflow has only `contents: read` and `pull-requests: read`; it cannot publish GHCR, update the baseline, deploy or migrate.
+
+After PR #46 is merged to `main`, request a validation by asking ChatGPT to comment on the intended PR with the exact current HEAD SHA. Then inspect the resulting Actions run and verify the checkout SHA. A branch update invalidates an earlier SHA; obtain the new PR HEAD and issue a new command.
+
 ## 5. Technology and architecture baseline
 
 The current approved technology baseline is recorded in [ADR-001](docs/decisions/ADR-001-dotnet11-aspire17.md):
