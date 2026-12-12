@@ -1,6 +1,6 @@
 # GitHub Workflow MCP — Implementation Plan
 
-**Status:** Implemented on the feature branch; CI and remote-host activation pending.  
+**Status:** Implementation in progress on the feature branch; exact-HEAD CI and remote-host activation pending.  
 **Owning branch:** `feature/github-workflow-mcp-2026-12-12`  
 **Base:** `integration/consolidated`
 
@@ -47,7 +47,8 @@ GitHub only receives `workflow_dispatch` for a workflow file present on the defa
 
 - `tools/github-workflow-mcp/`: .NET 11 MCP host, GitHub App token provider, GitHub Actions client, MCP tools, Dockerfile and setup guide.
 - `tools/github-workflow-mcp.Tests/`: deterministic target-ref validation tests.
-- `Directory.Packages.props`: centrally pins `ModelContextProtocol.AspNetCore` 2.4.1.
+- `AiGateway.sln`: includes the standalone MCP host and its test project so the standard solution Build/Test jobs validate both.
+- `Directory.Packages.props`: centrally pins `ModelContextProtocol.AspNetCore` 2.4.1 and `Microsoft.AspNetCore.Authentication.JwtBearer` 11.0.0.
 - `.github/workflows/build.yml`: builds/tests the independent MCP project and includes its paths in CI.
 - `docs/project-status.md`: records implementation and activation gates.
 
