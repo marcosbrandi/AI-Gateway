@@ -36,8 +36,8 @@ public static partial class WorkflowRefValidator
         if (!BranchCharactersRegex().IsMatch(targetRef)
             || targetRef.Contains("//", StringComparison.Ordinal)
             || targetRef.Contains("..", StringComparison.Ordinal)
-            || targetRef.EndsWith('/', StringComparison.Ordinal)
-            || targetRef.EndsWith('.', StringComparison.Ordinal)
+            || targetRef.EndsWith("/", StringComparison.Ordinal)
+            || targetRef.EndsWith(".", StringComparison.Ordinal)
             || targetRef.Contains("@{", StringComparison.Ordinal)
             || targetRef.Split('/').Any(segment =>
                 segment.Length == 0
