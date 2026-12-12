@@ -56,14 +56,14 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 | `governance/post-merge-memory-snapshot` | Completed post-merge global memory reconciliation | PR #21 merged into `main`; retain as history |
 | `governance/finalize-main-snapshot` | Completed final main-HEAD snapshot correction | PR #22 merged into `main`; merge commit `3f2e5bf993db26620bfd68439cafd5b16f76497a` |
 | `governance/post-pr22-memory-snapshot` | Completed post-PR #22 global memory reconciliation | PR #23 merged into `main` at `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
-| `governance/post-pr23-memory-snapshot` | Post-PR #23 global memory reconciliation | PR #24 open against `main`; documentation-only |
-| `integration/models-dev-catalog-reconciliation` | Reconciliation candidate combining the consolidated baseline with PR #15/#16 implementation | PR #29 open Draft → `integration/consolidated`; base drift and merge conflicts are recorded in CURRENT-STATE |
-| `feature/auth-gateway-integration` | Auth-Gateway identity mapping integration for AI-Gateway | PR #30 open Draft, stacked on PR #29 |
-| `governance/auth-gateway-integration-memory` | Global memory update for Auth-Gateway integration | PR #31 open against `main` |
-| `governance/pr15-validation-status-2026-12-11` | Global validation-state reconciliation for PR #15 | PR #34 open against `main` |
+| `governance/post-pr23-memory-snapshot` | Post-PR #23 global memory reconciliation | PR #24 open against `main`; documentation-only, stale snapshot |
+| `integration/models-dev-catalog-reconciliation` | Reconciliation candidate that combined the consolidated baseline with the PR #15/#16 implementation | PR #29 merged into `integration/consolidated` at `ad9b3cd27eff938f615dbb2d1d5699333ad7cb0a`; branch retained |
+| `feature/auth-gateway-integration` | Auth-Gateway identity mapping integration for AI-Gateway | PR #30 open Draft, still stacked on the merged PR #29 branch; retarget/sync pending |
+| `governance/auth-gateway-integration-memory` | Global memory update for Auth-Gateway integration | PR #31 open against `main`; overlaps this governance refresh, fate is an owner decision |
+| `governance/pr15-validation-status-2026-12-11` | Global validation-state reconciliation for PR #15 | PR #34 open against `main`; stale snapshot |
 | `feature/github-workflow-mcp-2026-12-12` | Optional OAuth-protected GitHub Actions MCP controller | PR #48 open Draft → `integration/consolidated`; not required for the existing comment trigger |
-
-The reconciliation candidate PR #29 is separate from the original PR #15/#16 source PRs; it combines their implementation with the consolidated baseline without changing those source branches. PR #30 is a stacked Auth-Gateway identity feature on PR #29. PR #29 and PR #30 remain Draft and unmerged.
+| `fix/security-audit-high-findings` | Fixes for the three high findings of the 2026-12-12 security audit | PR #52 merged into `integration/consolidated` at `7f602e20a6fe1ae2f6b31f637433bd175377c886`; branch retained |
+| `governance/security-community-files-2026-12-12` | Repository security/community files | PR #53 merged into `main` at `ef629eb6046309f039e440f76925af28276fddee`; branch retained |
 
 **Never infer task ownership from the default branch, branch name, commit count, recency, or an old conversation.** Select the branch from the requested task, current PR lineage, live refs and its own status document.
 
@@ -77,11 +77,11 @@ Important relationship:
 
 **PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
 
-PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17–#23 are merged governance/memory changes; PR #24 is the current post-PR #23 documentation reconciliation PR. PR #29 is a separate reconciliation candidate combining the consolidated baseline with the original PR #15/#16 implementation tree; it remains open and Draft. PR #30 is its stacked Auth-Gateway identity feature child and also remains open and Draft. Do not treat either PR as merged into `integration/consolidated`.
+PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17–#23 are merged governance/memory changes; PR #24 is an older post-PR #23 documentation reconciliation proposal and is now a stale snapshot. PR #29 was the reconciliation candidate combining the consolidated baseline with the original PR #15/#16 implementation tree; it merged into `integration/consolidated` on 2026-12-12 (merge commit `ad9b3cd27eff938f615dbb2d1d5699333ad7cb0a`), so the full Models.dev catalog ingestion, multi-user provider access, per-owner Gateway API keys, Dashboard and SSE Playground are now in the implementation branch. PR #30 remains its stacked Auth-Gateway identity child, open and Draft, still based on the merged PR #29 branch; retargeting/synchronization to `integration/consolidated` is pending and must not be done implicitly.
 
 PR #37 and PR #39 merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad` and `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, respectively. PR #40 merged into `main` at `41bb616765708c4ffe7238c0d5b57d8c725e2437`. PR #49 generalized the selected-ref owner-comment workflow trigger and merged into `main` at `d2200cef402278bf1d8d31c61faf834fd7ba793e`; PR #50 documented the usable ChatGPT/GitHub Actions procedure and merged into `main` at `332b89356cd1169b2783c5e9251a345f4ce3c76c`.
 
-PR #46 and PR #47 remain open Draft proposals related to the comment-trigger workflow, but the supported selected-ref comment command is already available through merged PR #49. PR #48 is an optional MCP controller proposal; it is not a prerequisite for the existing trigger.
+PR #46 and PR #47 remain open Draft proposals related to the comment-trigger workflow, but the supported selected-ref comment command is already available through merged PR #49; they are superseded as delivery vehicles. PR #48 is an optional MCP controller proposal; it is not a prerequisite for the existing trigger and has not been activated.
 
 ## 5. Technology and architecture baseline
 
@@ -320,3 +320,33 @@ This comment command became available on any open PR after PR #49 merged into `m
 - Do not invent workflow names, inputs, commands, SHA values, run IDs or success states.
 - Do not build or activate a separate MCP service merely to perform a task already supported by an existing repository trigger.
 - The optional OAuth-protected GitHub Workflow MCP proposal in PR #48 is separate work; it is not required for the comment-command validation path.
+
+
+## Live state refresh — 2026-12-12 (evening; supersedes earlier snapshots)
+
+This section supersedes every earlier branch/PR snapshot above where they conflict. Live refs and open PR metadata were rechecked on 2026-12-12 (America/Sao_Paulo) after PR #53 merged. `main` is at `ef629eb6046309f039e440f76925af28276fddee`; the implementation branch `integration/consolidated` is at `7f602e20a6fe1ae2f6b31f637433bd175377c886`. The repository has 49 branches and 15 open PRs; the full inventory, heads and relationships are in [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
+
+### Merged on 2026-12-12
+
+- **PR #29** (`integration/models-dev-catalog-reconciliation` → `integration/consolidated`, merge commit `ad9b3cd27eff938f615dbb2d1d5699333ad7cb0a`, branch retained): complete Models.dev catalog ingestion with the 10,162-model offline seed, multi-user provider access, per-owner Gateway API keys, Dashboard and multi-turn SSE Playground. The unlock included a real Nginx proxy fix (`3e9f222f`): with a variable `proxy_pass` URI the location prefix was not substituted and same-origin API paths reached the API as `/`. Post-merge Build and Documentation Governance passed on the exact merge SHA. This does not establish production readiness: real OAuth, credentialed provider inference, production migration/deployment, HTTPS, backup/restore and rollback remain deferred (issue #8).
+- **PR #52** (`fix/security-audit-high-findings` → `integration/consolidated`, merge commit `7f602e20a6fe1ae2f6b31f637433bd175377c886`, branch retained): fixes for the three high findings of the 2026-12-12 security audit (below). Post-merge `build` and `documentation-contract` passed on the exact merge SHA.
+- **PR #53** (`governance/security-community-files-2026-12-12` → `main`, merge commit `ef629eb6046309f039e440f76925af28276fddee`, branch retained): `SECURITY.md`, `CONTRIBUTING.md`, `.github/CODEOWNERS` (ownership routing only) and issue/PR templates. Post-merge Global Governance and CodeQL passed on the exact merge SHA.
+
+### Security state — 2026-12-12
+
+- A read-only security audit covered all branches and the full Git history: **no critical finding and no real secret anywhere in history**. The three high findings were SSRF/credential leak via provider `baseUrl` and redirects, open registration with zero rate limiting, and the DEV bypass/AppHost known defaults not failing closed outside Development. PR #52 fixed all three in `integration/consolidated`: `ProviderEndpointGuard` (HTTPS required, explicit local allowlist only in Development, private/metadata IP and DNS-rebinding blocking, no automatic redirects, endpoint-path traversal rejected), configurable rate limiting and per-account creation limits **without closing registration**, and explicit DEV-bypass opt-in with AppHost/API failing closed outside Development. The Playground rate-limit partition is by authenticated user; `/v1/*` partitions by remote IP plus key hash.
+- The numeric limits (auth 20/min per IP, account 120/min, expensive 30/min, gateway/playground 60/min; 20 active API keys and 100 provider credentials per account) and the local-provider allowlist contents are **conservative proposals/defaults, not recorded owner decisions**. Whether registration stays open is a pending owner product decision.
+- Repository settings were brought to the same standard as the sibling projects (Rockpedia/Auth-Gateway) on 2026-12-12: active rulesets `main protection` (PR required, 0 required approvals, required check `Validate global memory and governance`, force-push/deletion blocked) and `integration/consolidated protection` (PR required, 0 required approvals, required checks `build` and `documentation-contract`, force-push/deletion blocked), with the pre-existing `Admin` ruleset (deletion/force-push blocked on all branches, Copilot review) retained; Actions workflow permissions read-only; fork workflow approval required for all external contributors; allowed actions restricted with full-SHA pinning required; private vulnerability reporting, dependency graph, Dependabot alerts and security updates, secret scanning with push protection, and CodeQL default setup (Actions and C#) enabled. Zero open Dependabot/secret-scanning/code-scanning alerts were reported at verification time while the initial scans were still running; recheck live alerts before relying on that count.
+- Medium/low audit findings remain open for a later phase (master-key KDF/rotation/AAD, executor timeout/response-cap/header policy, global provider health, TLS/compose hardening, session lifetime/revocation, API-key expiry/scopes). They are not fixed by PR #52/#53 and must not be described as closed.
+
+### Auth-Gateway (coupled project) — verified 2026-12-12
+
+- Auth-Gateway architecture PR #1 merged into its `master` on 2026-12-12 (`ca0b31d1`); the merge registered the proposed architecture and did not by itself approve the Proposed contracts. Gate B (real Chromium Blazor/BFF) is closed: POC CI #236 passed all jobs on exact head `4a17dbc6` of `poc/openiddict-dotnet11`.
+- Owner decisions recorded in Auth-Gateway since: ADR-003 OIDC core **Accepted** without fixing upstream providers (its "Not decided" list remains the open queue); **OpenIddict** (7.x line, floor 7.10.1) selected as the issuer library; SPA clients are credentialed-only with an administrative block; token/session lifecycle decisions (item 4) recorded. None of this approves the remaining Proposed BFF contract points, freezes `AuthGateway.Bff` signatures, or authorizes schema/packages/deployment.
+- On this side, PR #30 (identity mapping: exact `iss`+`sub`, provisioning, local claim, fail-closed claim transformation) remains open/Draft, stacked on the now-merged PR #29 branch at recorded base `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a`, head `c0114b7f4d9ca9f7c2e187c8692e9294aaf9bafb`. It does not connect the OIDC/BFF callback and does not replace the current Google/GitHub login. Retarget/sync to `integration/consolidated` is pending owner authorization; earlier simulation expected only documentation conflicts (`README.md`, `docs/project-status.md`), which must be re-verified live before acting.
+
+### Open work and pending owner decisions
+
+- PR #30 retarget/sync; PR #31 fate (its cross-branch memory-synchronization rule proposal is not absorbed by this refresh — see CURRENT-STATE); historical PRs #15/#16/#14 (reconciled sources, original relationships preserved); superseded PRs #46/#47; stale governance snapshots #24/#34; research PR #27; optional MCP PR #48 (activation needs its own security checklist); Dependabot PRs #43/#44 (exact-head `build` green, `documentation-contract` failing at this snapshot).
+- Owner product decisions pending: open registration, rate/creation limit values, local-provider allowlist. Real credential/OAuth/production validation remains deferred (issue #8); FreeLLM rescan tracking is issue #2.
+- This governance refresh (PR #51) does not merge, retarget, close or delete any branch/PR and does not authorize production operations. Its own merge is an owner decision.
