@@ -31,17 +31,16 @@ This branch contains the reconciled PR #15/#16 multi-user and catalog implementa
 | Public models.dev provider/model catalog | Implemented; separate from runtime configuration |
 | Multi-user identity, user-owned Gateway keys and provider credentials | Implemented in code |
 | Shared user-scoped eligibility for Playground and external inference | Implemented in code |
-| Multi-turn Playground chat | Implemented; full conversation history forwarded; streaming, multimodal content and tool calls deferred |
+| Multi-turn Playground chat | Implemented; full conversation history forwarded; browser SSE streaming now implemented; multimodal content and tool calls remain deferred |
 | Catalog bootstrap, synchronization and initialization hardening | Implemented in code |
 | Home Dashboard and detail popups | Implemented in code |
-| PR #29 exact-head validation | Selected-ref runs [#48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677) and [#48993652549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993652549) passed on requested SHAs `756e851243128045bba77b32498ea66575d6254c` and `4ac2eb86e688b94a409a8396c3ba9c13cad54960`; both include full tests, 10,162-model gzip seed, research scripts, Compose and both production-image builds |
-| Playground response handling | Non-streaming provider responses are copied directly to the HTTP response stream; the Playground no longer buffers the full response in memory |
+| Playground response handling | Upstream SSE is proxied directly to the browser response stream; the Admin client consumes deltas incrementally without buffering the full response |
 | Dedicated real-provider validation | Deferred |
 | Production migration, GHCR publication and deployment | Not performed |
 
 PR #29 remains open and Draft. The latest code-bearing checkpoint `4ac2eb86e688b94a409a8396c3ba9c13cad54960` passed selected-ref validation [run #48993652549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993652549), including the full test suite, gzip seed, research scripts, Compose and both production-image builds. The preceding code-fix head `756e851243128045bba77b32498ea66575d6254c` also passed [run #48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677). The current branch tip is a later documentation-only closeout; it does not inherit the previous SHA's validation. Always verify the live PR head before making CI claims.
 
-The Playground response path was corrected after independent review: it now copies the upstream response stream directly to `HttpResponse.Body`, avoiding an unbounded `MemoryStream`, byte-array copy and UTF-16 string allocation. The content-type assertion was added to the Playground endpoint tests. The review thread for this finding was resolved after the fix.
+The Playground response path copies upstream content directly to `HttpResponse.Body`. Browser Playground requests now set `stream=true`; the account-scoped endpoint proxies the upstream `text/event-stream` response and the Blazor client applies OpenAI Chat Completions delta content incrementally. Cancellation remains tied to the browser request token. Multimodal content and tool calls remain deferred.
 
 The selected-ref validations passed, but ordinary push-triggered Build and Documentation Governance runs for commits `8c36c92acd0b624e9ad3dfefd928b25cfdfd62e8`, `756e851243128045bba77b32498ea66575d6254c` and `4ac2eb86e688b94a409a8396c3ba9c13cad54960` ended in `startup_failure` before creating jobs. Do not describe those push-triggered checks as passing; the selected-ref runs are the successful full validation evidence.
 

@@ -252,3 +252,16 @@ The retargeted PR #39 exact head passed:
 - FreeLLM Semantic Diff Validation #31 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634626)).
 
 PR #39 remains open and unmerged pending final documentation closeout validation. No GHCR publication, deployment, migration or production-secret operation was performed.
+
+
+## Browser Playground SSE streaming — implementation checkpoint
+
+**Implemented:** commit `a025882f6a21131c2e4403424bf5b9a8f4bc9e66` (with SSE test-fixture correction `d8f907ffb0895c71f459fc718eda5c366fd2994a`).
+
+- The authenticated `/account/playground/chat/completions` endpoint accepts `stream=true` while retaining strict boolean validation and the existing request-size/message validation.
+- The endpoint preserves the current browser user's identity through the same AUTO execution and credential-eligibility pipeline, then copies the upstream response stream directly to `HttpResponse.Body`. It forwards relevant response headers, avoids hop-by-hop/content-length headers, disables proxy buffering for SSE and does not materialize the full response.
+- The Blazor Admin client requests `ResponseHeadersRead`, parses OpenAI-compatible SSE `data:` events, emits `choices[].delta.content` incrementally and propagates provider error events. The Playground updates the assistant bubble as tokens arrive; cancellation stops the in-flight browser request and retains any text already received.
+- Existing non-streaming API behavior and the external public inference endpoints are unchanged. Multimodal message content and tool/function calls remain deferred.
+- The endpoint test now verifies `stream=true` forwarding, `text/event-stream` content type, SSE body passthrough and user scoping.
+
+**Validation:** pending exact-head CI for the documentation closeout commit. No credentialed real-provider call, production migration, publication or deployment was performed.
