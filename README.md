@@ -877,3 +877,10 @@ The global repository memory and governance rules are maintained on `main`, sepa
 - [Global decision index](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DECISION-INDEX.md)
 
 These links point to `main`; do not assume equivalent files in this branch are current.
+
+
+## CI/CD implementation integration — 2026-12-12
+
+Stage 2 PR #37 has been merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. Stage 3 PR #39 is retargeted to that implementation branch. Its reconciliation commit is `1272563a6b2d47192930326dfa5a3fcfac469591`; the tree is unchanged from the prior Stage 3 head and the new base is now an ancestor. The resulting PR comparison is ahead-only (24 commits ahead, zero behind) and the diff contains only Stage 3 files.
+
+The retargeted PR #39 head passed Build #1628, Documentation Governance #170 and FreeLLM Semantic Diff Validation #31. See the [Stage 3 efficiency plan](docs/deployment/ci-cd-efficiency-plan.md) for exact evidence and remaining closeout. PR #39 remains open; no GHCR publication or deployment has occurred.
