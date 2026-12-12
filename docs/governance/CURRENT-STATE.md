@@ -13,6 +13,7 @@
 | `integration/consolidated` | `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Consolidated implementation baseline; Stage 2 and Stage 3 merged |
 | `feature/github-workflow-mcp-2026-12-12` | `a0eb4e430bd3185163c2e1ccea77fe877873d41e` | Superseded standalone MCP attempt; PR #45 closed unmerged; branch retained |
 | `feature/pr-comment-workflow-dispatch-2026-12-12` | `3d2874c351c4405eff7525ee55adc2f3877d22d8` | PR #46 head; native owner-comment validation trigger to main |
+| `governance/github-workflow-mcp-2026-12-12` | `bbbb3e1b18cc11640279f631d0da6c8ccaa35535` | PR #47 head; global branch/PR map update |
 | `integration/models-dev-catalog-reconciliation` | `a21ffa00dca70438e3994393df220b1250fb369f` | PR #29 head; base is integration/consolidated |
 | `feature/auth-gateway-integration` | `32d32f4026ef6a7487531fe874c2517baab59b0f` | PR #30 head; stacked on PR #29 |
 | `integration/models-dev-catalog-m6` | `317d832580209795591f51dfa707877cba38d9a2` | PR #14 head |
@@ -42,6 +43,7 @@ This is not a complete branch inventory. Historical source branches remain intac
 | [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` → `main` | Open | `552425b41073ed327ae728e88f8e6ee31f9b7193` | Not mergeable; divergent base |
 | [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | `governance/pr15-validation-status-2026-12-11` → `main` | Open | `f03fce7882bd4251cf34535116b7bf1f070d3596` | Not mergeable; divergent base |
 | [#46](https://github.com/marcosbrandi/AI-Gateway/pull/46) | `feature/pr-comment-workflow-dispatch-2026-12-12` → `main` | Open, Draft | `3d2874c351c4405eff7525ee55adc2f3877d22d8` | Mergeable; native PR-comment validation trigger |
+| [#47](https://github.com/marcosbrandi/AI-Gateway/pull/47) | `governance/github-workflow-mcp-2026-12-12` → `main` | Open, Draft | `bbbb3e1b18cc11640279f631d0da6c8ccaa35535` | Mergeable; global branch/PR memory update |
 
 ### Stacked PR constraints
 
@@ -69,7 +71,9 @@ PR #46 (`feature/pr-comment-workflow-dispatch-2026-12-12`) expands the existing 
 
 The existing validation pipeline then runs restore, build, full tests, research-script validation, Compose validation and local API/Admin image builds. It does not publish GHCR, update the FreeLLM baseline, deploy or migrate. ChatGPT can trigger it using the already-connected GitHub app's `add_comment_to_issue` operation.
 
-PR #46 is open as a Draft, base `main`, exact head `3d2874c351c4405eff7525ee55adc2f3877d22d8`. Global Governance validation is pending at this snapshot. The comment-trigger path cannot be exercised until PR #46 is merged because GitHub evaluates `issue_comment` workflows from the default branch.
+PR #46 is open as a Draft, base `main`, exact head `3d2874c351c4405eff7525ee55adc2f3877d22d8`. Global Governance run #48972481594 passed on that exact head ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48972481594)). The comment-trigger path cannot be exercised until PR #46 is merged because GitHub evaluates `issue_comment` workflows from the default branch.
 
 PR #45, the separate .NET MCP server attempt, was closed unmerged as superseded. Its branch is retained for historical reference. No GitHub App, OAuth provider, private key, MCP bearer token or hosting resource was created.
+
+PR #47 updates this canonical state snapshot. Global Governance run #48972576604 passed on exact PR #47 head `bbbb3e1b18cc11640279f631d0da6c8ccaa35535` ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48972576604)).
 
