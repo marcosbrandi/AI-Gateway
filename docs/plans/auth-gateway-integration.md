@@ -236,3 +236,35 @@ Intentionally not changed yet:
 - Browser tokens and client secrets never appear in WASM assets, local storage or browser-readable responses.
 - Gateway API keys and upstream AI-provider credentials continue to work independently of interactive sign-in.
 - The legacy login is removed only after end-to-end replacement validation.
+
+
+## Cross-project BFF contract reconciliation — live update 2026-12-12
+
+This section supersedes earlier Auth-Gateway branch/CI snapshots and contract-gate wording in this plan where they conflict.
+
+### Live references and validation
+
+- Auth-Gateway POC branch `poc/openiddict-dotnet11` is at `837321c18e75e1839e38de611f392e167a9de17b` before its latest documentation reconciliation; executable browser-backchannel fix is `f934fe252198211d2f6a0844500e930f8fcc5336`.
+- Auth-Gateway CI #234 attempt 3 again failed before job steps: build and protocol jobs had no steps, Aspire smoke was skipped, and no tests ran. The fix is unvalidated; Gate B remains open.
+- Auth-Gateway architecture PR #1 is open/Draft at `cdc0619744c646a3d87220ce276e075999cbb7ae`, base `master` at `1c66d9541596971a9bde700d3bfea9b2a1682830`. Its Proposed BFF contract now explicitly contains both required consumer capabilities in section 12. It is not approved and its exact public signatures remain open.
+- AI-Gateway PR #29 remains open/Draft at `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a`.
+- This PR #30 branch is open/Draft at `ddd8190021aaa4c9716629e9203de4710f16e1b9`, stacked on PR #29. Build #1687 and Documentation Governance #230 both passed on this exact SHA.
+
+### Requirements-level reconciliation result
+
+The Auth-Gateway proposal and this consumer plan agree on the following boundary:
+
+1. OIDC protocol validation completes before the consumer identity hook runs.
+2. The hook runs before ticket persistence/session-cookie issuance. Denial, exception, inactive local account, registration denial or explicit-link-required outcome must fail closed without an authenticated BFF session.
+3. Auth-Gateway supplies a server-created validated identity context; browser-supplied issuer, subject, email-verification state or local user ID cannot override it.
+4. AI-Gateway owns local account provisioning, exact `(iss, sub)` mapping, local roles, activation and authorization. Email equality is never identity proof or linking authority.
+5. Linking is an explicit one-time server-side transaction bound to the already-authenticated local user and exact current local session. Expiry, replay, session replacement and identity/cardinality conflicts fail closed.
+6. Successful linking preserves the original AI-Gateway local session; it does not replace the ticket or issue a new authenticated cookie for the linked central identity.
+
+The documents are aligned at the requirements level. The BFF's public interface is still Proposed and has not been compiled against a consumer. AI-Gateway must not implement OIDC callback plumbing or depend on POC internals.
+
+### Remaining gates
+
+- First obtain a real CI run for Auth-Gateway's browser fix in which the runners start; then pass the full build, 26 protocol/security tests and Chromium browser flow. CI #233's build/protocol passes do not substitute for the failing browser test, and CI #234 attempts 1–3 produced no test evidence.
+- Build and validate a compiled consumer sample against the proposed BFF extension surface. Cover callback ordering, fail-closed provisioning, trusted identity context, transaction expiry/one-time consumption, session binding/replay rejection and preservation of the original local session.
+- Keep the temporary Google/GitHub login path in place until the public contract is reviewed, compiled and implemented. Do not freeze signatures, extract/publish packages, merge PRs or perform login cutover as part of this documentation reconciliation.
