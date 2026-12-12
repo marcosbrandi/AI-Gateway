@@ -144,3 +144,17 @@ This section supersedes the older CI/CD status paragraphs above where they descr
 - **Dependabot / PR #38:** separate proposal to `main`; scheduled version updates target `integration/consolidated`. It is not active until merged to the default branch.
 
 All three implementation checks for each listed PR passed on the exact SHA stated. Both PR #37 and #39 remain open and unmerged. No GHCR publication, migration, production-secret operation or deployment was performed. A later documentation-only commit requires fresh exact-head validation.
+
+
+## CI/CD integration state — 2026-12-12
+
+Stage 2 security PR #37 has been integrated into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. The exact PR #37 head `c237d60ad17110913df119a79b58f75b79f8812a` passed Build #1614, Documentation Governance #157 and FreeLLM Semantic Diff Validation #17 before merge.
+
+Stage 3 efficiency PR #39 is now retargeted directly to `integration/consolidated`. A merge commit `1272563a6b2d47192930326dfa5a3fcfac469591` records the new base as an ancestor without changing the Stage 3 tree. Comparison against the new base is ahead-only (24 commits ahead, zero behind), and the PR diff contains only the 11 Stage 3 workflow/documentation files.
+
+The retargeted PR #39 exact head passed:
+- Build #1628 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634642)).
+- Documentation Governance #170 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634625)).
+- FreeLLM Semantic Diff Validation #31 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634626)).
+
+PR #39 remains open and unmerged pending final documentation closeout validation. No GHCR publication, deployment, migration or production-secret operation was performed.
