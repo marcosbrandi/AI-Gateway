@@ -1,5 +1,4 @@
 using System.Net.Http.Json;
-using System.Text.Json;
 
 namespace AiGateway.Admin.Services;
 
@@ -8,21 +7,17 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
     public async Task<IReadOnlyList<PlaygroundModel>> GetPlaygroundModelsAsync(CancellationToken cancellationToken = default) =>
         await httpClient.GetFromJsonAsync<List<PlaygroundModel>>("account/playground/models", cancellationToken) ?? [];
 
-    public async Task StreamPlaygroundAsync(
+    public async Task<string> ExecutePlaygroundAsync(
         string model,
         IReadOnlyList<PlaygroundChatMessage> messages,
-        Func<string, Task> onDelta,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(model);
         ArgumentNullException.ThrowIfNull(messages);
-        ArgumentNullException.ThrowIfNull(onDelta);
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            "account/playground/chat/completions")
-        {
-            Content = JsonContent.Create(new
+        using var response = await httpClient.PostAsJsonAsync(
+            "account/playground/chat/completions",
+            new
             {
                 model,
                 messages = messages.Select(message => new
@@ -30,13 +25,8 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
                     role = message.Role,
                     content = message.Content
                 }),
-                stream = true
-            })
-        };
-
-        using var response = await httpClient.SendAsync(
-            request,
-            HttpCompletionOption.ResponseHeadersRead,
+                stream = false
+            },
             cancellationToken);
 
         if (!response.IsSuccessStatusCode)
@@ -48,84 +38,7 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
                 response.StatusCode);
         }
 
-        var mediaType = response.Content.Headers.ContentType?.MediaType;
-        if (!string.Equals(mediaType, "text/event-stream", StringComparison.OrdinalIgnoreCase))
-        {
-            var detail = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new InvalidOperationException(
-                $"The Playground expected a server-sent event stream but received '{mediaType ?? "no content type"}': {detail}");
-        }
-
-        await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using var reader = new StreamReader(responseStream);
-        var dataLines = new List<string>();
-
-        while (await reader.ReadLineAsync(cancellationToken) is { } line)
-        {
-            if (line.Length == 0)
-            {
-                await DispatchEventAsync(dataLines, onDelta, cancellationToken);
-                dataLines.Clear();
-                continue;
-            }
-
-            if (line.StartsWith("data:", StringComparison.Ordinal))
-                dataLines.Add(line[5..].TrimStart());
-        }
-
-        await DispatchEventAsync(dataLines, onDelta, cancellationToken);
-    }
-
-    private static async Task DispatchEventAsync(
-        IReadOnlyCollection<string> dataLines,
-        Func<string, Task> onDelta,
-        CancellationToken cancellationToken)
-    {
-        if (dataLines.Count == 0)
-            return;
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var payload = string.Join("\n", dataLines);
-        if (string.Equals(payload, "[DONE]", StringComparison.Ordinal))
-            return;
-
-        using var document = JsonDocument.Parse(payload);
-        var root = document.RootElement;
-
-        if (root.TryGetProperty("error", out var error))
-        {
-            var message = error.ValueKind == JsonValueKind.Object &&
-                          error.TryGetProperty("message", out var errorMessage)
-                ? errorMessage.GetString()
-                : error.ToString();
-
-            throw new InvalidOperationException(
-                string.IsNullOrWhiteSpace(message)
-                    ? "The upstream provider returned a streaming error."
-                    : message);
-        }
-
-        if (!root.TryGetProperty("choices", out var choices) ||
-            choices.ValueKind != JsonValueKind.Array)
-        {
-            return;
-        }
-
-        foreach (var choice in choices.EnumerateArray())
-        {
-            if (!choice.TryGetProperty("delta", out var delta) ||
-                delta.ValueKind != JsonValueKind.Object ||
-                !delta.TryGetProperty("content", out var content) ||
-                content.ValueKind != JsonValueKind.String)
-            {
-                continue;
-            }
-
-            var text = content.GetString();
-            if (!string.IsNullOrEmpty(text))
-                await onDelta(text);
-        }
+        return await response.Content.ReadAsStringAsync(cancellationToken);
     }
 
     public async Task<DashboardMetrics> GetDashboardMetricsAsync(CancellationToken cancellationToken = default) =>

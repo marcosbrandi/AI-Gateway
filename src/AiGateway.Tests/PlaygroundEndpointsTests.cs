@@ -429,7 +429,12 @@ public sealed class PlaygroundEndpointsTests
             var isStreaming = document.RootElement.TryGetProperty("stream", out var stream) &&
                               stream.ValueKind == JsonValueKind.True;
             var responseContent = isStreaming
-                ? "data: {\\\"choices\\\":[{\\\"delta\\\":{\\\"content\\\":\\\"Hello\\\"}}]}\\n\\ndata: [DONE]\\n\\n"
+                ? """
+                  data: {"choices":[{"delta":{"content":"Hello"}}]}
+
+                  data: [DONE]
+
+                  """
                 : """{"id":"test-response"}""";
             var content = new MemoryStream(Encoding.UTF8.GetBytes(responseContent));
 
