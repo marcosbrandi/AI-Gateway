@@ -171,7 +171,7 @@ The correction and content-type regression assertion are included in PR #29 head
 
 ## PR #29 follow-up — browser Playground SSE streaming
 
-**State:** Implemented in PR #29 at code commit `a025882f6a21131c2e4403424bf5b9a8f4bc9e66`; the SSE fixture correction is `d8f907ffb0895c71f459fc718eda5c366fd2994a`. Exact-head CI for the final documentation checkpoint is pending.
+**State:** Implemented in PR #29 at code commit `a025882f6a21131c2e4403424bf5b9a8f4bc9e66`; the SSE fixture correction is `d8f907ffb0895c71f459fc718eda5c366fd2994a`, and the response-header correction is `db890f5d4143061ed00f4aefea7504966f5c9a66`. Exact-head CI for the final documentation checkpoint is pending.
 
 The browser Playground now uses OpenAI Chat Completions server-sent events:
 
@@ -183,4 +183,4 @@ The browser Playground now uses OpenAI Chat Completions server-sent events:
 - Existing user-scoped model selection, conversation history, provider credential ownership, quota isolation and AUTO routing are unchanged.
 - Multimodal content arrays and tool/function calls remain out of scope.
 
-Acceptance coverage added at the API boundary verifies that `stream=true` reaches execution, the authenticated user's identity is retained, the response content type is `text/event-stream`, and the SSE payload is proxied without transformation. The client parser is exercised by the configured full build/test workflow; real upstream SSE behavior remains part of the deferred credentialed-provider validation phase.
+Acceptance coverage added at the API boundary verifies that `stream=true` reaches execution, the authenticated user's identity is retained, the response content type is `text/event-stream`, and the SSE payload is proxied without transformation. The client parser is compile-checked by the full build; dedicated client-parser unit tests have not yet been added. Real upstream SSE behavior remains part of the deferred credentialed-provider validation phase.
