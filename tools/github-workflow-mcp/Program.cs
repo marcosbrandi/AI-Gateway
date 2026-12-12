@@ -1,6 +1,6 @@
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
-using System.Net.Http.Headers;
 using AiGateway.GitHubWorkflowMcp.Configuration;
 using AiGateway.GitHubWorkflowMcp.Services;
 using AiGateway.GitHubWorkflowMcp.Tools;
@@ -39,7 +39,7 @@ builder.Services.AddSingleton<GitHubActionsClient>();
 
 builder.Services
     .AddMcpServer()
-    .WithHttpTransport()
+    .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<GitHubActionsTools>();
 
 var app = builder.Build();
