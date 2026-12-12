@@ -1,6 +1,6 @@
 # AI Gateway — Project Status
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-11
 
 Admin Control Plane authentication and the Blazor WebAssembly Admin integration are implemented. Development uses the dedicated fixed-user bypass; external Google/GitHub OAuth remains a separate validation gate for Staging/Production. The consolidated branch targets .NET 11 and Aspire 17, includes H1-H4 implementation hardening for request-body limits, HTTP response ownership, liveness/readiness separation, and PostgreSQL 18.7 configuration, and has completed the H5 documentation reconciliation.  
 **Active work branch:** `integration/consolidated`  
@@ -106,3 +106,24 @@ The multi-user product architecture has been approved but is not implemented yet
 The user explicitly authorized implementation after approval of the M3 mapping contract and completion of the nested-shape specification. The first implementation slice is now present on `integration/consolidated`: deterministic UTF-8 catalog parsing, source-scoped provider/model identities, exact same-snapshot canonical reference resolution, allowlisted metadata projection, nested shape validation and diagnostics for ignored fields. Deterministic tests cover the source-derived fixture, synthetic nested-shape fixture and representative invalid payloads.
 
 Build #1398 passed on exact HEAD `766595751a6186d9c3a0cf0ad5aa73aa7dc5d2b9`. The parser does not fetch the live source, persist snapshots, alter operational providers/models/offers, or implement Admin/API/UI, bootstrap, scheduling or deployment. Those remain subsequent slices under the approved architecture and validation gates.
+
+
+## CI/CD security hardening — 2026-12-11
+
+A separate security-hardening slice is in progress on `security/ci-hardening-2026-12-11`, based on the verified `integration/consolidated` HEAD `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`. It is proposed for review against `integration/consolidated`; it is not part of the base branch until merged.
+
+- Pin all Actions used by the implementation-branch workflows to verified full commit SHAs with version comments.
+- Restrict workflow/job token permissions; repository-content write is limited to the scheduled/manual FreeLLM baseline update job, Pages deployment permissions to the Pages job, and `packages: write` to the manual GHCR publish job.
+- Remove the unused `issues: write` permission from the FreeLLM scan workflow.
+- Disable persisted checkout credentials in jobs that do not push to the repository.
+- Add Dependabot scheduled version updates in separate PR #38 to `main`, targeting `integration/consolidated` (Dependabot reads configuration from the repository default branch). Security-update PRs always target `main`; repository security-update settings were not changed or verified.
+- Preserve GHCR publication as manual-only and use SHA-addressed image tags. No GHCR publication, secret provisioning, migration or deployment was performed.
+
+Build #1601, Documentation Governance #144 and FreeLLM Semantic Diff Validation #4 passed on exact PR head `8c72dfaaa1ce1007e05a3b156f8ad1301c34cacc` ([Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420551), [Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420539), [FreeLLM](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48885420578)). Build covered restore, compilation, tests, research scripts, Compose and both local production image builds. The subsequent documentation-only closeout commit must be validated on its own exact SHA; do not attribute these runs to a later HEAD. PR #37 remains open for review. PR #38 proposes default-branch Dependabot configuration for scheduled version updates targeting `integration/consolidated`; it is not active until merged. Security-update PRs remain default-branch-only and were not configured or verified here. See [CI/CD Hardening Plan](deployment/ci-cd-hardening-plan.md) for the staged work and acceptance boundaries.
+
+
+## CI/CD efficiency cross-reference — 2026-12-11
+
+The three-stage CI/CD hardening plan's Stage 3 is implemented separately in PR #39 on branch `ci/efficiency-2026-12-11`, based on the same consolidated implementation SHA as this Stage 2 proposal. PR #39 exact final head `28d5ede6cf20920053572c844f0516f1c92d6ccd` passed Build #1613, Documentation Governance #156 and FreeLLM Semantic Diff Validation #16. Stage 3 remains a separate, open review; its changes are not part of this branch or PR #37. See [CI/CD Hardening Plan](deployment/ci-cd-hardening-plan.md) and [PR #39](https://github.com/marcosbrandi/AI-Gateway/pull/39).
+
+PR #37 itself remains an independent Stage 2 security-hardening proposal. No merge, GHCR publication, migration or deployment has occurred.
