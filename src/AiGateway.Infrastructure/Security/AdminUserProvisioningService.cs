@@ -70,7 +70,28 @@ public sealed class AdminUserProvisioningService(
             user => user.Email.ToUpper() == normalizedEmail.ToUpper(),
             cancellationToken);
         if (existingEmail)
-            throw new AdminUserIdentityLinkRequiredException();
+        {
+            // A concurrent first login for this same central identity may have
+            // committed between the mapping check above and this email check.
+            // That is an idempotent replay, not an explicit-link conflict:
+            // only a local account with this email but no mapping for this
+            // exact (issuer, subject) requires linking.
+            var concurrentWinner = await (
+                from identity in db.AdminUserIdentities
+                join user in db.AdminUsers on identity.AdminUserId equals user.Id
+                where identity.Issuer == issuer && identity.Subject == subject
+                select user)
+                .SingleOrDefaultAsync(cancellationToken);
+            if (concurrentWinner is null)
+                throw new AdminUserIdentityLinkRequiredException();
+
+            if (!concurrentWinner.IsActive)
+                throw new UnauthorizedAccessException("The local AI-Gateway account is inactive.");
+
+            concurrentWinner.RecordLogin(DateTimeOffset.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+            return new AdminUserProvisioningResult(concurrentWinner, Created: false);
+        }
 
         var isBootstrapAdmin =
             hasBootstrapIssuer &&
