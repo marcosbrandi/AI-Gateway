@@ -5,6 +5,19 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Rename completed: Pages trigger and workflow build paths — 2026-12-13
+
+PR #62 (`chore/pages-trigger-master`, exact head `78423fcd`, with
+`build` and `documentation-contract` green on that exact head) was merged
+into `integration/consolidated` on 2026-12-13 by owner decision (merge
+commit `27b111c2`, new `integration/consolidated` head; branch preserved).
+It corrected the remaining `pages.yml` push trigger from `main` to
+`master` and added `.github/workflows/**` to the `build.yml` path filters
+so workflow-only changes produce the required `build` check. With this,
+the `main` to `master` rename is complete: default branch, governance
+trigger, ruleset, retargeted PRs and workflow triggers all reference
+`master`. Open PRs now: #13, #27 and #48.
+
 ## Default branch renamed `main` → `master` — 2026-12-13 (supersedes `main` references below)
 
 By owner decision on 2026-12-13, the default branch was renamed from
