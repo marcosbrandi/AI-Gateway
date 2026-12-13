@@ -4,6 +4,19 @@
 
 ## Dependabot flow and documentation contract — 2026-12-13
 
+PR #56 (documentation-contract exemption for `dependabot/*` branches) was
+merged into `integration/consolidated` on 2026-12-13 (merge commit
+`c7e00542`). Dependabot could not rebase or recreate PR #43/#44: the
+all-branches ruleset blocks the force-push and branch deletion those
+operations need, and updating the branches through the GitHub App is
+refused because the merge touches workflow files. The 18 NuGet updates
+from PR #43 are therefore applied by a regular branch on top of the
+current `integration/consolidated` (with `Aspire.Hosting.Docker` aligned
+to 17.0.1 alongside the other Aspire packages), and PR #43 is closed as
+superseded once that branch merges. PR #44 (GitHub Actions majors) stays
+open for the owner's decision; its rebase is blocked by the same ruleset.
+
+
 PR #30 was merged into `integration/consolidated` on 2026-12-12 (merge
 commit `3f16196a`); the PR #30 draft/open wording below is historical.
 Dependabot version updates target `integration/consolidated` (see
