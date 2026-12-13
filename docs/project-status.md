@@ -16,6 +16,24 @@ to 17.0.1 alongside the other Aspire packages), and PR #43 is closed as
 superseded once that branch merges. PR #44 (GitHub Actions majors) stays
 open for the owner's decision; its rebase is blocked by the same ruleset.
 
+On 2026-12-13 the owner chose to apply the GitHub Actions majors through
+a regular branch instead of weakening the ruleset. PR #59
+(`chore/actions-dependabot-44-updates`) therefore applies the same 9
+SHA-pinned updates proposed by Dependabot PR #44 on top of the current
+`integration/consolidated`: `actions/checkout` 5.1.0 -> 7.0.1,
+`actions/setup-dotnet` 5.4.0 -> 6.1.0, `actions/cache` 4.2.4 -> 6.1.0,
+`actions/upload-artifact` 4.6.2 -> 7.0.2, `actions/configure-pages`
+5.0.0 -> 6.0.0, `actions/upload-pages-artifact` 4.0.0 -> 5.0.0,
+`actions/deploy-pages` 4.0.5 -> 5.0.1, `docker/login-action` 3.7.0 ->
+4.8.0, and `docker/build-push-action` 6.19.2 -> 7.4.0. PR #59 replaces
+#44 because the all-branches ruleset blocks Dependabot from rebasing or
+recreating its own branch; #44 itself was not modified. Residual risk:
+the pull-request checks exercise the build/documentation workflows, but
+they do not exercise the Pages deployment, `publish-images`, or
+`freellm-scan` workflows, so green checks on PR #59 do not prove those
+major updates in those workflows. Merging PR #59 remains a separate
+owner decision.
+
 
 PR #30 was merged into `integration/consolidated` on 2026-12-12 (merge
 commit `3f16196a`); the PR #30 draft/open wording below is historical.
