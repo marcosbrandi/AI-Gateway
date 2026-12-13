@@ -5,6 +5,86 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Live repository snapshot — 2026-12-12 evening (supersedes earlier branch/PR snapshots)
+
+**Live refs queried after PR #53 merged into `main` and PR #52 merged into `integration/consolidated`.** This section supersedes every earlier snapshot in this file where they conflict, including the "Repository security and community files" proposal section above (PR #53 is merged, not proposed) and the earlier PR #51-era snapshot that treated PR #29 as open/Draft. The repository has 49 branches; this table lists the refs material to current work, not a complete inventory.
+
+| Ref | Live HEAD | Current role |
+|---|---|---|
+| `main` | `ef629eb6046309f039e440f76925af28276fddee` | Canonical global memory/governance; includes PR #53 security/community files |
+| `integration/consolidated` | `7f602e20a6fe1ae2f6b31f637433bd175377c886` | Implementation branch; includes PR #29 (catalog/multi-user) and PR #52 (security high findings) |
+| `integration/models-dev-catalog-reconciliation` | `d730736d7e431163da7c77708bf99a24c0c94b0e` | PR #29 head, merged; branch retained as history and as PR #30's recorded base branch |
+| `feature/auth-gateway-integration` | `c0114b7f4d9ca9f7c2e187c8692e9294aaf9bafb` | PR #30 head; stacked on the merged PR #29 branch |
+| `fix/security-audit-high-findings` | `42012ea5b028fbe41a1caaee572a0f2f17a75576` | PR #52 head, merged; branch retained |
+| `governance/security-community-files-2026-12-12` | `ce3103a9d54973b923c7821ccbf50ec8ee18e130` | PR #53 head, merged; branch retained |
+| `governance/refresh-main-branch-map-pr29-stack-2026-12-12` | read live PR #51 metadata | This governance refresh; self-updating head intentionally not duplicated here |
+| `governance/auth-gateway-integration-memory` | `310a0afa12fe3d3c425d578112cb542f10f13b81` | PR #31 head; overlaps this refresh (see below) |
+| `feature/github-workflow-mcp-2026-12-12` | `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3` | Optional PR #48 MCP proposal; not activated |
+| `foundation/architecture` | `7fee494ef7e74d1fa0ec9817aed9210e131b5543` | PR #13 base; historical architecture baseline |
+
+### Merged on 2026-12-12
+
+| PR | Result | Exact-SHA evidence |
+|---|---|---|
+| #29 | Merged into `integration/consolidated` at `ad9b3cd27eff938f615dbb2d1d5699333ad7cb0a`; branch retained | Head `d730736d` Build run 49029445348 and Documentation Governance green; post-merge Build/Documentation Governance green on the merge SHA |
+| #52 | Merged into `integration/consolidated` at `7f602e20a6fe1ae2f6b31f637433bd175377c886`; branch retained | Head `42012ea5` `build` + `documentation-contract` green; post-merge `build` run 49038212805 and `documentation-contract` run 49038212809 green on the merge SHA |
+| #53 | Merged into `main` at `ef629eb6046309f039e440f76925af28276fddee`; branch retained | Head `ce3103a9` Global Governance + CodeQL green; post-merge governance run 49040066505 and CodeQL run 49040065563 green on the merge SHA |
+
+PR #29 delivered the complete Models.dev catalog ingestion (10,162-model offline seed consumption/bootstrap), multi-user provider access, per-owner Gateway API keys, Dashboard and SSE Playground into `integration/consolidated`, including the Nginx variable-`proxy_pass` path fix (`3e9f222f`). PR #52 fixed the three high findings of the 2026-12-12 security audit (SSRF via provider `baseUrl`/redirects; open registration with zero rate limiting; DEV bypass/AppHost defaults not failing closed). Registration was **not** closed and the numeric limits/allowlist are proposals awaiting owner decisions, not recorded decisions. Real OAuth, credentialed inference, production migration/deployment, HTTPS, backup/restore and rollback remain deferred (issue #8); CI green is not evidence for those flows.
+
+### Repository security settings — applied 2026-12-12
+
+Verified after application (settings are not visible in git history; recheck in GitHub Settings before relying on them):
+
+- Rulesets: `main protection` and `integration/consolidated protection` active — pull request required, 0 required approvals, force-push and deletion blocked, required status checks (`Validate global memory and governance` on `main`; `build` and `documentation-contract` on `integration/consolidated`). The pre-existing `Admin` ruleset (all branches: deletion/force-push blocked, Copilot review) is retained. Direct pushes to `main`/`integration/consolidated` are no longer possible for write access.
+- Actions: workflow permissions read-only; fork pull-request workflow approval required for all external contributors; allowed actions restricted, full-length SHA pinning required.
+- Code security: private vulnerability reporting, dependency graph, Dependabot alerts, Dependabot security updates, secret scanning, push protection and CodeQL default setup (Actions, C#) enabled. Open alerts reported as 0/0/0 (Dependabot/secret/code) at verification while initial scans ran; that count is a dated observation, not a standing guarantee.
+- Collaborators at the settings audit: `marcosbrandi` (admin) and `marcostorres-enghouse` (write), the latter confirmed by the owner on 2026-12-12 to be his own account. No external collaborator.
+- Dependabot version updates target `integration/consolidated`; Dependabot **security** updates follow GitHub's default-branch behavior and land against `main`, so carrying a security fix into `integration/consolidated` remains a manual step. PRs #43/#44 below are version updates, not security updates.
+
+### Open pull requests (15 at this snapshot)
+
+| PR | Head → base | State | Notes |
+|---|---|---|---|
+| [#13](https://github.com/marcosbrandi/AI-Gateway/pull/13) | `integration/free-hosting-architecture` (`25dc28f3`) → `foundation/architecture` | Open, ready | Legacy free-hosting architecture review; stopped since 2026-11-30 |
+| [#14](https://github.com/marcosbrandi/AI-Gateway/pull/14) | `integration/models-dev-catalog-m6` (`317d8325`) → `integration/consolidated` (recorded base `9e2e7997`) | Open, Draft | Historical M6 source; reconciled into consolidated via PR #29 lineage; fate is an owner decision |
+| [#15](https://github.com/marcosbrandi/AI-Gateway/pull/15) | `feature/models-dev-catalog-persistence` (`7b77e0e2`) → `integration/consolidated` (recorded base `9e2e7997`) | Open, Draft | Historical catalog/multi-user source of PR #29; original relationship preserved |
+| [#16](https://github.com/marcosbrandi/AI-Gateway/pull/16) | `fix/pr15-review-followups` (`143fe310`) → `feature/models-dev-catalog-persistence` (recorded base `68ff254f`) | Open, Draft | Stacked child of PR #15; historical source |
+| [#24](https://github.com/marcosbrandi/AI-Gateway/pull/24) | `governance/post-pr23-memory-snapshot` (`c4380a10`) → `main` (recorded base `91618b3d`) | Open, ready | Stale governance snapshot; superseded by later refreshes including this one |
+| [#27](https://github.com/marcosbrandi/AI-Gateway/pull/27) | `research/vps-market-review-2026-12-02` (`2aa58cea`) → `main` | Open, ready | VPS hosting market research from 2026-12-02; revalidate before use |
+| [#30](https://github.com/marcosbrandi/AI-Gateway/pull/30) | `feature/auth-gateway-integration` (`c0114b7f4`) → `integration/models-dev-catalog-reconciliation` (recorded base `30fc3b43`) | Open, Draft | Auth-Gateway identity mapping; parent PR #29 merged, retarget/sync to `integration/consolidated` pending owner authorization; no OIDC/BFF callback yet |
+| [#31](https://github.com/marcosbrandi/AI-Gateway/pull/31) | `governance/auth-gateway-integration-memory` (`310a0afa`) → `main` (recorded base `332b8935`) | Open, ready | Overlaps this refresh; see relationship note below |
+| [#34](https://github.com/marcosbrandi/AI-Gateway/pull/34) | `governance/pr15-validation-status-2026-12-11` (`f03fce78`) → `main` | Open, ready | Stale PR #15 validation snapshot |
+| [#43](https://github.com/marcosbrandi/AI-Gateway/pull/43) | Dependabot NuGet (`f0ecc74c`) → `integration/consolidated` | Open, ready | Exact-head `build` success, `documentation-contract` failure at this snapshot |
+| [#44](https://github.com/marcosbrandi/AI-Gateway/pull/44) | Dependabot GitHub Actions (`7146367b`) → `integration/consolidated` | Open, ready | Exact-head `build` success, `documentation-contract` failure at this snapshot |
+| [#46](https://github.com/marcosbrandi/AI-Gateway/pull/46) | `feature/pr-comment-workflow-dispatch-2026-12-12` (`3d2874c3`) → `main` | Open, Draft | Superseded by merged PR #49 comment trigger |
+| [#47](https://github.com/marcosbrandi/AI-Gateway/pull/47) | `governance/github-workflow-mcp-2026-12-12` (`d1944957`) → `main` | Open, Draft | Superseded by merged PR #49/#50 procedure |
+| [#48](https://github.com/marcosbrandi/AI-Gateway/pull/48) | `feature/github-workflow-mcp-2026-12-12` (`cc7f3d4d`) → `integration/consolidated` (recorded base `ab3a55e0`) | Open, Draft | Optional OAuth MCP controller; not activated; activation needs its own security checklist |
+| [#51](https://github.com/marcosbrandi/AI-Gateway/pull/51) | `governance/refresh-main-branch-map-pr29-stack-2026-12-12` → `main` | Open, ready | This governance refresh; merge is an owner decision |
+
+Open issues: #8 (runtime validation for credentialed providers, deferred) and #2 (weekly FreeLLM rescan). Nothing in this snapshot closes, retargets or merges any PR above.
+
+### PR #51 / PR #31 relationship
+
+PR #31 contains two different things: (1) a dated cross-branch/Auth-Gateway snapshot, now stale (it predates the PR #29/#52/#53 merges, the settings application and the Auth-Gateway decisions below, and still describes Gate B as open and Auth-Gateway PR #1 as Draft); and (2) a **rule proposal** strengthening mandatory cross-branch memory synchronization (`AGENTS.md`, `DEVELOPMENT-RULES.md`, `DOCUMENTATION-SYNC.md`, README workflow section). This PR #51 refresh absorbs and supersedes part (1) with current facts. It deliberately does **not** absorb part (2): adopting that rule text is a separate owner decision, and PR #31 must not be closed as "absorbed" without it. If the owner adopts the rule, the clean path is updating PR #31 onto current `main` keeping only the rule changes; if not, PR #31 can be closed as superseded by this snapshot. Either way the decision is the owner's and is not taken here.
+
+### Auth-Gateway coupled-project state — verified 2026-12-12
+
+Source: live `marcosbrandi/Auth-Gateway` `master` at `836d1b1` and its `PROJECT_MEMORY.md`/`docs/project-status.md`, read for this snapshot. Auth-Gateway facts are recorded here only where they affect AI-Gateway integration; that repository remains authoritative for its own state.
+
+- Architecture PR #1 merged into Auth-Gateway `master` on 2026-12-12 (`ca0b31d1`, foundation branch retained). The merge registered proposed architecture; it did not approve the Proposed contracts or authorize schema, packages, deployment or HML/PRD.
+- Gate B (real Chromium Blazor/BFF) closed: POC CI #236 passed all jobs on exact `poc/openiddict-dotnet11` head `4a17dbc6`.
+- Owner decisions recorded after the merge: ADR-003 OIDC core Accepted without fixing upstream providers (the ADR "Not decided" list remains open); OpenIddict 7.x (floor 7.10.1) selected as issuer library, Duende discarded absent explicit cost approval; SPA clients credentialed-only with an administrative block; token/session lifecycle decisions (item 4) recorded, with ID-token lifetime, claims/userinfo, cookies/CSRF/CORS, branding UX and client authentication/registration still open.
+- The `AuthGateway.Bff` public contract remains Proposed and unfrozen, including the two consumer capabilities AI-Gateway PR #30 requires (pre-session local provisioning hook; one-time account linking preserving the original local session). No compiled package, login cutover or BFF callback exists on the AI-Gateway side yet.
+
+### Pending owner decisions and next steps
+
+1. Merge decision for this PR #51; fate of PR #31 (adopt its synchronization rule via an updated PR, or close as superseded).
+2. PR #30 retarget/sync to `integration/consolidated` (re-verify conflicts live; earlier simulation expected only `README.md`/`docs/project-status.md`).
+3. Product decisions: open registration; rate-limit/creation-limit values; local-provider allowlist contents. Current defaults are proposals.
+4. Fate of historical PRs #15/#16/#14, superseded #46/#47 and stale snapshots #24/#34; Dependabot #43/#44 documentation-contract failures; optional MCP PR #48 activation.
+5. Medium/low security-audit findings and real credential/OAuth/production validation (issue #8) remain for their designated phases.
+
 ## Live branch snapshot
 
 | Ref | Live HEAD at snapshot | Responsibility / note |
