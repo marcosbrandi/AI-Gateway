@@ -17,7 +17,7 @@ Replace the placeholder with the full commit SHA to validate. The command must b
 - Only a comment authored by the repository owner is accepted.
 - The comment must be on an open pull request in this repository, not an ordinary issue.
 - The command accepts only a full 40-character hexadecimal commit SHA, not a branch name or arbitrary input.
-- The workflow is loaded from the default branch (`main`) and checks out the exact requested commit.
+- The workflow is loaded from the default branch (`master`) and checks out the exact requested commit.
 - It records the resolved checkout SHA in the run log before building.
 - It runs restore, build, tests, research-script validation, Compose validation and local API/Admin image builds.
 - It does not publish GHCR images, deploy, run migrations or update the FreeLLM baseline.

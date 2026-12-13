@@ -1,14 +1,14 @@
 # Documentation and Persistent-Memory Synchronization Contract
 
 **Applies to:** every branch and every task in this repository.  
-**Global authority:** live `main/README.md` and `main/docs/governance/`.  
+**Global authority:** live `master/README.md` and `master/docs/governance/`.  
 **Implementation authority:** the owning branch's code/configuration and branch-specific documentation at a verified remote SHA.
 
 This contract operationalizes ADR-002. It prevents global memory, branch status and PR history from drifting apart.
 
 ## 1. Required memory artifacts
 
-### Global layer — `main`
+### Global layer — `master`
 
 Maintain:
 - `README.md`: concise project purpose, authority model, branch responsibilities, workflow and links to detailed sources.
@@ -32,7 +32,7 @@ A branch must not claim another branch's work as implemented. A feature PR being
 
 ## 2. Preflight — before every task or continuation
 
-1. Read live `main/README.md` and the applicable global governance/ADRs.
+1. Read live `master/README.md` and the applicable global governance/ADRs.
 2. Read the live remote HEAD SHA of the proposed task branch.
 3. Inspect all open PRs involving that branch and preserve each actual head/base relationship.
 4. Read the branch's `AGENTS.md`, README, project status and relevant plans.
@@ -65,7 +65,7 @@ A documentation-only task must also update the relevant status and navigation wh
 - [ ] The plan/checklist reflects completed, pending, deferred and rejected work accurately.
 - [ ] The branch README and `AGENTS.md` do not contradict global governance.
 - [ ] PR head/base relationships, draft/open/merged states and dependencies are correct.
-- [ ] Global memory impact has been assessed; a separate PR to `main` exists if required.
+- [ ] Global memory impact has been assessed; a separate PR to `master` exists if required.
 - [ ] Links, paths, filenames, issue/PR references and ADR IDs resolve.
 - [ ] Unavailable evidence and remaining uncertainty are explicitly stated.
 - [ ] Final report names branch, exact SHA, changed documents, CI evidence and unresolved items.
@@ -75,7 +75,7 @@ Do not mark the task complete if a required documentation update is missing. Do 
 ## 5. Propagation model — no implicit branch synchronization
 
 1. Make implementation and branch-specific documentation changes on the owning branch.
-2. If global memory changes, create a separate documentation/governance branch from the current `main` and open a PR targeting `main`.
+2. If global memory changes, create a separate documentation/governance branch from the current `master` and open a PR targeting `master`.
 3. Review the global PR for factual consistency with the owning branch's verified SHA and PR state.
 4. Merge only through the repository owner's normal review/authorization process.
 5. Do not merge, rebase, cherry-pick, force-push, retarget or copy commits between divergent implementation branches without explicit authorization.
@@ -98,7 +98,7 @@ This section is the canonical statement of the cross-branch synchronization rule
 
 Ordinary commits, work-in-progress pushes and micro-tasks that change none of the above do not trigger a governance PR.
 
-**Propagation.** When triggered, update global memory through a separate reviewable PR to `main`: `README.md` for navigation and rules, `docs/governance/CURRENT-STATE.md` for the dated branch/PR/SHA/CI snapshot. Propagation may be grouped at the milestone or handoff that completes the material change; it is not required inside every micro-task, but it must not be deferred to a future conversation or left for the owner to request.
+**Propagation.** When triggered, update global memory through a separate reviewable PR to `master`: `README.md` for navigation and rules, `docs/governance/CURRENT-STATE.md` for the dated branch/PR/SHA/CI snapshot. Propagation may be grouped at the milestone or handoff that completes the material change; it is not required inside every micro-task, but it must not be deferred to a future conversation or left for the owner to request.
 
 **Placement and evidence.** Implementation detail stays on the owning branch; global memory is a concise index/snapshot that links to it, records exact SHAs, and cites CI evidence only for the exact SHA tested. Unmerged work is labelled in progress and never implied to be in its base branch.
 

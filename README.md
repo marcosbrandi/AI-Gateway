@@ -9,6 +9,8 @@
 > **PR cleanup — 2026-12-12:** with owner authorization, historical PRs #14/#15/#16 (reconciled via PR #29), superseded PRs #46/#47 (merged PR #49) and stale governance snapshots #24/#34 (superseded by PR #51) were closed unmerged with explanatory comments; all branches are preserved. Remaining open PRs after the PR #31 closure: #13, #27, #43, #44 and #48. Older entries below listing the closed PRs as open are historical snapshots; see [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
 
 
+> **Default branch renamed `main` → `master` — 2026-12-13:** by owner decision, the default branch was renamed from `main` to `master` (same standard as Rockpedia/Auth-Gateway) at head `6c0b7b23`; commit `1e624e3` corrected the `global-governance.yml` trigger to `master`, the ruleset is now `master protection` targeting `master`, and PR #27 was retargeted to `master`. Normative references below now say `master`; dated historical entries that say `main` describe the branch name at that time and are kept as history.
+>
 > **Dependabot #44 closed via PR #59 — 2026-12-13:** by owner decision, the nine GitHub Actions major updates from PR #44 were applied on a regular branch by PR #59 (exact head `450f4499`, required checks green on that exact head) and merged to `integration/consolidated` (`78e875f2`), because the all-branches ruleset blocks Dependabot rebase/recreate and no ruleset exception was created. PR #44 is closed as superseded, branch preserved. Pages, publish-images and freellm-scan were not exercised by the PR checks; their updated actions remain unproven until their next real run. Open PRs: #13, #27 and #48. See [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
 >
 > **Dependabot treatment — 2026-12-13:** PR #56 (documentation-contract exemption for `dependabot/*`) merged to `integration/consolidated` (`c7e00542`). Dependabot cannot rebase/recreate PR #43/#44 under the all-branches ruleset (force-push and branch deletion blocked), so the 18 NuGet updates from PR #43 were applied on the current consolidated branch by PR #57 and merged (`2fed2c4a`); PR #43 is closed as superseded, branch preserved. PR #44 (Actions majors) stays open for the owner's decision. Open PRs: #13, #27, #44 and #48. See [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
@@ -32,7 +34,7 @@ The repository has two complementary memory layers:
 
 | Information | Canonical source |
 |---|---|
-| Global repository purpose, rules, branch map, PR lineage and cross-branch status | This `main/README.md` plus `main/docs/governance/` |
+| Global repository purpose, rules, branch map, PR lineage and cross-branch status | This `master/README.md` plus `master/docs/governance/` |
 | Approved global decisions | Global ADRs indexed by `docs/governance/DECISION-INDEX.md` |
 | What a branch actually implements | Code/configuration and CI on that branch at a verified SHA |
 | Implementation summary and current work | That branch's `docs/project-status.md` |
@@ -50,7 +52,7 @@ Branch ownership is task-specific. The following map is a navigation snapshot; t
 
 | Branch / workstream | Responsibility at the snapshot | Relationship / constraint |
 |---|---|---|
-| `main` | Global memory, governance, ADR index and repository-wide rules | Not the default implementation branch |
+| `master` | Global memory, governance, ADR index and repository-wide rules | Not the default implementation branch |
 | `integration/consolidated` | Consolidated product/deployment implementation workstream | Owns its own code, CI evidence, README, AGENTS.md and project status |
 | `foundation/architecture` | Foundation architecture review baseline | PR #13 targets this branch |
 | `integration/free-hosting-architecture` | Free-hosting architecture review work | PR #13 head; do not merge/retarget implicitly |
@@ -149,7 +151,7 @@ Registration or discovery does not imply valid credentials, operational availabi
 ## 7. Mandatory workflow
 
 Before **every** task or continuation, including a one-word instruction:
-1. Read this live `main/README.md` and the current global governance documents.
+1. Read this live `master/README.md` and the current global governance documents.
 2. Identify the requested task and its owning branch.
 3. Read the live remote branch ref and exact HEAD SHA.
 4. Inspect every open PR involving that branch; record head, base, draft/open state, review state and CI for the exact head SHA. Preserve stacked PRs.
@@ -161,7 +163,7 @@ During and after work:
 1. Change only the assigned branch.
 2. Update that branch's project status and relevant plan/architecture docs whenever implementation, validation, scope or next steps change.
 3. Review whether the change affects global decisions, branch ownership, PR lineage, cross-branch status or repository-wide rules.
-4. If global memory changes, create a separate reviewable PR to `main`; do not silently copy commits or files between divergent branches.
+4. If global memory changes, create a separate reviewable PR to `master`; do not silently copy commits or files between divergent branches.
 5. Verify links, references, status wording and exact-SHA CI evidence.
 6. Report branch, resulting SHA, changed files, CI evidence and unresolved items. Do not say documentation is synchronized unless it was actually checked.
 

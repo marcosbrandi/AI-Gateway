@@ -12,7 +12,7 @@ The canonical global repository memory is this branch's `README.md`. Before ever
    - `docs/governance/DOCUMENTATION-SYNC.md`
    - `docs/governance/DECISION-INDEX.md`
    - applicable ADRs.
-3. Identify the task-owning branch from live GitHub refs, task scope and PR lineage. Do not assume `main` is the implementation branch.
+3. Identify the task-owning branch from live GitHub refs, task scope and PR lineage. Do not assume `master` is the implementation branch.
 4. Read the exact live remote HEAD SHA and inspect all open PRs involving the branch, including head/base, review state and CI for the exact SHA. Preserve stacked PRs.
 5. Read the owning branch's `AGENTS.md`, README, `docs/project-status.md` and relevant plans.
 6. Inspect code/configuration and verify claims against the owning branch.
@@ -30,7 +30,7 @@ The canonical global repository memory is this branch's `README.md`. Before ever
 - Work only on the explicitly assigned branch.
 - Keep implementation documentation on the owning branch.
 - Update branch status and relevant plans whenever implementation, scope, validation or next steps change.
-- Update global memory through a separate reviewable PR to `main` when a material cross-branch fact changes, per the canonical materiality rule in `docs/governance/DOCUMENTATION-SYNC.md` §5A (adopted 2026-12-12). Propagation may be grouped at the milestone/handoff; a no-change conclusion is recorded in the task report, without empty commits.
+- Update global memory through a separate reviewable PR to `master` when a material cross-branch fact changes, per the canonical materiality rule in `docs/governance/DOCUMENTATION-SYNC.md` §5A (adopted 2026-12-12). Propagation may be grouped at the milestone/handoff; a no-change conclusion is recorded in the task report, without empty commits.
 - Never synchronize divergent branches implicitly. Do not merge, rebase, cherry-pick, reset, force-push, retarget, close or delete branches/PRs without explicit authorization.
 - Preserve stacked PR relationships.
 - Do not claim CI is green except for the exact SHA it tested.

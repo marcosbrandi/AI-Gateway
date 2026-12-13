@@ -15,7 +15,7 @@ governance model, so please identify the correct branch before starting work.
 2. Read [`AGENTS.md`](AGENTS.md). Its preflight and documentation closeout rules
    apply to every task and continuation.
 3. Confirm the task-owning branch from live GitHub refs and pull-request
-   lineage. `main` is the global memory and governance branch; it is not
+   lineage. `master` is the global memory and governance branch; it is not
    automatically the implementation branch.
 4. Inspect open pull requests involving that branch, including head/base
    relationships and checks for the exact head SHA. Preserve stacked pull
@@ -42,7 +42,7 @@ keys, tokens or other secrets.
   implementation, scope, validation or next steps change.
 - If global decisions, branch ownership, pull-request lineage or cross-branch
   status change, update the global memory in a separate reviewable pull request
-  to `main`, following the documentation synchronization contract.
+  to `master`, following the documentation synchronization contract.
 - Do not claim CI is green except for the exact commit SHA that the checks
   tested.
 - Clearly distinguish implemented, approved, in-progress, pending, deferred and

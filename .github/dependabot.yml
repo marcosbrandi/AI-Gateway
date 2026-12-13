@@ -1,11 +1,11 @@
 version: 2
 
-# GitHub reads this file from the default branch, so keep it on main.
+# GitHub reads this file from the default branch, so keep it on master.
 
 # Scheduled version updates target the implementation branch; security updates remain governed by GitHub's default-branch behavior.
 
 updates:
-  # target-branch controls scheduled version updates only; Dependabot security PRs always target the default branch (main).
+  # target-branch controls scheduled version updates only; Dependabot security PRs always target the default branch (master).
   - package-ecosystem: github-actions
     directory: /
     target-branch: integration/consolidated
