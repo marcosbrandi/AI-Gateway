@@ -5,6 +5,16 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Historical/obsolete PR cleanup — 2026-12-12 (supersedes open-PR entries below)
+
+With owner authorization, the following pull requests were closed unmerged on 2026-12-12, each with a closing comment citing the absorbing work; **all branches are preserved** and every PR can be reopened:
+
+- Historical sources reconciled into `integration/consolidated` via PR #29 (`ad9b3cd2`): PR #14, PR #15 and PR #16.
+- Superseded by the merged PR #49 comment trigger (`d2200cef`) and later governance refreshes: PR #46 and PR #47.
+- Stale governance snapshots superseded by PR #51 (`cc5b4be7`): PR #24 and PR #34.
+
+Kept open deliberately: PR #13 (legacy free-hosting architecture review), PR #27 (VPS hosting research; its updates are not on `main`), PR #31 (separate owner decision on its synchronization-rule proposal), Dependabot PRs #43/#44 and optional MCP PR #48 (not activated). After this cleanup, 6 pull requests remain open: #13, #27, #31, #43, #44 and #48. Entries below that still list the closed PRs as open are historical snapshots superseded by this section.
+
 ## Live repository snapshot — 2026-12-12 evening (supersedes earlier branch/PR snapshots)
 
 **Live refs queried after PR #53 merged into `main` and PR #52 merged into `integration/consolidated`.** This section supersedes every earlier snapshot in this file where they conflict, including the "Repository security and community files" proposal section above (PR #53 is merged, not proposed) and the earlier PR #51-era snapshot that treated PR #29 as open/Draft. The repository has 49 branches; this table lists the refs material to current work, not a complete inventory.
@@ -82,7 +92,7 @@ Source: live `marcosbrandi/Auth-Gateway` `master` at `836d1b1` and its `PROJECT_
 1. Merge decision for this PR #51; fate of PR #31 (adopt its synchronization rule via an updated PR, or close as superseded).
 2. PR #30 retarget/sync to `integration/consolidated` (re-verify conflicts live; earlier simulation expected only `README.md`/`docs/project-status.md`).
 3. Product decisions: open registration; rate-limit/creation-limit values; local-provider allowlist contents. Current defaults are proposals.
-4. Fate of historical PRs #15/#16/#14, superseded #46/#47 and stale snapshots #24/#34; Dependabot #43/#44 documentation-contract failures; optional MCP PR #48 activation.
+4. Historical/obsolete PR cleanup completed 2026-12-12 (see top section; branches preserved). Remaining: Dependabot #43/#44 documentation-contract failures; optional MCP PR #48 activation; PR #13/#27 fate is a separate owner decision.
 5. Medium/low security-audit findings and real credential/OAuth/production validation (issue #8) remain for their designated phases.
 
 ## Live branch snapshot
