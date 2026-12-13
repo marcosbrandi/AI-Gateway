@@ -209,9 +209,7 @@ public sealed class ProviderCredentialEndpointTests
                 "Test",
                 _ => { });
 
-        builder.Services.AddAuthorizationBuilder()
-            .AddPolicy("Admin", policy =>
-                policy.RequireAuthenticatedUser().RequireRole("Admin"));
+        builder.Services.AddAiGatewayAuthorization();
 
         var app = builder.Build();
 
@@ -266,7 +264,8 @@ public sealed class ProviderCredentialEndpointTests
                     new Claim(AiGatewayClaimTypes.LocalUserId,
                         Context.Request.Headers["X-Test-UserId"].FirstOrDefault() ?? TestUserId.ToString()),
                     new Claim(ClaimTypes.Name, "Test Admin"),
-                    new Claim(ClaimTypes.Role, "Admin")
+                    new Claim(ClaimTypes.Role, "Admin"),
+                    new Claim(AiGatewayClaimTypes.AccountApprovalStatus, "Approved")
                 },
                 "Test");
 

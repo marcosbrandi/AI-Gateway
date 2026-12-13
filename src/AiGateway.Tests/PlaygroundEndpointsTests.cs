@@ -5,6 +5,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using AiGateway.Api;
 using AiGateway.Application.Security;
+using AiGateway.Domain.Security;
 using AiGateway.Application.Execution;
 using AiGateway.Application.Routing;
 using Microsoft.AspNetCore.Authentication;
@@ -358,7 +359,7 @@ public sealed class PlaygroundEndpointsTests
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(
                 "Test",
                 _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAiGatewayAuthorization();
         builder.Services.AddSingleton<TestExecutionService>();
         builder.Services.AddSingleton<IAutoExecutionService>(
             serviceProvider => serviceProvider.GetRequiredService<TestExecutionService>());
@@ -392,7 +393,7 @@ public sealed class PlaygroundEndpointsTests
             }
 
             var identity = new ClaimsIdentity(
-                [new Claim(ClaimTypes.NameIdentifier, TestUserId.ToString()), new Claim(AiGatewayClaimTypes.LocalUserId, TestUserId.ToString())],
+                [new Claim(ClaimTypes.NameIdentifier, TestUserId.ToString()), new Claim(AiGatewayClaimTypes.LocalUserId, TestUserId.ToString()), new Claim(AiGatewayClaimTypes.AccountApprovalStatus, nameof(AccountApprovalStatus.Approved))],
                 Scheme.Name);
             var principal = new ClaimsPrincipal(identity);
             var ticket = new AuthenticationTicket(principal, Scheme.Name);
