@@ -7,8 +7,9 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace AiGateway.Api;
 
 /// <summary>
-/// Configurable abuse limits. Registration stays open (that is an owner
-/// product decision, not changed here); these limits bound what any single
+/// Configurable abuse limits. Registration is open with administrator
+/// approval (owner decision, 2026-12-13) and these decided default values
+/// bound what any single
 /// anonymous address, account or Gateway API key can make the service do.
 /// All values are per-minute fixed windows and can be tuned under
 /// <c>AiGateway:RateLimiting</c> / <c>AiGateway:AccountLimits</c> without a

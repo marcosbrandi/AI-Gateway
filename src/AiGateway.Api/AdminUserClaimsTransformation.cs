@@ -28,6 +28,7 @@ public sealed class AdminUserClaimsTransformation(
         foreach (var identity in identities)
         {
             RemoveClaims(identity, AiGatewayClaimTypes.LocalUserId);
+            RemoveClaims(identity, AiGatewayClaimTypes.AccountApprovalStatus);
             RemoveClaims(identity, ClaimTypes.Role);
             RemoveClaims(identity, "role");
             RemoveClaims(identity, "roles");
@@ -85,6 +86,9 @@ public sealed class AdminUserClaimsTransformation(
         centralIdentity.AddClaim(new Claim(
             AiGatewayClaimTypes.LocalUserId,
             localUser.UserId.ToString()));
+        centralIdentity.AddClaim(new Claim(
+            AiGatewayClaimTypes.AccountApprovalStatus,
+            localUser.ApprovalStatus.ToString()));
 
         if (localUser.IsAdmin)
             centralIdentity.AddClaim(new Claim(ClaimTypes.Role, "Admin"));

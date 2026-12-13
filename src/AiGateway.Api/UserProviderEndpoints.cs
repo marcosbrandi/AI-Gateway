@@ -10,7 +10,7 @@ public static class UserProviderEndpoints
 {
     public static IEndpointRouteBuilder MapUserProviderEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/account/providers").RequireAuthorization()
+        var group = endpoints.MapGroup("/account/providers").RequireAuthorization("ApprovedAccount")
             .RequireRateLimiting(RateLimitingConfiguration.AccountPolicy);
 
         group.MapGet("", async (

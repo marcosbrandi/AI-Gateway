@@ -43,6 +43,71 @@ public static class ManagementApiEndpoints
         var admin = endpoints.MapGroup("/internal").RequireAuthorization("Admin")
             .RequireRateLimiting(RateLimitingConfiguration.ExpensivePolicy);
 
+        // Account approval (owner decision, 2026-12-13): registration is
+        // open, new accounts start Pending, and only an approved
+        // administrator can approve or reject them here.
+        admin.MapGet("/users", async (
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            CancellationToken cancellationToken) =>
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var users = await db.AdminUsers.AsNoTracking()
+                .OrderBy(user => user.ApprovalStatus)
+                .ThenBy(user => user.CreatedAt)
+                .Select(user => new
+                {
+                    id = user.Id,
+                    email = user.Email,
+                    displayName = user.DisplayName,
+                    isAdmin = user.IsAdmin,
+                    isActive = user.IsActive,
+                    approvalStatus = user.ApprovalStatus.ToString(),
+                    createdAt = user.CreatedAt,
+                    lastLoginAt = user.LastLoginAt
+                })
+                .ToArrayAsync(cancellationToken);
+            return Results.Ok(new { users });
+        });
+
+        admin.MapPost("/users/{id:guid}/approve", async (
+            Guid id,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            CancellationToken cancellationToken) =>
+        {
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var user = await db.AdminUsers.SingleOrDefaultAsync(
+                item => item.Id == id, cancellationToken);
+            if (user is null)
+                return Results.NotFound(new { error = "user not found" });
+
+            user.Approve();
+            await db.SaveChangesAsync(cancellationToken);
+            return Results.Ok(new { id = user.Id, approvalStatus = user.ApprovalStatus.ToString() });
+        });
+
+        admin.MapPost("/users/{id:guid}/reject", async (
+            Guid id,
+            ClaimsPrincipal principal,
+            IDbContextFactory<AiGatewayDbContext> dbContextFactory,
+            CancellationToken cancellationToken) =>
+        {
+            // An administrator cannot reject their own account and lock
+            // the approval queue behind a rejected approver.
+            if (CurrentUserClaims.TryGetLocalUserId(principal, out var currentUserId) &&
+                currentUserId == id)
+                return Results.BadRequest(new { error = "you cannot reject your own account" });
+
+            await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var user = await db.AdminUsers.SingleOrDefaultAsync(
+                item => item.Id == id, cancellationToken);
+            if (user is null)
+                return Results.NotFound(new { error = "user not found" });
+
+            user.Reject();
+            await db.SaveChangesAsync(cancellationToken);
+            return Results.Ok(new { id = user.Id, approvalStatus = user.ApprovalStatus.ToString() });
+        });
+
         admin.MapGet("/providers", (IProviderRegistry registry) =>
             Results.Ok(registry.GetAll().Select(provider => new
             {

@@ -1,0 +1,137 @@
+@page "/users"
+@inject IAiGatewayAdminClient GatewayClient
+@inject AdminSession Session
+@inject NavigationManager Navigation
+
+<PageTitle>Account approvals</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="pa-6">
+    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+        <MudStack Spacing="0">
+            <MudText Typo="Typo.h4">Account approvals</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                Registration is open; new accounts stay pending and blocked until approved here.
+            </MudText>
+        </MudStack>
+        <MudStack Row="true" Spacing="2">
+            <MudButton Variant="Variant.Outlined" Href="/">Dashboard</MudButton>
+            <MudButton Variant="Variant.Outlined" Href="/catalog">Provider settings</MudButton>
+        </MudStack>
+    </MudStack>
+
+    @if (!string.IsNullOrWhiteSpace(_message))
+    {
+        <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert>
+    }
+
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    else if (_user is null || !_user.IsAdmin)
+    {
+        <MudAlert Severity="Severity.Warning">Sign in as an administrator to review account approvals.</MudAlert>
+    }
+    else if (_users.Count == 0)
+    {
+        <MudAlert Severity="Severity.Info">No accounts yet.</MudAlert>
+    }
+    else
+    {
+        <MudTable Items="_users" Dense="true" Hover="true">
+            <HeaderContent>
+                <MudTh>Name</MudTh><MudTh>Email</MudTh><MudTh>Role</MudTh>
+                <MudTh>Approval</MudTh><MudTh>Created</MudTh><MudTh>Last login</MudTh><MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.DisplayName</MudTd>
+                <MudTd>@context.Email</MudTd>
+                <MudTd>@(context.IsAdmin ? "Admin" : "User")</MudTd>
+                <MudTd>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.ApprovalStatus)">
+                        @context.ApprovalStatus
+                    </MudChip>
+                </MudTd>
+                <MudTd>@context.CreatedAt.ToLocalTime().ToString("g")</MudTd>
+                <MudTd>@context.LastLoginAt.ToLocalTime().ToString("g")</MudTd>
+                <MudTd>
+                    @if (context.ApprovalStatus != "Approved")
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary"
+                                   Disabled="@_busy" OnClick="() => ApproveAsync(context)">Approve</MudButton>
+                    }
+                    @if (context.ApprovalStatus != "Rejected")
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
+                                   Disabled="@_busy" OnClick="() => RejectAsync(context)">Reject</MudButton>
+                    }
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    }
+</MudContainer>
+
+@code {
+    private AdminUserInfo? _user;
+    private IReadOnlyList<AccountUserSummary> _users = [];
+    private bool _loading = true;
+    private bool _busy;
+    private string? _message;
+    private Severity _severity = Severity.Info;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _user = await Session.GetCurrentUserAsync();
+            if (_user is { IsAdmin: true })
+                _users = await GatewayClient.GetAccountUsersAsync();
+        }
+        catch (Exception ex)
+        {
+            _severity = Severity.Error;
+            _message = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task ApproveAsync(AccountUserSummary user) =>
+        await UpdateAsync(user, GatewayClient.ApproveAccountUserAsync, "approved");
+
+    private async Task RejectAsync(AccountUserSummary user) =>
+        await UpdateAsync(user, GatewayClient.RejectAccountUserAsync, "rejected");
+
+    private async Task UpdateAsync(
+        AccountUserSummary user,
+        Func<Guid, CancellationToken, Task> action,
+        string verb)
+    {
+        _busy = true;
+        try
+        {
+            await action(user.Id, CancellationToken.None);
+            _users = await GatewayClient.GetAccountUsersAsync();
+            _severity = Severity.Success;
+            _message = $"{user.Email} {verb}.";
+        }
+        catch (Exception ex)
+        {
+            _severity = Severity.Error;
+            _message = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static Color StatusColor(string status) => status switch
+    {
+        "Approved" => Color.Success,
+        "Rejected" => Color.Error,
+        _ => Color.Warning
+    };
+}

@@ -22,7 +22,7 @@ public sealed class AdminUserIdentityStore(
             join user in db.AdminUsers.AsNoTracking()
                 on identity.AdminUserId equals user.Id
             where identity.Issuer == issuer && identity.Subject == subject
-            select new AdminUserIdentityResolution(user.Id, user.IsActive, user.IsAdmin))
+            select new AdminUserIdentityResolution(user.Id, user.IsActive, user.IsAdmin, user.ApprovalStatus))
             .SingleOrDefaultAsync(cancellationToken);
     }
 

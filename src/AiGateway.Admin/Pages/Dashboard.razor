@@ -34,6 +34,10 @@ else
                 <MudButton Variant="Variant.Outlined" Href="/models">Models</MudButton>
                 <MudButton Variant="Variant.Outlined" Href="/catalog">My provider settings</MudButton>
                 <MudButton Variant="Variant.Outlined" Href="/account/api-keys">Gateway API keys</MudButton>
+                @if (_user.IsAdmin)
+                {
+                    <MudButton Variant="Variant.Outlined" Href="/users">Account approvals</MudButton>
+                }
                 <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
             </MudStack>
         </MudStack>

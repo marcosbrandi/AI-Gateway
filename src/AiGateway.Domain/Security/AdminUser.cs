@@ -7,9 +7,10 @@ public sealed class AdminUser
     public AdminUser(
         string email,
         string displayName,
-        bool isAdmin = false)
+        bool isAdmin = false,
+        AccountApprovalStatus approvalStatus = AccountApprovalStatus.Approved)
     {
-        Initialize(email, displayName, externalProvider: null, externalSubject: null, isAdmin);
+        Initialize(email, displayName, externalProvider: null, externalSubject: null, isAdmin, approvalStatus);
     }
 
     public AdminUser(
@@ -17,9 +18,10 @@ public sealed class AdminUser
         string displayName,
         string externalProvider,
         string externalSubject,
-        bool isAdmin = true)
+        bool isAdmin = true,
+        AccountApprovalStatus approvalStatus = AccountApprovalStatus.Approved)
     {
-        Initialize(email, displayName, externalProvider, externalSubject, isAdmin);
+        Initialize(email, displayName, externalProvider, externalSubject, isAdmin, approvalStatus);
     }
 
     private void Initialize(
@@ -27,7 +29,8 @@ public sealed class AdminUser
         string displayName,
         string? externalProvider,
         string? externalSubject,
-        bool isAdmin)
+        bool isAdmin,
+        AccountApprovalStatus approvalStatus)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
@@ -49,6 +52,7 @@ public sealed class AdminUser
         LastLoginAt = CreatedAt;
         IsActive = true;
         IsAdmin = isAdmin;
+        ApprovalStatus = approvalStatus;
     }
 
     public Guid Id { get; private set; }
@@ -58,6 +62,8 @@ public sealed class AdminUser
     public string? ExternalSubject { get; private set; }
     public bool IsActive { get; private set; }
     public bool IsAdmin { get; private set; }
+    public AccountApprovalStatus ApprovalStatus { get; private set; }
+    public bool IsApproved => ApprovalStatus == AccountApprovalStatus.Approved;
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset LastLoginAt { get; private set; }
 
@@ -70,4 +76,8 @@ public sealed class AdminUser
     public void PromoteToAdmin() => IsAdmin = true;
 
     public void DemoteFromAdmin() => IsAdmin = false;
+
+    public void Approve() => ApprovalStatus = AccountApprovalStatus.Approved;
+
+    public void Reject() => ApprovalStatus = AccountApprovalStatus.Rejected;
 }

@@ -64,7 +64,9 @@ public sealed record AdminUserInfo(
     string? Id,
     string? Email,
     string? Name,
-    string Role);
+    string Role,
+    bool IsAdmin = false,
+    string? ApprovalStatus = null);
 
 public sealed record AdminAuthProvider(
     string Id,

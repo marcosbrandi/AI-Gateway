@@ -4,10 +4,13 @@ public sealed class AdminUserProvisioningOptions
 {
     public const string SectionName = "AiGateway:Authentication:Provisioning";
 
-    // Preserves the current AI-Gateway first-login registration behavior.
+    // Owner decision (2026-12-13): registration is open with approval.
+    // A self-registered account starts Pending until an administrator
+    // approves it; disabling this closes registration entirely.
     public bool AllowSelfRegistration { get; set; } = true;
 
-    // The current external-login path requires verified email; keep that policy by default.
+    // Owner decision (2026-12-13): a verified email is required to
+    // provision a local account.
     public bool RequireVerifiedEmail { get; set; } = true;
 
     // Optional, exact central identity for the initial AI-Gateway administrator.

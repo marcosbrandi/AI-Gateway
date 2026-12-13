@@ -193,8 +193,18 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
 builder.Services.AddAiGatewayRateLimiting(builder.Configuration);
 
 builder.Services.AddAuthorizationBuilder()
+    // Open registration with approval (owner decision, 2026-12-13): a
+    // Pending/Rejected account may sign in and see its status, but every
+    // account surface (gateway keys, provider credentials, dashboard,
+    // Playground) and the Admin surface require an approved account.
+    .AddPolicy("ApprovedAccount", policy =>
+        policy.RequireAuthenticatedUser().RequireClaim(
+            AiGatewayClaimTypes.AccountApprovalStatus,
+            nameof(AiGateway.Domain.Security.AccountApprovalStatus.Approved)))
     .AddPolicy("Admin", policy =>
-        policy.RequireAuthenticatedUser().RequireRole("Admin"));
+        policy.RequireAuthenticatedUser().RequireRole("Admin").RequireClaim(
+            AiGatewayClaimTypes.AccountApprovalStatus,
+            nameof(AiGateway.Domain.Security.AccountApprovalStatus.Approved)));
 
 builder.Services.AddPersistence(builder.Configuration);
 // The queue worker is a singleton and retains its registered fetcher. Keep the

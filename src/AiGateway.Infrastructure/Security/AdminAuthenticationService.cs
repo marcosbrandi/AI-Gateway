@@ -27,6 +27,7 @@ public sealed class AdminAuthenticationService(
             if (!user.IsActive)
                 return null;
             user.PromoteToAdmin();
+            user.Approve();
             user.RecordLogin(DateTimeOffset.UtcNow);
             await db.SaveChangesAsync(cancellationToken);
             return user;
@@ -88,6 +89,7 @@ public sealed class AdminAuthenticationService(
                     return null;
 
                 user.PromoteToAdmin();
+                user.Approve();
                 await AssignLegacyGatewayApiKeysToMasterAsync(db, user.Id, cancellationToken);
             }
             user.RecordLogin(DateTimeOffset.UtcNow);
@@ -104,8 +106,15 @@ public sealed class AdminAuthenticationService(
                 cancellationToken))
             return null;
 
+        // Open registration with approval (owner decision, 2026-12-13):
+        // a new account starts Pending and stays blocked until an
+        // administrator approves it. The configured master is the
+        // bootstrap administrator and is approved immediately.
         user = new AdminUser(identity.Email, identity.DisplayName,
-            identity.Provider, identity.Subject, isAdmin: isConfiguredMaster);
+            identity.Provider, identity.Subject, isAdmin: isConfiguredMaster,
+            approvalStatus: isConfiguredMaster
+                ? AccountApprovalStatus.Approved
+                : AccountApprovalStatus.Pending);
         db.AdminUsers.Add(user);
 
         if (isConfiguredMaster)
