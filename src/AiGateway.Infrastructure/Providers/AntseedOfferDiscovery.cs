@@ -1,12 +1,14 @@
 using System.Text.Json;
 using AiGateway.Application.Providers;
 using AiGateway.Domain.Providers;
+using AiGateway.Infrastructure.Security;
 
 namespace AiGateway.Infrastructure.Providers;
 
 public sealed class AntseedOfferDiscovery(
     IProviderRegistry registry,
-    IHttpClientFactory httpClientFactory) : IOfferDiscovery
+    IHttpClientFactory httpClientFactory,
+    ProviderEndpointSecurityOptions? endpointSecurity = null) : IOfferDiscovery
 {
     public bool CanDiscover(string providerId) =>
         string.Equals(providerId, "antseed", StringComparison.OrdinalIgnoreCase);
@@ -29,8 +31,13 @@ public sealed class AntseedOfferDiscovery(
         try
         {
             using var client = httpClientFactory.CreateClient("provider-discovery");
+            // Antseed is a local proxy by design: it only works when the
+            // operator explicitly allowlists its host:port (Development).
             using var response = await client.GetAsync(
-                BuildEndpointUri(provider.BaseUrl, provider.ModelsPath ?? "models"),
+                ProviderEndpointGuard.BuildEndpointUri(
+                    provider.BaseUrl,
+                    provider.ModelsPath ?? "models",
+                    endpointSecurity ?? new ProviderEndpointSecurityOptions()),
                 cancellationToken);
 
             if (!response.IsSuccessStatusCode)
@@ -48,6 +55,11 @@ public sealed class AntseedOfferDiscovery(
             return DiscoveryResult<ProviderOffer>.Success(
                 AntseedOfferParser.Parse(document.RootElement).ToArray());
         }
+        catch (InvalidOperationException)
+        {
+            return DiscoveryResult<ProviderOffer>.Failed(
+                "Provider endpoint URL is blocked by the outbound endpoint policy.");
+        }
         catch (JsonException)
         {
             return DiscoveryResult<ProviderOffer>.Failed(
@@ -59,7 +71,4 @@ public sealed class AntseedOfferDiscovery(
                 "Offer discovery request failed due to a transport error.");
         }
     }
-
-    private static Uri BuildEndpointUri(Uri baseUrl, string path) =>
-        new($"{baseUrl.AbsoluteUri.TrimEnd('/')}/{path.TrimStart('/')}");
 }

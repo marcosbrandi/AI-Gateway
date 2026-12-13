@@ -190,6 +190,8 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
     });
 }
 
+builder.Services.AddAiGatewayRateLimiting(builder.Configuration);
+
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("Admin", policy =>
         policy.RequireAuthenticatedUser().RequireRole("Admin"));
@@ -204,10 +206,11 @@ builder.Services.AddHttpClient<IExternalCatalogSourceFetcher, ModelsDevCatalogHt
     client.Timeout = TimeSpan.FromSeconds(30);
     client.DefaultRequestHeaders.UserAgent.ParseAdd("AI-Gateway");
 })
-.ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler
-{
-    PooledConnectionLifetime = TimeSpan.FromMinutes(5)
-});
+.ConfigurePrimaryHttpMessageHandler(() =>
+    // Fixed HTTPS catalog URL, but redirects are still never followed to an
+    // unvalidated target and private/reserved addresses stay blocked.
+    ProviderEndpointGuard.CreateHandler(
+        ProviderEndpointSecurityOptions.FromConfiguration(builder.Configuration)));
 builder.Services.AddHostedService<DatabaseInitializationHostedService>();
 builder.Services.AddHostedService<GatewayApiKeyBootstrapper>();
 builder.Services.AddSingleton<AdminAuthenticationService>();
@@ -225,7 +228,7 @@ builder.Services.AddExternalAuthenticationProviders();
 builder.Services.AddProviderBootstrap();
 builder.Services.AddHostedService<ProviderRegistryHostedService>();
 
-builder.Services.AddProviderDiscovery();
+builder.Services.AddProviderDiscovery(builder.Configuration);
 builder.Services.AddModelCatalog();
 builder.Services.AddOfferCatalog(builder.Configuration);
 builder.Services.AddModelDiscovery(builder.Configuration);
@@ -233,7 +236,7 @@ builder.Services.AddProviderReadiness();
 builder.Services.AddQuotaTracking();
 builder.Services.AddProviderHealth();
 builder.Services.AddRoutingFoundation();
-builder.Services.AddProviderExecution();
+builder.Services.AddProviderExecution(builder.Configuration);
 builder.Services.AddExternalCatalogQueueWorker(builder.Configuration);
 
 // OpenAPI document generation plus the Scalar UI are developer tools: they
@@ -255,6 +258,8 @@ app.UseCors("Admin");
 app.UseAuthentication();
 app.UseBrowserRequestOriginGuard(builder.Configuration);
 app.UseAuthorization();
+// After authentication so account/expensive partitions can key on the user.
+app.UseRateLimiter();
 
 app.MapHealthEndpoints();
 

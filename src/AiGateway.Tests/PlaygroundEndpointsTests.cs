@@ -142,7 +142,7 @@ public sealed class PlaygroundEndpointsTests
     }
 
     [Fact]
-    public async Task ChatCompletions_WithStreamingEnabled_ReturnsExplicitBadRequest()
+    public async Task ChatCompletions_WithStreamingEnabled_ProxiesServerSentEvents()
     {
         await using var app = await CreateApp();
         using var client = CreateAuthenticatedClient(app);
@@ -155,14 +155,22 @@ public sealed class PlaygroundEndpointsTests
             "/account/playground/chat/completions",
             content);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal(
-            0,
-            app.Services.GetRequiredService<TestExecutionService>().ExecutionCount);
-        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        Assert.Contains(
-            "Streaming is not supported",
-            document.RootElement.GetProperty("error").GetProperty("message").GetString());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/event-stream", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("test-request-123", response.Headers.GetValues("X-Request-Id").Single());
+        Assert.False(response.Headers.Contains("X-Hop-By-Hop"));
+        var responseBody = await response.Content.ReadAsStringAsync();
+        Assert.StartsWith("data: {\"choices\":[", responseBody);
+        Assert.Contains("\"content\":\"Hello\"", responseBody);
+        Assert.Contains("data: [DONE]", responseBody);
+        Assert.EndsWith("\n", responseBody);
+
+        var execution = app.Services.GetRequiredService<TestExecutionService>();
+        Assert.Equal(1, execution.ExecutionCount);
+        using var forwarded = JsonDocument.Parse(execution.LastExecutionRequest!.Body);
+        Assert.True(forwarded.RootElement.GetProperty("stream").GetBoolean());
+        Assert.Equal(TestUserId, execution.LastRoutingRequest?.UserId);
+        Assert.Equal(TestUserId, execution.LastExecutionRequest.UserId);
     }
 
     [Fact]
@@ -422,15 +430,32 @@ public sealed class PlaygroundEndpointsTests
             LastRoutingRequest = request;
             LastExecutionRequest = executionRequest;
 
-            var content = new MemoryStream(
-                Encoding.UTF8.GetBytes("""{"id":"test-response"}"""));
+            using var document = JsonDocument.Parse(executionRequest.Body);
+            var isStreaming = document.RootElement.TryGetProperty("stream", out var stream) &&
+                              stream.ValueKind == JsonValueKind.True;
+            var responseContent = isStreaming
+                ? """
+                  data: {"choices":[{"delta":{"content":"Hello"}}]}
+
+                  data: [DONE]
+
+                  """
+                : """{"id":"test-response"}""";
+            var content = new MemoryStream(Encoding.UTF8.GetBytes(responseContent));
 
             return Task.FromResult(
                 new ProviderExecutionResult(
                     ResponseStatusCode,
-                    "application/json",
+                    isStreaming ? "text/event-stream" : "application/json",
                     content,
-                    new Dictionary<string, IEnumerable<string>>()));
+                    isStreaming
+                        ? new Dictionary<string, IEnumerable<string>>
+                        {
+                            ["X-Request-Id"] = ["test-request-123"],
+                            ["Connection"] = ["X-Hop-By-Hop"],
+                            ["X-Hop-By-Hop"] = ["must-not-be-forwarded"]
+                        }
+                        : new Dictionary<string, IEnumerable<string>>()));
         }
     }
 

@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Development-only configuration (local connection string, dev flags)
+         must never ship in the production image. -->
+    <Content Update="appsettings.Development.json"
+             CopyToPublishDirectory="Never" />
     <Content Include="..\..\tools\seed\providers.json"
              Link="providers.json"
              CopyToOutputDirectory="PreserveNewest"

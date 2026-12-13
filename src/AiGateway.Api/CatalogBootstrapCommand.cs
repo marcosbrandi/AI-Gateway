@@ -1,6 +1,7 @@
 using AiGateway.Application.Catalog;
 using AiGateway.Infrastructure.Catalog;
 using AiGateway.Infrastructure.Persistence;
+using AiGateway.Infrastructure.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -24,10 +25,10 @@ public static class CatalogBootstrapCommand
                 client.Timeout = TimeSpan.FromSeconds(30);
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("AI-Gateway");
             })
-            .ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler
-            {
-                PooledConnectionLifetime = TimeSpan.FromMinutes(5)
-            });
+            .ConfigurePrimaryHttpMessageHandler(() =>
+                ProviderEndpointGuard.CreateHandler(
+                    ProviderEndpointSecurityOptions.FromConfiguration(
+                        builder.Configuration)));
 
             using var host = builder.Build();
 

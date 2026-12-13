@@ -105,10 +105,31 @@ public sealed class Provider
     public void EnableDiscovery() => DiscoveryEnabled = true;
     public void DisableDiscovery() => DiscoveryEnabled = false;
 
-    private static string? NormalizePath(string? value) =>
-        string.IsNullOrWhiteSpace(value)
-            ? null
-            : value.Trim().TrimStart('/');
+    private static string? NormalizePath(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        var path = value.Trim().TrimStart('/');
+
+        // Endpoint paths are joined onto the provider base URL at request
+        // time; traversal, absolute URLs and query/fragment smuggling must
+        // never reach that join.
+        if (path.Length == 0 ||
+            path.Contains('\\') ||
+            path.Contains('?') ||
+            path.Contains('#') ||
+            path.Split('/').Any(segment =>
+                Uri.UnescapeDataString(segment) is ".." or "."))
+        {
+            throw new ArgumentException(
+                "Provider endpoint path must be a relative path without " +
+                "'.' or '..' segments, query or fragment.",
+                nameof(value));
+        }
+
+        return path;
+    }
 }
 
 public enum ProviderCategory

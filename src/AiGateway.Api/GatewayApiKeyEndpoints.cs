@@ -14,7 +14,8 @@ public static class GatewayApiKeyEndpoints
 
     public static IEndpointRouteBuilder MapGatewayApiKeyEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/account/api-keys").RequireAuthorization();
+        var group = endpoints.MapGroup("/account/api-keys").RequireAuthorization()
+            .RequireRateLimiting(RateLimitingConfiguration.AccountPolicy);
 
         group.MapGet("", async (
             ClaimsPrincipal principal,
@@ -46,6 +47,7 @@ public static class GatewayApiKeyEndpoints
         group.MapPost("", async (
             CreateGatewayApiKeyRequest request,
             ClaimsPrincipal principal,
+            IConfiguration configuration,
             [FromServices] IDbContextFactory<AiGatewayDbContext> dbContextFactory,
             CancellationToken cancellationToken) =>
         {
@@ -62,6 +64,24 @@ public static class GatewayApiKeyEndpoints
             var key = new GatewayApiKey(request.Name, prefix, hash, userId);
 
             await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+            // Bound key creation per account: open registration must not
+            // mean unbounded credential minting. Configurable default.
+            var maxActiveKeys = AccountLimitOptions
+                .FromConfiguration(configuration)
+                .MaxActiveGatewayApiKeysPerUser;
+            var activeKeys = await db.GatewayApiKeys.CountAsync(
+                item => item.UserId == userId && item.IsActive,
+                cancellationToken);
+            if (activeKeys >= Math.Max(1, maxActiveKeys))
+            {
+                return Results.Conflict(new
+                {
+                    error = "Active Gateway API key limit reached for this account. " +
+                            "Revoke an existing key before creating another."
+                });
+            }
+
             db.GatewayApiKeys.Add(key);
             await db.SaveChangesAsync(cancellationToken);
 

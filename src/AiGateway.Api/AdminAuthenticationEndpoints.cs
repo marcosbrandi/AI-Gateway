@@ -22,7 +22,12 @@ public static class AdminAuthenticationEndpoints
             [FromServices] AdminAuthenticationService authenticationService,
             CancellationToken cancellationToken) =>
         {
-            if (!environment.IsDevelopment())
+            // Fail closed: Development alone is not enough. The bypass
+            // also requires the explicit AiGateway:DevelopmentAuth:Enabled
+            // opt-in, so a Development instance reachable on a network does
+            // not offer passwordless Admin by default.
+            if (!environment.IsDevelopment() ||
+                !configuration.GetValue<bool>("AiGateway:DevelopmentAuth:Enabled"))
                 return Results.NotFound();
 
             var user = await authenticationService.AuthenticateDevelopmentAsync(cancellationToken);
@@ -35,7 +40,8 @@ public static class AdminAuthenticationEndpoints
             // The Admin UI is hosted on its own origin, so a relative redirect would
             // land the browser on the API host after the cookie is issued.
             return Results.Redirect(AdminOrigins.GetPrimary(configuration) ?? "/");
-        }).AllowAnonymous();
+        }).AllowAnonymous()
+            .RequireRateLimiting(RateLimitingConfiguration.AuthPolicy);
 
         endpoints.MapGet("/admin/auth/providers", (
             IConfiguration configuration,
@@ -51,7 +57,8 @@ public static class AdminAuthenticationEndpoints
                 .ToArray();
 
             return Results.Ok(new { providers });
-        }).AllowAnonymous();
+        }).AllowAnonymous()
+            .RequireRateLimiting(RateLimitingConfiguration.AuthPolicy);
 
         endpoints.MapGet("/admin/auth/login/{provider}", (
             string provider,
@@ -74,7 +81,8 @@ public static class AdminAuthenticationEndpoints
             properties.Items["ai_gateway_provider"] = providerDefinition.Id;
 
             return Results.Challenge(properties, new[] { providerDefinition.Scheme });
-        }).AllowAnonymous();
+        }).AllowAnonymous()
+            .RequireRateLimiting(RateLimitingConfiguration.AuthPolicy);
 
         endpoints.MapGet("/admin/auth/callback/{provider}", async (
             string provider,
@@ -128,7 +136,8 @@ public static class AdminAuthenticationEndpoints
                 return Results.Redirect("/");
 
             return Results.Redirect(adminOrigin);
-        }).AllowAnonymous();
+        }).AllowAnonymous()
+            .RequireRateLimiting(RateLimitingConfiguration.AuthPolicy);
 
         endpoints.MapGet("/admin/auth/me", (ClaimsPrincipal user) =>
         {
@@ -143,13 +152,15 @@ public static class AdminAuthenticationEndpoints
                 role = user.IsInRole("Admin") ? "Admin" : "User",
                 isAdmin = user.IsInRole("Admin")
             });
-        }).RequireAuthorization();
+        }).RequireAuthorization()
+            .RequireRateLimiting(RateLimitingConfiguration.AccountPolicy);
 
         endpoints.MapPost("/admin/auth/logout", async (HttpContext httpContext) =>
         {
             await httpContext.SignOutAsync(CookieScheme);
             return Results.Ok();
-        }).RequireAuthorization();
+        }).RequireAuthorization()
+            .RequireRateLimiting(RateLimitingConfiguration.AccountPolicy);
 
         return endpoints;
     }

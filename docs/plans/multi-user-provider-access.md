@@ -164,6 +164,25 @@ Real upstream validation, external Google/GitHub OAuth validation, production mi
 
 ## PR #29 reconciliation follow-up — Playground response handling
 
-The browser Playground remains a non-streaming Chat Completions MVP. The upstream provider executor returns a response stream; the Playground copies that stream directly to the HTTP response body while the provider result is alive. It must not buffer the entire upstream response in a `MemoryStream` or materialize extra full-body byte/string copies. This is ordinary response-body streaming, not the deferred SSE streaming feature.
+The initial browser Playground was a non-streaming Chat Completions MVP. Its first response-path correction copied the upstream response stream directly to the HTTP response body while the provider result was alive, avoiding a full-body `MemoryStream` or extra byte/string copies. The subsequent SSE follow-up below supersedes the non-streaming limitation.
 
 The correction and content-type regression assertion are included in PR #29 head `756e851243128045bba77b32498ea66575d6254c`; selected-ref validation [run #48993204677](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993204677) passed the full suite and production-image builds on the code-fix SHA. The subsequent documentation snapshot head `4ac2eb86e688b94a409a8396c3ba9c13cad54960` also passed [run #48993652549](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48993652549).
+
+
+## PR #29 follow-up — browser Playground SSE streaming
+
+**State:** Implemented on PR #29. The current implementation checkpoint is `24be64a617487ac5cb5b9cc3f9467f73057f4880`; exact-head Build #49009368701 and Documentation Governance #49009368698 passed.
+
+The browser Playground now uses OpenAI Chat Completions server-sent events:
+
+- The account endpoint accepts a boolean `stream=true`; all existing body-size, model, message-role and content validation remains in force.
+- The endpoint forwards the unchanged request body into the existing user-scoped AUTO execution pipeline and proxies the upstream response stream directly to the browser. It does not buffer the complete provider response.
+- The response preserves the provider status and content type, forwards end-to-end headers while excluding hop-by-hop and content-length headers, and sets no-cache/proxy-buffering controls for streaming. The API writes and flushes bounded chunks as they arrive so small SSE events are not held until the provider completes.
+- The Blazor WebAssembly client uses `HttpCompletionOption.ResponseHeadersRead`, parses SSE data events, extracts `choices[].delta.content`, and updates the assistant message as each delta arrives. Provider error events are surfaced as errors.
+- Cancellation uses the browser request cancellation token. Any partial assistant text already received remains visible.
+- Existing user-scoped model selection, conversation history, provider credential ownership, quota isolation and AUTO routing are unchanged.
+- Multimodal content arrays and tool/function calls remain out of scope.
+
+Acceptance coverage verifies that `stream=true` reaches execution, the authenticated user's identity is retained, the response content type is `text/event-stream`, hop-by-hop headers are filtered and SSE payload is proxied. Three client tests exercise content deltas, multiline SSE data fields, request JSON, provider error events and non-SSE rejection. Real upstream SSE behavior remains part of the deferred credentialed-provider validation phase.
+
+The exact checkpoint `24be64a617487ac5cb5b9cc3f9467f73057f4880` passed [Build #49009368701](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49009368701) and [Documentation Governance #49009368698](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49009368698): 388 tests passed, 0 failed / skipped; build had 0 warnings / 0 errors; research scripts, production Compose and both production images passed.
