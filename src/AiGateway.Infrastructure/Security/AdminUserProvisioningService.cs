@@ -88,7 +88,34 @@ public sealed class AdminUserProvisioningService(
 
         db.AdminUsers.Add(localUser);
         db.AdminUserIdentities.Add(new AdminUserIdentity(localUser.Id, issuer, subject));
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // A concurrent first login for the same central identity may have
+            // won the insert race against the unique (Issuer, Subject) index.
+            // Re-resolve with a fresh context: if the mapping now exists, this
+            // call is an idempotent replay of that provisioning, not an error.
+            await using var retryDb = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var winner = await (
+                from identity in retryDb.AdminUserIdentities
+                join user in retryDb.AdminUsers on identity.AdminUserId equals user.Id
+                where identity.Issuer == issuer && identity.Subject == subject
+                select user)
+                .SingleOrDefaultAsync(cancellationToken);
+
+            if (winner is null)
+                throw;
+
+            if (!winner.IsActive)
+                throw new UnauthorizedAccessException("The local AI-Gateway account is inactive.");
+
+            winner.RecordLogin(DateTimeOffset.UtcNow);
+            await retryDb.SaveChangesAsync(cancellationToken);
+            return new AdminUserProvisioningResult(winner, Created: false);
+        }
 
         return new AdminUserProvisioningResult(localUser, Created: true);
     }

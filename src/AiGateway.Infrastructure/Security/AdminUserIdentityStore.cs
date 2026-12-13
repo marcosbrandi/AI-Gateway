@@ -72,6 +72,37 @@ public sealed class AdminUserIdentityStore(
                 "This AI-Gateway user already has a linked Auth-Gateway identity.");
 
         db.AdminUserIdentities.Add(identity);
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // A concurrent link may have won the insert race against the unique
+            // (Issuer, Subject) or AdminUserId index. Re-resolve with a fresh
+            // context and apply the same rules as the pre-checks above: the
+            // identical link is an idempotent success, anything else is the
+            // real conflict.
+            await using var retryDb = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+            var winner = await retryDb.AdminUserIdentities.AsNoTracking().SingleOrDefaultAsync(
+                item => item.Issuer == identity.Issuer && item.Subject == identity.Subject,
+                cancellationToken);
+            if (winner is not null)
+            {
+                if (winner.AdminUserId == adminUserId)
+                    return;
+
+                throw new InvalidOperationException(
+                    "This Auth-Gateway identity is already linked to another AI-Gateway user.");
+            }
+
+            if (await retryDb.AdminUserIdentities.AsNoTracking().AnyAsync(
+                    item => item.AdminUserId == adminUserId,
+                    cancellationToken))
+                throw new InvalidOperationException(
+                    "This AI-Gateway user already has a linked Auth-Gateway identity.");
+
+            throw;
+        }
     }
 }

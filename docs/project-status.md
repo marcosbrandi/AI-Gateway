@@ -47,6 +47,25 @@ This status belongs to `feature/auth-gateway-integration` (PR #30). It carries t
   as validation of any specific SHA.
 
 
+## PR #30 pre-merge review fixes — 2026-12-12 (evening)
+
+The read-only pre-merge review of PR #30 (synchronized head `c78cd881`,
+required checks green on that exact head) approved the identity-mapping base
+with three punctual fixes, applied on this branch before merge:
+(1) provisioning and identity linking are idempotent under concurrency —
+a unique-index insert race re-resolves the winner instead of failing, with
+relational PostgreSQL concurrency tests; (2) duplicated `iss`/`sub` claims
+fail closed and the local user claim is accepted only as a single value from
+an authenticated identity; (3) `docs/plans/auth-gateway-integration.md` was
+reconciled with the current Auth-Gateway state (foundation merged to
+`master`, Gate B closed with CI #236, items 1–10 principles decided,
+compiled consumer sample under construction, BFF contract still Proposed on
+undecided points). Pending owner product decisions remain proposals, not
+recorded decisions: `AllowSelfRegistration` default, verified-email
+requirement, and definitive one-to-one cardinality. Merging this base does
+not connect the OIDC/BFF callback, authorize login cutover, or authorize
+production migration/deployment.
+
 ## Auth-Gateway contract refinement — 2026-12-12
 
 The Proposed contract explicitly preserves the original consumer session after successful linking. (Historical branch head `52070e2`; the foundation has since merged to Auth-Gateway `master`.)  

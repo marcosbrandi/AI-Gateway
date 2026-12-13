@@ -5,13 +5,40 @@
 **Central identity source:** [marcosbrandi/Auth-Gateway](https://github.com/marcosbrandi/Auth-Gateway).  
 **Technology baseline:** .NET 11 / ASP.NET Core 11.
 
-> **Latest Auth-Gateway contract revision — 2026-12-12:** Auth-Gateway architecture branch PR #1 now has head `52070e2672c61428b4d0ba8e877461ef99179e53`. The Proposed BFF contract explicitly requires that successful account linking preserve the original consumer-local session: it must not replace the existing ticket or issue a new authenticated cookie for the linked central identity. Reauthentication as that identity is a separate user-initiated login. Exact signatures remain open and the proposal is not implemented.
-
-> **Latest exact-head status — 2026-12-12:** PR #30 documentation follow-up head `8005ba8fd51b904d4d76cb9caf5c0642bc3ccdc0`; Documentation Governance #228 passed on this exact SHA, and Build #1685 is running on this exact SHA. The Auth-Gateway POC browser fix remains unvalidated: POC CI #234 failed before any job steps started. See the shared contract and gate details below.
-
-> **BFF validation follow-up — 2026-12-12:** The Auth-Gateway POC browser refresh timeout was traced to the dedicated browser BFF using the primary issuer's intentionally delayed 50-second refresh response against a 30-second backchannel timeout. Auth-Gateway POC commit `f934fe252198211d2f6a0844500e930f8fcc5336` routes only the browser BFF's server-to-server OIDC backchannel to the no-delay issuer replica while keeping the public browser authority on the primary. CI #234 on that fix failed before any job steps started; no tests ran. The POC branch's latest memory/status head is `83206081c24fdb86a305521855d4d2b4b1638547`; Gate B remains open and the fix is unvalidated. Auth-Gateway's latest architecture branch head is `93a2aa3211c68e656fedeea4d1aa5af2c388a77c`; the revised public contract remains Proposed. Do not replace the temporary login path until browser validation and the compiled public contract are complete.
-
-> **Shared BFF contract checkpoint — 2026-12-12:** Auth-Gateway's architecture branch PR [#1](https://github.com/marcosbrandi/Auth-Gateway/pull/1) has revised the Proposed [`AuthGateway.Bff` public contract](https://github.com/marcosbrandi/Auth-Gateway/blob/foundation/identity-architecture/docs/architecture/bff-public-api-contract.md) to explicitly require (a) consumer-owned identity provisioning after successful OIDC validation but before ticket/session issuance, and (b) a protected, one-time linking challenge/callback transaction bound to the existing local user and session. The proposal remains unapproved and exact public signatures remain open. Auth-Gateway POC code HEAD `f3c0fc9860ea2f965d189ea1a1a81042eb6797c6` passed build and 26 protocol tests in CI #233, but its real Chromium refresh test failed; Gate B remains open. AI-Gateway must not implement OIDC callback plumbing or depend on POC internals. Continue to wait for a reviewed, compiled public contract and successful browser validation before replacing the temporary Google/GitHub login path.
+> **Reconciled state — 2026-12-12 (evening):** The Auth-Gateway architecture
+> foundation was merged to its `master` (PR #1 merged, foundation branch kept).
+> Gate B (real Chromium Blazor/BFF validation of the POC) is **closed**: CI #236
+> passed on the corrected exact head. Owner decisions registered on
+> Auth-Gateway `master` during 2026-12-12 cover items 1–10 at principle level:
+> OIDC core (ADR-003 accepted without fixing upstream providers), OpenIddict
+> selected as the issuer library, credentialed SPA clients with admin block,
+> token/session lifecycle, client registration, per-client access policy,
+> dynamic providers, security baseline, durable BFF session, and BFF public
+> API principles including the two hook invariants this consumer requires
+> (provisioning before session creation; one-time linking preserving the
+> original session). Exact hook signatures are not frozen: a compiled
+> consumer sample was authorized and is under construction in Auth-Gateway,
+> and the BFF public contract remains **Proposed** on the points not yet
+> decided. This branch therefore still does not connect the OIDC/BFF callback
+> and does not replace the current Google/GitHub login path. Earlier
+> snapshots in this plan that describe Gate B as open, Auth-Gateway PR #1 as
+> draft, or POC CI #234 as the latest evidence are superseded by this note
+> and by the reconciliation section at the end of this document.
+>
+> **PR #30 state — 2026-12-12 (evening):** PR #29 (catalog/multi-user) and
+> PR #52 (security-audit high findings) were merged into
+> `integration/consolidated` (`ad9b3cd2`, then `7f602e20`). PR #30 was
+> retargeted to `integration/consolidated` and synchronized with `7f602e20`
+> (head `c78cd881`, only documentation conflicts; required `build` and
+> `documentation-contract` checks green on that exact head). A read-only
+> pre-merge review then requested three punctual fixes, applied on this
+> branch before merge: idempotent provisioning/link under concurrency
+> (unique-index race re-resolves instead of failing), duplicated
+> `iss`/`sub` claims failing closed with the local user claim accepted only
+> from a single authenticated identity, and this documentation
+> reconciliation. Pending owner product decisions remain proposals, not
+> recorded decisions: `AllowSelfRegistration` default, verified-email
+> requirement, and definitive one-to-one cardinality.
 
 ## 1. Objective
 
@@ -238,21 +265,21 @@ Intentionally not changed yet:
 - The legacy login is removed only after end-to-end replacement validation.
 
 
-## Cross-project BFF contract reconciliation — live update 2026-12-12
+## Cross-project BFF contract reconciliation — live update 2026-12-12 (evening)
 
 This section supersedes earlier Auth-Gateway branch/CI snapshots and contract-gate wording in this plan where they conflict.
 
 ### Live references and validation
 
-- Auth-Gateway POC branch `poc/openiddict-dotnet11` is at `837321c18e75e1839e38de611f392e167a9de17b` before its latest documentation reconciliation; executable browser-backchannel fix is `f934fe252198211d2f6a0844500e930f8fcc5336`.
-- Auth-Gateway CI #234 attempt 3 again failed before job steps: build and protocol jobs had no steps, Aspire smoke was skipped, and no tests ran. The fix is unvalidated; Gate B remains open.
-- Auth-Gateway architecture PR #1 is open/Draft at `cdc0619744c646a3d87220ce276e075999cbb7ae`, base `master` at `1c66d9541596971a9bde700d3bfea9b2a1682830`. Its Proposed BFF contract now explicitly contains both required consumer capabilities in section 12. It is not approved and its exact public signatures remain open.
-- AI-Gateway PR #29 remains open/Draft at `30fc3b43f8bdc36dbcf87cdd9c6e02a7b6ece84a`.
-- This PR #30 branch is open/Draft at `ddd8190021aaa4c9716629e9203de4710f16e1b9`, stacked on PR #29. Build #1687 and Documentation Governance #230 both passed on this exact SHA.
+- Auth-Gateway architecture foundation is merged to its `master` (PR #1 merged on 2026-12-12, foundation branch kept). It registers proposed architecture; it does not by itself approve every Proposed contract or authorize production implementation.
+- Gate B is closed: the POC browser flow was validated by CI #236 on the corrected exact head, after CI #234/#235 attempts that produced no valid browser evidence. Gate B validates the POC, not a published BFF package contract.
+- Owner decisions for items 1–10 were registered on Auth-Gateway `master` during 2026-12-12 at principle level (OIDC core, OpenIddict, credentialed SPA, token/session, client registration, per-client access, dynamic providers, security baseline, durable BFF session, BFF API principles with the two hook invariants). Exact signatures remain open.
+- A compiled consumer sample against the BFF extension surface was authorized and is under construction in Auth-Gateway. Until it closes, the BFF public contract remains **Proposed** on undecided points and AI-Gateway must not implement OIDC callback plumbing or depend on POC internals.
+- AI-Gateway PR #29 was merged into `integration/consolidated` (`ad9b3cd2`) and PR #52 followed (`7f602e20`). PR #30 was retargeted to `integration/consolidated`, synchronized at head `c78cd881` with required checks green on that exact head, reviewed read-only, and corrected for concurrency idempotency, duplicated-claim fail-closed behavior, and this documentation reconciliation before its merge decision.
 
 ### Requirements-level reconciliation result
 
-The Auth-Gateway proposal and this consumer plan agree on the following boundary:
+The Auth-Gateway decisions and this consumer plan agree on the following boundary:
 
 1. OIDC protocol validation completes before the consumer identity hook runs.
 2. The hook runs before ticket persistence/session-cookie issuance. Denial, exception, inactive local account, registration denial or explicit-link-required outcome must fail closed without an authenticated BFF session.
@@ -261,10 +288,11 @@ The Auth-Gateway proposal and this consumer plan agree on the following boundary
 5. Linking is an explicit one-time server-side transaction bound to the already-authenticated local user and exact current local session. Expiry, replay, session replacement and identity/cardinality conflicts fail closed.
 6. Successful linking preserves the original AI-Gateway local session; it does not replace the ticket or issue a new authenticated cookie for the linked central identity.
 
-The documents are aligned at the requirements level. The BFF's public interface is still Proposed and has not been compiled against a consumer. AI-Gateway must not implement OIDC callback plumbing or depend on POC internals.
+The documents are aligned at the requirements level. The BFF's public interface is still Proposed on undecided points and has not yet been compiled against this consumer.
 
 ### Remaining gates
 
-- First obtain a real CI run for Auth-Gateway's browser fix in which the runners start; then pass the full build, 26 protocol/security tests and Chromium browser flow. CI #233's build/protocol passes do not substitute for the failing browser test, and CI #234 attempts 1–3 produced no test evidence.
-- Build and validate a compiled consumer sample against the proposed BFF extension surface. Cover callback ordering, fail-closed provisioning, trusted identity context, transaction expiry/one-time consumption, session binding/replay rejection and preservation of the original local session.
-- Keep the temporary Google/GitHub login path in place until the public contract is reviewed, compiled and implemented. Do not freeze signatures, extract/publish packages, merge PRs or perform login cutover as part of this documentation reconciliation.
+- Close the compiled consumer sample in Auth-Gateway, covering callback ordering, fail-closed provisioning, trusted identity context, transaction expiry/one-time consumption, session binding/replay rejection and preservation of the original local session; freeze exact signatures only from that evidence.
+- Connect the OIDC/BFF callback in AI-Gateway only against the compiled contract; keep the temporary Google/GitHub login path until end-to-end replacement validation passes.
+- Owner product decisions still pending as proposals: `AllowSelfRegistration` default, verified-email requirement for provisioning, and definitive one-to-one cardinality.
+- Merging PR #30 lands the stable identity-mapping base only; it does not authorize login cutover, production migration, or deployment.

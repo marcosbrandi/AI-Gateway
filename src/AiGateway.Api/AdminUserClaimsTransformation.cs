@@ -44,12 +44,31 @@ public sealed class AdminUserClaimsTransformation(
             return principal;
 
         var centralIdentity = issuerIdentities[0];
-        var issuer = centralIdentity.FindFirst("iss")!.Value;
+
+        // Duplicated iss/sub claims are ambiguous and fail closed; picking the
+        // first would let a second, unchecked value ride along unnoticed.
+        var issuerClaims = centralIdentity.FindAll("iss").ToArray();
+        if (issuerClaims.Length != 1)
+            return principal;
+
+        var issuer = issuerClaims[0].Value;
 
         // Jwt/OIDC handlers may preserve "sub" or map it to NameIdentifier.
         // In either case it remains an opaque string; it is never parsed as a GUID.
-        var subject = centralIdentity.FindFirst("sub")?.Value
-            ?? centralIdentity.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        // Each form may appear at most once, and when both are present they
+        // must carry the same value.
+        var subjectClaims = centralIdentity.FindAll("sub").ToArray();
+        var nameIdentifierClaims = centralIdentity.FindAll(ClaimTypes.NameIdentifier).ToArray();
+        if (subjectClaims.Length > 1 || nameIdentifierClaims.Length > 1)
+            return principal;
+
+        var subject = subjectClaims.FirstOrDefault()?.Value;
+        var nameIdentifier = nameIdentifierClaims.FirstOrDefault()?.Value;
+        if (subject is not null && nameIdentifier is not null &&
+            !string.Equals(subject, nameIdentifier, StringComparison.Ordinal))
+            return principal;
+
+        subject ??= nameIdentifier;
 
         var configuredAuthority = authGatewayOptions.Value.Authority;
         var isConfiguredAuthGateway =

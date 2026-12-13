@@ -49,6 +49,36 @@ public sealed class CurrentUserClaimsTests
     }
 
     [Fact]
+    public void Local_user_id_claim_on_unauthenticated_secondary_identity_is_rejected()
+    {
+        var principal = new ClaimsPrincipal(
+        [
+            new ClaimsIdentity(
+                [new Claim(ClaimTypes.Name, "Authenticated User")],
+                "AuthGateway.Bff"),
+            // No authentication type: this identity is not authenticated, so a
+            // local user claim planted on it must never resolve.
+            new ClaimsIdentity(
+                [new Claim(AiGatewayClaimTypes.LocalUserId, Guid.NewGuid().ToString())])
+        ]);
+
+        Assert.False(CurrentUserClaims.TryGetLocalUserId(principal, out _));
+    }
+
+    [Fact]
+    public void Duplicated_local_user_id_claims_fail_closed()
+    {
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim(AiGatewayClaimTypes.LocalUserId, Guid.NewGuid().ToString()),
+                new Claim(AiGatewayClaimTypes.LocalUserId, Guid.NewGuid().ToString())
+            ],
+            "AuthGateway.Bff"));
+
+        Assert.False(CurrentUserClaims.TryGetLocalUserId(principal, out _));
+    }
+
+    [Fact]
     public void Legacy_ai_gateway_cookie_can_be_upgraded_from_its_local_name_identifier()
     {
         var expected = Guid.NewGuid();

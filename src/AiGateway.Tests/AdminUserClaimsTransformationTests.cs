@@ -163,6 +163,84 @@ public sealed class AdminUserClaimsTransformationTests
     }
 
     [Fact]
+    public async Task Duplicated_issuer_claims_fail_closed()
+    {
+        var factory = CreateFactory();
+        var user = await CreateUserAsync(factory, isAdmin: true);
+        var store = new AdminUserIdentityStore(factory);
+        await store.LinkVerifiedIdentityAsync(
+            user.Id,
+            "https://identity.example.test/",
+            "duplicated-issuer-subject");
+        var transformation = CreateTransformation(store);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim("iss", "https://identity.example.test/"),
+                new Claim("iss", "https://identity.example.test/"),
+                new Claim("sub", "duplicated-issuer-subject"),
+                new Claim(ClaimTypes.Role, "Admin")
+            ],
+            "AuthGateway.Bff"));
+
+        var transformed = await transformation.TransformAsync(principal);
+
+        Assert.False(CurrentUserClaims.TryGetLocalUserId(transformed, out _));
+        Assert.False(transformed.IsInRole("Admin"));
+    }
+
+    [Fact]
+    public async Task Duplicated_subject_claims_fail_closed()
+    {
+        var factory = CreateFactory();
+        var user = await CreateUserAsync(factory, isAdmin: true);
+        var store = new AdminUserIdentityStore(factory);
+        await store.LinkVerifiedIdentityAsync(
+            user.Id,
+            "https://identity.example.test/",
+            "duplicated-subject");
+        var transformation = CreateTransformation(store);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim("iss", "https://identity.example.test/"),
+                new Claim("sub", "duplicated-subject"),
+                new Claim("sub", "duplicated-subject"),
+                new Claim(ClaimTypes.Role, "Admin")
+            ],
+            "AuthGateway.Bff"));
+
+        var transformed = await transformation.TransformAsync(principal);
+
+        Assert.False(CurrentUserClaims.TryGetLocalUserId(transformed, out _));
+        Assert.False(transformed.IsInRole("Admin"));
+    }
+
+    [Fact]
+    public async Task Subject_and_name_identifier_with_different_values_fail_closed()
+    {
+        var factory = CreateFactory();
+        var user = await CreateUserAsync(factory, isAdmin: true);
+        var store = new AdminUserIdentityStore(factory);
+        await store.LinkVerifiedIdentityAsync(
+            user.Id,
+            "https://identity.example.test/",
+            "real-subject");
+        var transformation = CreateTransformation(store);
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(
+            [
+                new Claim("iss", "https://identity.example.test/"),
+                new Claim("sub", "real-subject"),
+                new Claim(ClaimTypes.NameIdentifier, "different-subject"),
+                new Claim(ClaimTypes.Role, "Admin")
+            ],
+            "AuthGateway.Bff"));
+
+        var transformed = await transformation.TransformAsync(principal);
+
+        Assert.False(CurrentUserClaims.TryGetLocalUserId(transformed, out _));
+        Assert.False(transformed.IsInRole("Admin"));
+    }
+
+    [Fact]
     public async Task Inactive_local_user_does_not_receive_a_local_identity_or_admin_role()
     {
         var factory = CreateFactory();

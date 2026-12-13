@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using AiGateway.Infrastructure.Catalog;
 using AiGateway.Infrastructure.Security;
 using Xunit;
@@ -59,6 +60,60 @@ public sealed class ExternalCatalogPostgresIntegrationTests
         var users = await verify.AdminUsers.ToListAsync();
         Assert.Single(users);
         Assert.True(users[0].IsAdmin);
+    }
+
+    // Relational concurrency coverage for the Auth-Gateway identity mapping:
+    // EF InMemory does not enforce the unique (Issuer, Subject) index, so the
+    // insert race can only be exercised against real PostgreSQL.
+    [PostgresFact]
+    public async Task Concurrent_first_login_provisioning_resolves_to_a_single_local_user()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var service = new AdminUserProvisioningService(
+            database.ContextFactory,
+            Options.Create(new AiGateway.Application.Security.AdminUserProvisioningOptions()),
+            Options.Create(new AiGateway.Application.Security.AuthGatewayConsumerOptions
+            {
+                Authority = "https://identity.example.test/"
+            }));
+
+        var results = await Task.WhenAll(
+            service.ResolveOrProvisionAsync(
+                "https://identity.example.test/", "concurrent-subject",
+                "concurrent@example.test", emailVerified: true, "Concurrent User"),
+            service.ResolveOrProvisionAsync(
+                "https://identity.example.test/", "concurrent-subject",
+                "concurrent@example.test", emailVerified: true, "Concurrent User"));
+
+        Assert.Equal(results[0].User.Id, results[1].User.Id);
+        Assert.Single(results, result => result.Created);
+
+        await using var verify = await database.CreateContextAsync();
+        Assert.Single(await verify.AdminUsers.ToListAsync());
+        Assert.Single(await verify.AdminUserIdentities.ToListAsync());
+    }
+
+    [PostgresFact]
+    public async Task Concurrent_identical_identity_link_is_idempotent()
+    {
+        await using var database = await TestDatabase.CreateAsync();
+        var user = new AdminUser("link@example.test", "Link User", isAdmin: false);
+        await using (var db = await database.CreateContextAsync())
+        {
+            db.AdminUsers.Add(user);
+            await db.SaveChangesAsync();
+        }
+
+        var store = new AdminUserIdentityStore(database.ContextFactory);
+        await Task.WhenAll(
+            store.LinkVerifiedIdentityAsync(
+                user.Id, "https://identity.example.test/", "concurrent-link-subject"),
+            store.LinkVerifiedIdentityAsync(
+                user.Id, "https://identity.example.test/", "concurrent-link-subject"));
+
+        await using var verify = await database.CreateContextAsync();
+        var identity = Assert.Single(await verify.AdminUserIdentities.ToListAsync());
+        Assert.Equal(user.Id, identity.AdminUserId);
     }
 
     [PostgresFact]
