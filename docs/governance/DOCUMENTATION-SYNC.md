@@ -84,6 +84,30 @@ Do not mark the task complete if a required documentation update is missing. Do 
 
 This is controlled documentation propagation, not automatic synchronization of source histories.
 
+## 5A. Materiality-based cross-branch synchronization (adopted 2026-12-12)
+
+This section is the canonical statement of the cross-branch synchronization rule adopted by the repository owner on 2026-12-12, replacing the stricter proposal in PR #31. `AGENTS.md`, `DEVELOPMENT-RULES.md` and `README.md` point here instead of restating it, so the rule cannot diverge between copies.
+
+**Trigger — materiality, not commits.** Propagation to global memory is required when a material cross-branch fact changes:
+
+- a pull request is merged, opened, closed, retargeted, or moves between Draft and ready;
+- the head or base of an active workstream branch changes in a way that alters the branch/PR map;
+- a CI verdict lands for an exact head SHA that global memory cites;
+- a global decision is approved, superseded or rejected, or a workstream changes owner;
+- a branch is created for a new workstream or retired.
+
+Ordinary commits, work-in-progress pushes and micro-tasks that change none of the above do not trigger a governance PR.
+
+**Propagation.** When triggered, update global memory through a separate reviewable PR to `main`: `README.md` for navigation and rules, `docs/governance/CURRENT-STATE.md` for the dated branch/PR/SHA/CI snapshot. Propagation may be grouped at the milestone or handoff that completes the material change; it is not required inside every micro-task, but it must not be deferred to a future conversation or left for the owner to request.
+
+**Placement and evidence.** Implementation detail stays on the owning branch; global memory is a concise index/snapshot that links to it, records exact SHAs, and cites CI evidence only for the exact SHA tested. Unmerged work is labelled in progress and never implied to be in its base branch.
+
+**No-change record.** If a materiality check finds nothing global to update, record that conclusion in the task report only. Do not create empty commits or governance PRs to prove the check happened.
+
+**Gate.** A task or milestone is not complete while material global memory is stale: either the propagation PR exists (merged, or open awaiting owner review with that state stated), or the task report records why no global change was required.
+
+**Limits.** Documentation synchronization never authorizes merging, rebasing, cherry-picking, retargeting, force-pushing, closing or deleting implementation branches/PRs; those need their own explicit authorization. Never copy commits or files between divergent branches silently. A documentation-only commit does not inherit CI validation from an earlier SHA.
+
 ## 6. Status vocabulary
 
 Use these terms consistently:

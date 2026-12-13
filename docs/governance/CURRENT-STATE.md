@@ -5,6 +5,12 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Cross-branch synchronization rule adopted; PR #31 closed — 2026-12-12 (supersedes PR #31 entries below)
+
+By owner decision on 2026-12-12, the lean materiality-based cross-branch synchronization rule is adopted as canonical in `DOCUMENTATION-SYNC.md` §5A, with short pointers in `AGENTS.md`, `DEVELOPMENT-RULES.md` and `README.md`. It triggers on material cross-branch changes (merge; PR opened/closed/retargeted/Draft↔ready; active head/base change; CI verdict on a cited SHA; decision or owner change; branch created/retired), not on commits; propagation to global memory goes through a separate governance PR and may be grouped at the milestone/handoff; no-change conclusions are recorded in the task report only, without empty commits. Documentation synchronization still never authorizes merging, rebasing, cherry-picking, retargeting, force-pushing, closing or deleting implementation branches/PRs.
+
+PR #31 is closed unmerged as superseded: its dated snapshot was absorbed by PR #51 (`cc5b4be7`) and PR #54 (`76b1123b`), and its stricter rule text was replaced by the lean rule above. Its branch `governance/auth-gateway-integration-memory` is preserved and the PR can be reopened. After this closure, 5 pull requests remain open: #13, #27, #43, #44 and #48. Entries below that still list PR #31 as open or pending an owner decision are historical snapshots superseded by this section.
+
 ## Historical/obsolete PR cleanup — 2026-12-12 (supersedes open-PR entries below)
 
 With owner authorization, the following pull requests were closed unmerged on 2026-12-12, each with a closing comment citing the absorbing work; **all branches are preserved** and every PR can be reopened:

@@ -48,7 +48,7 @@ These rules apply before every task or continuation, including short instruction
 - An ADR marked `Approved` is not `Implemented` until code/configuration evidence confirms it on the owning branch.
 - Update the owning branch's `docs/project-status.md` and relevant plan/architecture documents whenever implementation, scope, validation, decisions or next steps materially change.
 - Branch-specific implementation details remain in the owning branch; global docs link to them rather than duplicating them.
-- If branch ownership, PR lineage, a global decision or cross-branch status changes, update global memory through a separate reviewable PR to `main`.
+- If a material cross-branch fact changes, update global memory through a separate reviewable PR to `main`, per the canonical materiality rule in `DOCUMENTATION-SYNC.md` §5A (adopted 2026-12-12): triggered by materiality (merge; PR opened/closed/retargeted/Draft↔ready; active head/base change; CI verdict on a cited SHA; decision or owner change; branch created/retired), not by commits; groupable at the milestone/handoff; no-change conclusions go in the task report only.
 - Before declaring a task complete, perform the documentation synchronization closeout in `DOCUMENTATION-SYNC.md`.
 - Conversation summaries and assistant memory are discovery hints, not authoritative project state.
 

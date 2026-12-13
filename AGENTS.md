@@ -30,7 +30,7 @@ The canonical global repository memory is this branch's `README.md`. Before ever
 - Work only on the explicitly assigned branch.
 - Keep implementation documentation on the owning branch.
 - Update branch status and relevant plans whenever implementation, scope, validation or next steps change.
-- Update global memory through a separate reviewable PR to `main` when global decisions, branch ownership, PR lineage or cross-branch status changes.
+- Update global memory through a separate reviewable PR to `main` when a material cross-branch fact changes, per the canonical materiality rule in `docs/governance/DOCUMENTATION-SYNC.md` §5A (adopted 2026-12-12). Propagation may be grouped at the milestone/handoff; a no-change conclusion is recorded in the task report, without empty commits.
 - Never synchronize divergent branches implicitly. Do not merge, rebase, cherry-pick, reset, force-push, retarget, close or delete branches/PRs without explicit authorization.
 - Preserve stacked PR relationships.
 - Do not claim CI is green except for the exact SHA it tested.

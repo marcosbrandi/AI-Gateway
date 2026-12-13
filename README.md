@@ -4,7 +4,9 @@
 >
 > Read this file and the linked governance documents before every task and before every continuation (including a short “Siga”). This README records global context and points to the branch that owns implementation details. It is not a substitute for checking live GitHub state.
 
-> **PR cleanup — 2026-12-12:** with owner authorization, historical PRs #14/#15/#16 (reconciled via PR #29), superseded PRs #46/#47 (merged PR #49) and stale governance snapshots #24/#34 (superseded by PR #51) were closed unmerged with explanatory comments; all branches are preserved. Remaining open PRs: #13, #27, #31, #43, #44 and #48. Older entries below listing the closed PRs as open are historical snapshots; see [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
+> **Cross-branch synchronization rule — adopted 2026-12-12:** by owner decision, the lean materiality-based rule in [DOCUMENTATION-SYNC.md §5A](docs/governance/DOCUMENTATION-SYNC.md) is canonical: global memory is propagated via a separate governance PR when a material cross-branch fact changes (merge; PR opened/closed/retargeted/Draft↔ready; active head/base change; CI verdict on a cited SHA; decision or owner change; branch created/retired), groupable at the milestone/handoff, with no-change conclusions recorded in the task report only. PR #31, whose dated snapshot was absorbed by PR #51/#54 and whose stricter rule text was not adopted, is closed as superseded with its branch preserved.
+>
+> **PR cleanup — 2026-12-12:** with owner authorization, historical PRs #14/#15/#16 (reconciled via PR #29), superseded PRs #46/#47 (merged PR #49) and stale governance snapshots #24/#34 (superseded by PR #51) were closed unmerged with explanatory comments; all branches are preserved. Remaining open PRs after the PR #31 closure: #13, #27, #43, #44 and #48. Older entries below listing the closed PRs as open are historical snapshots; see [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
 
 ## 1. Product purpose
 
