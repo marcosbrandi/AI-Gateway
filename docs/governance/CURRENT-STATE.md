@@ -5,6 +5,21 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Default branch renamed `main` → `master` — 2026-12-13 (supersedes `main` references below)
+
+By owner decision on 2026-12-13, the default branch was renamed from
+`main` to `master`, matching the sibling projects (Rockpedia and
+Auth-Gateway). The rename happened at head `6c0b7b23`; direct commit
+`1e624e3` then corrected the `global-governance.yml` trigger to run on
+`master`, the ruleset was renamed to `master protection` targeting
+`master`, and PR #27 was retargeted to `master` by the rename.
+`.github/dependabot.yml` lives on `master` with its five entries still
+targeting `integration/consolidated`. Normative references in
+`AGENTS.md`, `README.md`, `CONTRIBUTING.md` and `docs/governance/` now
+say `master`; dated historical entries below that say `main` describe
+the branch name at that time and are kept as history. Open PRs now:
+#13, #27 and #48.
+
 ## Dependabot #44 closed via PR #59 — 2026-12-13 (supersedes PR #44 entries below)
 
 By owner decision on 2026-12-13, the nine GitHub Actions major updates

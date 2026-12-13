@@ -5,7 +5,7 @@ These rules apply before every task or continuation, including short instruction
 ## Mandatory preflight
 
 1. Confirm repository identity and the requested task.
-2. Read the live `main/README.md` and the global governance documents:
+2. Read the live `master/README.md` and the global governance documents:
    - `docs/governance/CURRENT-STATE.md`
    - `docs/governance/BRANCH-STRATEGY.md`
    - `docs/governance/DEVELOPMENT-RULES.md`
@@ -33,7 +33,7 @@ These rules apply before every task or continuation, including short instruction
 - Do not merge, rebase, cherry-pick, reset, force-push, retarget, close or delete another branch/PR without explicit authorization.
 - Preserve unrelated work and existing PR head/base relationships, especially stacked PRs.
 - Do not synchronize divergent branches implicitly.
-- Keep global governance changes separately reviewable through a PR to `main`.
+- Keep global governance changes separately reviewable through a PR to `master`.
 - Do not mix unrelated workstreams in one PR.
 - Defer validations requiring external services, provider credentials, production access or user-owned secrets to their designated real-validation phase.
 - Analyze root cause and wider impact before retrying; do not repeat unchanged failing operations or add superficial catch-and-ignore behavior.
@@ -48,7 +48,7 @@ These rules apply before every task or continuation, including short instruction
 - An ADR marked `Approved` is not `Implemented` until code/configuration evidence confirms it on the owning branch.
 - Update the owning branch's `docs/project-status.md` and relevant plan/architecture documents whenever implementation, scope, validation, decisions or next steps materially change.
 - Branch-specific implementation details remain in the owning branch; global docs link to them rather than duplicating them.
-- If a material cross-branch fact changes, update global memory through a separate reviewable PR to `main`, per the canonical materiality rule in `DOCUMENTATION-SYNC.md` §5A (adopted 2026-12-12): triggered by materiality (merge; PR opened/closed/retargeted/Draft↔ready; active head/base change; CI verdict on a cited SHA; decision or owner change; branch created/retired), not by commits; groupable at the milestone/handoff; no-change conclusions go in the task report only.
+- If a material cross-branch fact changes, update global memory through a separate reviewable PR to `master`, per the canonical materiality rule in `DOCUMENTATION-SYNC.md` §5A (adopted 2026-12-12): triggered by materiality (merge; PR opened/closed/retargeted/Draft↔ready; active head/base change; CI verdict on a cited SHA; decision or owner change; branch created/retired), not by commits; groupable at the milestone/handoff; no-change conclusions go in the task report only.
 - Before declaring a task complete, perform the documentation synchronization closeout in `DOCUMENTATION-SYNC.md`.
 - Conversation summaries and assistant memory are discovery hints, not authoritative project state.
 
