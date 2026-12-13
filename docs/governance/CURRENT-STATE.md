@@ -5,6 +5,50 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## PRs #13 and #27 preserved and closed — 2026-12-13
+
+By owner decision on 2026-12-13, the useful content of the two remaining
+historical research/review PRs was preserved on `master` and both PRs
+were closed unmerged, branches preserved:
+
+- **PR #27 (VPS hosting market review, 2026-12-02):** its updated
+  `docs/decisions/vps-hosting-comparison-2026-10-01.md` (branch
+  `research/vps-market-review-2026-12-02` at `2aa58cea`) is now on
+  `master` with a preservation header. Recorded as research, not as a
+  final purchase decision: Oracle Cloud Always Free as the preferred
+  zero-cost development/homologation environment within its limits,
+  Contabo as the provisional production preference pending a fresh
+  quote (October pricing is historical), new global candidates
+  (netcup, OVHcloud, Nuvits, Nuvem Virtual, FTX, Servla), Gradsky and
+  others retained as conditional candidates with open verification
+  items, and provider location treated as neutral unless it creates a
+  measurable cost/performance/availability impact. Hosting/HML/PRD
+  stays a deferred final-phase decision.
+- **PR #13 (legacy free-hosting architecture review, opened
+  2026-10-02, branch `integration/free-hosting-architecture` at
+  `25dc28f3`, base `foundation/architecture`):** a deterministic
+  structural review gate over CI coverage, GHCR/manual publishing
+  topology, production Docker Compose topology, the Aspire local-only
+  boundary, the Admin WASM/browser security boundary,
+  authentication/proxy path consistency and documentation consistency.
+  Its nine original inline review threads were resolved; the final pass
+  (2026-11-17) added forwarded headers trusted only from explicitly
+  configured proxy IPs with a hop limit, Compose network separation
+  (Nginx/API proxy network vs internal API/PostgreSQL data network,
+  PostgreSQL off the web-facing network) and OAuth External tickets
+  bound to the initiating provider. Build #1050 passed on
+  `6c7d8ac3` at that time; the current head has no verified
+  exact-head run. The implementation content is **superseded** by
+  `integration/consolidated` (PR #29 onward: Compose/Nginx topology,
+  catalog, multi-user access, security-audit fixes, identity mapping,
+  product decisions); the branch remains the archive of that review.
+  Explicitly deferred then and still deferred: real Google/GitHub
+  OAuth/browser validation, credentialed provider inference, GHCR
+  publication, Contabo deployment, HTTPS/DNS and rollback.
+
+Open PRs now: #48 only. Entries below that still list #13/#27 as open
+are historical snapshots superseded by this section.
+
 ## Product decisions implemented: open registration with approval — 2026-12-13
 
 By owner decision on 2026-12-13, the five open product decisions were
