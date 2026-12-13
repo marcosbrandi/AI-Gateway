@@ -4,6 +4,8 @@
 >
 > Read this file and the linked governance documents before every task and before every continuation (including a short “Siga”). This README records global context and points to the branch that owns implementation details. It is not a substitute for checking live GitHub state.
 
+> **PR cleanup — 2026-12-12:** with owner authorization, historical PRs #14/#15/#16 (reconciled via PR #29), superseded PRs #46/#47 (merged PR #49) and stale governance snapshots #24/#34 (superseded by PR #51) were closed unmerged with explanatory comments; all branches are preserved. Remaining open PRs: #13, #27, #31, #43, #44 and #48. Older entries below listing the closed PRs as open are historical snapshots; see [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
+
 ## 1. Product purpose
 
 AI-Gateway is an OpenAI-compatible AI gateway that gives clients one stable API while discovering providers and models, evaluating offers, quotas and health, and making deterministic routing/fallback decisions.
@@ -347,6 +349,6 @@ This section supersedes every earlier branch/PR snapshot above where they confli
 
 ### Open work and pending owner decisions
 
-- PR #30 retarget/sync; PR #31 fate (its cross-branch memory-synchronization rule proposal is not absorbed by this refresh — see CURRENT-STATE); historical PRs #15/#16/#14 (reconciled sources, original relationships preserved); superseded PRs #46/#47; stale governance snapshots #24/#34; research PR #27; optional MCP PR #48 (activation needs its own security checklist); Dependabot PRs #43/#44 (exact-head `build` green, `documentation-contract` failing at this snapshot).
+- PR #30 retarget/sync; PR #31 fate (its cross-branch memory-synchronization rule proposal is not absorbed by this refresh — see CURRENT-STATE); research PR #27 and legacy review PR #13 (fate is a separate owner decision); historical/superseded/stale PRs #14/#15/#16/#24/#34/#46/#47 were closed in the 2026-12-12 cleanup with branches preserved; optional MCP PR #48 (activation needs its own security checklist); Dependabot PRs #43/#44 (exact-head `build` green, `documentation-contract` failing at this snapshot).
 - Owner product decisions pending: open registration, rate/creation limit values, local-provider allowlist. Real credential/OAuth/production validation remains deferred (issue #8); FreeLLM rescan tracking is issue #2.
 - This governance refresh (PR #51) does not merge, retarget, close or delete any branch/PR and does not authorize production operations. Its own merge is an owner decision.
