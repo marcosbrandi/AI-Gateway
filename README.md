@@ -8,6 +8,9 @@
 >
 > **PR cleanup — 2026-12-12:** with owner authorization, historical PRs #14/#15/#16 (reconciled via PR #29), superseded PRs #46/#47 (merged PR #49) and stale governance snapshots #24/#34 (superseded by PR #51) were closed unmerged with explanatory comments; all branches are preserved. Remaining open PRs after the PR #31 closure: #13, #27, #43, #44 and #48. Older entries below listing the closed PRs as open are historical snapshots; see [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
 
+
+> **Dependabot treatment — 2026-12-13:** PR #56 (documentation-contract exemption for `dependabot/*`) merged to `integration/consolidated` (`c7e00542`). Dependabot cannot rebase/recreate PR #43/#44 under the all-branches ruleset (force-push and branch deletion blocked), so the 18 NuGet updates from PR #43 were applied on the current consolidated branch by PR #57 and merged (`2fed2c4a`); PR #43 is closed as superseded, branch preserved. PR #44 (Actions majors) stays open for the owner's decision. Open PRs: #13, #27, #44 and #48. See [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
+
 ## 1. Product purpose
 
 AI-Gateway is an OpenAI-compatible AI gateway that gives clients one stable API while discovering providers and models, evaluating offers, quotas and health, and making deterministic routing/fallback decisions.
