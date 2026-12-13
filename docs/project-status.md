@@ -2,42 +2,72 @@
 
 **Last updated:** 2026-12-12
 
-This status belongs to `feature/auth-gateway-integration` (PR #30). It carries the reconciled catalog/multi-user/Playground baseline from PR #29 and adds AI-Gateway's consumer-side identity mapping and provisioning preparation. PR #29 and PR #30 remain open and Draft; neither original PR has been merged.
+This status belongs to `feature/auth-gateway-integration` (PR #30). It carries the catalog/multi-user/Playground baseline merged via PR #29, the PR #52 security fixes, and AI-Gateway's consumer-side identity mapping and provisioning preparation. PR #30 targets `integration/consolidated`, remains open and Draft, and has not been merged.
 
-**Active work branch:** `feature/auth-gateway-integration`  
-**PR #30 current head:** `8005ba8fd51b904d4d76cb9caf5c0642bc3ccdc0`.  
-**PR #30 latest documentation head:** `8005ba8fd51b904d4d76cb9caf5c0642bc3ccdc0`. Documentation Governance #228 passed on this exact SHA; Build #1685 is in progress on this exact SHA. Earlier Build #1683 / Governance #226 apply only to `05171ae53d779410ccdfa050faf047d731ba1e6c`.  
-**PR #30 pre-sync exact-head validation:** [Build #1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) passed 412 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose validation and both production image builds. This evidence applies only to the pre-sync SHA above.  
-**PR #29 base:** `integration/consolidated` at `dc7aab2c81b2b666cdb2bdbe8b653a4a88f7f421`.  
-**PR #29 latest head:** `a21ffa00dca70438e3994393df220b1250fb369f` (test + README + project-status closeout).  
-**PR #29 last fully validated checkpoint:** `cdc23e6d6cb402cf2078d71aab853cb491c3b224`; [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) passed 384 tests (0 failed, 0 skipped), 0 warnings / 0 errors, research scripts, FreeLLM semantic diff, production Compose and API/Admin production image builds; [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302) passed on the same SHA.  
-**PR #29 test follow-up:** `902ceea4a26264f19bd895875a282d9fbdbc02aa` adds explicit assertions that rejected Playground requests do not invoke provider execution. The assertions cover malformed/invalid JSON and unsupported streaming (400), oversized requests with and without Content-Length (413), and invalid body-limit configuration (503). Exact-head Build #1590 (`48859560822`) and Documentation Governance #136 (`48859562460`) were created for PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`, but both ended in `startup_failure` before creating any job. No tests or documentation checks executed; no combined status is present. The older green runs do not validate the follow-up.  
-**Completed stack-sync merge:** [commit `506e9666e6f3f6f865eeb8543b3c620039e4c403`](https://github.com/marcosbrandi/AI-Gateway/commit/506e9666e6f3f6f865eeb8543b3c620039e4c403). First parent: PR #30 pre-sync HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`. Second parent: sync branch HEAD `1242078e41c1920e2bddfc4ebd9bd84fdbdfa1a0`, based on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`. The merge tree retains PR #30's Auth-Gateway identity changes and test claim, adds the PR #29 Playground provider-nonexecution assertions and existing-master legacy-key recovery regression test, and reconciles README/project-status.  
+**Active work branch:** `feature/auth-gateway-integration` (PR #30, open, Draft)  
+**PR #30 base:** `integration/consolidated` at `7f602e20` (retargeted from the merged PR #29 branch and synchronized by explicit two-parent merge; first parent `c0114b7f`, second parent `7f602e20`; only `README.md` and this file conflicted).  
+**PR #29:** merged into `integration/consolidated` on 2026-12-12 (merge commit `ad9b3cd2`).  
+**PR #52:** security-audit high findings merged into `integration/consolidated` (merge commit `7f602e20`); post-merge `build` + `documentation-contract` green on that exact SHA.  
 **PR #15 / #16:** both remain open and Draft with their source branch relationship unchanged.
+
+### Security audit high findings — fix branch (2026-12-12)
+
+- Branch `fix/security-audit-high-findings` from `integration/consolidated`
+  at `ad9b3cd27eff938f615dbb2d1d5699333ad7cb0a` (PR #29 merge commit).
+  Merged into `integration/consolidated` via PR #52 (merge commit `7f602e20`) after pre-merge review fixed the Playground rate-limit partition.
+- Scope is only the three high findings of the 2026-12-12 security audit:
+  (1) SSRF/credential leak via provider `baseUrl` and redirects —
+  `ProviderEndpointGuard` requires HTTPS or an explicitly allowlisted local
+  host (`AiGateway:ProviderEndpoints:AllowedLocalHosts`, Antseed
+  `127.0.0.1:8377` in Development via AppHost), blocks
+  loopback/private/link-local/reserved targets at validation and connect
+  time, disables automatic redirects on provider/discovery/catalog
+  clients, and rejects endpoint-path traversal; (2) open registration with
+  zero rate limiting — registration policy is unchanged (owner decision
+  pending), fixed-window rate limits (auth/account/expensive/gateway) and
+  per-account creation bounds (20 active API keys, 100 provider
+  credentials, configurable) were added (Playground chat partitions by
+  authenticated user, not by the Authorization header it ignores, and
+  `/v1/*` by remote IP plus key hash, per the pre-merge review), catalog
+  name lookups are scoped to
+  the returned page and quota history scans are bounded; (3) development
+  bypass/AppHost defaults not failing closed — dev-login now requires the
+  explicit `AiGateway:DevelopmentAuth:Enabled` opt-in in addition to
+  Development, the AppHost refuses known development defaults outside
+  Development, production master-key validation rejects the known fallback
+  and short keys, and `appsettings.Development.json` (no personal email) is
+  excluded from publish output. The AppHost smoke test sets the opt-in
+  explicitly and must stay green.
+- Medium/low audit findings (master-key KDF/rotation, executor
+  timeout/header policy, global provider health, TLS/compose hardening and similar items) remain for later phases; repository settings and security files were applied separately on 2026-12-12 (rulesets with required PR/checks, secret scanning + push protection, Dependabot, private vulnerability reporting, CodeQL, `SECURITY.md` via PR #53).
+- Pending owner decisions: whether registration stays open, the numeric
+  rate/creation limits, and the local-provider allowlist contents. Defaults
+  above are conservative proposals, not recorded owner decisions.
+- Exact-head CI evidence is recorded in the PR; do not treat this section
+  as validation of any specific SHA.
+
 
 ## Auth-Gateway contract refinement — 2026-12-12
 
-**Latest Auth-Gateway contract branch:** `foundation/identity-architecture` head `52070e2672c61428b4d0ba8e877461ef99179e53`; PR #1 remains open/Draft. The Proposed contract now explicitly preserves the original consumer session after successful linking.  
+The Proposed contract explicitly preserves the original consumer session after successful linking. (Historical branch head `52070e2`; the foundation has since merged to Auth-Gateway `master`.)  
 
-## Auth-Gateway browser gate update — 2026-12-12
+## Auth-Gateway state update — 2026-12-12
 
-Auth-Gateway POC code commit `f934fe252198211d2f6a0844500e930f8fcc5336` isolates the browser-test BFF from the primary issuer's injected 50-second refresh delay by using the no-delay issuer replica for server-to-server backchannel calls. The public browser redirect remains on the primary. CI #234 failed before any job steps started; no build/tests/browser validation ran. The latest POC branch memory/status head is `83206081c24fdb86a305521855d4d2b4b1638547`; Gate B remains open and the fix is unvalidated. Auth-Gateway's revised public contract remains Proposed on architecture branch head `93a2aa3211c68e656fedeea4d1aa5af2c388a77c`.
-
-This AI-Gateway documentation follow-up advances PR #30 to `d056170245f74ae4a6d64c014cb6f29387f858b4`. No exact-head Build or Documentation Governance run was found for this docs-only head; Build #1683 / Governance #226 apply only to the preceding code/documentation head `05171ae53d779410ccdfa050faf047d731ba1e6c`.
+Auth-Gateway's architecture foundation was merged to its `master` (PR #1), Gate B (real Chromium Blazor/BFF) closed with CI #236 green, the OIDC core ADR-003 was accepted without fixing upstream providers, and OpenIddict was selected as the issuer library. Registration/access, client registration, token/session and dynamic-provider decisions continued to be registered on `master` during 2026-12-12. The BFF public contract remains **Proposed** on the points not yet decided, including the two capabilities this branch requires (local provisioning hook before session creation and one-time account linking preserving the original session): documented, not approved, and no compiled consumer sample exists yet. PR #30 therefore still does not replace the current Google/GitHub login path or implement the OIDC/BFF callback.
 
 ## Shared Auth-Gateway dependency — 2026-12-12
 
-The consumer plan's two required BFF lifecycle capabilities are now explicitly included in the Proposed Auth-Gateway public contract on `foundation/identity-architecture` (PR #1), latest contract branch head `c4252d9ca9869c54b750af2cdfb9ba45b0626a78`:
+The consumer plan's two required BFF lifecycle capabilities are explicitly included in the Proposed Auth-Gateway public contract (foundation merged to Auth-Gateway `master` via PR #1; contract still Proposed on undecided points):
 - Consumer-owned identity resolution/provisioning after OIDC validation and before BFF ticket persistence/session-cookie issuance.
 - Explicit one-time account-linking challenge/callback support bound to the existing local user and exact local session.
 
 This remains a proposal, not an approved or implemented package API. Exact method/interface signatures require a compiled consumer sample and security review. AI-Gateway's local user, activation, roles and account-linking policy remain consumer-owned.
 
-The Auth-Gateway .NET 11 POC is at code commit `f3c0fc9860ea2f965d189ea1a1a81042eb6797c6`; CI [#233](https://github.com/marcosbrandi/Auth-Gateway/actions/runs/48303164794) passed build and 26 protocol/security tests but failed the Chromium browser refresh scenario. Gate B remains open. Therefore PR #30 does not replace the current Google/GitHub login path or implement the BFF callback integration yet.
+Gate B closed on 2026-12-12 (CI #236), but that validates the POC, not a published BFF package contract. PR #30 does not replace the current Google/GitHub login path or implement the BFF callback integration yet.
 
 ### Synchronization and validation boundary
 
-The completed synchronization is a branch-to-branch merge only. It is not a merge of PR #29 or PR #30 into `integration/consolidated`; neither original PR was retargeted or marked ready. Build #1564 validates only PR #30 pre-sync SHA `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`. Build #1594 (`48860710631`) for PR #30 head `87a14d1fe2713534f13185c8aa09f2464313f79b` and Build #1597 for pre-documentation head `6ff6ba3bd084e5e7652fdef9a3a8df32b52e24e9` both ended in `startup_failure` before creating any job. No tests executed and no combined status is present. The current documentation closeout head requires a fresh exact-head Build and Documentation Governance validation; the earlier Build #1564 applies only to pre-sync SHA `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6`. The PR #29 new test/documentation commits also remain without exact-SHA CI evidence in this session.
+The 2026-12-12 synchronization retargeted PR #30 to `integration/consolidated` (`7f602e20`) and merged that head into this branch, resolving only documentation conflicts. It is not a merge of PR #30; the PR remains Draft. Exact-head validation of the synchronized head is recorded in the PR; earlier runs validate only their own SHAs.
 
 No production migration, GHCR publication or production deployment was performed. Real Auth-Gateway OAuth/BFF session lifecycle, browser topology, real upstream provider validation, HTTPS, backup/restore and rollback remain deferred.
 
@@ -76,9 +106,11 @@ The current feature work implements the multi-user model described in [Multi-use
 
 The accepted cross-project DEV baseline requires .NET Aspire for orchestration and Docker for application/infrastructure execution. See [Development Environment](development-environment.md).
 
-**Current compliance gap:** the AppHost currently starts PostgreSQL as a container but uses AddDotnetProject for API and Admin, so both application processes run on the host. This does not yet meet the Docker-only application runtime requirement. Existing API and Admin Dockerfiles are candidate build definitions; AppHost container integration, Development configuration, Nginx/API routing and container-based build/test/migration workflows remain to be implemented and validated.
+**Individual-mode code/configuration is now implemented on this branch:** API and Admin are Dockerfile-backed Aspire container resources; PostgreSQL remains a persistent Aspire-managed container. The API maps host port 5100 to container port 8080 and is health-probed at `/health/ready`. Admin maps host port 5200 to Nginx port 80, waits for API readiness, and uses same-origin `/api/` routing. Nginx also forwards root-level `/admin/auth/` callback paths. Development configuration and User Secrets are forwarded without committing OAuth secrets or exposing secret parameters in the Aspire dashboard.
 
-The integrated DEV workflow must eventually share one PostgreSQL container with Auth-Gateway and Rockpedia, using separate databases and login roles. Integrated AppHost ownership remains a cross-repository decision. HML and PRD hosting decisions are deferred.
+**Runtime validation remains pending:** actual AppHost startup, Docker resource inventory/DNS, health-aware ordering, Nginx-to-API requests, Development bypass/browser sign-in, OAuth callback behavior, and database persistence across container replacement have not yet been exercised through the AppHost. The exact-head CI build compiles the AppHost and builds both images, but does not prove the running topology.
+
+The integrated DEV workflow must eventually share one PostgreSQL container with Auth-Gateway and Rockpedia, using separate databases and login roles. Integrated AppHost ownership remains a cross-repository decision. Containerized test/migration workflows remain pending. HML and PRD hosting decisions are deferred.
 
 ### Environment and authentication policy
 
@@ -153,16 +185,15 @@ New deterministic positive and negative cases cover the nested contract, includi
 
 ## Immediate next steps
 
-1. The independent review of PR #29's corrective implementation is complete. A regression test for the existing configured Admin / ownerless legacy-key path has been added; await exact-head CI validation before closing this review item. Keep PR #29 Draft unless a separate decision authorizes changing its status.
-2. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase.
-3. Keep production migration, GHCR publication, Contabo deployment, production HTTPS/browser checks, backup/restore and rollback validation deferred until explicitly authorized.
-4. Keep credential-dependent runtime validation consolidated under GitHub issue #8.
-5. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
-6. Before any PostgreSQL 18.7 rollout, perform the deferred volume inventory, backup, persistence/restart and backup-restore checks listed in the deployment execution checklist.
+1. Review PR #30 against `integration/consolidated`; merge remains an owner decision. Exact-head `build` + `documentation-contract` evidence is recorded in the PR.
+2. Keep real Google/GitHub OAuth and upstream provider credential validation deferred to their dedicated validation phase (issue #8).
+3. Keep production migration, GHCR publication, deployment, HTTPS, backup/restore and rollback deferred until explicitly authorized.
+4. Verify persistent PostgreSQL data across container replacement; do not claim this from the configured named volume alone.
+5. Keep integrated shared-PostgreSQL/AppHost composition pending until the cross-repository ownership decision is made.
+6. Keep FreeLLM discovery as a research sensor; verify promising candidates against official provider sources before changing seed or AUTO policy.
+7. Owner decisions pending: whether registration stays open, numeric rate/creation limits, and the local-provider allowlist. Current defaults are proposals.
 
 The README and deployment checklist remain the operational references for phase order and detailed validation criteria. The branch also preserves [Cloud Platform Evaluations](research/cloud-platform-evaluations-2026-10-14.md); historical prices and limits must be revalidated before provisioning or purchase. Do not infer runtime or upstream-provider success from CI alone.
-
-
 
 ## Consolidated foundation and branch history
 
@@ -209,13 +240,13 @@ The approved [Models.dev mapping contract v1](plans/models-dev-mapping-contract-
 
 ## PR #29 — Playground and corrective hardening
 
-**Status:** PR #29 remains open and Draft. Parent checkpoint `b567a801b6e15c2b0bc926d2cd157fe49d786b88` passed [Build #1544](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264705) and [Documentation Governance #104](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48306264618). Regression test added at `b8061ed6da05a5483ee73a997580417d78d5da1d`, docs checkpoint `b231a4c438ef02361bba00cad0835753e12e3d9b`; both await exact-head validation. Latest PR #29 branch head is included in PR #30 by the current stack-sync merge.
+**Status:** PR #29 merged into `integration/consolidated` on 2026-12-12 (`ad9b3cd2`), followed by PR #52 security fixes (`7f602e20`). Historical checkpoint evidence below applies only to its own SHAs.
 
-- Multi-turn Playground preserves and forwards the full conversation history through the account-scoped execution pipeline. Streaming, multimodal content arrays and tool calls remain outside the MVP.
-- Legacy Gateway API keys left ownerless when the ownership migration ran without an Admin are assigned only to the configured master. Assignment is one-way; already-owned keys are never transferred. Existing key IDs, hashes, prefixes, names, active/revoked state and timestamps are preserved.
-- Failed and cancelled synchronization runs terminate associated staged snapshots; interrupted-run recovery closes abandoned staged snapshots only after the source lease is no longer live.
-- The queue worker checks for enabled Pending work before acquiring a source lease, avoiding empty-queue contention with deployment bootstrap.
-- Bootstrap imports the packaged offline seed only when no active snapshot exists, then attempts online refresh. Existing active snapshots are never replaced by the packaged seed; failed online refresh preserves the last-known-good snapshot.
+- Multi-turn Playground preserves and forwards the full conversation history through the account-scoped execution pipeline. The initial non-streaming MVP was subsequently extended with browser SSE streaming in the PR #29 follow-up below. Multimodal content arrays and tool calls remain deferred.
+- Legacy Gateway API keys left ownerless when the ownership migration ran without an Admin are now assigned only to the configured master: on the master's first verified external sign-in, or by the startup bootstrapper when the master already exists. Assignment is one-way (ownerless to master only); already-owned keys are never transferred. Existing key IDs, hashes, prefixes, names, active/revoked state and timestamps are preserved. Regression tests cover later master registration, ordinary-user isolation and bootstrap recovery.
+- Failed and cancelled synchronization runs now terminate associated staged snapshots; interrupted-run recovery closes abandoned staged snapshots only after the source lease is no longer live.
+- The queue worker probes for enabled Pending work before acquiring a source lease, avoiding empty-queue contention with deployment bootstrap.
+- Bootstrap imports the packaged offline seed only when no active snapshot exists, then attempts an online refresh. Existing active snapshots are never replaced by the packaged seed; failed online refresh preserves the last-known-good snapshot. Generic seed synchronization failures receive at most three bounded attempts, and retries stop if another executor publishes an active snapshot.
 - Configured-master identity registration uses a transaction-scoped PostgreSQL advisory lock keyed by normalized master email. Ambiguous existing email ownership fails closed; external identities are not linked by email.
 - The Admin frontend starts independently and polls until an active snapshot is available; API readiness and Web startup are not coupled to bootstrap completion.
 - The External Catalog page presents an explicit access-denied state for authenticated non-Admin users; server-side authorization remains authoritative.
@@ -320,3 +351,67 @@ The retargeted PR #39 exact head passed:
 - FreeLLM Semantic Diff Validation #31 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48969634626)).
 
 PR #39 remains open and unmerged pending final documentation closeout validation. No GHCR publication, deployment, migration or production-secret operation was performed.
+
+
+## Browser Playground SSE streaming — implementation checkpoint
+
+**Implemented:** current PR #29 code checkpoint `24be64a617487ac5cb5b9cc3f9467f73057f4880`. The implementation was completed across API, Blazor client, and automated tests; the latest checkpoint adds explicit response flushes and empty-response cleanup.
+
+- The authenticated `/account/playground/chat/completions` endpoint accepts `stream=true` while retaining strict boolean validation and the existing request-size/message validation.
+- The endpoint preserves the current browser user's identity through the same AUTO execution and credential-eligibility pipeline, then reads the upstream response in bounded chunks, writes each chunk to `HttpResponse.Body` and flushes it so SSE events are not held in the server response buffer. It forwards relevant response headers, filters hop-by-hop/content-length headers, disables proxy buffering and does not materialize the full response.
+- The Blazor Admin client requests `ResponseHeadersRead`, parses OpenAI-compatible SSE `data:` events, emits `choices[].delta.content` incrementally and propagates provider error events. The Playground updates the assistant bubble as tokens arrive; cancellation stops the in-flight browser request and retains any text already received.
+- Existing non-streaming API behavior and the external public inference endpoints are unchanged. Multimodal message content and tool/function calls remain deferred.
+- API tests verify `stream=true` forwarding, `text/event-stream` content type, response-body passthrough, user scoping and filtering of hop-by-hop headers. Three Admin-client tests cover streamed content deltas, multiline SSE data fields, request JSON, provider error events and rejection of non-SSE responses.
+- The Blazor page removes an empty assistant bubble if the stream fails or is cancelled before any content arrives; partial content already received is retained.
+
+**Validation:** exact head `24be64a617487ac5cb5b9cc3f9467f73057f4880` passed [Build #49009368701](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49009368701) and [Documentation Governance #49009368698](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49009368698). Build succeeded with 0 warnings / 0 errors; **388 tests passed, 0 failed, 0 skipped**; research scripts, production Compose, API image and Admin web image all passed. No credentialed real-provider call, production migration, publication or deployment was performed.
+
+
+## Aspire + Docker — individual DEV container topology implementation
+
+**Status:** Implemented in code/configuration on this branch; runtime verification pending.
+
+- Replaced the API and Admin `AddDotnetProject` host-process resources with Dockerfile-backed Aspire container resources. Both use the repository root as build context and reuse the existing production Dockerfiles.
+- Added the centrally pinned `Aspire.Hosting.Docker` 17.0.0 integration.
+- API host port 5100 maps to container port 8080; Aspire probes `/health/ready`, injects the PostgreSQL database reference and preserves Development environment and Admin-origin settings.
+- Admin host port 5200 maps to Nginx port 80 and waits for API readiness. Same-origin `/api/` requests are proxied to the API container; root-level `/admin/auth/` paths are also proxied for OAuth middleware callbacks.
+- Development bypass is opt-in through the local AppHost container environment and is disabled in the static appsettings default. The Nginx startup script applies the opt-in only inside the local container. AppHost shares the API project's User Secrets ID and forwards configured OAuth client IDs/secrets to the API container only in Development; password/master-key values use secret parameters.
+- PostgreSQL remains pinned to 18.7 with the existing persistent named volume.
+
+**Not yet validated:** actual Docker container inventory/network DNS, Nginx-to-API routing, health-aware startup, browser sign-in, OAuth callback routing, database persistence across container replacement, and end-to-end startup on a developer machine. No local processes were started or stopped. Integrated shared-PostgreSQL/AppHost composition remains an open cross-repository decision. Containerized test/migration workflows remain pending.
+
+
+## Aspire Docker individual-mode implementation — exact-head CI
+
+The implementation checkpoint `b4bc9328e5bf2ed33d86f5df0a2ca6401a413f77` passed:
+
+- [Build #49011659645](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659645): restore and Release build succeeded with 0 warnings / 0 errors; **388 tests passed, 0 failed, 0 skipped**; research-script validation, production Compose validation, API production image build and Admin web production image build all passed.
+- [Documentation Governance #49011659655](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659655) passed on the same exact SHA.
+- [FreeLLM Semantic Diff Validation #49011689659](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011689659) is not recorded here; use the exact run inventory rather than assuming this check is part of the required implementation validation.
+
+These checks validate compilation, automated tests, static repository checks and production image builds. They do **not** validate starting the Aspire AppHost or exercising Docker networking, Nginx proxying, browser authentication or persistence. The AppHost runtime smoke test remains the immediate next step.
+
+
+## Docker-backed AppHost smoke-test automation — 2026-12-12
+
+Added 'tools/dev/Invoke-AppHostSmokeTest.ps1' and wired it into the Build workflow after the Release build, automated tests and production image builds. The script starts the individual Aspire AppHost in Development, inspects only containers created by the test, verifies API/Admin/PostgreSQL inventory and port mappings, checks API/database readiness, exercises Admin root and same-origin Nginx-to-API routing, and confirms the Development-only bypass redirect. Cleanup removes only test-created containers and preserves the named PostgreSQL data volume.
+
+**Validation state:** pending the Build and Documentation Governance workflows for the resulting branch HEAD. The test does not yet validate data persistence across container replacement, integrated shared-PostgreSQL mode, external OAuth callbacks or real provider credentials. Those remain separate acceptance/deferred items.
+
+
+### AppHost smoke-test startup diagnosis — 2026-12-12
+
+The first Docker-backed attempt reached the smoke-test launcher but the Aspire CLI tried to execute 'src/AiGateway.AppHost/bin/Debug/net11.0/AiGateway.AppHost', which was absent because the Build job had compiled only Release. This was an invocation/build-configuration mismatch, not a Docker or PostgreSQL failure. The CI workflow now builds the AppHost in Debug before invoking the documented Aspire CLI entry point; Release build, tests and production image builds remain unchanged. The corrected exact-head runtime result is pending.
+
+
+### AppHost smoke-test headless launch — 2026-12-12
+
+Exact head `7e9eaa96efeee6dbff6441c09814467e5e617ae4` failed Build runs [49013957104](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49013957104) and [49013951908](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49013951908) only in the Docker-backed AppHost smoke-test step: restore, Release build, tests, research scripts, Compose validation and both production image builds passed, and the smoke step ran for the full 600-second startup timeout without complete API/Admin/proxy readiness. The smoke launcher now passes `--no-launch-profile` so a headless CI runner does not bind the Aspire dashboard/resource service to the committed HTTPS launch profile (which requires a trusted developer certificate); it sets `ASPIRE_ENVIRONMENT=Development` explicitly and keeps unsecured transport for the local orchestration endpoints. The script also logs readiness progress every 30 seconds and, on failure, dumps container inventory/logs plus AppHost stdout/stderr, surfacing a bounded summary as a GitHub Actions error annotation. The smoke-test assertions are unchanged. Exact-head CI result for this change is pending.
+
+Exact head `ae7f1f6511337fab495ebd0ef6dfc10b721d1bf4` still failed the smoke step in Build runs [49022533686](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49022533686) and [49022528809](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49022528809) (Documentation Governance passed): the API container was up and repeatedly returned HTTP 200 on `/health/ready` with database checks passing, so the remaining blocker is Admin startup or the Nginx same-origin proxy to the API, not API/PostgreSQL readiness. The smoke script now probes API, Admin and proxy independently and records each status/body in the failure annotation, and the default startup timeout is 300 seconds (API readiness was observed well within that window). Assertions remain unchanged; exact-head result pending.
+
+Root cause found at exact head `a3493436a05006236193addff88b8a696e4b20a0` (Build [49025130191](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49025130191)): API and Admin both returned HTTP 200 and the Nginx proxy also returned HTTP 200, but with the API root route-catalog body instead of readiness — with a variable in `proxy_pass`, Nginx does not perform location-prefix substitution and the URI part replaced the whole request path, so `/api/health/ready` reached the API as `/` (and `/admin/auth/...` would lose its suffix the same way). `deploy/web/nginx.conf` now strips the `/api/` prefix with an explicit `rewrite ... break` and proxies without a URI part in both locations, preserving runtime DNS resolution. The same diagnostics showed Aspire/DCP publishes container ports on ephemeral host ports and proxies the fixed 5100/5200 endpoint ports, so the smoke test now asserts the 8080/tcp and 80/tcp target ports are published (fixed-port reachability is already proven by the readiness probes) instead of expecting 5100/5200 host bindings in `docker inspect`. Exact-head CI result pending.
+
+Exact head `3e9f222f61bbfc0e085ff2b6d85280b497b531ff` (Build [49026059246](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026059246)) proved the Nginx fix: API, Admin and same-origin proxy readiness all returned HTTP 200 with `database=ok`, and the Development bypass returned HTTP 302 through Nginx. The smoke test then failed only its PostgreSQL inventory assertion because `docker inspect` reports the image as `docker.io/library/postgres:18.7`, which the `postgres:18.7*` wildcard did not match; the pattern now allows the registry prefix. Exact-head CI result pending.
+
+**Smoke test green:** exact head `61c26e4522d3891c3bc5681ab02896123979ca0a` passed Build [49026663398](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026663398) and [49026670529](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026670529) (restore, Release build, tests, research scripts, Compose validation, both production images, Debug AppHost build and the Docker-backed AppHost smoke test: API/Admin/PostgreSQL containers, readiness with database ok, same-origin Nginx proxy and Development bypass 302) and Documentation Governance [49026663196](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026663196)/[49026670555](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026670555) on the same SHA. This validates the individual Aspire+Docker DEV topology runtime in CI; persistence across container replacement, integrated shared-PostgreSQL mode, external OAuth callbacks and real provider credentials remain separate/deferred. Merge of PR #29 and synchronization of stacked PR #30 remain owner decisions.

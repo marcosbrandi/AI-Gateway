@@ -10,7 +10,7 @@ A client should not need to know which upstream provider or model is serving a r
 
 ## Repository memory and branch handoff
 
-The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch (`feature/auth-gateway-integration`, PR #30) carries the PR #29 catalog/Playground reconciliation baseline and the Auth-Gateway consumer integration. The branch preserves PR #30's prior history and incorporates the latest PR #29 regression-test and documentation checkpoint through an explicit two-parent merge; no implementation history was rebased. Both PRs remain open and Draft; neither PR has been merged. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch (`feature/auth-gateway-integration`, PR #30) carries the catalog/Playground baseline merged into `integration/consolidated` via PR #29, the PR #52 security fixes, and the Auth-Gateway consumer integration. PR #30 targets `integration/consolidated` and remains open and Draft; its history was synchronized by explicit two-parent merge, never rebased. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
 
 ## Current status
 
@@ -18,7 +18,7 @@ This is the Auth-Gateway consumer integration branch:
 
 `feature/auth-gateway-integration`
 
-PR #30 now includes the latest PR #29 branch through merge commit `506e9666e6f3f6f865eeb8543b3c620039e4c403`. The merge preserves PR #30 pre-sync HEAD `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6` as first parent and synchronization branch HEAD `1242078e41c1920e2bddfc4ebd9bd84fdbdfa1a0` as second parent; that sync branch is based on PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`. The merged tree retains PR #30's Auth-Gateway identity integration and test-identity claim while adding PR #29's latest regression tests and reconciliation documentation. This is branch-to-branch synchronization only; no rebase, retarget or merge of either original PR was performed. Both original PRs remain open and Draft.
+PR #29 was merged into `integration/consolidated` (`ad9b3cd2`) and PR #52's security fixes followed (`7f602e20`). PR #30 was retargeted from the PR #29 branch to `integration/consolidated` and synchronized with `7f602e20` by an explicit two-parent merge (first parent: PR #30 head `c0114b7f`; second parent: consolidated `7f602e20`), resolving only documentation conflicts in this README and `docs/project-status.md`. PR #30 remains open and Draft and has not been merged.
 
 The branch contains the reconciled multi-user/catalog/Playground baseline plus Auth-Gateway identity mapping, provisioning and security preparation. Reusable BFF browser/session integration and end-to-end validation remain pending.
 
@@ -26,26 +26,25 @@ The branch contains the reconciled multi-user/catalog/Playground baseline plus A
 
 | Area | Status |
 |---|---|
-| Public models.dev provider/model catalog | ✅ Implemented; separate from runtime configuration |
-| Ordinary user registration and Admin identity | ✅ Implemented in code |
-| User-owned Gateway API keys | ✅ Implemented in code |
-| User-owned provider credentials and Enabled settings | ✅ Implemented in code |
-| Shared eligibility for Playground and external API | ✅ Implemented in code |
-| Multi-turn Playground chat | ✅ Implemented in PR #29; full history forwarded, streaming/multimodal/tool calls deferred |
-| Catalog bootstrap and initialization hardening | ✅ Implemented; Build #47379378474 passed on code SHA `f748684` (382 tests and both production image builds) |
-| Home Dashboard and detail popups | ✅ Implemented in code |
-| PR #15 exact selected-ref validation | ✅ Run #46628659671 validated `1c9864a` (build, full tests, 10,162-model gzip seed, scripts, Compose and both production images) |
-| Combined PR #15 + PR #16 integration validation | ✅ Exact-SHA run #46990997388 passed on `abee87f` (336 tests, 10,162-model gzip seed, scripts, Compose and both images); Build #46990982562 also passed |
-| Dedicated real-provider validation | ⏸️ Deferred |
-| PR #29 last fully validated checkpoint | Build #1536 and Documentation Governance #102 passed on exact SHA `cdc23e6d6cb402cf2078d71aab853cb491c3b224` (384 tests; 0 failed/skipped; 0 warnings/errors) |
-| PR #29 latest test/documentation follow-up | Test commit `902ceea4a26264f19bd895875a282d9fbdbc02aa` and documentation head `a21ffa00dca70438e3994393df220b1250fb369f`; exact-SHA CI pending verification |
-| PR #30 last validated head | Build #1564 passed on exact SHA `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6` (412 tests; 0 failed/skipped; 0 warnings/errors) |
-| PR #30 post-sync validation | Build #1594 for preceding head `87a14d1fe2713534f13185c8aa09f2464313f79b` and Build #1597 for pre-documentation head `6ff6ba3bd084e5e7652fdef9a3a8df32b52e24e9` both ended in `startup_failure` before job creation; no tests ran and no combined status was produced. The current documentation closeout head requires a fresh exact-head run |
-| Merge of PR #29/#30 into `integration/consolidated`, production migration and deployment | Not performed |
+| Public models.dev provider/model catalog | Implemented; separate from runtime configuration |
+| Multi-user identity, user-owned Gateway keys and provider credentials | Implemented in code |
+| Shared user-scoped eligibility for Playground and external inference | Implemented in code |
+| Multi-turn Playground chat | Implemented; full conversation history forwarded; browser SSE streaming now implemented; multimodal content and tool calls remain deferred |
+| Catalog bootstrap, synchronization and initialization hardening | Implemented in code |
+| Home Dashboard and detail popups | Implemented in code |
+| Playground response handling | Upstream SSE is proxied directly to the browser response stream; the Admin client consumes deltas incrementally without buffering the full response |
+| Dedicated real-provider validation | Deferred |
+| Production migration, GHCR publication and deployment | Not performed |
 
-PR #29 remains open and Draft. Its last fully validated checkpoint `cdc23e6d6cb402cf2078d71aab853cb491c3b224` passed [Build #1536](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807201) (384 tests, 0 failed/skipped; 0 warnings/errors) and [Documentation Governance #102](https://github.com/marcosbrandi/AI-Gateway/actions/runs/47648807302). The follow-up test commit `902ceea4a26264f19bd895875a282d9fbdbc02aa` asserts that invalid requests, streaming requests, oversized bodies (with and without Content-Length) and invalid body-limit configuration never invoke provider execution. README/status closeout reaches `a21ffa00dca70438e3994393df220b1250fb369f`. Exact-head Build #1590 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48859560822)) and Documentation Governance #136 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48859562460)) were created for PR #29 head `a21ffa00dca70438e3994393df220b1250fb369f`, but both ended in `startup_failure` before any job was created. No tests or documentation checks executed; there is no combined status.
+| Auth-Gateway identity mapping and provisioning preparation (PR #30) | Implemented in code on this branch; OIDC/BFF callback not connected |
+| Security audit high findings (SSRF guard, rate limiting, DEV/AppHost fail-closed) | Merged into `integration/consolidated` via PR #52 (`7f602e20`); numeric limits and registration policy remain owner decisions, defaults are proposals |
+| Merge of PR #30 into `integration/consolidated`, production migration and deployment | Not performed |
 
-PR #30's pre-sync head `fc1444fbb77a33dd7c5867d4b9a30c6350fb9fd6` passed [Build #1564](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48313333332) (412 tests, 0 failed/skipped; 0 warnings/errors). Stack-sync merge commit `506e9666e6f3f6f865eeb8543b3c620039e4c403` preserves that pre-sync head as first parent and sync branch head `1242078e41c1920e2bddfc4ebd9bd84fdbdfa1a0` as second parent. Build #1594 ([run](https://github.com/marcosbrandi/AI-Gateway/actions/runs/48860710631)) was created for PR #30 head `87a14d1fe2713534f13185c8aa09f2464313f79b` but ended in `startup_failure` before any job was created; no tests executed and there is no combined status. Exact-head Build and Documentation Governance validation remains pending. Legacy Gateway API-key ownership recovery was implemented at code SHA `f6e1ffc7c6d0396b3959dd2d38d9c979584513ff`.
+PR #29 was merged into `integration/consolidated` on 2026-12-12 (merge commit `ad9b3cd2`), and the security-audit high-findings fixes were merged via PR #52 (merge commit `7f602e20`, current consolidated head). PR #30 has been retargeted to `integration/consolidated` and synchronized with that head by an explicit two-parent merge preserving both histories; it remains open and Draft. Exact-head `build` and `documentation-contract` validation of the synchronized head is recorded in the PR; earlier runs validate only their own SHAs.
+
+The Playground response path copies upstream content directly to `HttpResponse.Body`. Browser Playground requests set `stream=true`; the account-scoped endpoint proxies the upstream `text/event-stream` response and the Blazor client applies OpenAI Chat Completions delta content incrementally. Cancellation remains tied to the browser request token. Multimodal content and tool calls remain deferred.
+
+PR #15 and PR #16 remain open and Draft with their original source branch relationships unchanged. Real upstream authentication and credentials, production migrations, GHCR publication, deployment, HTTPS, backup/restore and rollback remain deferred.
 
 ## Approved M3 mapping contract
 
@@ -88,7 +87,7 @@ The authoritative implementation sequence, migration behavior, API contracts, wo
           +---- HTTP-API -----+
 ```
 
-Aspire is the mandatory local orchestration boundary. Docker is mandatory for the API, Admin frontend and PostgreSQL workloads. **Current gap:** this branch's AppHost still uses AddDotnetProject for API and Admin, which launches them as host processes; only PostgreSQL is currently containerized. The Docker-only application runtime is therefore not yet implemented. See [Development Environment — Aspire + Docker](docs/development-environment.md).
+Aspire is the mandatory local orchestration boundary. Docker is mandatory for the API, Admin frontend and PostgreSQL workloads. **Current individual-mode topology:** the AppHost now builds API and Admin from their Dockerfiles and runs both as containers alongside PostgreSQL. Runtime validation is being added through a Docker-backed AppHost smoke test; do not treat image-build CI alone as proof of container networking, readiness or persistence. See [Development Environment — Aspire + Docker](docs/development-environment.md).
 
 ### Production target
 
@@ -828,18 +827,21 @@ Real validation is intentionally not mixed into the consolidation work.
 - Each validation failure is retried at the smallest relevant layer before moving forward.
 - The last known-good production version must remain available before deployment changes are applied.
 
-## Branch strategy
+## Branch strategy and handoff
 
-Current working branch:
+The canonical global branch map, PR inventory and governance rules are maintained on
+[`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md) and
+[`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance).
+This README is branch-specific and must not be used as a substitute for live GitHub
+metadata.
 
 `feature/auth-gateway-integration`
 
 Upstream integration baseline:
 
-- `integration/models-dev-catalog-reconciliation` (PR #29; remains open and Draft)
-- `integration/consolidated` (PR #29 base)
+- `integration/consolidated` at `7f602e20` (PR #29 merged as `ad9b3cd2`; PR #52 security fixes merged as `7f602e20`)
 
-This branch contains PR #29's exact head as its second parent and retains its own pre-merge history as the first parent. PR #30 remains open and Draft against PR #29. The branch merge did not merge either PR. Continue Auth-Gateway consumer work here unless the repository owner explicitly selects another workstream. Do not merge, close, rebase, retarget or delete branches without explicit authorization.
+PR #30 targets `integration/consolidated` directly and remains open and Draft. The synchronization merge preserves PR #30's prior history as first parent and the consolidated head as second parent; no history was rebased. Continue Auth-Gateway consumer work here unless the repository owner explicitly selects another workstream. Do not merge, close, rebase, retarget or delete branches without explicit authorization.
 
 ## Guiding principle
 
@@ -918,3 +920,24 @@ PR #30 remains open and Draft, stacked on PR #29. No PR merge, production migrat
 Stage 2 PR #37 has been merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad`. Stage 3 PR #39 is retargeted to that implementation branch. Its reconciliation commit is `1272563a6b2d47192930326dfa5a3fcfac469591`; the tree is unchanged from the prior Stage 3 head and the new base is now an ancestor. The resulting PR comparison is ahead-only (24 commits ahead, zero behind) and the diff contains only Stage 3 files.
 
 The retargeted PR #39 head passed Build #1628, Documentation Governance #170 and FreeLLM Semantic Diff Validation #31. See the [Stage 3 efficiency plan](docs/deployment/ci-cd-efficiency-plan.md) for exact evidence and remaining closeout. PR #39 remains open; no GHCR publication or deployment has occurred.
+
+
+## Current handoff — 2026-12-12
+
+The current PR #29 implementation head is `b4bc9328e5bf2ed33d86f5df0a2ca6401a413f77`.
+The individual DEV AppHost now declares API, Admin and PostgreSQL as Docker containers:
+API host port 5100 → container 8080; Admin host port 5200 → Nginx port 80; PostgreSQL
+retains the pinned 18.7 image and persistent named volume. The API has an Aspire
+readiness probe; Admin waits for API readiness. Nginx proxies same-origin `/api/`
+requests and root-level `/admin/auth/` callback paths. AppHost shares the API User
+Secrets ID and forwards local OAuth settings only in Development.
+
+Exact-head CI passed [Build #49011659645](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659645):
+0 warnings/errors, 388 tests passed, research scripts, production Compose and both
+production images. [Documentation Governance #49011659655](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49011659655)
+also passed. This does not prove the Aspire AppHost has been run; container inventory,
+DNS, health-aware startup, browser routing/sign-in and database persistence still
+require a Docker-backed runtime smoke test. Integrated shared-PostgreSQL composition
+and containerized migration workflows remain pending.
+
+Superseded later on 2026-12-12: PR #29 merged into `integration/consolidated` (`ad9b3cd2`), PR #52 security fixes merged (`7f602e20`), and PR #30 was retargeted to `integration/consolidated` and synchronized; it remains open and Draft. No GHCR publication, production migration or deployment was performed.
