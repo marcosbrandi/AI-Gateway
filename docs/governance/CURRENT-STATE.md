@@ -5,6 +5,26 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Dependabot #43/#44 treatment — 2026-12-13 (supersedes open-PR entries below)
+
+PR #56 (documentation-contract exemption for `dependabot/*` branches) was
+merged into `integration/consolidated` on 2026-12-13 (merge commit
+`c7e00542`), with `build` and `documentation-contract` green on its exact
+head `35c5ecab`. Dependabot could not rebase or recreate PR #43/#44: the
+all-branches ruleset blocks the force-push and branch deletion those
+operations need, and updating the branches through the GitHub App is
+refused because the base merge touches workflow files. The 18 NuGet
+updates from PR #43 were therefore applied on top of the current
+`integration/consolidated` by PR #57 (head `9c96f27d`, required checks
+green on that exact head; `Aspire.Hosting.Docker` aligned to 17.0.1 with
+the other Aspire packages) and merged on 2026-12-13 (merge commit
+`2fed2c4a`, new `integration/consolidated` head). PR #43 is closed as
+superseded, branch preserved. PR #44 (GitHub Actions majors) remains open
+for the owner's decision, unmerged; its rebase is blocked by the same
+ruleset, so adopting it needs a regular branch applying the same action
+updates or a ruleset exception for `dependabot/*`. Open PRs now: #13,
+#27, #44 and #48.
+
 ## Cross-branch synchronization rule adopted; PR #31 closed — 2026-12-12 (supersedes PR #31 entries below)
 
 By owner decision on 2026-12-12, the lean materiality-based cross-branch synchronization rule is adopted as canonical in `DOCUMENTATION-SYNC.md` §5A, with short pointers in `AGENTS.md`, `DEVELOPMENT-RULES.md` and `README.md`. It triggers on material cross-branch changes (merge; PR opened/closed/retargeted/Draft↔ready; active head/base change; CI verdict on a cited SHA; decision or owner change; branch created/retired), not on commits; propagation to global memory goes through a separate governance PR and may be grouped at the milestone/handoff; no-change conclusions are recorded in the task report only, without empty commits. Documentation synchronization still never authorizes merging, rebasing, cherry-picking, retargeting, force-pushing, closing or deleting implementation branches/PRs.
