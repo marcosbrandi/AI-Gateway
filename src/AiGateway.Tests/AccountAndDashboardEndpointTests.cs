@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using AiGateway.Api;
+using AiGateway.Application.Security;
 using AiGateway.Application.Models;
 using AiGateway.Domain.Models;
 using AiGateway.Domain.Providers;
@@ -219,7 +220,7 @@ public sealed class AccountAndDashboardEndpointTests
                 return Task.FromResult(AuthenticateResult.Fail("Missing test user id."));
 
             var identity = new ClaimsIdentity(
-                [new Claim(ClaimTypes.NameIdentifier, parsedUserId.ToString())],
+                [new Claim(ClaimTypes.NameIdentifier, parsedUserId.ToString()), new Claim(AiGatewayClaimTypes.LocalUserId, parsedUserId.ToString())],
                 "Test");
             return Task.FromResult(AuthenticateResult.Success(
                 new AuthenticationTicket(new ClaimsPrincipal(identity), "Test")));

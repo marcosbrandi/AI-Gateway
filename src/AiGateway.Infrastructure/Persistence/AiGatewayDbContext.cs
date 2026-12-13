@@ -18,6 +18,7 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
     public DbSet<ProviderOffer> ProviderOffers => Set<ProviderOffer>();
     public DbSet<GatewayApiKey> GatewayApiKeys => Set<GatewayApiKey>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
+    public DbSet<AdminUserIdentity> AdminUserIdentities => Set<AdminUserIdentity>();
     public DbSet<ProviderCredential> ProviderCredentials => Set<ProviderCredential>();
     public DbSet<UserProviderConfiguration> UserProviderConfigurations => Set<UserProviderConfiguration>();
     public DbSet<ExternalCatalogSource> ExternalCatalogSources => Set<ExternalCatalogSource>();
@@ -185,13 +186,29 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Email).HasMaxLength(320).IsRequired();
             entity.Property(x => x.DisplayName).HasMaxLength(200).IsRequired();
-            entity.Property(x => x.ExternalProvider).HasMaxLength(50).IsRequired();
-            entity.Property(x => x.ExternalSubject).HasMaxLength(300).IsRequired();
+            entity.Property(x => x.ExternalProvider).HasMaxLength(50);
+            entity.Property(x => x.ExternalSubject).HasMaxLength(300);
             entity.Property(x => x.IsActive).IsRequired();
             entity.Property(x => x.CreatedAt).IsRequired();
             entity.Property(x => x.LastLoginAt).IsRequired();
             entity.HasIndex(x => new { x.ExternalProvider, x.ExternalSubject }).IsUnique();
             entity.HasIndex(x => x.Email);
+        });
+
+        modelBuilder.Entity<AdminUserIdentity>(entity =>
+        {
+            entity.ToTable("admin_user_identities");
+            entity.HasKey(x => x.Id);
+            entity.Property(x => x.AdminUserId).IsRequired();
+            entity.Property(x => x.Issuer).HasMaxLength(255).IsRequired();
+            entity.Property(x => x.Subject).HasMaxLength(300).IsRequired();
+            entity.Property(x => x.CreatedAt).IsRequired();
+            entity.HasIndex(x => new { x.Issuer, x.Subject }).IsUnique();
+            entity.HasIndex(x => x.AdminUserId).IsUnique();
+            entity.HasOne<AdminUser>()
+                .WithMany()
+                .HasForeignKey(x => x.AdminUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<DiscoveredModel>(entity =>

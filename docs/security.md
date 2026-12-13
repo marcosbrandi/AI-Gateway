@@ -45,6 +45,21 @@ The Admin/Account UI uses a secure cookie. It is separate from both Gateway API 
 - An Admin user's browser privileges do not grant access to another user's provider keys or inference availability.
 - A user-management/promotion UI is not part of this implementation.
 
+### Central Auth-Gateway identity mapping
+
+- Auth-Gateway is the central identity authority. AI-Gateway resolves a consumer identity by the exact OIDC (iss, sub) pair, never by email.
+- The admin_user_identities table maps that pair to the existing local AdminUser.Id GUID. Both the issuer/subject pair and local user ID are unique.
+- The local ai_gateway_user_id claim is the only claim consumed by account-scoped AI-Gateway endpoints. OIDC sub remains an opaque string and is never interpreted as a local GUID.
+- The current legacy cookie path may temporarily recover a GUID NameIdentifier only when the authentication scheme is AiGateway.Admin; it upgrades that ticket with the explicit local-user claim. This compatibility path is not used for Auth-Gateway OIDC identities.
+- Linking is explicit and requires an already authenticated local account plus independent proof of control of the central identity. The identity store rejects a central identity already linked elsewhere and rejects linking a second central identity to the same local user.
+- Existing Google/GitHub provider-subject columns are retained for the transition and are nullable for new central-identity-backed local users. Existing values are preserved; no synthetic provider/subject values are introduced. They are not migrated to central identities by matching email or by assuming that an upstream provider subject equals Auth-Gateway sub.
+- AI-Gateway continues to own local account activation, Admin privileges, permissions and resource ownership. Auth-Gateway authentication does not grant AI-Gateway Admin privileges.
+- AdminUserClaimsTransformation treats issuer/subject as the central identity key, removes any incoming consumer-local user ID and central role claims, then resolves the exact mapping. It adds the local user ID and Admin role only from the AI-Gateway database; inactive or unmapped users receive neither.
+- The transformation accepts raw sub or an opaque NameIdentifier only when an issuer claim is present and the issuer exactly matches AuthGateway:Authority. Issuer and subject must be on the same unique authenticated ClaimsIdentity; multiple issuer-bearing identities and split claims fail closed. It never parses a central subject as a GUID.
+- The legacy AiGateway.Admin cookie scheme rejects any principal carrying an issuer claim. Its NameIdentifier GUID fallback is available only for legacy local cookies without an issuer. Auth-Gateway BFF must use a separate cookie scheme.
+- First-time provisioning is governed by AI-Gateway-local settings. Verified email is required by default; self-registration defaults to the existing AI-Gateway behavior but can be disabled. An email collision with an unmapped local account raises an explicit-link-required result and never creates an automatic link.
+- The initial AI-Gateway administrator is identified only by a configured exact issuer/subject pair. Email and Auth-Gateway roles cannot grant local Admin privileges.
+
 ## Browser request integrity
 
 - State-changing requests authenticated by the browser session must carry an Origin matching the API origin or a configured `AiGateway:AdminOrigins` entry. The public `/v1` Bearer API is not subject to this browser-cookie check.

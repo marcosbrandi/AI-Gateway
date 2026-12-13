@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using AiGateway.Infrastructure.Persistence;
+using AiGateway.Application.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
@@ -23,8 +24,26 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
 
     public override async Task ValidatePrincipal(CookieValidatePrincipalContext context)
     {
-        var userIdValue = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!Guid.TryParse(userIdValue, out var userId))
+        // This cookie scheme is reserved for legacy local AI-Gateway sessions.
+        // Auth-Gateway OIDC principals must use the BFF's separate scheme.
+        if (context.Principal?.FindFirst("iss") is not null)
+        {
+            Reject(context);
+            return;
+        }
+
+        var identity = context.Principal?.Identity as ClaimsIdentity;
+        var userIdValue = identity?.FindFirst(AiGatewayClaimTypes.LocalUserId)?.Value;
+
+        // Upgrade existing AI-Gateway cookies that predate the explicit local-user claim.
+        // The NameIdentifier fallback is restricted to this legacy cookie scheme; an
+        // Auth-Gateway OIDC subject is never interpreted as an AI-Gateway GUID.
+        if (string.IsNullOrWhiteSpace(userIdValue) &&
+            context.Principal?.FindFirst("iss") is null &&
+            string.Equals(identity?.AuthenticationType, AdminAuthenticationEndpoints.CookieScheme, StringComparison.Ordinal))
+            userIdValue = identity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!Guid.TryParse(userIdValue, out var userId) || userId == Guid.Empty || identity is null)
         {
             Reject(context);
             return;
@@ -36,21 +55,26 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
             .Select(user => new { user.IsActive, user.IsAdmin })
             .SingleOrDefaultAsync(context.HttpContext.RequestAborted);
 
-        if (account is null || !account.IsActive ||
-            context.Principal?.Identity is not ClaimsIdentity identity)
+        if (account is null || !account.IsActive)
         {
             Reject(context);
             return;
         }
 
         var currentAdminClaim = identity.HasClaim(ClaimTypes.Role, "Admin");
-        if (currentAdminClaim == account.IsAdmin)
+        var localUserClaim = identity.FindFirst(AiGatewayClaimTypes.LocalUserId);
+        if (currentAdminClaim == account.IsAdmin &&
+            localUserClaim?.Value == userId.ToString())
             return;
+
+        if (localUserClaim is not null)
+            identity.RemoveClaim(localUserClaim);
+        identity.AddClaim(new System.Security.Claims.Claim(AiGatewayClaimTypes.LocalUserId, userId.ToString()));
 
         foreach (var claim in identity.FindAll(ClaimTypes.Role).ToArray())
             identity.RemoveClaim(claim);
         if (account.IsAdmin)
-            identity.AddClaim(new Claim(ClaimTypes.Role, "Admin"));
+            identity.AddClaim(new System.Security.Claims.Claim(ClaimTypes.Role, "Admin"));
 
         context.ReplacePrincipal(new ClaimsPrincipal(identity));
         context.ShouldRenew = true;

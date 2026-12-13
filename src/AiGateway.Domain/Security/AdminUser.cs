@@ -7,20 +7,44 @@ public sealed class AdminUser
     public AdminUser(
         string email,
         string displayName,
+        bool isAdmin = false)
+    {
+        Initialize(email, displayName, externalProvider: null, externalSubject: null, isAdmin);
+    }
+
+    public AdminUser(
+        string email,
+        string displayName,
         string externalProvider,
         string externalSubject,
         bool isAdmin = true)
     {
+        Initialize(email, displayName, externalProvider, externalSubject, isAdmin);
+    }
+
+    private void Initialize(
+        string email,
+        string displayName,
+        string? externalProvider,
+        string? externalSubject,
+        bool isAdmin)
+    {
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
-        ArgumentException.ThrowIfNullOrWhiteSpace(externalProvider);
-        ArgumentException.ThrowIfNullOrWhiteSpace(externalSubject);
+
+        if ((externalProvider is null) != (externalSubject is null))
+            throw new ArgumentException("Legacy provider and subject must either both be supplied or both be null.");
+        if (externalProvider is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(externalProvider);
+            ArgumentException.ThrowIfNullOrWhiteSpace(externalSubject);
+        }
 
         Id = Guid.NewGuid();
         Email = email.Trim();
         DisplayName = displayName.Trim();
-        ExternalProvider = externalProvider.Trim();
-        ExternalSubject = externalSubject.Trim();
+        ExternalProvider = externalProvider?.Trim();
+        ExternalSubject = externalSubject?.Trim();
         CreatedAt = DateTimeOffset.UtcNow;
         LastLoginAt = CreatedAt;
         IsActive = true;
@@ -30,8 +54,8 @@ public sealed class AdminUser
     public Guid Id { get; private set; }
     public string Email { get; private set; } = string.Empty;
     public string DisplayName { get; private set; } = string.Empty;
-    public string ExternalProvider { get; private set; } = string.Empty;
-    public string ExternalSubject { get; private set; } = string.Empty;
+    public string? ExternalProvider { get; private set; }
+    public string? ExternalSubject { get; private set; }
     public bool IsActive { get; private set; }
     public bool IsAdmin { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }

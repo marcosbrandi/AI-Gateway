@@ -263,6 +263,8 @@ public sealed class ProviderCredentialEndpointTests
                 {
                     new Claim(ClaimTypes.NameIdentifier,
                         Context.Request.Headers["X-Test-UserId"].FirstOrDefault() ?? TestUserId.ToString()),
+                    new Claim(AiGatewayClaimTypes.LocalUserId,
+                        Context.Request.Headers["X-Test-UserId"].FirstOrDefault() ?? TestUserId.ToString()),
                     new Claim(ClaimTypes.Name, "Test Admin"),
                     new Claim(ClaimTypes.Role, "Admin")
                 },

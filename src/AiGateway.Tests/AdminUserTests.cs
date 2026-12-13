@@ -91,4 +91,19 @@ public sealed class AdminUserTests
         Assert.Equal("admin@example.com", user.Email);
         Assert.Equal("google-subject", user.ExternalSubject);
     }
+    [Fact]
+    public void Central_identity_user_can_be_created_without_legacy_provider_identity()
+    {
+        var user = new AdminUser(
+            "central@example.com",
+            "Central User",
+            isAdmin: false);
+
+        Assert.NotEqual(Guid.Empty, user.Id);
+        Assert.Null(user.ExternalProvider);
+        Assert.Null(user.ExternalSubject);
+        Assert.True(user.IsActive);
+        Assert.False(user.IsAdmin);
+    }
+
 }

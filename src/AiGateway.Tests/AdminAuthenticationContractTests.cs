@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Claims;
 using AiGateway.Api;
+using AiGateway.Application.Security;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
@@ -135,6 +136,7 @@ public sealed class AdminAuthenticationContractTests
             var claims = new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, Guid.NewGuid().ToString()),
+                new Claim(AiGatewayClaimTypes.LocalUserId, Guid.NewGuid().ToString()),
                 new Claim(ClaimTypes.Name, name),
                 new Claim(ClaimTypes.Role, role)
             };
