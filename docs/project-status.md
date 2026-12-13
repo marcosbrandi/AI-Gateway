@@ -1,6 +1,22 @@
 # AI Gateway — Auth-Gateway Integration Status
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-13
+
+## Dependabot flow and documentation contract — 2026-12-13
+
+PR #30 was merged into `integration/consolidated` on 2026-12-12 (merge
+commit `3f16196a`); the PR #30 draft/open wording below is historical.
+Dependabot version updates target `integration/consolidated` (see
+`.github/dependabot.yml` on `main`). Their generated branches never update
+`docs/project-status.md`, so `Validate-DocumentationSync.ps1` now exempts
+`dependabot/*` head branches from the project-status-in-diff requirement
+(all other contract checks still apply); the task that merges a dependency
+update records it here and in global governance under the materiality sync
+rule. Dependabot security updates target the default branch (`main`) by
+GitHub behavior, but the product manifests live only on
+`integration/consolidated`, so security fixes for product dependencies are
+applied as update PRs to `integration/consolidated` after alert triage,
+not merged into `main`.
 
 This status belongs to `feature/auth-gateway-integration` (PR #30). It carries the catalog/multi-user/Playground baseline merged via PR #29, the PR #52 security fixes, and AI-Gateway's consumer-side identity mapping and provisioning preparation. PR #30 targets `integration/consolidated`, remains open and Draft, and has not been merged.
 
