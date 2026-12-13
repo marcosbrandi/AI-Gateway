@@ -5,6 +5,25 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Dependabot #44 closed via PR #59 — 2026-12-13 (supersedes PR #44 entries below)
+
+By owner decision on 2026-12-13, the nine GitHub Actions major updates
+from Dependabot PR #44 were applied on a regular branch by PR #59
+(`chore/actions-dependabot-44-updates`, exact head `450f4499`, with
+`build` and `documentation-contract` green on that exact head) and merged
+into `integration/consolidated` on 2026-12-13 (merge commit `78e875f2`,
+new `integration/consolidated` head; branch preserved). A regular branch
+was used because the all-branches ruleset blocks Dependabot from rebasing
+or recreating PR #44; no ruleset exception was created. The green checks
+prove the updated checkout/setup-dotnet/cache actions in the real build;
+the Pages, publish-images and freellm-scan workflows were not exercised
+by the PR checks, so their updated actions remain unproven until their
+next real run, with impact contained to CI/publishing and reversible by
+reverting the pin. PR #44 is closed as superseded by #59, branch
+preserved. Open PRs now: #13, #27 and #48. Entries below that still list
+PR #44 as open or pending an owner decision are historical snapshots
+superseded by this section.
+
 ## Dependabot #43/#44 treatment — 2026-12-13 (supersedes open-PR entries below)
 
 PR #56 (documentation-contract exemption for `dependabot/*` branches) was
