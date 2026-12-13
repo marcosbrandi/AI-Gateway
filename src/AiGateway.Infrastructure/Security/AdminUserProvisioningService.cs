@@ -102,10 +102,15 @@ public sealed class AdminUserProvisioningService(
             throw new UnauthorizedAccessException(
                 "AI-Gateway local self-registration is disabled.");
 
+        // Open registration with approval (owner decision, 2026-12-13):
+        // only the bootstrap administrator is approved immediately.
         var localUser = new AdminUser(
             normalizedEmail,
             string.IsNullOrWhiteSpace(displayName) ? normalizedEmail : displayName.Trim(),
-            isAdmin: isBootstrapAdmin);
+            isAdmin: isBootstrapAdmin,
+            approvalStatus: isBootstrapAdmin
+                ? AccountApprovalStatus.Approved
+                : AccountApprovalStatus.Pending);
 
         db.AdminUsers.Add(localUser);
         db.AdminUserIdentities.Add(new AdminUserIdentity(localUser.Id, issuer, subject));

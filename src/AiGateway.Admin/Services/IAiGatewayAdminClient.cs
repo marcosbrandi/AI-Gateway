@@ -26,6 +26,10 @@ public interface IAiGatewayAdminClient
     Task SetProviderCredentialAsync(string providerId, string apiKey, CancellationToken cancellationToken = default);
     Task RemoveProviderCredentialAsync(string providerId, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<AccountUserSummary>> GetAccountUsersAsync(CancellationToken cancellationToken = default);
+    Task ApproveAccountUserAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task RejectAccountUserAsync(Guid userId, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<ExternalCatalogSourceStatus>> GetExternalCatalogSourcesAsync(
         CancellationToken cancellationToken = default);
     Task<ExternalCatalogSyncRunPage> GetExternalCatalogRunsAsync(
@@ -177,3 +181,15 @@ public sealed record GatewayApiKeyCreated(
 
 public sealed record PlaygroundModel(string Id, string OwnedBy);
 public sealed record PlaygroundChatMessage(string Role, string Content);
+
+public sealed record AccountUserSummary(
+    Guid Id,
+    string Email,
+    string DisplayName,
+    bool IsAdmin,
+    bool IsActive,
+    string ApprovalStatus,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset LastLoginAt);
+
+public sealed record AccountUsersResponse(IReadOnlyList<AccountUserSummary> Users);

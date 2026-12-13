@@ -137,7 +137,7 @@ public sealed class AccountAndDashboardEndpointTests
         builder.Services.AddScoped<GatewayApiKeyValidator>();
         builder.Services.AddAuthentication("Test")
             .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>("Test", _ => { });
-        builder.Services.AddAuthorization();
+        builder.Services.AddAiGatewayAuthorization();
 
         var app = builder.Build();
         app.UseAuthentication();
@@ -220,7 +220,7 @@ public sealed class AccountAndDashboardEndpointTests
                 return Task.FromResult(AuthenticateResult.Fail("Missing test user id."));
 
             var identity = new ClaimsIdentity(
-                [new Claim(ClaimTypes.NameIdentifier, parsedUserId.ToString()), new Claim(AiGatewayClaimTypes.LocalUserId, parsedUserId.ToString())],
+                [new Claim(ClaimTypes.NameIdentifier, parsedUserId.ToString()), new Claim(AiGatewayClaimTypes.LocalUserId, parsedUserId.ToString()), new Claim(AiGatewayClaimTypes.AccountApprovalStatus, nameof(AccountApprovalStatus.Approved))],
                 "Test");
             return Task.FromResult(AuthenticateResult.Success(
                 new AuthenticationTicket(new ClaimsPrincipal(identity), "Test")));

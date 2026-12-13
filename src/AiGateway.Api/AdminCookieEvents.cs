@@ -52,7 +52,7 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
         await using var db = await dbContextFactory.CreateDbContextAsync(context.HttpContext.RequestAborted);
         var account = await db.AdminUsers.AsNoTracking()
             .Where(user => user.Id == userId)
-            .Select(user => new { user.IsActive, user.IsAdmin })
+            .Select(user => new { user.IsActive, user.IsAdmin, user.ApprovalStatus })
             .SingleOrDefaultAsync(context.HttpContext.RequestAborted);
 
         if (account is null || !account.IsActive)
@@ -63,8 +63,10 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
 
         var currentAdminClaim = identity.HasClaim(ClaimTypes.Role, "Admin");
         var localUserClaim = identity.FindFirst(AiGatewayClaimTypes.LocalUserId);
+        var approvalClaim = identity.FindFirst(AiGatewayClaimTypes.AccountApprovalStatus);
         if (currentAdminClaim == account.IsAdmin &&
-            localUserClaim?.Value == userId.ToString())
+            localUserClaim?.Value == userId.ToString() &&
+            approvalClaim?.Value == account.ApprovalStatus.ToString())
             return;
 
         if (localUserClaim is not null)
@@ -73,6 +75,11 @@ public sealed class AdminCookieEvents(IDbContextFactory<AiGatewayDbContext> dbCo
 
         foreach (var claim in identity.FindAll(ClaimTypes.Role).ToArray())
             identity.RemoveClaim(claim);
+        foreach (var claim in identity.FindAll(AiGatewayClaimTypes.AccountApprovalStatus).ToArray())
+            identity.RemoveClaim(claim);
+        identity.AddClaim(new System.Security.Claims.Claim(
+            AiGatewayClaimTypes.AccountApprovalStatus,
+            account.ApprovalStatus.ToString()));
         if (account.IsAdmin)
             identity.AddClaim(new System.Security.Claims.Claim(ClaimTypes.Role, "Admin"));
 

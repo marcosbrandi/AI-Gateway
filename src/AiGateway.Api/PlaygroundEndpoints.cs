@@ -22,7 +22,7 @@ public static class PlaygroundEndpoints
 
     public static IEndpointRouteBuilder MapPlaygroundEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/account/playground").RequireAuthorization();
+        var group = endpoints.MapGroup("/account/playground").RequireAuthorization("ApprovedAccount");
 
         group.MapGet("/models", async (
             ClaimsPrincipal principal,

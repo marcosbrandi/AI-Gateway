@@ -192,9 +192,7 @@ if (!string.IsNullOrWhiteSpace(githubClientId) && !string.IsNullOrWhiteSpace(git
 
 builder.Services.AddAiGatewayRateLimiting(builder.Configuration);
 
-builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("Admin", policy =>
-        policy.RequireAuthenticatedUser().RequireRole("Admin"));
+builder.Services.AddAiGatewayAuthorization();
 
 builder.Services.AddPersistence(builder.Configuration);
 // The queue worker is a singleton and retains its registered fetcher. Keep the

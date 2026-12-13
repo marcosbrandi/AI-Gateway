@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using AiGateway.Application.Security;
+using AiGateway.Domain.Security;
 using AiGateway.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,9 +24,12 @@ public sealed class GatewayApiKeyValidator(IDbContextFactory<AiGatewayDbContext>
         if (key?.UserId is not Guid userId)
             return null;
 
-        var isActiveUser = await db.AdminUsers.AsNoTracking()
-            .AnyAsync(user => user.Id == userId && user.IsActive, cancellationToken);
-        if (!isActiveUser)
+        var isUsableOwner = await db.AdminUsers.AsNoTracking()
+            .AnyAsync(
+                user => user.Id == userId && user.IsActive &&
+                        user.ApprovalStatus == AccountApprovalStatus.Approved,
+                cancellationToken);
+        if (!isUsableOwner)
             return null;
 
         key.RecordUse(DateTimeOffset.UtcNow);

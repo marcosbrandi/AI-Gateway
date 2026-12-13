@@ -14,7 +14,7 @@ public static class GatewayApiKeyEndpoints
 
     public static IEndpointRouteBuilder MapGatewayApiKeyEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/account/api-keys").RequireAuthorization()
+        var group = endpoints.MapGroup("/account/api-keys").RequireAuthorization("ApprovedAccount")
             .RequireRateLimiting(RateLimitingConfiguration.AccountPolicy);
 
         group.MapGet("", async (

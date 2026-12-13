@@ -2,6 +2,37 @@
 
 **Last updated:** 2026-12-13
 
+## Product decisions: registration approval, limits, allowlist — 2026-12-13
+
+The owner decided the open product questions on 2026-12-13:
+
+1. **Registration is open with approval.** A new local account (external
+   Google/GitHub login today, Auth-Gateway provisioning next) starts
+   `Pending` and cannot use the gateway, provider credentials, Gateway
+   API keys, dashboard or Playground until an administrator approves it
+   (`GET /internal/users`, `POST /internal/users/{id}/approve|reject`,
+   Admin UI `/users`). A `Rejected` account stays blocked and can be
+   approved later. The configured master / bootstrap administrator and
+   the Development bypass are approved immediately, and accounts that
+   existed before this change are grandfathered as `Approved` by the
+   additive migration `20261213_AddAccountApprovalStatus` (column
+   default `Approved`). A pending account may still sign in and read its
+   own status via `/admin/auth/me` (`approvalStatus`).
+2. **Rate and creation limits are kept** at the values introduced by the
+   security-audit fixes: auth 20/min, account 120/min, gateway and
+   Playground 60/min, expensive 30/min; at most 20 active Gateway API
+   keys and 100 provider credentials per user. They remain configurable
+   under `AiGateway:RateLimiting` / `AiGateway:AccountLimits`.
+3. **Local-provider allowlist stays Antseed-only, Development-only.**
+   Outside Development there is no local-endpoint exception to the
+   provider endpoint guard.
+4. **A verified email is required** to provision a local account
+   (`RequireVerifiedEmail` defaults to `true`).
+5. **One local account per central identity.** The unique
+   `(Issuer, Subject)` and unique `AdminUserId` indexes on
+   `admin_user_identities` already enforce the one-to-one mapping; this
+   decision keeps it that way.
+
 ## Pages workflow trigger after default-branch rename — 2026-12-13
 
 The repository default branch was renamed from `main` to `master` on

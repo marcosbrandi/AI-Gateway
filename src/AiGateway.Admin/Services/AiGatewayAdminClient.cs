@@ -271,6 +271,30 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
                    "The offer synchronization returned no result.");
     }
 
+    public async Task<IReadOnlyList<AccountUserSummary>> GetAccountUsersAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var response = await httpClient.GetFromJsonAsync<AccountUsersResponse>(
+            "internal/users", cancellationToken);
+        return response?.Users ?? [];
+    }
+
+    public async Task ApproveAccountUserAsync(
+        Guid userId, CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PostAsync(
+            $"internal/users/{userId}/approve", content: null, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
+    public async Task RejectAccountUserAsync(
+        Guid userId, CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PostAsync(
+            $"internal/users/{userId}/reject", content: null, cancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
     public async Task<IReadOnlyList<ExternalCatalogSourceStatus>> GetExternalCatalogSourcesAsync(
         CancellationToken cancellationToken = default)
     {

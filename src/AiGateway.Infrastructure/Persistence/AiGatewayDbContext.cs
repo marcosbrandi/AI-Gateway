@@ -189,6 +189,11 @@ public sealed class AiGatewayDbContext(DbContextOptions<AiGatewayDbContext> opti
             entity.Property(x => x.ExternalProvider).HasMaxLength(50);
             entity.Property(x => x.ExternalSubject).HasMaxLength(300);
             entity.Property(x => x.IsActive).IsRequired();
+            entity.Property(x => x.ApprovalStatus)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .HasDefaultValue(AccountApprovalStatus.Approved)
+                .IsRequired();
             entity.Property(x => x.CreatedAt).IsRequired();
             entity.Property(x => x.LastLoginAt).IsRequired();
             entity.HasIndex(x => new { x.ExternalProvider, x.ExternalSubject }).IsUnique();

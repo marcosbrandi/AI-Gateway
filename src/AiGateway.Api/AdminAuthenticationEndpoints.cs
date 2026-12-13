@@ -150,7 +150,8 @@ public static class AdminAuthenticationEndpoints
                 email,
                 name,
                 role = user.IsInRole("Admin") ? "Admin" : "User",
-                isAdmin = user.IsInRole("Admin")
+                isAdmin = user.IsInRole("Admin"),
+                approvalStatus = user.FindFirstValue(AiGatewayClaimTypes.AccountApprovalStatus)
             });
         }).RequireAuthorization()
             .RequireRateLimiting(RateLimitingConfiguration.AccountPolicy);
@@ -177,7 +178,8 @@ public static class AdminAuthenticationEndpoints
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(AiGatewayClaimTypes.LocalUserId, user.Id.ToString()),
             new(ClaimTypes.Name, user.DisplayName),
-            new(ClaimTypes.Email, user.Email)
+            new(ClaimTypes.Email, user.Email),
+            new(AiGatewayClaimTypes.AccountApprovalStatus, user.ApprovalStatus.ToString())
         };
 
         if (user.IsAdmin)

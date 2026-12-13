@@ -13,7 +13,7 @@ public static class DashboardEndpoints
 {
     public static IEndpointRouteBuilder MapDashboardEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/account/dashboard").RequireAuthorization()
+        var group = endpoints.MapGroup("/account/dashboard").RequireAuthorization("ApprovedAccount")
             .RequireRateLimiting(RateLimitingConfiguration.ExpensivePolicy);
 
         group.MapGet("", async (
