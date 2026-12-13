@@ -69,7 +69,7 @@ public sealed class DatabaseMigrationTests
         var migrations = db.Database.GetMigrations().ToArray();
 
         Assert.Equal(
-            "20261205_AllowCentralIdentityProvisioning",
+            "20261213_AddAccountApprovalStatus",
             migrations[^1]);
     }
 
