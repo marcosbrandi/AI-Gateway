@@ -2,6 +2,15 @@
 
 **Last updated:** 2026-12-13
 
+## Pages workflow trigger after default-branch rename — 2026-12-13
+
+The repository default branch was renamed from `main` to `master` on
+2026-12-13. PR #62 (`chore/pages-trigger-master`) updates the remaining
+residue on `integration/consolidated`: `.github/workflows/pages.yml` now
+triggers on push to `master` instead of `main`, keeping the
+`foundation/**` trigger unchanged. No other workflow or product behavior
+changes.
+
 ## Dependabot flow and documentation contract — 2026-12-13
 
 PR #56 (documentation-contract exemption for `dependabot/*` branches) was
