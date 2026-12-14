@@ -1,5 +1,7 @@
 # AI-Gateway
 
+> **Live project snapshot — 2026-12-14 (supersedes older branch/PR snapshots below):** default branch `master` at `8ac878d31af42e2293e276904c2d75afe9baabd6`; consolidated implementation branch `integration/consolidated` at `dbd77f43f83517bda23e5fe764f9f124926f9866`. PR #64 (open registration with approval and related product decisions) is merged into the implementation branch; PR #65 (decision-memory sync) and PR #66 (preservation of PR #13/#27 research/review content) are merged into `master`. The only open PR is optional Draft PR #48, `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; it is not activated and is not required for the existing owner-comment validation trigger. PR #29 (catalog/multi-user/Playground) and PR #30 (Auth-Gateway identity mapping/provisioning preparation) are merged into `integration/consolidated`. The current implementation includes Models.dev catalog ingestion, per-user provider credentials and Gateway API keys, account dashboard, multi-turn SSE Playground, security hardening and approval-gated registration. Auth-Gateway identity mapping is implemented, but the OIDC/BFF callback and login cutover are not connected. Real OAuth/browser validation, credentialed upstream inference, production migration/deployment, GHCR publication, HTTPS/DNS and operational recovery remain deferred unless separately evidenced. See [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) and the implementation branch's [project status](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/project-status.md). Revalidate live refs and exact-SHA CI before every task.
+>
 > **Canonical global repository memory and navigation**
 >
 > Read this file and the linked governance documents before every task and before every continuation (including a short “Siga”). This README records global context and points to the branch that owns implementation details. It is not a substitute for checking live GitHub state.
@@ -46,53 +48,31 @@ The repository has two complementary memory layers:
 
 The separate AI-gateway product research notes (including hosted gateway/provider comparisons) are research material, not the canonical memory of this software repository. Do not confuse those documents with this repository's implementation memory.
 
-## 3. Branch map and ownership
+## 3. Current branch map and ownership
 
-Branch ownership is task-specific. The following map is a navigation snapshot; the live refs and PR relationships in [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) must be rechecked before acting.
+Branch ownership remains task-specific. Live refs must be revalidated before work.
 
-| Branch / workstream | Responsibility at the snapshot | Relationship / constraint |
+| Branch / workstream | Current role | State |
 |---|---|---|
-| `master` | Global memory, governance, ADR index and repository-wide rules | Not the default implementation branch |
-| `integration/consolidated` | Consolidated product/deployment implementation workstream | Owns its own code, CI evidence, README, AGENTS.md and project status |
-| `foundation/architecture` | Foundation architecture review baseline | PR #13 targets this branch |
-| `integration/free-hosting-architecture` | Free-hosting architecture review work | PR #13 head; do not merge/retarget implicitly |
-| `deployment/free-hosting` | Earlier hosting research/workstream | Historical source; preserve as reference |
-| `integration/models-dev-catalog-m6` | M6 manual-provider discovery proof | PR #14 targets `integration/consolidated` |
-| `feature/models-dev-catalog-persistence` | External catalog persistence and multi-user work | PR #15 targets `integration/consolidated` |
-| `fix/pr15-review-followups` | Follow-up fixes for PR #15 | PR #16 is stacked on PR #15; its base is the PR #15 head branch |
-| `governance/global-memory` | Completed global governance change | PR #17 merged into `main`; retain as history |
-| `governance/agent-preflight` | Completed preflight change | PR #18 merged into `integration/consolidated`; retain as history |
-| `governance/memory-workflow-recovery` | Completed global memory/governance recovery | PR #19 merged into `main`; retain as history |
-| `governance/consolidated-memory-sync` | Completed consolidated-branch documentation guard | PR #20 merged into `integration/consolidated`; retain as history |
-| `governance/post-merge-memory-snapshot` | Completed post-merge global memory reconciliation | PR #21 merged into `main`; retain as history |
-| `governance/finalize-main-snapshot` | Completed final main-HEAD snapshot correction | PR #22 merged into `main`; merge commit `3f2e5bf993db26620bfd68439cafd5b16f76497a` |
-| `governance/post-pr22-memory-snapshot` | Completed post-PR #22 global memory reconciliation | PR #23 merged into `main` at `91618b3dbac9bf3c5badc6149a7faed519b1c8a5` |
-| `governance/post-pr23-memory-snapshot` | Post-PR #23 global memory reconciliation | PR #24 open against `main`; documentation-only, stale snapshot |
-| `integration/models-dev-catalog-reconciliation` | Reconciliation candidate that combined the consolidated baseline with the PR #15/#16 implementation | PR #29 merged into `integration/consolidated` at `ad9b3cd27eff938f615dbb2d1d5699333ad7cb0a`; branch retained |
-| `feature/auth-gateway-integration` | Auth-Gateway identity mapping integration for AI-Gateway | PR #30 open Draft, still stacked on the merged PR #29 branch; retarget/sync pending |
-| `governance/auth-gateway-integration-memory` | Global memory update for Auth-Gateway integration | PR #31 open against `main`; overlaps this governance refresh, fate is an owner decision |
-| `governance/pr15-validation-status-2026-12-11` | Global validation-state reconciliation for PR #15 | PR #34 open against `main`; stale snapshot |
-| `feature/github-workflow-mcp-2026-12-12` | Optional OAuth-protected GitHub Actions MCP controller | PR #48 open Draft → `integration/consolidated`; not required for the existing comment trigger |
-| `fix/security-audit-high-findings` | Fixes for the three high findings of the 2026-12-12 security audit | PR #52 merged into `integration/consolidated` at `7f602e20a6fe1ae2f6b31f637433bd175377c886`; branch retained |
-| `governance/security-community-files-2026-12-12` | Repository security/community files | PR #53 merged into `main` at `ef629eb6046309f039e440f76925af28276fddee`; branch retained |
+| `master` | Canonical global memory, governance and ADR index | Default branch; HEAD recorded in [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) |
+| `integration/consolidated` | Consolidated product and deployment implementation | Current implementation workstream; PR #29, #30 and #64 work is integrated |
+| `feature/github-workflow-mcp-2026-12-12` | Optional OAuth-protected GitHub Actions MCP controller | PR #48 open Draft; not activated |
+| `feature/auth-gateway-integration` | Historical source branch for identity mapping/provisioning work | PR #30 merged; branch preserved |
+| `feature/product-decisions-approval` | Historical source branch for registration/product decisions | PR #64 merged; branch preserved |
+| `governance/*` | Historical or current documentation/governance work | Check live PR metadata; merged branches are retained as history |
 
-**Never infer task ownership from the default branch, branch name, commit count, recency, or an old conversation.** Select the branch from the requested task, current PR lineage, live refs and its own status document.
+Do not infer task ownership from branch recency, default status or commit count. Use task scope, live PR lineage and the branch's own instructions/status.
 
 ## 4. Pull requests and lineage
 
-The authoritative live snapshot is [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
+The live snapshot in [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) is authoritative.
 
-Important relationship:
-- PR #15: `feature/models-dev-catalog-persistence` → `integration/consolidated`.
-- PR #16: `fix/pr15-review-followups` → `feature/models-dev-catalog-persistence`.
-
-**PR #16 is a stacked child of PR #15, not an independent PR.** Preserve that base/head relationship unless the repository owner explicitly authorizes a change.
-
-PR #14 is a separate M6 workstream. PR #13 is a separate architecture review against `foundation/architecture`. PR #17–#23 are merged governance/memory changes; PR #24 is an older post-PR #23 documentation reconciliation proposal and is now a stale snapshot. PR #29 was the reconciliation candidate combining the consolidated baseline with the original PR #15/#16 implementation tree; it merged into `integration/consolidated` on 2026-12-12 (merge commit `ad9b3cd27eff938f615dbb2d1d5699333ad7cb0a`), so the full Models.dev catalog ingestion, multi-user provider access, per-owner Gateway API keys, Dashboard and SSE Playground are now in the implementation branch. PR #30 remains its stacked Auth-Gateway identity child, open and Draft, still based on the merged PR #29 branch; retargeting/synchronization to `integration/consolidated` is pending and must not be done implicitly.
-
-PR #37 and PR #39 merged into `integration/consolidated` at `47820a0925fc4c4fbc9f601dc9baa39f8cdca7ad` and `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, respectively. PR #40 merged into `main` at `41bb616765708c4ffe7238c0d5b57d8c725e2437`. PR #49 generalized the selected-ref owner-comment workflow trigger and merged into `main` at `d2200cef402278bf1d8d31c61faf834fd7ba793e`; PR #50 documented the usable ChatGPT/GitHub Actions procedure and merged into `main` at `332b89356cd1169b2783c5e9251a345f4ce3c76c`.
-
-PR #46 and PR #47 remain open Draft proposals related to the comment-trigger workflow, but the supported selected-ref comment command is already available through merged PR #49; they are superseded as delivery vehicles. PR #48 is an optional MCP controller proposal; it is not a prerequisite for the existing trigger and has not been activated.
+- PR #29 delivered the Models.dev catalog ingestion, per-user provider access and Gateway API keys, Dashboard and multi-turn SSE Playground; merged into `integration/consolidated`.
+- PR #30 delivered the consumer-side Auth-Gateway identity mapping/provisioning preparation; merged into `integration/consolidated`. It does not connect the OIDC/BFF callback or replace the current login path.
+- PR #64 implemented open registration with administrator approval and closed the associated product decisions; merged into `integration/consolidated`.
+- PR #65 synchronized those product decisions into global memory; merged into `master`.
+- PR #66 preserved the useful content of historical PRs #13 and #27 on `master`; both source PRs were closed unmerged with branches preserved.
+- PR #48 is the only open PR in the current snapshot. It is an optional Draft MCP controller proposal and is not needed for the already available owner-comment workflow trigger.
 
 ## 5. Technology and architecture baseline
 
