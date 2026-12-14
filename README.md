@@ -1,5 +1,7 @@
 # AI Gateway
 
+> **Current consolidated implementation snapshot — 2026-12-14:** this branch is `integration/consolidated`, HEAD `dbd77f43f83517bda23e5fe764f9f124926f9866`. PR #29 (catalog/multi-user/Playground), PR #30 (Auth-Gateway identity mapping/provisioning preparation), PR #52 (security high findings), and PR #64 (approval-gated registration/product decisions) are integrated. The default branch and canonical global memory are `master`, not `main`: [global README](https://github.com/marcosbrandi/AI-Gateway/blob/master/README.md) and [governance](https://github.com/marcosbrandi/AI-Gateway/tree/master/docs/governance). PR #48 is an optional open Draft targeting this branch. The detailed project status below is superseded by the current-state section in `docs/project-status.md`; historical material is retained for traceability.
+>
 AI Gateway is a .NET-hosted, OpenAI-compatible AI gateway that gives clients one stable API while dynamically discovering, classifying, routing, and failing over across upstream AI providers.
 
 ## Core principle
