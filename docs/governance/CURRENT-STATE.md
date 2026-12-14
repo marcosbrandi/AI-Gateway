@@ -1,9 +1,48 @@
 # AI-Gateway — Global Repository State
 
-**Snapshot date:** 2026-11-30 (post-merge reconciliation)  
+**Snapshot date:** 2026-12-14 (live GitHub reconciliation)  
 **Source:** live GitHub branch refs and pull-request metadata queried on this date.  
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
+
+
+## Live repository snapshot — 2026-12-14 (supersedes earlier snapshots below)
+
+**Live refs verified:** default branch `master` at `8ac878d31af42e2293e276904c2d75afe9baabd6`; consolidated implementation branch `integration/consolidated` at `dbd77f43f83517bda23e5fe764f9f124926f9866`.
+
+### Current pull-request state
+
+| PR | State | Branch / result |
+|---|---|---|
+| #64 — open registration with account approval | Merged 2026-12-13 | `feature/product-decisions-approval` → `integration/consolidated`; merge commit `dbd77f43f83517bda23e5fe764f9f124926f9866` |
+| #65 — product-decision memory sync | Merged 2026-12-13 | `governance/product-decisions-sync-2026-12-13` → `master`; merge commit `6aa3d9478d984899a0ce9303a3f497f98d338f13` |
+| #66 — preserve PR #13/#27 content | Merged 2026-12-13 | `governance/preserve-pr13-pr27-2026-12-13` → `master`; merge commit `8ac878d31af42e2293e276904c2d75afe9baabd6` |
+| #48 — GitHub Actions MCP controller | **Open, Draft, optional** | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`; not merged, deployed or activated |
+
+The live PR query returned PR #48 as the only open PR. Recheck before acting; this is a dated snapshot.
+
+### Implementation baseline on `integration/consolidated`
+
+- PR #29 is merged: Models.dev catalog ingestion (10,162-model offline seed), source-scoped catalog synchronization/publication, multi-user provider credentials and enablement, per-owner Gateway API keys, account Dashboard and multi-turn Playground with SSE streaming.
+- PR #30 is merged at `3f16196a1a2886271fde445412a39405df6b6571`: exact `(iss, sub)` local identity mapping, explicit verified account linking/provisioning, trusted-issuer claim transformation and tests. It does **not** replace the current Google/GitHub login or connect the Auth-Gateway OIDC/BFF callback.
+- PR #52 security high-finding fixes are integrated: provider endpoint/SSRF and redirect protections, rate limiting and per-account creation bounds, and fail-closed Development bypass/AppHost defaults.
+- PR #64 is merged at the current consolidated HEAD: open registration with administrator approval; Pending/Rejected users cannot use gateway features until approved; existing accounts are grandfathered Approved; bootstrap administrator and Development bypass are immediately Approved.
+- PR #64 records the approved limits: auth 20/min, account 120/min, gateway/Playground 60/min, expensive 30/min; maximum 20 active Gateway API keys and 100 provider credentials per user. Antseed-only local endpoint allowlist remains Development-only. Verified email is required for local account provisioning. One local account per central `(Issuer, Subject)` identity.
+- Individual-mode DEV topology is implemented using .NET Aspire with Docker-backed API, Admin and PostgreSQL resources. Shared PostgreSQL/AppHost ownership across AI-Gateway, Auth-Gateway and RockPedia remains a cross-repository decision.
+
+### Validation and deferred boundaries
+
+PR #64 exact head `d7c0be5b938db06168f0b81afd0d3193a18d56e5` had `build` and `documentation-contract` green before merge. This is evidence for that exact PR head, not a substitute for checking CI on the current merge SHA. The PR #30 identity work has exact-head build/documentation evidence recorded in its PR; real browser/OIDC integration is not thereby validated.
+
+Still deferred/not claimed: real Google/GitHub OAuth and Auth-Gateway BFF browser/session lifecycle; real credentialed upstream provider validation and inference; integrated three-project AppHost/shared PostgreSQL; production migrations, GHCR publication, HML/PRD deployment, HTTPS/DNS, backup/restore and rollback. CI build/image-build success does not prove these operational flows.
+
+### Hosting research (not a purchase decision)
+
+The preserved PR #27 research records Oracle Cloud Always Free as the preferred zero-cost DEV/HML option within its limits and Contabo as a provisional PRD preference subject to a fresh quote. Hosting remains deferred to the joint architecture and final-phase decision; historical prices are not current quotes.
+
+### Memory synchronization
+
+The canonical process remains `DOCUMENTATION-SYNC.md §5A`: material cross-branch changes (PR lifecycle/head/base, branch ownership, global decisions, exact-SHA CI verdicts and branch creation/retirement) are propagated by a separate reviewable PR to `master`. This snapshot itself does not merge, retarget, close or delete any implementation PR or branch.
 
 ## PRs #13 and #27 preserved and closed — 2026-12-13
 
