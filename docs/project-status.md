@@ -1,3 +1,50 @@
+# AI-Gateway — Consolidated Implementation Status
+
+**Last updated:** 2026-12-14  
+**Owning branch:** `integration/consolidated`  
+**Verified HEAD:** `dbd77f43f83517bda23e5fe764f9f124926f9866`
+
+> This section is the current status. Older dated sections below are retained as implementation history; statements about open PRs, pending decisions, branch names or status in those sections are historical where they conflict with this snapshot.
+
+## Implemented baseline
+
+- **Models.dev catalog:** full ingestion lifecycle with 10,162-model integrity-checked offline seed, source snapshots, synchronization queue, PostgreSQL lease/fencing, atomic publication, Admin status/history/enqueue API and UI. Failed refresh preserves the last-known-good snapshot.
+- **Multi-user accounts:** per-user upstream provider credentials and enablement; per-user Gateway API keys (32 random bytes generated, SHA-256 hash stored); user-scoped quota observations and eligibility; account Dashboard.
+- **Inference and Playground:** OpenAI-compatible external API; browser Playground with multi-turn conversation history and token-by-token SSE streaming. Both use the same user-scoped eligibility policy. Tool calls and multimodal content remain outside the current MVP.
+- **Security:** SSRF/endpoint guard and redirect protections; configurable rate limits and account creation bounds; Development bypass and AppHost fail-closed protections; cookie-origin protections and production Secure cookies.
+- **Registration and approval (PR #64):** open registration with administrator approval. New local accounts start Pending and cannot use gateway, credentials, Gateway API keys, Dashboard or Playground until Approved. Rejected remains blocked but can later be approved. Existing accounts were grandfathered Approved by additive migration; configured master/bootstrap administrator and Development bypass are immediately Approved.
+- **Approved limits:** authentication 20/min; account 120/min; gateway and Playground 60/min; expensive operations 30/min; at most 20 active Gateway API keys and 100 provider credentials per user.
+- **Provider endpoint policy:** Antseed-only local endpoint allowlist in Development; no local-endpoint exception outside Development.
+- **Identity provisioning:** PR #30 merged. Exact `(Issuer, Subject)` identity mapping to a local AdminUser, explicit account linking (no email-only linking), verified-email provisioning policy, trusted issuer/claim isolation and concurrency-safe identity resolution are implemented. The Auth-Gateway OIDC/BFF callback and browser session lifecycle are not connected; current Google/GitHub login remains in place.
+- **DEV topology:** individual-mode Aspire AppHost runs API, Admin and PostgreSQL using Docker-backed resources. Integrated AppHost and a shared PostgreSQL container across AI-Gateway/Auth-Gateway/RockPedia remain undecided/deferred.
+
+## Current branch and PR boundaries
+
+- This branch is `integration/consolidated` at the HEAD above.
+- PR #29, #30, #52 and #64 are merged into this branch.
+- PR #48 is the only currently open PR: optional OAuth-protected GitHub Actions MCP controller, Draft, head `feature/github-workflow-mcp-2026-12-12` at `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, base `integration/consolidated`. It is not merged, deployed or activated.
+- The existing owner-comment command `/validate-models-dev <40-character-SHA>` is already available through the merged workflow and does not depend on PR #48.
+
+## Validation boundaries / deferred work
+
+PR #64 exact head `d7c0be5b938db06168f0b81afd0d3193a18d56e5` had `build` and `documentation-contract` green before merge. That evidence applies to that SHA only; verify CI for any later SHA before making a current validation claim. PR #30 exact-head build and documentation evidence is recorded in its PR; it does not prove real OIDC/BFF browser flows.
+
+Not yet validated or not performed:
+- Real Google/GitHub OAuth and Auth-Gateway OIDC/BFF callback, browser topology, session creation/renewal/revocation and login cutover.
+- Credentialed upstream provider validation and real inference.
+- Integrated DEV AppHost/shared PostgreSQL across the three projects; database persistence across container replacement and containerized migration workflows.
+- Production database migration, GHCR publication, HML/PRD hosting/deployment, HTTPS/DNS, backup/restore and rollback.
+- Full operational validation of the updated Pages, publish-images and FreeLLM scan workflows after their Actions major-version updates.
+
+## Next safe work
+
+1. Continue only on the explicitly selected task-owning branch after mandatory global/branch preflight.
+2. For Auth-Gateway integration, first reconcile the public BFF consumer contract with the current Auth-Gateway master and its approved contract; do not switch login or connect callbacks based only on identity-mapping readiness.
+3. Keep real OAuth, provider credentials and production operations in their designated validation phase.
+4. Refresh this status when implementation, scope, exact-head CI or deferred boundaries change; propagate material cross-branch facts through a separate governance PR to `master`.
+
+---
+
 # AI Gateway — Auth-Gateway Integration Status
 
 **Last updated:** 2026-12-13
