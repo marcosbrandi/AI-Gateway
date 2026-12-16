@@ -1,52 +1,39 @@
 # AI-Gateway — Global Repository State
 
 **Snapshot date:** 2026-12-16 (live GitHub reconciliation)  
-**Source:** live GitHub branch refs, pull-request metadata, exact-head check runs and commit comparisons queried on this date.  
+**Source:** live GitHub branch refs, pull-request metadata, exact-head check runs and repository rulesets queried on this date.  
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
 ## Live repository snapshot — 2026-12-16 (supersedes older snapshots below)
 
-**Live refs verified:** default branch `master` at `59e58f73635625813ddf9f8ebd51c0d439c0030f`; consolidated implementation branch `integration/consolidated` at `dbd77f43f83517bda23e5fe764f9f124926f9866`.
-
-**Documentation workstream:** PR #67 branch `docs/consolidated-status-2026-12-14` at `d8a9c5698550788a7327c4b56df6c86d8c0637f6`, targeting the current consolidated HEAD above.
-
-**Optional MCP workstream:** PR #48 branch `feature/github-workflow-mcp-2026-12-12` at `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`; its recorded base SHA is `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, not the current consolidated HEAD.
-
-### Follow-up after PR #69
-
-PR #69 (global repository-state reconciliation) was merged into `master` on 2026-12-16 by squash at commit `59e58f73635625813ddf9f8ebd51c0d439c0030f`. All four checks passed on its exact head `6ba4e3dd1104f4b9d7a5aa3a183d6c758253d4db`: CodeQL, Validate global memory and governance, Analyze (actions), and Analyze (csharp).
-
-PR #70 is open against `integration/consolidated`: branch `docs/fix-agent-governance-master-2026-12-16`, exact head `39d5e9eb8deed3386fade4701ae75d8c9d296cd2`, base `dbd77f43f83517bda23e5fe764f9f124926f9866`. It updates only `AGENTS.md`, replacing stale global-governance references to `main` with `master`. The Documentation Governance workflow passed on that exact head. Devin.ai Integration, Cursor and Freebuff Web suites remain queued, and GitHub reports the PR blocked; do not bypass protections.
+**Live refs verified:** default branch `master` at `5eb8cdb080badd6b5cd8a19de93587412edbad6e`; consolidated implementation branch `integration/consolidated` at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`.
 
 ### Current pull-request state
 
 | PR | State | Branch / result |
 |---|---|---|
 | #68 — global repository-memory refresh | Merged 2026-12-16 | `governance/refresh-memory-2026-12-14` → `master`; squash merge commit `f7141bb413d76e511125fc0b69b535d64e99649f` |
-| #69 — live global repository-state reconciliation | Merged 2026-12-16 | `governance/reconcile-global-memory-2026-12-16` → `master`; squash merge commit / current master HEAD `59e58f73635625813ddf9f8ebd51c0d439c0030f`; all four exact-head checks passed |
-| #67 — consolidated implementation documentation reconciliation | **Open, non-Draft, blocked** | `docs/consolidated-status-2026-12-14` → `integration/consolidated`; exact head `d8a9c5698550788a7327c4b56df6c86d8c0637f6`, base `dbd77f43f83517bda23e5fe764f9f124926f9866`; 2 documentation files, +49 lines. `documentation-contract` passed on this exact head. Devin.ai Integration, Cursor and Freebuff Web check suites are queued; overall commit status is pending and GitHub reports `mergeable_state=blocked` (although `mergeable=true`). No reviews or inline review threads were returned. The branch-protection endpoint was not accessible through the current GitHub connection, so the exact required-check configuration is not asserted. Do not bypass or merge without owner authorization. |
-| #70 — align branch agent instructions with master governance | **Open, non-Draft, blocked** | `docs/fix-agent-governance-master-2026-12-16` → `integration/consolidated`; exact head `39d5e9eb8deed3386fade4701ae75d8c9d296cd2`, base `dbd77f43f83517bda23e5fe764f9f124926f9866`; Documentation Governance passed on exact head; Devin.ai Integration, Cursor and Freebuff Web remain queued. No bypass. |
-| #72 — Build workflow path correction for documentation-only changes | **Open, non-Draft** | `ci/include-docs-in-build-validation-2026-12-16` → `integration/consolidated`; current head `905f380f7e80b338e6eb7afc499604a5d3603bbf`, base `dbd77f43f83517bda23e5fe764f9f124926f9866`. Adds `README.md`, `AGENTS.md` and `docs/**` to both Build workflow path filters, and records the policy in `docs/project-status.md`. `documentation-contract` passed on exact head; required `build` is in progress. PR is not merged.
-| #73 — global-memory follow-up after PR #71/#72 | **Open, non-Draft** | `governance/record-pr71-merge-pr72-2026-12-16` → `master`; records PR #71 merge and PR #72 status. Current head and exact-head checks must be read from live PR metadata; validation is pending. No merge or bypass.
-| #71 — global-memory follow-up after PR #69/#70 | **Merged 2026-12-16** | `governance/record-pr70-and-pr69-2026-12-16` → `master`; squash merge commit and current master HEAD at snapshot `b16f58e72138485e0e491fb1d8200aeb031dcf1b`. Its exact pre-merge head `a6dd6e0454463207c54ba95afbb8ead7d5287a69` passed CodeQL, Validate global memory and governance (the required master ruleset check), Analyze (actions), and Analyze (csharp). Devin.ai Integration, Cursor and Freebuff Web remained queued; they were not required by the `master protection` ruleset. No bypass.
-| #48 — OAuth-protected GitHub Actions MCP controller | **Open, Draft, optional** | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; exact current head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. The exact current head passed Build and Documentation Governance. Compared with current consolidated HEAD `dbd77f43f83517bda23e5fe764f9f124926f9866`, the PR branch is diverged: 80 commits ahead and 472 behind. It is not synchronized, merged, deployed or activated. An earlier Build failure on intermediate commit `b91fe7da3e8e64d2a584ff1db09b2f30d57e6b74` (MCP image publish could not find `ModelContextProtocol.Core 2.4.1`) is superseded by the green Build on current head `cc7f3d4`; do not report the intermediate failure as the current head's result. |
-
-
+| #69 — live global repository-state reconciliation | Merged 2026-12-16 | `governance/reconcile-global-memory-2026-12-16` → `master`; squash merge commit `59e58f73635625813ddf9f8ebd51c0d439c0030f`; all four exact-head checks passed |
+| #71 — global-memory follow-up after PR #69/#70 | Merged 2026-12-16 | `governance/record-pr70-and-pr69-2026-12-16` → `master`; squash merge commit `b16f58e72138485e0e491fb1d8200aeb031dcf1b`; CodeQL, Validate global memory and governance, Analyze (actions) and Analyze (csharp) passed on its exact pre-merge head |
+| #73 — global-memory follow-up after PR #71/#72 | Merged 2026-12-16 | `governance/record-pr71-merge-pr72-2026-12-16` → `master`; squash merge commit `5eb8cdb080badd6b5cd8a19de93587412edbad6e`; all four exact-head checks passed on `58cb929b96469ec5e4767816a4a30da0849fce98`: CodeQL, Validate global memory and governance, Analyze (actions) and Analyze (csharp). |
+| #72 — Build workflow path correction for documentation-only changes | Merged 2026-12-16 | `ci/include-docs-in-build-validation-2026-12-16` → `integration/consolidated`; squash merge commit `61f52e6c0c9991b60bc497ab3096e4f76509e665`. Build and documentation-contract both passed on exact head `905f380f7e80b338e6eb7afc499604a5d3603bbf`. |
+| #67 — consolidated implementation documentation reconciliation | Merged 2026-12-16 | `docs/consolidated-status-2026-12-14` → `integration/consolidated`; squash merge commit `31ac35f7505c7448958975a70cad0667fd0a1015`. Both required checks (`build`, `documentation-contract`) passed on exact head `b9338281f9bc4f40d41873ee3e06feeee0bc3a0b`. |
+| #70 — align branch agent instructions with master governance | Merged 2026-12-16 | `docs/fix-agent-governance-master-2026-12-16` → `integration/consolidated`; squash merge commit `aa575d317ac153b2d1a956cd812759ce5ec1c15f`. Both required checks (`build`, `documentation-contract`) passed on exact head `6be6cc2af7d0959ed82691ec74d33b992deb4ce3`. |
+| #74 — global-memory follow-up after PR #73/#72/#67/#70 | **Open, non-Draft** | `governance/record-pr73-merge-2026-12-16` → `master`; exact head and checks must be read from live PR metadata. Records PR #73/#72 and subsequent #67/#70 merges. |
+| #48 — OAuth-protected GitHub Actions MCP controller | **Open, Draft, optional** | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. Exact current head passed Build and Documentation Governance. Compared with consolidated HEAD `61f52e6c0c9991b60bc497ab3096e4f76509e665`, branch is stale/diverged and not synchronized, merged, deployed or activated. |
 
 ### Branch ruleset check requirements — verified 2026-12-16
 
-The repository rulesets were queried directly. `master protection` requires only the `Validate global memory and governance` status check for PRs targeting `master`; `integration/consolidated protection` requires `build` and `documentation-contract`. The three external app suites (Devin.ai Integration, Cursor and Freebuff Web) are not listed as required checks in either ruleset. Their queued state must still be reported accurately, but it does not by itself establish a failed required check. The rulesets prohibit deletion and non-fast-forward updates and require PR-based changes; no bypass actor is configured. The separate branch-protection endpoint was unavailable to the connected integration, so this statement is limited to the repository rulesets returned by GitHub.
+The repository rulesets were queried directly. `master protection` requires only `Validate global memory and governance` for PRs targeting `master`; `integration/consolidated protection` requires `build` and `documentation-contract`. The three external app suites (Devin.ai Integration, Cursor and Freebuff Web) are not listed as required checks in either ruleset. Their queued state is reported accurately but does not itself establish a failed required check. The rulesets prohibit deletion and non-fast-forward updates and require PR-based changes; no bypass actor is configured. The separate branch-protection endpoint was unavailable to the connected integration, so this statement is limited to the repository rulesets returned by GitHub.
 
-The current open PR set returned by GitHub is #67, #70, #72, #73 and #48; PR #71 is merged. PRs #68 and #69 are merged; the earlier global snapshot's statement that PR #48 was the only open PR is superseded.
+The current open PR set at this snapshot is #74 and #48; PRs #67, #68, #69, #70, #71, #72 and #73 are merged. Re-query live metadata before action.
 
+### Documentation-only Build validation — 2026-12-16
 
+PR #72 corrected `.github/workflows/build.yml` by adding `README.md`, `AGENTS.md` and `docs/**` to both the `pull_request` and `push` path filters. Its exact head `905f380f7e80b338e6eb7afc499604a5d3603bbf` passed both required checks and was squash-merged into `integration/consolidated` at `61f52e6c0c9991b60bc497ab3096e4f76509e665`.
 
-### Documentation-only validation follow-up — 2026-12-16
-
-The selected-ref comment-triggered validation runs for PR #67 and PR #70 are running as Actions runs #49927916984 and #49927914401. Because `issue_comment` workflows execute on the default-branch SHA and manually check out the requested SHA inside the job, those runs provide supplemental validation but do not create a `build` check on either PR head. The `integration/consolidated protection` ruleset requires both `build` and `documentation-contract`; therefore the PRs remain blocked until their own PR heads receive the required Build check.
-
-PR #72 addresses the root cause: `.github/workflows/build.yml` previously excluded documentation-only paths from its `pull_request` and `push` filters. The PR adds `README.md`, `AGENTS.md` and `docs/**` to both filters and updates `docs/project-status.md` to satisfy the documentation synchronization contract. At exact head `905f380f7e80b338e6eb7afc499604a5d3603bbf`, Documentation Governance passed and Build was queued. Revalidate its exact head and checks before merge. No ruleset changes or bypasses were made.
+PRs #67 and #70 were updated on their existing branches after PR #72 merged. Both required checks (`build` and `documentation-contract`) passed on their exact updated heads. PR #67 then squash-merged at `31ac35f7505c7448958975a70cad0667fd0a1015`; PR #70 squash-merged at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`. No ruleset changes or bypasses were made.
 
 ### Consolidated implementation baseline
 
@@ -79,7 +66,7 @@ PR #68 is merged to `master`. This snapshot records its resulting master HEAD an
 
 ## Previous live repository snapshot — 2026-12-14 (superseded by the 2026-12-16 snapshot)
 
-**Live refs verified:** default branch `master` at `8ac878d31af42e2293e276904c2d75afe9baabd6`; consolidated implementation branch `integration/consolidated` at `dbd77f43f83517bda23e5fe764f9f124926f9866`.
+**Live refs verified:** default branch `master` at `5eb8cdb080badd6b5cd8a19de93587412edbad6e`; consolidated implementation branch `integration/consolidated` at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`.
 
 ### Current pull-request state
 
