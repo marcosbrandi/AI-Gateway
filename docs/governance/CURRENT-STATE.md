@@ -7,21 +7,36 @@
 
 ## Live repository snapshot — 2026-12-16 (supersedes older snapshots below)
 
-**Live refs verified:** default branch `master` at `f7141bb413d76e511125fc0b69b535d64e99649f`; consolidated implementation branch `integration/consolidated` at `dbd77f43f83517bda23e5fe764f9f124926f9866`.
+**Live refs verified:** default branch `master` at `59e58f73635625813ddf9f8ebd51c0d439c0030f`; consolidated implementation branch `integration/consolidated` at `dbd77f43f83517bda23e5fe764f9f124926f9866`.
 
 **Documentation workstream:** PR #67 branch `docs/consolidated-status-2026-12-14` at `d8a9c5698550788a7327c4b56df6c86d8c0637f6`, targeting the current consolidated HEAD above.
 
 **Optional MCP workstream:** PR #48 branch `feature/github-workflow-mcp-2026-12-12` at `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`; its recorded base SHA is `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, not the current consolidated HEAD.
 
+### Follow-up after PR #69
+
+PR #69 (global repository-state reconciliation) was merged into `master` on 2026-12-16 by squash at commit `59e58f73635625813ddf9f8ebd51c0d439c0030f`. All four checks passed on its exact head `6ba4e3dd1104f4b9d7a5aa3a183d6c758253d4db`: CodeQL, Validate global memory and governance, Analyze (actions), and Analyze (csharp).
+
+PR #70 is open against `integration/consolidated`: branch `docs/fix-agent-governance-master-2026-12-16`, exact head `39d5e9eb8deed3386fade4701ae75d8c9d296cd2`, base `dbd77f43f83517bda23e5fe764f9f124926f9866`. It updates only `AGENTS.md`, replacing stale global-governance references to `main` with `master`. The Documentation Governance workflow passed on that exact head. Devin.ai Integration, Cursor and Freebuff Web suites remain queued, and GitHub reports the PR blocked; do not bypass protections.
+
 ### Current pull-request state
 
 | PR | State | Branch / result |
 |---|---|---|
-| #68 — global repository-memory refresh | Merged 2026-12-16 | `governance/refresh-memory-2026-12-14` → `master`; squash merge commit / current master HEAD `f7141bb413d76e511125fc0b69b535d64e99649f` |
+| #68 — global repository-memory refresh | Merged 2026-12-16 | `governance/refresh-memory-2026-12-14` → `master`; squash merge commit `f7141bb413d76e511125fc0b69b535d64e99649f` |
+| #69 — live global repository-state reconciliation | Merged 2026-12-16 | `governance/reconcile-global-memory-2026-12-16` → `master`; squash merge commit / current master HEAD `59e58f73635625813ddf9f8ebd51c0d439c0030f`; all four exact-head checks passed |
 | #67 — consolidated implementation documentation reconciliation | **Open, non-Draft, blocked** | `docs/consolidated-status-2026-12-14` → `integration/consolidated`; exact head `d8a9c5698550788a7327c4b56df6c86d8c0637f6`, base `dbd77f43f83517bda23e5fe764f9f124926f9866`; 2 documentation files, +49 lines. `documentation-contract` passed on this exact head. Devin.ai Integration, Cursor and Freebuff Web check suites are queued; overall commit status is pending and GitHub reports `mergeable_state=blocked` (although `mergeable=true`). No reviews or inline review threads were returned. The branch-protection endpoint was not accessible through the current GitHub connection, so the exact required-check configuration is not asserted. Do not bypass or merge without owner authorization. |
+| #70 — align branch agent instructions with master governance | **Open, non-Draft, blocked** | `docs/fix-agent-governance-master-2026-12-16` → `integration/consolidated`; exact head `39d5e9eb8deed3386fade4701ae75d8c9d296cd2`, base `dbd77f43f83517bda23e5fe764f9f124926f9866`; Documentation Governance passed on exact head; Devin.ai Integration, Cursor and Freebuff Web remain queued. No bypass. |
+| #71 — global-memory follow-up after PR #69/#70 | **Open, non-Draft; documentation refresh in progress** | `governance/record-pr70-and-pr69-2026-12-16` → `master`. The previously checked head `0f779a18b8a7fd795106cf2042928c490587d128` passed CodeQL, Validate global memory and governance, Analyze (actions), and Analyze (csharp); Devin.ai Integration, Cursor and Freebuff Web suites were still queued. That head's ledger incorrectly recorded the earlier PR #71 head `1633ce1` as current and described the PR as blocked. This follow-up corrects the stale ledger; revalidate the new exact head and current PR metadata before merge. No reviews or inline review threads were returned at the pre-refresh check.
 | #48 — OAuth-protected GitHub Actions MCP controller | **Open, Draft, optional** | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; exact current head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. The exact current head passed Build and Documentation Governance. Compared with current consolidated HEAD `dbd77f43f83517bda23e5fe764f9f124926f9866`, the PR branch is diverged: 80 commits ahead and 472 behind. It is not synchronized, merged, deployed or activated. An earlier Build failure on intermediate commit `b91fe7da3e8e64d2a584ff1db09b2f30d57e6b74` (MCP image publish could not find `ModelContextProtocol.Core 2.4.1`) is superseded by the green Build on current head `cc7f3d4`; do not report the intermediate failure as the current head's result. |
 
-The current open PR set returned by GitHub is #67 and #48. PR #68 is merged; the earlier global snapshot's statement that PR #48 was the only open PR is superseded.
+
+
+### Branch ruleset check requirements — verified 2026-12-16
+
+The repository rulesets were queried directly. `master protection` requires only the `Validate global memory and governance` status check for PRs targeting `master`; `integration/consolidated protection` requires `build` and `documentation-contract`. The three external app suites (Devin.ai Integration, Cursor and Freebuff Web) are not listed as required checks in either ruleset. Their queued state must still be reported accurately, but it does not by itself establish a failed required check. The rulesets prohibit deletion and non-fast-forward updates and require PR-based changes; no bypass actor is configured. The separate branch-protection endpoint was unavailable to the connected integration, so this statement is limited to the repository rulesets returned by GitHub.
+
+The current open PR set returned by GitHub is #67, #70, #71 and #48. PRs #68 and #69 are merged; the earlier global snapshot's statement that PR #48 was the only open PR is superseded.
 
 ### Consolidated implementation baseline
 
