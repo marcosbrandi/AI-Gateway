@@ -1,8 +1,8 @@
 # AI-Gateway — Consolidated Implementation Status
 
-**Last updated:** 2026-12-14  
+**Last updated:** 2026-12-16  
 **Owning branch:** `integration/consolidated`  
-**Verified HEAD:** `dbd77f43f83517bda23e5fe764f9f124926f9866`
+**Verified HEAD:** `61f52e6c0c9991b60bc497ab3096e4f76509e665`
 
 > This section is the current status. Older dated sections below are retained as implementation history; statements about open PRs, pending decisions, branch names or status in those sections are historical where they conflict with this snapshot.
 
@@ -22,7 +22,8 @@
 
 - This branch is `integration/consolidated` at the HEAD above.
 - PR #29, #30, #52 and #64 are merged into this branch.
-- PR #48 is the only currently open PR: optional OAuth-protected GitHub Actions MCP controller, Draft, head `feature/github-workflow-mcp-2026-12-12` at `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, base `integration/consolidated`. It is not merged, deployed or activated.
+- PR #48 remains an optional open Draft: OAuth-protected GitHub Actions MCP controller, head `feature/github-workflow-mcp-2026-12-12` at `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, with a stale/diverged base. It is not merged, deployed or activated.
+- PR #72 merged into this branch at `61f52e6c0c9991b60bc497ab3096e4f76509e665`; `.github/workflows/build.yml` now includes `README.md`, `AGENTS.md` and `docs/**` in both `pull_request` and `push` path filters. The integration ruleset requires `build` and `documentation-contract` on each PR head.
 - The existing owner-comment command `/validate-models-dev <40-character-SHA>` is already available through the merged workflow and does not depend on PR #48.
 
 ## Validation boundaries / deferred work
