@@ -13,6 +13,12 @@
 
 **Optional MCP workstream:** PR #48 branch `feature/github-workflow-mcp-2026-12-12` at `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`; its recorded base SHA is `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, not the current consolidated HEAD.
 
+### Follow-up after PR #69
+
+PR #69 (global repository-state reconciliation) was merged into `master` on 2026-12-16 by squash at commit `59e58f73635625813ddf9f8ebd51c0d439c0030f`. All four checks passed on its exact head `6ba4e3dd1104f4b9d7a5aa3a183d6c758253d4db`: CodeQL, Validate global memory and governance, Analyze (actions), and Analyze (csharp).
+
+PR #70 is open against `integration/consolidated`: branch `docs/fix-agent-governance-master-2026-12-16`, exact head `39d5e9eb8deed3386fade4701ae75d8c9d296cd2`, base `dbd77f43f83517bda23e5fe764f9f124926f9866`. It updates only `AGENTS.md`, replacing stale global-governance references to `main` with `master`. The Documentation Governance workflow passed on that exact head. Devin.ai Integration, Cursor and Freebuff Web suites remain queued, and GitHub reports the PR blocked; do not bypass protections.
+
 ### Current pull-request state
 
 | PR | State | Branch / result |
