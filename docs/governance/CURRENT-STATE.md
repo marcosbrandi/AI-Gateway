@@ -1,7 +1,7 @@
 # AI-Gateway — Global Repository State
 
-**Snapshot date:** 2026-12-14 (live GitHub reconciliation)  
-**Source:** live GitHub branch refs and pull-request metadata queried on this date.  
+**Snapshot date:** 2026-12-16 (live GitHub reconciliation)  
+**Source:** live GitHub branch refs, pull-request metadata, exact-head check runs and commit comparisons queried on this date.  
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
@@ -40,6 +40,8 @@ PR #67's `documentation-contract` success applies only to exact head `d8a9c56985
 Still deferred/not claimed: real Google/GitHub OAuth and Auth-Gateway OIDC/BFF callback, browser/session lifecycle and login cutover; credentialed upstream provider validation and real inference; integrated DEV AppHost/shared PostgreSQL across the three projects; production database migration, GHCR publication, HML/PRD hosting/deployment, HTTPS/DNS, backup/restore and rollback; full operational validation of Pages, publish-images and FreeLLM scan workflows after Actions major-version updates.
 
 ### Next safe work
+
+The live `integration/consolidated/AGENTS.md` still refers to global governance on `main` and says global governance PRs target `main`, while the repository default branch and current global policy are `master`. PR #67 updates the branch README and project status but does not include `AGENTS.md`; reconcile those stale branch instructions in a separate branch-owned documentation change before relying on them for later tasks.
 
 1. Let PR #67's pending external checks resolve; do not bypass branch protections or infer merge permission from `mergeable=true`.
 2. Treat PR #48 as optional and stale relative to the current implementation branch. Any synchronization, retargeting, conversion from Draft, merge or closure is a separate owner-authorized action.
