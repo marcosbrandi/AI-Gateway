@@ -1,6 +1,11 @@
 # AI Gateway — Auth-Gateway Integration Status
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-16
+
+
+## Documentation-only Build validation — 2026-12-16
+
+The required `build` status check was not being created for documentation-only pull requests because `.github/workflows/build.yml` filtered out `README.md`, `AGENTS.md` and `docs/**`. The workflow path filters now include those paths for both pull requests and pushes, so the required Build check executes for documentation-only changes as well. This is a CI validation-policy correction; it does not change application runtime behavior.
 
 ## Product decisions: registration approval, limits, allowlist — 2026-12-13
 
