@@ -7,7 +7,7 @@
 
 ## Live repository snapshot — 2026-12-16 (supersedes older snapshots below)
 
-**Live refs verified:** default branch `master` at `73cf6b9319c1778ec9e155985926427331c570b7`; consolidated implementation branch `integration/consolidated` at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`.
+**Live refs verified:** default branch `master` at `c13f71a53a706901b376ed71b3fa4d3b7cd9c487`; consolidated implementation branch `integration/consolidated` at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`.
 
 ### Current pull-request state
 
@@ -21,13 +21,14 @@
 | #67 — consolidated implementation documentation reconciliation | Merged 2026-12-16 | `docs/consolidated-status-2026-12-14` → `integration/consolidated`; squash merge commit `31ac35f7505c7448958975a70cad0667fd0a1015`. Both required checks (`build`, `documentation-contract`) passed on exact head `b9338281f9bc4f40d41873ee3e06feeee0bc3a0b`. |
 | #70 — align branch agent instructions with master governance | Merged 2026-12-16 | `docs/fix-agent-governance-master-2026-12-16` → `integration/consolidated`; squash merge commit `aa575d317ac153b2d1a956cd812759ce5ec1c15f`. Both required checks (`build`, `documentation-contract`) passed on exact head `6be6cc2af7d0959ed82691ec74d33b992deb4ce3`. |
 | #74 — global-memory follow-up after PR #73/#72/#67/#70 | Merged 2026-12-16 | `governance/record-pr73-merge-2026-12-16` → `master`; squash merge commit `73cf6b9319c1778ec9e155985926427331c570b7`; exact pre-merge head `d884de888f245790d9f6206f150a36c01aa7a378` passed CodeQL, Validate global memory and governance, Analyze (actions) and Analyze (csharp). |
-| #48 — OAuth-protected GitHub Actions MCP controller | **Open, Draft, optional** | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. Exact current head passed Build and Documentation Governance. Compared with consolidated HEAD `61f52e6c0c9991b60bc497ab3096e4f76509e665`, branch is stale/diverged and not synchronized, merged, deployed or activated. |
+| #75 — global-memory reconciliation after PR #74 | Merged 2026-12-16 | `governance/post-pr74-merge-2026-12-16` → `master`; squash merge commit `c13f71a53a706901b376ed71b3fa4d3b7cd9c487`; exact pre-merge head `366bb1a9b1409d5645f3b0d3afb5fa4a012dd772` passed CodeQL, Validate global memory and governance, Analyze (actions) and Analyze (csharp). |
+| #48 — OAuth-protected GitHub Actions MCP controller | **Open, Draft, optional** | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. Exact current head passed Build and Documentation Governance. Compared with consolidated HEAD `aa575d317ac153b2d1a956cd812759ce5ec1c15f`, branch is stale/diverged and not synchronized, merged, deployed or activated. |
 
 ### Branch ruleset check requirements — verified 2026-12-16
 
 The repository rulesets were queried directly. `master protection` requires only `Validate global memory and governance` for PRs targeting `master`; `integration/consolidated protection` requires `build` and `documentation-contract`. The three external app suites (Devin.ai Integration, Cursor and Freebuff Web) are not listed as required checks in either ruleset. Their queued state is reported accurately but does not itself establish a failed required check. The rulesets prohibit deletion and non-fast-forward updates and require PR-based changes; no bypass actor is configured. The separate branch-protection endpoint was unavailable to the connected integration, so this statement is limited to the repository rulesets returned by GitHub.
 
-The current open PR set at this snapshot is #48 only; PRs #67, #68, #69, #70, #71, #72, #73 and #74 are merged. Re-query live metadata before action.
+The current open PR set at this snapshot is #48 only; PRs #67, #68, #69, #70, #71, #72, #73, #74 and #75 are merged. Re-query live metadata before action.
 
 ### Documentation-only Build validation — 2026-12-16
 
