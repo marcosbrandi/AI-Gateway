@@ -16,6 +16,8 @@ This applies even when the user sends only “Siga”, “continue” or another
 
 The global repository governance is maintained on `master`. This branch may not contain the latest global governance files because implementation and governance branches are intentionally separate.
 
+Documentation-only changes now trigger the required Build workflow as well as `documentation-contract`: `.github/workflows/build.yml` includes `README.md`, `AGENTS.md` and `docs/**` in its pull-request and push path filters. For PRs targeting `integration/consolidated`, both `build` and `documentation-contract` must pass on the exact PR head before merge.
+
 Before changing code, configuration, documentation, branches, commits or pull requests:
 
 1. Confirm the repository and requested task.
