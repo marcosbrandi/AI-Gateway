@@ -5,8 +5,52 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Live repository snapshot — 2026-12-16 (supersedes older snapshots below)
 
-## Live repository snapshot — 2026-12-14 (supersedes earlier snapshots below)
+**Live refs verified:** default branch `master` at `f7141bb413d76e511125fc0b69b535d64e99649f`; consolidated implementation branch `integration/consolidated` at `dbd77f43f83517bda23e5fe764f9f124926f9866`.
+
+**Documentation workstream:** PR #67 branch `docs/consolidated-status-2026-12-14` at `d8a9c5698550788a7327c4b56df6c86d8c0637f6`, targeting the current consolidated HEAD above.
+
+**Optional MCP workstream:** PR #48 branch `feature/github-workflow-mcp-2026-12-12` at `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`; its recorded base SHA is `ab3a55e019b727b59159267cefe3ef7cecbeff5b`, not the current consolidated HEAD.
+
+### Current pull-request state
+
+| PR | State | Branch / result |
+|---|---|---|
+| #68 — global repository-memory refresh | Merged 2026-12-16 | `governance/refresh-memory-2026-12-14` → `master`; squash merge commit / current master HEAD `f7141bb413d76e511125fc0b69b535d64e99649f` |
+| #67 — consolidated implementation documentation reconciliation | **Open, non-Draft, blocked** | `docs/consolidated-status-2026-12-14` → `integration/consolidated`; exact head `d8a9c5698550788a7327c4b56df6c86d8c0637f6`, base `dbd77f43f83517bda23e5fe764f9f124926f9866`; 2 documentation files, +49 lines. `documentation-contract` passed on this exact head. Devin.ai Integration, Cursor and Freebuff Web check suites are queued; overall commit status is pending and GitHub reports `mergeable_state=blocked` (although `mergeable=true`). No reviews or inline review threads were returned. The branch-protection endpoint was not accessible through the current GitHub connection, so the exact required-check configuration is not asserted. Do not bypass or merge without owner authorization. |
+| #48 — OAuth-protected GitHub Actions MCP controller | **Open, Draft, optional** | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; exact current head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. The exact current head passed Build and Documentation Governance. Compared with current consolidated HEAD `dbd77f43f83517bda23e5fe764f9f124926f9866`, the PR branch is diverged: 80 commits ahead and 472 behind. It is not synchronized, merged, deployed or activated. An earlier Build failure on intermediate commit `b91fe7da3e8e64d2a584ff1db09b2f30d57e6b74` (MCP image publish could not find `ModelContextProtocol.Core 2.4.1`) is superseded by the green Build on current head `cc7f3d4`; do not report the intermediate failure as the current head's result. |
+
+The current open PR set returned by GitHub is #67 and #48. PR #68 is merged; the earlier global snapshot's statement that PR #48 was the only open PR is superseded.
+
+### Consolidated implementation baseline
+
+- PR #29 is merged: Models.dev catalog ingestion with a 10,162-model integrity-checked offline seed, source snapshots, synchronization queue, PostgreSQL lease/fencing, atomic publication, and last-known-good preservation; multi-user provider credentials and enablement; per-owner Gateway API keys; account Dashboard; multi-turn Playground with SSE streaming.
+- PR #30 is merged: exact `(Issuer, Subject)` local identity mapping, explicit verified account linking/provisioning, trusted issuer/claim isolation and concurrency-safe resolution. This does **not** connect the Auth-Gateway OIDC/BFF callback, browser session lifecycle or login cutover; current Google/GitHub login remains.
+- PR #52 security fixes are integrated: SSRF/provider endpoint and redirect protections, rate limits and per-account creation bounds, Development bypass/AppHost fail-closed protections, cookie-origin protections and Secure production cookies.
+- PR #64 is merged: open registration with administrator approval; new accounts start Pending and cannot use gateway, credentials, Gateway API keys, Dashboard or Playground until Approved; Rejected remains blocked but may later be approved; existing accounts were grandfathered Approved by additive migration; bootstrap administrator and Development bypass are immediately Approved.
+- Approved limits: authentication 20/min; account 120/min; gateway and Playground 60/min; expensive operations 30/min; at most 20 active Gateway API keys and 100 provider credentials per user.
+- Provider endpoint policy: Antseed-only local endpoint allowlist in Development; no local-endpoint exception outside Development.
+- DEV topology: individual-mode .NET Aspire AppHost with Docker-backed API, Admin and PostgreSQL. Integrated AppHost and shared PostgreSQL across AI-Gateway, Auth-Gateway and RockPedia remain undecided/deferred.
+
+### Validation and deferred boundaries
+
+PR #67's `documentation-contract` success applies only to exact head `d8a9c5698550788a7327c4b56df6c86d8c0637f6`; the other check suites remain queued and the PR is blocked. PR #48's Build and Documentation Governance successes apply only to exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`. The earlier failed Build on `b91fe7d` is intermediate evidence, not the current head's verdict.
+
+Still deferred/not claimed: real Google/GitHub OAuth and Auth-Gateway OIDC/BFF callback, browser/session lifecycle and login cutover; credentialed upstream provider validation and real inference; integrated DEV AppHost/shared PostgreSQL across the three projects; production database migration, GHCR publication, HML/PRD hosting/deployment, HTTPS/DNS, backup/restore and rollback; full operational validation of Pages, publish-images and FreeLLM scan workflows after Actions major-version updates.
+
+### Next safe work
+
+1. Let PR #67's pending external checks resolve; do not bypass branch protections or infer merge permission from `mergeable=true`.
+2. Treat PR #48 as optional and stale relative to the current implementation branch. Any synchronization, retargeting, conversion from Draft, merge or closure is a separate owner-authorized action.
+3. For Auth-Gateway integration, reconcile the public BFF consumer contract with current Auth-Gateway master before connecting callbacks or switching login.
+4. Keep real OAuth, credentialed upstream inference and production operations in their designated validation phase.
+
+### Memory synchronization
+
+PR #68 is merged to `master`. This snapshot records its resulting master HEAD and the live PR #67/#48 state. The canonical process remains `DOCUMENTATION-SYNC.md §5A`: material cross-branch changes are propagated through a separate reviewable PR to `master`; that propagation does not authorize merging, retargeting, rebasing, closing or deleting implementation PRs/branches.
+
+## Previous live repository snapshot — 2026-12-14 (superseded by the 2026-12-16 snapshot)
 
 **Live refs verified:** default branch `master` at `8ac878d31af42e2293e276904c2d75afe9baabd6`; consolidated implementation branch `integration/consolidated` at `dbd77f43f83517bda23e5fe764f9f124926f9866`.
 
