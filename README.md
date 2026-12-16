@@ -54,12 +54,12 @@ Branch ownership remains task-specific. Live refs must be revalidated before wor
 |---|---|---|
 | `master` | Canonical global memory, governance and ADR index | Default branch; HEAD recorded in [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) |
 | `integration/consolidated` | Consolidated product and deployment implementation | Current implementation workstream; PR #29, #30, #52 and #64 work is integrated |
-| `docs/consolidated-status-2026-12-14` | Implementation-branch documentation reconciliation | PR #67 open, non-Draft; exact head `d8a9c569`; documentation-contract passed; Devin.ai Integration, Cursor and Freebuff Web remain queued; blocked |
-| `docs/fix-agent-governance-master-2026-12-16` | Correct global governance branch references in `AGENTS.md` | PR #70 open, non-Draft; exact head `39d5e9e`; Documentation Governance passed; external check suites remain queued |
+| `docs/consolidated-status-2026-12-14` | Implementation-branch documentation reconciliation | PR #67 open, non-Draft; exact head `b9338281`; required `build` in progress and `documentation-contract` passed |
+| `docs/fix-agent-governance-master-2026-12-16` | Correct global governance branch references in `AGENTS.md` | PR #70 open, non-Draft; exact head `6be6cc2`; required `build` in progress and `documentation-contract` passed |
 | `ci/include-docs-in-build-validation-2026-12-16` | Run required Build check for documentation-only changes | PR #72 merged into `integration/consolidated` at `61f52e6`; branch preserved |
 | `governance/record-pr71-merge-pr72-2026-12-16` | Global-memory follow-up after PR #71 merge and PR #72 CI correction | PR #73 merged into `master` at `5eb8cdb`; branch preserved |
 | `governance/record-pr73-merge-2026-12-16` | Global-memory follow-up after PR #73 merge and PR #72 integration | PR #74 open against `master`; exact head recorded in live PR; validation in progress |
-| `governance/record-pr73-merge-2026-12-16` | Global-memory follow-up after PR #73 merge | PR #74 open against `master`; exact head `a04116ffb4c076781078065d34a5261cc0db275b`; final exact-head validation pending |
+
 | `governance/record-pr70-and-pr69-2026-12-16` | Global-memory follow-up after PR #69/#70 | PR #71 merged into `master` at `b16f58e`; branch preserved |
 | `feature/github-workflow-mcp-2026-12-12` | Optional OAuth-protected GitHub Actions MCP controller | PR #48 open Draft; exact head `cc7f3d4` Build and Documentation Governance passed; branch is stale/diverged from current consolidated HEAD; not activated |
 | `feature/auth-gateway-integration` | Historical source branch for identity mapping/provisioning work | PR #30 merged; branch preserved |
@@ -77,12 +77,15 @@ The live snapshot in [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) is aut
 - PR #64 implemented open registration with administrator approval and closed the associated product decisions; merged into `integration/consolidated`.
 - PR #65 synchronized those product decisions into global memory; merged into `master`.
 - PR #66 preserved the useful content of historical PRs #13 and #27 on `master`; both source PRs were closed unmerged with branches preserved.
-- PR #67 is an open, non-Draft documentation reconciliation PR; its exact-head documentation-contract check passed. Selected-ref validation run #49927916984 is in progress but does not satisfy the PR's required `build` check because the issue-comment workflow run is attached to the default-branch SHA.
+- PR #67 is an open, non-Draft documentation reconciliation PR; after PR #72 merged, its branch was updated to exact head `b9338281f9bc4f40d41873ee3e06feeee0bc3a0b`. Its required `documentation-contract` passed and `build` is in progress on that exact head.
 - PR #48 is an optional open Draft MCP controller proposal. Its current exact head has green Build and Documentation Governance checks, but its base is stale relative to `integration/consolidated`; it is not activated and is not needed for the already available owner-comment workflow trigger.
 - PR #68 refreshed global memory and merged to `master` at `f7141bb`.
 - PR #69 reconciled the live global repository map after PR #68; merged to `master` at `59e58f7`.
-- PR #70 corrects stale `main` references in the implementation branch's `AGENTS.md`; it remains open against `integration/consolidated`. Documentation Governance passed on exact head `39d5e9e`; selected-ref validation run #49927914401 is in progress but does not satisfy the PR's required `build` check because the issue-comment workflow run is attached to the default-branch SHA.
+- PR #70 corrects stale global-branch references in the implementation branch's `AGENTS.md`; it remains open against `integration/consolidated`. After PR #72 merged, its branch was updated to exact head `6be6cc2af7d0959ed82691ec74d33b992deb4ce3`; its required `documentation-contract` passed and `build` is in progress on that exact head.
 - PR #71 recorded the PR #69 merge and PR #70 status in global memory; it was squash-merged into `master` at `b16f58e`.
+- PR #72 corrected Build path filters for documentation-only changes and merged into `integration/consolidated` at `61f52e6` after both required checks passed.
+- PR #73 recorded the PR #71 merge and PR #72 CI correction; it merged into `master` at `5eb8cdb` after the required global-memory governance check passed.
+- PR #74 is the current global-memory follow-up for PR #73/#72 and the updated PR #67/#70 heads; read its live metadata for exact head and checks.
 
 ## 5. Technology and architecture baseline
 
