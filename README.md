@@ -1,5 +1,7 @@
 # AI Gateway
 
+> **Current consolidated implementation snapshot — 2026-12-16:** this branch is `integration/consolidated`, HEAD `61f52e6c0c9991b60bc497ab3096e4f76509e665`. PR #72 merged the documentation-only Build path correction; README.md, AGENTS.md and docs/** now trigger the required Build workflow. PR #29 (catalog/multi-user/Playground), PR #30 (Auth-Gateway identity mapping/provisioning preparation), PR #52 (security high findings), and PR #64 (approval-gated registration/product decisions) are integrated. The default branch and canonical global memory are `master`, not `main`: [global README](https://github.com/marcosbrandi/AI-Gateway/blob/master/README.md) and [governance](https://github.com/marcosbrandi/AI-Gateway/tree/master/docs/governance). PR #48 is an optional open Draft targeting this branch. The detailed project status below is superseded by the current-state section in `docs/project-status.md`; historical material is retained for traceability.
+>
 AI Gateway is a .NET-hosted, OpenAI-compatible AI gateway that gives clients one stable API while dynamically discovering, classifying, routing, and failing over across upstream AI providers.
 
 ## Core principle
@@ -10,7 +12,7 @@ A client should not need to know which upstream provider or model is serving a r
 
 ## Repository memory and branch handoff
 
-The canonical global repository memory is [`main/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/main/README.md); global rules are in [`main/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/main/docs/governance). This branch (`feature/auth-gateway-integration`, PR #30) carries the catalog/Playground baseline merged into `integration/consolidated` via PR #29, the PR #52 security fixes, and the Auth-Gateway consumer integration. PR #30 targets `integration/consolidated` and remains open and Draft; its history was synchronized by explicit two-parent merge, never rebased. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/main/docs/governance/DOCUMENTATION-SYNC.md).
+The canonical global repository memory is [`master/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/master/README.md); global rules are in [`master/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/master/docs/governance). This branch (`feature/auth-gateway-integration`, PR #30) carries the catalog/Playground baseline merged into `integration/consolidated` via PR #29, the PR #52 security fixes, and the Auth-Gateway consumer integration. PR #30 targets `integration/consolidated` and remains open and Draft; its history was synchronized by explicit two-parent merge, never rebased. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/governance/DOCUMENTATION-SYNC.md).
 
 ## Current status
 
