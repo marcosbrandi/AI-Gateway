@@ -19,7 +19,7 @@ The global repository governance is maintained on `master`. This branch may not 
 Before changing code, configuration, documentation, branches, commits or pull requests:
 
 1. Confirm the repository and requested task.
-2. Identify the task-owning branch explicitly; never assume `main` or the GitHub default branch is the implementation branch.
+2. Identify the task-owning branch explicitly; never assume `master` or the GitHub default branch is the implementation branch.
 3. Read the live remote branch ref and record its exact HEAD SHA. The remote GitHub branch is the source of truth.
 4. Inspect all open PRs involving the branch, including head/base, draft/open state, review state and CI for the exact head SHA. Preserve stacked PR relationships.
 5. Read this `AGENTS.md`, the branch README, `docs/project-status.md`, and the relevant architecture/plan documents from the remote branch.
