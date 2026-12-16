@@ -14,16 +14,18 @@
 
 This applies even when the user sends only “Siga”, “continue” or another short follow-up. Do not rely on the previous conversation as a substitute for checking repository memory.
 
-The global repository governance is maintained on `main`. This branch may not contain the latest global governance files because implementation and governance branches are intentionally separate.
+The global repository governance is maintained on `master`. This branch may not contain the latest global governance files because implementation and governance branches are intentionally separate.
+
+Documentation-only changes now trigger the required Build workflow as well as `documentation-contract`: `.github/workflows/build.yml` includes `README.md`, `AGENTS.md` and `docs/**` in its pull-request and push path filters. For PRs targeting `integration/consolidated`, both `build` and `documentation-contract` must pass on the exact PR head before merge.
 
 Before changing code, configuration, documentation, branches, commits or pull requests:
 
 1. Confirm the repository and requested task.
-2. Identify the task-owning branch explicitly; never assume `main` or the GitHub default branch is the implementation branch.
+2. Identify the task-owning branch explicitly; never assume `master` or the GitHub default branch is the implementation branch.
 3. Read the live remote branch ref and record its exact HEAD SHA. The remote GitHub branch is the source of truth.
 4. Inspect all open PRs involving the branch, including head/base, draft/open state, review state and CI for the exact head SHA. Preserve stacked PR relationships.
 5. Read this `AGENTS.md`, the branch README, `docs/project-status.md`, and the relevant architecture/plan documents from the remote branch.
-6. Read the global governance from remote `main`, not from this branch's possibly stale copy:
+6. Read the global governance from remote `master`, not from this branch's possibly stale copy:
    - `README.md`
    - `docs/governance/CURRENT-STATE.md`
    - `docs/governance/BRANCH-STRATEGY.md`
@@ -32,7 +34,7 @@ Before changing code, configuration, documentation, branches, commits or pull re
    - `docs/governance/DECISION-INDEX.md`
    - applicable ADRs under `docs/decisions/`
 
-   Read these files directly from the live GitHub `main` ref (or use the reviewed governance PR if they have not yet been merged). Do not rely on a local checkout as the source of truth.
+   Read these files directly from the live GitHub `master` ref (or use the reviewed governance PR if they have not yet been merged). Do not rely on a local checkout as the source of truth.
 7. Inspect relevant code, project files, package versions and CI workflows remotely. In particular, verify the current .NET and Aspire baseline rather than relying on memory or an old README.
 8. Report material discrepancies before proceeding.
 
@@ -49,7 +51,7 @@ Before changing code, configuration, documentation, branches, commits or pull re
 - Work only on the explicitly assigned task branch.
 - Do not merge, rebase, cherry-pick, reset, force-push, retarget, close or delete another branch/PR without explicit authorization.
 - Do not synchronize divergent branches implicitly.
-- Keep global governance changes in a separately reviewable PR to `main`.
+- Keep global governance changes in a separately reviewable PR to `master`.
 - Preserve existing PR head/base relationships, especially stacked PRs.
 - A passing CI run applies only to the exact commit it tested.
 - An ADR marked `Approved` is not `Implemented` until code/configuration evidence confirms it.
@@ -64,7 +66,7 @@ Before declaring any task complete:
 1. Update this branch's `docs/project-status.md` whenever implementation, scope, validation, work-package state or next steps materially change.
 2. Update the relevant plan/architecture document with detailed decisions and acceptance evidence; do not duplicate large implementation details into the global README.
 3. Record tests/CI only against the exact SHA they validated. Distinguish an earlier green code commit from a later documentation-only HEAD.
-4. Check whether branch ownership, global decisions, PR head/base relationships or cross-branch status changed. If so, create/update a separate reviewable PR to global `main` memory; do not copy commits or synchronize divergent histories implicitly.
+4. Check whether branch ownership, global decisions, PR head/base relationships or cross-branch status changed. If so, create/update a separate reviewable PR to global `master` memory; do not copy commits or synchronize divergent histories implicitly.
 5. Verify links, filenames, PR references, status vocabulary and the branch README handoff to global governance.
 6. Report branch, exact resulting SHA, changed documentation, exact-SHA CI evidence and unresolved items.
 
