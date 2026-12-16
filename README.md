@@ -58,6 +58,7 @@ Branch ownership remains task-specific. Live refs must be revalidated before wor
 | `integration/consolidated` | Consolidated product and deployment implementation | Current implementation workstream; PR #29, #30, #52 and #64 work is integrated |
 | `docs/consolidated-status-2026-12-14` | Implementation-branch documentation reconciliation | PR #67 open, non-Draft; exact head `d8a9c569`; documentation-contract passed; Devin.ai Integration, Cursor and Freebuff Web remain queued; blocked |
 | `docs/fix-agent-governance-master-2026-12-16` | Correct global governance branch references in `AGENTS.md` | PR #70 open, non-Draft; exact head `39d5e9e`; Documentation Governance passed; external check suites remain queued |
+| `governance/record-pr70-and-pr69-2026-12-16` | Global-memory follow-up after PR #69/#70 | PR #71 open, non-Draft; current head recorded in its live PR; global checks pending |
 | `feature/github-workflow-mcp-2026-12-12` | Optional OAuth-protected GitHub Actions MCP controller | PR #48 open Draft; exact head `cc7f3d4` Build and Documentation Governance passed; branch is stale/diverged from current consolidated HEAD; not activated |
 | `feature/auth-gateway-integration` | Historical source branch for identity mapping/provisioning work | PR #30 merged; branch preserved |
 | `feature/product-decisions-approval` | Historical source branch for registration/product decisions | PR #64 merged; branch preserved |
@@ -79,6 +80,7 @@ The live snapshot in [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md) is aut
 - PR #68 refreshed global memory and merged to `master` at `f7141bb`.
 - PR #69 reconciled the live global repository map after PR #68; merged to `master` at `59e58f7`.
 - PR #70 corrects stale `main` references in the implementation branch's `AGENTS.md`; it is open against `integration/consolidated`, and its Documentation Governance check passed on exact head `39d5e9e` while external check suites remain queued.
+- PR #71 records the PR #69 merge and PR #70 status in global memory; it is open against `master` and its external check suites are pending.
 
 ## 5. Technology and architecture baseline
 
