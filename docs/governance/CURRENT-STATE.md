@@ -7,7 +7,7 @@
 
 ## Live repository snapshot — 2026-12-16 (supersedes older snapshots below)
 
-**Live refs verified:** default branch `master` at `5eb8cdb080badd6b5cd8a19de93587412edbad6e`; consolidated implementation branch `integration/consolidated` at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`.
+**Live refs verified:** default branch `master` at `73cf6b9319c1778ec9e155985926427331c570b7`; consolidated implementation branch `integration/consolidated` at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`.
 
 ### Current pull-request state
 
@@ -20,14 +20,14 @@
 | #72 — Build workflow path correction for documentation-only changes | Merged 2026-12-16 | `ci/include-docs-in-build-validation-2026-12-16` → `integration/consolidated`; squash merge commit `61f52e6c0c9991b60bc497ab3096e4f76509e665`. Build and documentation-contract both passed on exact head `905f380f7e80b338e6eb7afc499604a5d3603bbf`. |
 | #67 — consolidated implementation documentation reconciliation | Merged 2026-12-16 | `docs/consolidated-status-2026-12-14` → `integration/consolidated`; squash merge commit `31ac35f7505c7448958975a70cad0667fd0a1015`. Both required checks (`build`, `documentation-contract`) passed on exact head `b9338281f9bc4f40d41873ee3e06feeee0bc3a0b`. |
 | #70 — align branch agent instructions with master governance | Merged 2026-12-16 | `docs/fix-agent-governance-master-2026-12-16` → `integration/consolidated`; squash merge commit `aa575d317ac153b2d1a956cd812759ce5ec1c15f`. Both required checks (`build`, `documentation-contract`) passed on exact head `6be6cc2af7d0959ed82691ec74d33b992deb4ce3`. |
-| #74 — global-memory follow-up after PR #73/#72/#67/#70 | **Open, non-Draft** | `governance/record-pr73-merge-2026-12-16` → `master`; exact head and checks must be read from live PR metadata. Records PR #73/#72 and subsequent #67/#70 merges. |
+| #74 — global-memory follow-up after PR #73/#72/#67/#70 | Merged 2026-12-16 | `governance/record-pr73-merge-2026-12-16` → `master`; squash merge commit `73cf6b9319c1778ec9e155985926427331c570b7`; exact pre-merge head `d884de888f245790d9f6206f150a36c01aa7a378` passed CodeQL, Validate global memory and governance, Analyze (actions) and Analyze (csharp). |
 | #48 — OAuth-protected GitHub Actions MCP controller | **Open, Draft, optional** | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. Exact current head passed Build and Documentation Governance. Compared with consolidated HEAD `61f52e6c0c9991b60bc497ab3096e4f76509e665`, branch is stale/diverged and not synchronized, merged, deployed or activated. |
 
 ### Branch ruleset check requirements — verified 2026-12-16
 
 The repository rulesets were queried directly. `master protection` requires only `Validate global memory and governance` for PRs targeting `master`; `integration/consolidated protection` requires `build` and `documentation-contract`. The three external app suites (Devin.ai Integration, Cursor and Freebuff Web) are not listed as required checks in either ruleset. Their queued state is reported accurately but does not itself establish a failed required check. The rulesets prohibit deletion and non-fast-forward updates and require PR-based changes; no bypass actor is configured. The separate branch-protection endpoint was unavailable to the connected integration, so this statement is limited to the repository rulesets returned by GitHub.
 
-The current open PR set at this snapshot is #74 and #48; PRs #67, #68, #69, #70, #71, #72 and #73 are merged. Re-query live metadata before action.
+The current open PR set at this snapshot is #48 only; PRs #67, #68, #69, #70, #71, #72, #73 and #74 are merged. Re-query live metadata before action.
 
 ### Documentation-only Build validation — 2026-12-16
 
@@ -47,18 +47,17 @@ PRs #67 and #70 were updated on their existing branches after PR #72 merged. Bot
 
 ### Validation and deferred boundaries
 
-PR #67's `documentation-contract` success applies only to exact head `d8a9c5698550788a7327c4b56df6c86d8c0637f6`; the other check suites remain queued and the PR is blocked. PR #48's Build and Documentation Governance successes apply only to exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`. The earlier failed Build on `b91fe7d` is intermediate evidence, not the current head's verdict.
+PR #74's four successful checks apply to its exact pre-merge head `d884de888f245790d9f6206f150a36c01aa7a378`. PR #48's Build and Documentation Governance successes apply only to exact head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`. The earlier failed Build on `b91fe7d` is intermediate evidence, not the current head's verdict.
 
 Still deferred/not claimed: real Google/GitHub OAuth and Auth-Gateway OIDC/BFF callback, browser/session lifecycle and login cutover; credentialed upstream provider validation and real inference; integrated DEV AppHost/shared PostgreSQL across the three projects; production database migration, GHCR publication, HML/PRD hosting/deployment, HTTPS/DNS, backup/restore and rollback; full operational validation of Pages, publish-images and FreeLLM scan workflows after Actions major-version updates.
 
 ### Next safe work
 
-The live `integration/consolidated/AGENTS.md` still refers to global governance on `main` and says global governance PRs target `main`, while the repository default branch and current global policy are `master`. PR #67 updates the branch README and project status but does not include `AGENTS.md`; reconcile those stale branch instructions in a separate branch-owned documentation change before relying on them for later tasks.
-
-1. Let PR #67's pending external checks resolve; do not bypass branch protections or infer merge permission from `mergeable=true`.
-2. Treat PR #48 as optional and stale relative to the current implementation branch. Any synchronization, retargeting, conversion from Draft, merge or closure is a separate owner-authorized action.
-3. For Auth-Gateway integration, reconcile the public BFF consumer contract with current Auth-Gateway master before connecting callbacks or switching login.
-4. Keep real OAuth, credentialed upstream inference and production operations in their designated validation phase.
+1. Treat PR #48 as optional and stale relative to the current implementation branch. Keep it untouched unless its scope is explicitly resumed; synchronization, retargeting, conversion from Draft, merge or closure are separate owner-authorized actions.
+2. Continue implementation work from the live `integration/consolidated` HEAD after reading its current `AGENTS.md`, README, project status and relevant plans. PR #70 already reconciled the stale global-branch references in `AGENTS.md`; do not repeat that change.
+3. Keep credentialed provider runtime validation in issue #8 for the designated later phase. It does not block structural, documentation, CI or provider-independent work.
+4. Review issue #2 for the recurring FreeLLM discovery workflow; any scan must remain research-only and must never enable providers or AUTO automatically.
+5. For Auth-Gateway integration, reconcile the public BFF consumer contract with current Auth-Gateway master before connecting callbacks or switching login.
 
 ### Memory synchronization
 
