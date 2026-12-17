@@ -1,5 +1,34 @@
 # AI-Gateway — Global Repository State
 
+## Live repository snapshot — 2026-12-17 (after PR #80 and owner scope clarification)
+
+**Live refs verified:** default branch `master` at `5422f8ce4363691b67430a06e7617c48198445b6`; implementation branch `integration/consolidated` at `ba18374886a92743c6c58e03572118a29007dd37`.
+
+### Current open PR inventory
+
+| PR | State | Branch / relationship | Exact-head validation / decision |
+|---|---|---|---|
+| #80 — prepare reusable FreeLLM scan worker | Open, non-Draft, **deferred by owner** | `workflow/freellm-scan-protected-pr-2026-12-17` → `integration/consolidated`; head `405bbee3b9b7c821f64749308a9e123656e4c168`; base `ba18374886a92743c6c58e03572118a29007dd37` | Build, `documentation-contract` and `validate` passed on the exact head. Do not merge, extend, schedule or activate unless the owner explicitly resumes FreeLLM work. |
+| #48 — optional GitHub Actions MCP controller | Open, Draft, optional; untouched | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`; recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Build and `documentation-contract` passed on its exact head. Stale/diverged; do not synchronize, retarget, activate, merge or close without explicit authorization. |
+
+### FreeLLM scope decision
+
+- The owner confirmed that `models.dev` remains the primary and authoritative model/provider catalog source for AI-Gateway.
+- FreeLLM.sh is only an optional complementary research source for a future phase; recurring scans and automation are deferred.
+- Issue #2 was updated with this scope and safety boundary. PR #80 received an explicit deferral comment and remains open without being merged or closed.
+- Any future FreeLLM work must remain research-only. It cannot modify provider configuration, credentials, seed data, model eligibility or `AUTO` routing automatically.
+- The PR #80 checks passing do not override the owner's deferral decision and do not make the worker or weekly automation operational.
+
+### Repository protections
+
+The active rulesets were re-read:
+- `master protection`: PR required; required check `Validate global memory and governance`; deletion and non-fast-forward updates blocked; no bypass actor.
+- `integration/consolidated protection`: PR required; required checks `build` and `documentation-contract`; deletion and non-fast-forward updates blocked; no bypass actor.
+
+No merge, branch deletion, ruleset change, provider operation or deployment was performed in this reconciliation.
+
+---
+
 **Snapshot date:** 2026-12-16 (live GitHub reconciliation)  
 **Source:** live GitHub branch refs, pull-request metadata, exact-head check runs and repository rulesets queried on this date.  
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
