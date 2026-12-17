@@ -62,5 +62,6 @@ function Get-FreeLlmBaselineJsonFromComment {
         throw "The stored FreeLLM baseline comment is malformed; refusing to reset the baseline."
     }
 
-    return ConvertFrom-FreeLlmBaselinePayload -Payload $match.Groups["payload"].Value
+    $json = ConvertFrom-FreeLlmBaselinePayload -Payload $match.Groups["payload"].Value
+    return $json
 }
