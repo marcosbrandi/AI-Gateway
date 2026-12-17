@@ -1,8 +1,7 @@
 name: FreeLLM Discovery Scan
+
 on:
-  schedule:
-    - cron: "17 9 * * 1"
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -15,30 +14,46 @@ jobs:
   scan:
     permissions:
       contents: write
+      pull-requests: write
+      issues: write
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout implementation branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: integration/consolidated
+          fetch-depth: 0
           persist-credentials: true
+
       - name: Run FreeLLM scan
         shell: pwsh
-        run: ./tools/research/scan-freellm.ps1 -OutputPath artifacts/freellm-scan.json
+        run: |
+          ./tools/research/scan-freellm.ps1 -OutputPath artifacts/freellm-scan.json
+          $scan = Get-Content artifacts/freellm-scan.json -Raw | ConvertFrom-Json
+          if ($scan.sourceStatus -ne 200) { throw "FreeLLM returned HTTP $($scan.sourceStatus)." }
+          if ($null -eq $scan.modelCount -or $null -eq $scan.providerCount) {
+            throw "FreeLLM catalog counts could not be parsed; refusing to publish an untrusted baseline."
+          }
+
       - name: Validate semantic diff
         shell: pwsh
         run: ./tools/research/test-freellm-diff.ps1
+
       - name: Compare with previous scan
         id: compare
         shell: pwsh
         run: |
-          $previousPath = "tools/research/freellm-latest.json"
-          $diffPath = "artifacts/freellm-diff.json"
-          $markdownPath = "artifacts/freellm-diff.md"
-          $comparison = & ./tools/research/compare-freellm.ps1 -CurrentPath "artifacts/freellm-scan.json" -PreviousPath $previousPath -OutputPath $diffPath -MarkdownPath $markdownPath
+          $comparison = & ./tools/research/compare-freellm.ps1 -CurrentPath "artifacts/freellm-scan.json" -PreviousPath "tools/research/freellm-latest.json" -OutputPath "artifacts/freellm-diff.json" -MarkdownPath "artifacts/freellm-diff.md"
           "semantic_changed=$($comparison.SemanticChanged.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           "baseline_initialized=$($comparison.BaselineInitialized.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
-          Copy-Item artifacts/freellm-scan.json $previousPath -Force
+          "added=$($comparison.Counts.added)" >> $env:GITHUB_OUTPUT
+          "removed=$($comparison.Counts.removed)" >> $env:GITHUB_OUTPUT
+          "changed=$($comparison.Counts.changed)" >> $env:GITHUB_OUTPUT
+          "newly_api_accessible=$($comparison.Counts.newlyApiAccessible)" >> $env:GITHUB_OUTPUT
+          "newly_coding_capable=$($comparison.Counts.newlyCodingCapable)" >> $env:GITHUB_OUTPUT
+          "expiring=$($comparison.Counts.expiringOrTimeLimited)" >> $env:GITHUB_OUTPUT
+
       - name: Upload scan and semantic diff
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -48,12 +63,94 @@ jobs:
             artifacts/freellm-diff.json
             artifacts/freellm-diff.md
           retention-days: 30
-      - name: Commit updated scan baseline
+
+      - name: Propose baseline update and notify research issue
         if: steps.compare.outputs.semantic_changed == 'true'
         shell: pwsh
+        env:
+          GH_TOKEN: \${{ github.token }}
+          BASELINE_INITIALIZED: \${{ steps.compare.outputs.baseline_initialized }}
+          ADDED: \${{ steps.compare.outputs.added }}
+          REMOVED: \${{ steps.compare.outputs.removed }}
+          CHANGED: \${{ steps.compare.outputs.changed }}
+          NEWLY_API_ACCESSIBLE: \${{ steps.compare.outputs.newly_api_accessible }}
+          NEWLY_CODING_CAPABLE: \${{ steps.compare.outputs.newly_coding_capable }}
+          EXPIRING: \${{ steps.compare.outputs.expiring }}
         run: |
-          git config user.name "AI Gateway Research Bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/research/freellm-latest.json
-          git commit -m "research: refresh FreeLLM semantic baseline"
-          git push
+          $ErrorActionPreference = "Stop"
+          $repository = $env:GITHUB_REPOSITORY
+          $openPrsJson = gh pr list --repo $repository --base integration/consolidated --state open --json number,url,headRefName
+          if ($LASTEXITCODE -ne 0) { throw "Could not list open baseline pull requests." }
+          $openPrs = @()
+          if (-not [string]::IsNullOrWhiteSpace($openPrsJson)) {
+            $openPrs = @($openPrsJson | ConvertFrom-Json)
+          }
+          $existingBaselinePr = $openPrs |
+            Where-Object { $_.headRefName -like "research/freellm-baseline-*" } |
+            Sort-Object number -Descending |
+            Select-Object -First 1
+
+          if ($null -ne $existingBaselinePr) {
+            $baselinePrUrl = $existingBaselinePr.url
+            $baselinePrState = "An earlier baseline update is still awaiting review."
+          }
+          else {
+            $branchName = "research/freellm-baseline-$env:GITHUB_RUN_ID"
+            Copy-Item "artifacts/freellm-scan.json" "tools/research/freellm-latest.json" -Force
+            git config user.name "AI Gateway Research Bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git switch -c $branchName
+            if ($LASTEXITCODE -ne 0) { throw "Could not create baseline branch '$branchName'." }
+            git add "tools/research/freellm-latest.json"
+            git commit -m "research: refresh FreeLLM semantic baseline"
+            if ($LASTEXITCODE -ne 0) { throw "Could not commit the FreeLLM baseline." }
+            git push --set-upstream origin $branchName
+            if ($LASTEXITCODE -ne 0) { throw "Could not push baseline branch '$branchName'." }
+
+            $prBody = @"
+          ## Automated FreeLLM discovery baseline
+
+          This PR updates the normalized discovery snapshot after a meaningful semantic change.
+
+          - Scan run: $env:GITHUB_SERVER_URL/$repository/actions/runs/$env:GITHUB_RUN_ID
+          - Baseline initialized: $env:BASELINE_INITIALIZED
+          - Added: $env:ADDED
+          - Removed: $env:REMOVED
+          - Changed: $env:CHANGED
+          - Newly API-accessible: $env:NEWLY_API_ACCESSIBLE
+          - Newly coding-capable: $env:NEWLY_CODING_CAPABLE
+          - Expiring/time-limited: $env:EXPIRING
+
+          Discovery-only: FreeLLM signals are not authoritative provider verification. This PR does not add credentials, enable providers, change seed/provider configuration, or modify AUTO eligibility.
+          "@
+            $bodyPath = Join-Path $env:RUNNER_TEMP "freellm-baseline-pr.md"
+            Set-Content -LiteralPath $bodyPath -Value $prBody -Encoding utf8
+            $baselinePrUrl = gh pr create --repo $repository --base integration/consolidated --head $branchName --title "research: refresh FreeLLM semantic baseline" --body-file $bodyPath
+            if ($LASTEXITCODE -ne 0) { throw "Could not open the FreeLLM baseline pull request." }
+            $baselinePrState = "A new baseline update PR was opened for review."
+          }
+
+          $scan = Get-Content "artifacts/freellm-scan.json" -Raw | ConvertFrom-Json
+          $issueBody = @"
+          ## FreeLLM discovery delta
+
+          - Scan: $($scan.scannedAt)
+          - Catalog: $($scan.modelCount) models / $($scan.providerCount) providers / $($scan.visibleCandidateCount) normalized candidates
+          - Baseline initialized: $env:BASELINE_INITIALIZED
+          - Added: $env:ADDED
+          - Removed: $env:REMOVED
+          - Changed: $env:CHANGED
+          - Newly API-accessible: $env:NEWLY_API_ACCESSIBLE
+          - Newly coding-capable: $env:NEWLY_CODING_CAPABLE
+          - Expiring/time-limited: $env:EXPIRING
+
+          $baselinePrState [Baseline PR]($baselinePrUrl).
+
+          [Open the workflow run and scan artifacts]($env:GITHUB_SERVER_URL/$repository/actions/runs/$env:GITHUB_RUN_ID).
+
+          **Safety boundary:** discovery only. Verify offers against official provider sources before changing provider data. No provider was enabled, no credentials were added, and AUTO eligibility was not changed.
+          "@
+          $issueBodyPath = Join-Path $env:RUNNER_TEMP "freellm-discovery-issue-comment.md"
+          Set-Content -LiteralPath $issueBodyPath -Value $issueBody -Encoding utf8
+          gh issue comment 2 --repo $repository --body-file $issueBodyPath
+          if ($LASTEXITCODE -ne 0) { throw "Could not update the FreeLLM research issue #2." }
