@@ -84,7 +84,7 @@ public static class AccountOffersEndpoints
                     healthStatus,
                     providerEnabled && accountEnabled && credentialConfigured && modelAvailable &&
                     offer.State == ProviderOfferState.Available &&
-                    providerHealth?.Status is not (ProviderHealthStatus.Unhealthy or ProviderHealthStatus.Retired));
+                    (providerHealth?.IsEligible(DateTimeOffset.UtcNow) ?? true));
             }).ToArray();
 
             return Results.Ok(result);
