@@ -1,6 +1,6 @@
 # Auth-Gateway Consumer Integration
 
-**Status:** Implementation in progress on feature/auth-gateway-integration.  
+**Status:** Identity mapping and provisioning preparation implemented and merged via PR #30 into `integration/consolidated`; reusable BFF callback, browser session lifecycle and login cutover remain deferred.  
 **Consumer:** AI-Gateway.  
 **Central identity source:** [marcosbrandi/Auth-Gateway](https://github.com/marcosbrandi/Auth-Gateway).  
 **Technology baseline:** .NET 11 / ASP.NET Core 11.
@@ -296,3 +296,15 @@ The documents are aligned at the requirements level. The BFF's public interface 
 - Connect the OIDC/BFF callback in AI-Gateway only against the compiled contract; keep the temporary Google/GitHub login path until end-to-end replacement validation passes.
 - Owner product decisions still pending as proposals: `AllowSelfRegistration` default, verified-email requirement for provisioning, and definitive one-to-one cardinality.
 - Merging PR #30 lands the stable identity-mapping base only; it does not authorize login cutover, production migration, or deployment.
+
+
+## Consolidated-branch status reconciliation — 2026-12-17
+
+This update supersedes earlier branch/PR snapshots and work-package status in this plan where they conflict:
+
+- AI-Gateway PR #30 (identity mapping/provisioning preparation) is merged into `integration/consolidated`; the mapping, explicit-link and provisioning preparation described above is part of the consolidated implementation.
+- PR #64 subsequently established the owner-approved local registration/approval policy and account limits. See the current `docs/project-status.md` for the implemented behavior.
+- The consumer still does **not** connect the Auth-Gateway OIDC/BFF callback, replace Google/GitHub login, or implement the browser session lifecycle. Those depend on the compiled/approved Auth-Gateway BFF public contract and end-to-end browser validation.
+- The current implementation branch is `integration/consolidated` at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`. Its exact HEAD passed `build` and `documentation-contract`; these checks do not validate real OAuth or upstream provider credentials.
+- This plan remains the design and acceptance source for the deferred consumer BFF work. Older references to PR #30 as open/Draft, PR #29 as a base branch, or earlier feature-branch ownership are historical.
+
