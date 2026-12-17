@@ -1,6 +1,6 @@
 # AI-Gateway — Global Repository State
 
-## Live repository snapshot — 2026-12-17 (after PR #80 and PR #83)
+## Live repository snapshot — 2026-12-17 (after PR #80, #81, #82 and #83)
 
 **Live refs verified:** default branch `master` at `5901bdb3347490bfda221725ba42c57e55082a52`; implementation branch `integration/consolidated` at `895f8043fe39ad054ab1faddc0268b63644ad24b`. The last implementation-validated commit is `1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4`; PR #83 is documentation-only.
 
@@ -8,17 +8,18 @@
 
 | PR | State | Branch / relationship | Exact-head validation / decision |
 |---|---|---|---|
+| #82 — default-branch FreeLLM discovery scheduler | Open, non-Draft, **deferred by owner** | `governance/add-freellm-default-scheduler-2026-12-17` → `master`; head `a2c92bd6b5744b0c7450c63f118ee0b268f67e6a`; base `5901bdb3347490bfda221725ba42c57e55082a52` | Proposes weekly/manual dispatcher that would activate FreeLLM scanning. Owner explicitly deferred it; do not merge or dispatch unless scope is resumed. |
 | #48 — optional GitHub Actions MCP controller | Open, Draft, optional; untouched | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`; recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Build and `documentation-contract` passed on exact head. Stale/diverged; do not synchronize, retarget, activate, merge or close without explicit authorization. |
 
 ### Completed PRs and current FreeLLM boundary
 
 - **PR #80** merged into `integration/consolidated` at `1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4` from exact head `405bbee3b9b7c821f64749308a9e123656e4c168`. Exact merge-commit checks `build`, `documentation-contract` and `validate` passed. It converts the scanner to a reusable `workflow_call` worker and removes direct pushes to the protected implementation branch.
-- **PR #83** merged into `integration/consolidated` at `895f8043fe39ad054ab1faddc0268b63644ad24b`; exact PR head `753ad13f66a7009a365e859ae285a12416f65096` passed `build` and `documentation-contract`. It documents the deferral and current dormant state.
 - **PR #81** merged into `master` at `5901bdb3347490bfda221725ba42c57e55082a52`; exact PR head `265663fdf9a432d5901a32e9372cb6046b3a52c1` passed Global Governance, CodeQL, Analyze (actions) and Analyze (csharp).
+- **PR #83** merged into `integration/consolidated` at `895f8043fe39ad054ab1faddc0268b63644ad24b`; exact PR head `753ad13f66a7009a365e859ae285a12416f65096` passed `build` and `documentation-contract`. It documents the deferral and current dormant state.
 - The owner confirmed that `models.dev` remains the primary and authoritative AI-Gateway model/provider catalog source.
-- FreeLLM.sh is an optional complementary research source for a future phase. Issue #2 now records a deferred cadence; no recurring scan is scheduled or operational.
-- The FreeLLM worker is integrated but dormant: `.github/workflows/freellm-scan.yml` exposes `workflow_call` only. No scheduled dispatcher exists on `master`. Do not add a dispatcher, schedule or invoke the worker unless the owner explicitly resumes this scope.
-- No provider configuration, credentials, seed data, model eligibility or `AUTO` routing behavior is changed by the deferred research work.
+- FreeLLM.sh is an optional complementary research source for a future phase. Issue #2 records a deferred cadence; no recurring scan is scheduled or operational.
+- The FreeLLM worker is integrated but dormant: `.github/workflows/freellm-scan.yml` exposes `workflow_call` only. PR #82 proposes the default-branch dispatcher, but it remains open and deferred; no scheduled dispatcher is active on `master`.
+- Do not merge PR #82 or manually dispatch the worker unless the owner explicitly resumes this scope. No provider configuration, credentials, seed data, model eligibility or `AUTO` routing behavior may be changed by this deferred research work.
 
 ### Repository protections
 
@@ -29,6 +30,7 @@ The active rulesets were re-read:
 No provider operation, scheduler activation, production migration, deployment or ruleset change was performed in this reconciliation.
 
 ---
+
 
 ## Live repository snapshot — 2026-12-17 (after PR #80 and owner scope clarification)
 
