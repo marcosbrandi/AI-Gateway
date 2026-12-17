@@ -303,7 +303,7 @@ The documents are aligned at the requirements level. The BFF's public interface 
 This update supersedes earlier branch/PR snapshots and work-package status in this plan where they conflict:
 
 - AI-Gateway PR #30 (identity mapping/provisioning preparation) is merged into `integration/consolidated`; the mapping, explicit-link and provisioning preparation described above is part of the consolidated implementation.
-- PR #64 subsequently established the owner-approved local registration/approval policy and account limits. See the current `docs/project-status.md` for the implemented behavior.
+- PR #64 subsequently established the owner-approved local registration/approval policy and account limits, including verified-email provisioning and one-to-one central-identity mapping. The earlier statements in this plan that `AllowSelfRegistration`, verified-email requirements or mapping cardinality remain pending proposals are superseded; see the current `docs/project-status.md` for the implemented local policy.
 - The consumer still does **not** connect the Auth-Gateway OIDC/BFF callback, replace Google/GitHub login, or implement the browser session lifecycle. Those depend on the compiled/approved Auth-Gateway BFF public contract and end-to-end browser validation.
 - The current implementation branch is `integration/consolidated` at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`. Its exact HEAD passed `build` and `documentation-contract`; these checks do not validate real OAuth or upstream provider credentials.
 - This plan remains the design and acceptance source for the deferred consumer BFF work. Older references to PR #30 as open/Draft, PR #29 as a base branch, or earlier feature-branch ownership are historical.
