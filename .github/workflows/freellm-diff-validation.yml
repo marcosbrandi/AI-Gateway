@@ -11,6 +11,8 @@ on:
     paths:
       - "tools/research/compare-freellm.ps1"
       - "tools/research/test-freellm-diff.ps1"
+      - "tools/research/freellm-baseline-state.ps1"
+      - "tools/research/test-freellm-baseline-state.ps1"
       - ".github/workflows/freellm-diff-validation.yml"
   pull_request:
     branches:
@@ -21,6 +23,8 @@ on:
     paths:
       - "tools/research/compare-freellm.ps1"
       - "tools/research/test-freellm-diff.ps1"
+      - "tools/research/freellm-baseline-state.ps1"
+      - "tools/research/test-freellm-baseline-state.ps1"
       - ".github/workflows/freellm-diff-validation.yml"
   workflow_dispatch:
 
@@ -43,4 +47,6 @@ jobs:
 
       - name: Run semantic diff tests
         shell: pwsh
-        run: ./tools/research/test-freellm-diff.ps1
+        run: |
+          ./tools/research/test-freellm-diff.ps1
+          ./tools/research/test-freellm-baseline-state.ps1
