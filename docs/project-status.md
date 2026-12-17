@@ -2,7 +2,8 @@
 
 **Last updated:** 2026-12-17  
 **Owning branch:** `integration/consolidated`  
-**Last implementation-validated SHA:** `1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4`
+**Last implementation-validated PR head:** `74126ff26f350bbacb84ecf530f2585a73921419`  
+**Latest integration commit:** `1daa93df214351ea7c6801d243378305e754b22e` (PR #85 squash merge; post-merge push checks not yet recorded)
 
 > This is the authoritative current snapshot. Older dated sections below are retained as implementation history; statements about branch heads, open PRs, pending decisions or work-package state are historical wherever they conflict with this section.
 
@@ -20,7 +21,7 @@
 
 ## Current branch, PRs and CI
 
-- Owning branch: `integration/consolidated`; last implementation-validated SHA `d9954244c990f0e22ff661b76b477ff44e316628`.
+- Owning branch: `integration/consolidated`; latest integration commit `1daa93df214351ea7c6801d243378305e754b22e` (PR #85 squash merge). PR #85's exact head `74126ff26f350bbacb84ecf530f2585a73921419` passed required `build` and `documentation-contract` checks before merge.
 - PRs #29, #30, #52 and #64 are merged into this branch.
 - PR #72 is merged at `61f52e6c0c9991b60bc497ab3096e4f76509e665`; `.github/workflows/build.yml` includes `README.md`, `AGENTS.md` and `docs/**` in both pull-request and push path filters.
 - PR #67 and PR #70 are merged. PR #77 reconciled the branch README, project status, architecture, Auth-Gateway plan and documentation-contract validator; its exact PR head `bf70b916f35f65aa002f27743385712540d29642` passed both required checks. The PR #77 merge commit is `d9954244c990f0e22ff661b76b477ff44e316628`.
@@ -47,9 +48,9 @@ Not yet validated or not performed:
 
 ## Next safe work
 
-1. Continue on the explicitly selected task-owning branch after mandatory global/branch preflight.
-2. For Auth-Gateway integration, consume only the compiled and approved BFF consumer contract; keep the existing login until browser/session end-to-end validation passes.
-3. Continue provider-independent implementation and deterministic tests; defer credentialed provider and production checks to their designated phase.
+1. Verify the post-merge `integration/consolidated` push checks for squash commit `1daa93df214351ea7c6801d243378305e754b22e`.
+2. Continue provider-independent implementation and deterministic tests; defer credentialed provider validation and real inference to their designated phase.
+3. For Auth-Gateway integration, consume only the compiled and approved BFF consumer contract; keep the existing login until browser/session end-to-end validation passes.
 4. Refresh this status when implementation, scope, exact-head CI or deferred boundaries materially change; propagate cross-branch facts through a separate governance PR to `master`.
 5. Keep the FreeLLM worker dormant. Do not add a dispatcher, schedule, or invoke scans unless the owner explicitly resumes this future research source.
 
@@ -589,8 +590,9 @@ Exact head `3e9f222f61bbfc0e085ff2b6d85280b497b531ff` (Build [49026059246](https
 
 ## Operational persisted offers — PR #85
 
-- **PR:** [#85 — account-scoped operational provider offers](https://github.com/marcosbrandi/AI-Gateway/pull/85), targeting `integration/consolidated`.
-- **Implementation status:** code submitted; CI validation in progress.
+- **PR:** [#85 — account-scoped operational provider offers](https://github.com/marcosbrandi/AI-Gateway/pull/85), merged into `integration/consolidated` by squash as `1daa93df214351ea7c6801d243378305e754b22e`.
+- **Exact-head validation:** PR head `74126ff26f350bbacb84ecf530f2585a73921419` passed required `build` and `documentation-contract` checks. Build included .NET restore/build/tests, research-script validation, production Compose validation, API and Admin production image builds, Aspire AppHost build and Docker-backed AppHost smoke test. These checks ran on the exact PR head; post-merge push checks for the squash commit are tracked separately.
+- **Implementation status:** merged and CI-validated on the exact PR head.
 - Adds an authenticated read-only `GET /account/offers` query over persisted PostgreSQL provider offers, discovered models, providers, provider health, and only the signed-in user's provider settings and credential status.
 - Adds the Blazor/MudBlazor Operational offers page with search and pricing/account-setup filters.
 - The page is deliberately distinct from the public `models.dev` reference catalog and does not invoke catalog synchronization, provider discovery, or upstream requests.
