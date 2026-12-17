@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-17  
 **Owning branch:** `integration/consolidated`  
-**Verified HEAD:** `d9954244c990f0e22ff661b76b477ff44e316628`
+**Last implementation-validated SHA:** `d9954244c990f0e22ff661b76b477ff44e316628`
 
 > This is the authoritative current snapshot. Older dated sections below are retained as implementation history; statements about branch heads, open PRs, pending decisions or work-package state are historical wherever they conflict with this section.
 
@@ -20,13 +20,13 @@
 
 ## Current branch, PRs and CI
 
-- Owning branch: `integration/consolidated`, HEAD `d9954244c990f0e22ff661b76b477ff44e316628`.
+- Owning branch: `integration/consolidated`; last implementation-validated SHA `d9954244c990f0e22ff661b76b477ff44e316628`.
 - PRs #29, #30, #52 and #64 are merged into this branch.
 - PR #72 is merged at `61f52e6c0c9991b60bc497ab3096e4f76509e665`; `.github/workflows/build.yml` includes `README.md`, `AGENTS.md` and `docs/**` in both pull-request and push path filters.
-- PR #67 and PR #70 are merged. PR #77 reconciled the branch README, project status, architecture, Auth-Gateway plan and documentation-contract validator; its exact PR head `bf70b916f35f65aa002f27743385712540d29642` passed both required checks. The merge produced HEAD `d9954244c990f0e22ff661b76b477ff44e316628`.
+- PR #67 and PR #70 are merged. PR #77 reconciled the branch README, project status, architecture, Auth-Gateway plan and documentation-contract validator; its exact PR head `bf70b916f35f65aa002f27743385712540d29642` passed both required checks. The PR #77 merge commit is `d9954244c990f0e22ff661b76b477ff44e316628`.
 - `docs/architecture.md` was reconciled with the consolidated implementation: PR #15 is historical source-workstream evidence, the identity/registration behavior reflects PRs #30/#64, and Playground SSE streaming is documented accurately.
-- Exact current-HEAD checks: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982910/job/154352190241) and [documentation-contract](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982927/job/154352189796) both completed successfully on exact post-merge HEAD `d9954244c990f0e22ff661b76b477ff44e316628`.
-- PR #48 is the only open PR: optional Draft GitHub Actions MCP controller, head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, target `integration/consolidated`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. GitHub comparison against current HEAD reports 80 commits ahead and 475 behind. It remains untouched, unsynchronized, unactivated and unmerged.
+- Exact post-merge checks on the PR #77 merge commit: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982910/job/154352190241) and [documentation-contract](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982927/job/154352189796) both completed successfully on exact SHA `d9954244c990f0e22ff661b76b477ff44e316628`.
+- PR #48 is the only open PR: optional Draft GitHub Actions MCP controller, head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, target `integration/consolidated`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. It remains stale/diverged and untouched, unsynchronized, unactivated and unmerged.
 
 
 
