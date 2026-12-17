@@ -8,7 +8,7 @@ AI Gateway is a .NET-hosted, OpenAI-compatible AI gateway that gives clients one
 
 > **Core principle:** stable API for the client; dynamic AI infrastructure behind it.
 
-## Repository memory and branch authority
+## Repository memory and branch handoff
 
 The canonical global repository memory is [`master/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/master/README.md), with global rules in [`master/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/master/docs/governance). This branch owns implementation code, its CI evidence, this README, `AGENTS.md`, `docs/project-status.md` and detailed plans. Follow the live [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/governance/DOCUMENTATION-SYNC.md) and [Development Rules](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/governance/DEVELOPMENT-RULES.md) before every continuation.
 
