@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-17  
 **Owning branch:** `integration/consolidated`  
 **Last implementation-validated PR head:** `74126ff26f350bbacb84ecf530f2585a73921419`  
-**Latest integration commit:** `1daa93df214351ea7c6801d243378305e754b22e` (PR #85 squash merge; post-merge push checks not yet recorded)
+**Latest integration commit:** `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d` (PR #86 documentation-only squash merge). PR #85 post-merge Build and Documentation Governance passed on `1daa93df214351ea7c6801d243378305e754b22e`; PR #86 post-merge Documentation Governance passed, while Build run [50137473868](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50137473868) is still in progress.
 
 > This is the authoritative current snapshot. Older dated sections below are retained as implementation history; statements about branch heads, open PRs, pending decisions or work-package state are historical wherever they conflict with this section.
 
@@ -21,7 +21,7 @@
 
 ## Current branch, PRs and CI
 
-- Owning branch: `integration/consolidated`; latest integration commit `1daa93df214351ea7c6801d243378305e754b22e` (PR #85 squash merge). PR #85's exact head `74126ff26f350bbacb84ecf530f2585a73921419` passed required `build` and `documentation-contract` checks before merge.
+- Owning branch: `integration/consolidated`; latest integration commit `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d` (PR #86 documentation-only squash merge). PR #85's exact head `74126ff26f350bbacb84ecf530f2585a73921419` passed required `build` and `documentation-contract`; both post-merge push checks passed on `1daa93df214351ea7c6801d243378305e754b22e`. PR #86's exact head `0520ef7d9228ffbaa3d07524a86ff430220f37cd` also passed both required checks; its post-merge Documentation Governance passed and Build remains in progress.
 - PRs #29, #30, #52 and #64 are merged into this branch.
 - PR #72 is merged at `61f52e6c0c9991b60bc497ab3096e4f76509e665`; `.github/workflows/build.yml` includes `README.md`, `AGENTS.md` and `docs/**` in both pull-request and push path filters.
 - PR #67 and PR #70 are merged. PR #77 reconciled the branch README, project status, architecture, Auth-Gateway plan and documentation-contract validator; its exact PR head `bf70b916f35f65aa002f27743385712540d29642` passed both required checks. The PR #77 merge commit is `d9954244c990f0e22ff661b76b477ff44e316628`.
@@ -48,7 +48,7 @@ Not yet validated or not performed:
 
 ## Next safe work
 
-1. Verify the post-merge `integration/consolidated` push checks for squash commit `1daa93df214351ea7c6801d243378305e754b22e`.
+1. Complete verification of the post-merge Build for PR #86 squash commit `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d`.
 2. Continue provider-independent implementation and deterministic tests; defer credentialed provider validation and real inference to their designated phase.
 3. For Auth-Gateway integration, consume only the compiled and approved BFF consumer contract; keep the existing login until browser/session end-to-end validation passes.
 4. Refresh this status when implementation, scope, exact-head CI or deferred boundaries materially change; propagate cross-branch facts through a separate governance PR to `master`.
