@@ -24,6 +24,7 @@
 - PRs #29, #30, #52 and #64 are merged into this branch.
 - PR #72 is merged at `61f52e6c0c9991b60bc497ab3096e4f76509e665`; `.github/workflows/build.yml` includes `README.md`, `AGENTS.md` and `docs/**` in both pull-request and push path filters.
 - PR #67 and PR #70 are merged. PR #77 reconciled the branch README, project status, architecture, Auth-Gateway plan and documentation-contract validator; its exact PR head `bf70b916f35f65aa002f27743385712540d29642` passed both required checks. The PR #77 merge commit is `d9954244c990f0e22ff661b76b477ff44e316628`.
+- PR #79 corrected the implementation-validated SHA references and Auth-Gateway plan; merged as documentation-only commit `ba18374886a92743c6c58e03572118a29007dd37`.
 - `docs/architecture.md` was reconciled with the consolidated implementation: PR #15 is historical source-workstream evidence, the identity/registration behavior reflects PRs #30/#64, and Playground SSE streaming is documented accurately.
 - Exact post-merge checks on the PR #77 merge commit: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982910/job/154352190241) and [documentation-contract](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982927/job/154352189796) both completed successfully on exact SHA `d9954244c990f0e22ff661b76b477ff44e316628`.
 - PR #48 remains open as an optional Draft GitHub Actions MCP controller, head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, target `integration/consolidated`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. It remains stale/diverged and untouched, unsynchronized, unactivated and unmerged.
@@ -41,7 +42,7 @@ Not yet validated or not performed:
 - Credentialed upstream provider validation and real inference.
 - Integrated DEV AppHost/shared PostgreSQL across AI-Gateway/Auth-Gateway/RockPedia; persistence across container replacement and containerized migration workflows.
 - Production database migration, GHCR publication, HML/PRD hosting/deployment, HTTPS/DNS, backup/restore and rollback.
-- Full operational validation of the updated Pages, publish-images and FreeLLM scan workflows after their Actions major-version updates.
+- Full operational validation of the updated Pages and publish-images workflows. The FreeLLM scanner worker is being converted to a reusable `workflow_call` with an issue-backed semantic baseline; the default-branch scheduler on `master` and first end-to-end manual run remain pending.
 
 ## Next safe work
 
@@ -49,6 +50,7 @@ Not yet validated or not performed:
 2. For Auth-Gateway integration, consume only the compiled and approved BFF consumer contract; keep the existing login until browser/session end-to-end validation passes.
 3. Continue provider-independent implementation and deterministic tests; defer credentialed provider and production checks to their designated phase.
 4. Refresh this status when implementation, scope, exact-head CI or deferred boundaries materially change; propagate cross-branch facts through a separate governance PR to `master`.
+5. Complete the `master` FreeLLM schedule dispatcher and manually verify one scan, its artifact, issue #2 baseline state and semantic-delta comment; do not enable providers or change AUTO.
 
 ---
 

@@ -11,7 +11,7 @@ The FreeLLM catalog is treated as a **discovery source**, not as the final autho
 
 ## Semantic scan design
 
-The scheduled scanner stores normalized candidate snapshots in \`tools/research/freellm-latest.json\`. Each candidate has a stable provider/model identity plus semantic signals for API accessibility, coding capability, time-limited/promotional status, and explicit ISO expiration dates when visible.
+The repository file `tools/research/freellm-latest.json` is the bootstrap baseline only. After the first meaningful scan, the authoritative normalized baseline is stored in a machine-managed, compressed JSON comment on research issue #2. The reusable worker reads that state before each scan and updates it only when the semantic diff changes. Each candidate has a stable provider/model identity plus semantic signals for API accessibility, coding capability, time-limited/promotional status, and explicit ISO expiration dates when visible.
 
 The semantic diff compares those normalized fields rather than raw page ordering or the whole-page hash. It produces Added, Removed, Changed, Newly API-accessible, Newly coding-capable, and Expiring/time-limited classifications.
 
@@ -29,12 +29,21 @@ FreeLLM
 Normalized discovery snapshot
    |
    v
-Semantic candidate diff
+Semantic diff against issue #2 baseline
    |
    +--> added / removed / changed
    +--> newly API-accessible
    +--> newly coding-capable
    +--> expiring/time-limited
+   |
+   +--> scan/diff artifacts
+   |
+   v
+Meaningful semantic change?
+   |
+   +--> no: retain baseline, no issue notification
+   |
+   +--> yes: update machine baseline comment and add a human-readable issue #2 comment
    |
    v
 Official provider verification
@@ -64,4 +73,4 @@ The initial scan remains documented in the repository's dated research notes. Do
 
 ## Next scan
 
-Recommended cadence: **weekly**. The first scan after this implementation establishes a normalized baseline if the previous snapshot does not contain candidates. Subsequent scans produce semantic deltas and open a research issue only when meaningful candidate changes are detected.
+Recommended cadence: **weekly**. The reusable scanner worker is invoked by a separate scheduled dispatcher on the repository's default branch (`master`), because GitHub scheduled workflows run from the default branch. The worker stores its authoritative baseline in a machine-managed comment on issue #2 and adds a separate human-readable comment only when meaningful semantic changes are detected. The dispatcher PR and first end-to-end manual run remain pending; until then, weekly automation is not operational.

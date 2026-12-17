@@ -1,8 +1,7 @@
 name: FreeLLM Discovery Scan
+
 on:
-  schedule:
-    - cron: "17 9 * * 1"
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -14,46 +13,148 @@ concurrency:
 jobs:
   scan:
     permissions:
-      contents: write
+      contents: read
+      issues: write
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout implementation branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: true
+          ref: integration/consolidated
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Load previous semantic baseline from research issue
+        id: baseline
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $repository = $env:GITHUB_REPOSITORY
+          $commentsJson = gh api "repos/$repository/issues/2/comments?per_page=100"
+          if ($LASTEXITCODE -ne 0) { throw "Could not read research issue #2 comments." }
+
+          . ./tools/research/freellm-baseline-state.ps1
+          $comments = @($commentsJson | ConvertFrom-Json)
+          $stateComment = $comments | Where-Object { $_.body -like "*<!-- freellm-baseline-state:v1 -->*" } | Select-Object -First 1
+          $previousPath = "artifacts/freellm-previous.json"
+          New-Item -ItemType Directory -Force -Path "artifacts" | Out-Null
+
+          if ($null -ne $stateComment) {
+            $previousJson = Get-FreeLlmBaselineJsonFromComment -Body ([string]$stateComment.body)
+            $previousJson | Set-Content -LiteralPath $previousPath -Encoding utf8
+            "baseline_source=issue-comment" >> $env:GITHUB_OUTPUT
+          }
+          else {
+            Copy-Item "tools/research/freellm-latest.json" $previousPath -Force
+            "baseline_source=repository-bootstrap" >> $env:GITHUB_OUTPUT
+          }
+
       - name: Run FreeLLM scan
         shell: pwsh
-        run: ./tools/research/scan-freellm.ps1 -OutputPath artifacts/freellm-scan.json
+        run: |
+          ./tools/research/scan-freellm.ps1 -OutputPath artifacts/freellm-scan.json
+          $scan = Get-Content artifacts/freellm-scan.json -Raw | ConvertFrom-Json
+          if ($scan.sourceStatus -ne 200) { throw "FreeLLM returned HTTP $($scan.sourceStatus)." }
+          if ($null -eq $scan.modelCount -or $null -eq $scan.providerCount) {
+            throw "FreeLLM catalog counts could not be parsed; refusing to publish an untrusted baseline."
+          }
+          if ($scan.visibleCandidateCount -le 0) {
+            throw "No normalized candidate cards were parsed; refusing to overwrite the semantic baseline."
+          }
+
       - name: Validate semantic diff
         shell: pwsh
-        run: ./tools/research/test-freellm-diff.ps1
+        run: |
+          ./tools/research/test-freellm-diff.ps1
+          ./tools/research/test-freellm-baseline-state.ps1
+
       - name: Compare with previous scan
         id: compare
         shell: pwsh
         run: |
-          $previousPath = "tools/research/freellm-latest.json"
-          $diffPath = "artifacts/freellm-diff.json"
-          $markdownPath = "artifacts/freellm-diff.md"
-          $comparison = & ./tools/research/compare-freellm.ps1 -CurrentPath "artifacts/freellm-scan.json" -PreviousPath $previousPath -OutputPath $diffPath -MarkdownPath $markdownPath
+          $comparison = & ./tools/research/compare-freellm.ps1 -CurrentPath "artifacts/freellm-scan.json" -PreviousPath "artifacts/freellm-previous.json" -OutputPath "artifacts/freellm-diff.json" -MarkdownPath "artifacts/freellm-diff.md"
           "semantic_changed=$($comparison.SemanticChanged.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           "baseline_initialized=$($comparison.BaselineInitialized.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
-          Copy-Item artifacts/freellm-scan.json $previousPath -Force
+          "added=$($comparison.Counts.added)" >> $env:GITHUB_OUTPUT
+          "removed=$($comparison.Counts.removed)" >> $env:GITHUB_OUTPUT
+          "changed=$($comparison.Counts.changed)" >> $env:GITHUB_OUTPUT
+          "newly_api_accessible=$($comparison.Counts.newlyApiAccessible)" >> $env:GITHUB_OUTPUT
+          "newly_coding_capable=$($comparison.Counts.newlyCodingCapable)" >> $env:GITHUB_OUTPUT
+          "expiring=$($comparison.Counts.expiringOrTimeLimited)" >> $env:GITHUB_OUTPUT
+
       - name: Upload scan and semantic diff
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: freellm-scan
           path: |
             artifacts/freellm-scan.json
+            artifacts/freellm-previous.json
             artifacts/freellm-diff.json
             artifacts/freellm-diff.md
           retention-days: 30
-      - name: Commit updated scan baseline
+
+      - name: Persist semantic baseline and update research issue
         if: steps.compare.outputs.semantic_changed == 'true'
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE_SOURCE: ${{ steps.baseline.outputs.baseline_source }}
+          BASELINE_INITIALIZED: ${{ steps.compare.outputs.baseline_initialized }}
+          ADDED: ${{ steps.compare.outputs.added }}
+          REMOVED: ${{ steps.compare.outputs.removed }}
+          CHANGED: ${{ steps.compare.outputs.changed }}
+          NEWLY_API_ACCESSIBLE: ${{ steps.compare.outputs.newly_api_accessible }}
+          NEWLY_CODING_CAPABLE: ${{ steps.compare.outputs.newly_coding_capable }}
+          EXPIRING: ${{ steps.compare.outputs.expiring }}
         run: |
-          git config user.name "AI Gateway Research Bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tools/research/freellm-latest.json
-          git commit -m "research: refresh FreeLLM semantic baseline"
-          git push
+          $ErrorActionPreference = "Stop"
+          $repository = $env:GITHUB_REPOSITORY
+          . ./tools/research/freellm-baseline-state.ps1
+          $scanJson = Get-Content "artifacts/freellm-scan.json" -Raw
+          $stateBody = New-FreeLlmBaselineCommentBody -Json $scanJson
+          $payloadMatch = [regex]::Match($stateBody, '<pre>(?<payload>[A-Za-z0-9+/=]+)</pre>')
+          if (-not $payloadMatch.Success -or $payloadMatch.Groups["payload"].Value.Length -gt 50000) {
+            throw "The compressed FreeLLM baseline is malformed or too large for a GitHub issue comment."
+          }
+
+          $scan = Get-Content "artifacts/freellm-scan.json" -Raw | ConvertFrom-Json
+          $issueBody = @"
+          ## FreeLLM discovery delta
+
+          - Scan: $($scan.scannedAt)
+          - Catalog: $($scan.modelCount) models / $($scan.providerCount) providers / $($scan.visibleCandidateCount) normalized candidates
+          - Previous baseline source: $env:BASELINE_SOURCE
+          - Baseline initialized: $env:BASELINE_INITIALIZED
+          - Added: $env:ADDED
+          - Removed: $env:REMOVED
+          - Changed: $env:CHANGED
+          - Newly API-accessible: $env:NEWLY_API_ACCESSIBLE
+          - Newly coding-capable: $env:NEWLY_CODING_CAPABLE
+          - Expiring/time-limited: $env:EXPIRING
+
+          [Open the workflow run and scan artifacts]($env:GITHUB_SERVER_URL/$repository/actions/runs/$env:GITHUB_RUN_ID).
+
+          **Safety boundary:** discovery only. Verify offers against official provider sources before changing provider data. No provider was enabled, no credentials were added, and AUTO eligibility was not changed.
+          "@
+          $issueBodyPath = Join-Path $env:RUNNER_TEMP "freellm-discovery-issue-comment.md"
+          Set-Content -LiteralPath $issueBodyPath -Value $issueBody -Encoding utf8
+          gh issue comment 2 --repo $repository --body-file $issueBodyPath
+          if ($LASTEXITCODE -ne 0) { throw "Could not update the FreeLLM research issue #2." }
+
+          $commentsJson = gh api "repos/$repository/issues/2/comments?per_page=100"
+          if ($LASTEXITCODE -ne 0) { throw "Could not read research issue #2 comments." }
+          $comments = @($commentsJson | ConvertFrom-Json)
+          $stateComment = $comments | Where-Object { $_.body -like "*<!-- freellm-baseline-state:v1 -->*" } | Select-Object -First 1
+
+          $statePayloadPath = Join-Path $env:RUNNER_TEMP "freellm-baseline-state.json"
+          @{ body = $stateBody } | ConvertTo-Json -Compress | Set-Content -LiteralPath $statePayloadPath -Encoding utf8
+          if ($null -ne $stateComment) {
+            gh api --method PATCH "repos/$repository/issues/comments/$($stateComment.id)" --input $statePayloadPath
+          }
+          else {
+            gh api --method POST "repos/$repository/issues/2/comments" --input $statePayloadPath
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Could not persist the FreeLLM semantic baseline comment." }

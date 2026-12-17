@@ -124,7 +124,9 @@ jobs:
           $scripts = @(
             "tools/research/scan-freellm.ps1",
             "tools/research/compare-freellm.ps1",
-            "tools/research/test-freellm-diff.ps1"
+            "tools/research/test-freellm-diff.ps1",
+            "tools/research/freellm-baseline-state.ps1",
+            "tools/research/test-freellm-baseline-state.ps1"
           )
 
           foreach ($script in $scripts) {
@@ -142,6 +144,7 @@ jobs:
           }
 
           ./tools/research/test-freellm-diff.ps1
+          ./tools/research/test-freellm-baseline-state.ps1
 
       - name: Validate production Compose configuration
         run: docker compose --env-file .env.example config
