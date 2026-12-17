@@ -1,3 +1,22 @@
+## Live repository snapshot — 2026-12-17 (after PR #87 and PR #88)
+
+**Live refs verified:** `master` at `761051b8fcb6d63163697da96e8b23b6097330c0`; `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.
+
+### Completed PRs
+
+| PR | Result | Exact-head and post-merge validation |
+|---|---|---|
+| #87 — refresh global memory after PR #85 and #86 | Merged to `master` at `761051b8fcb6d63163697da96e8b23b6097330c0`. | Required Global Governance validation passed on exact PR head; post-merge master push governance and analysis workflows succeeded. |
+| #88 — refresh implementation status after PR #86 | Documentation-only squash-merged into `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`. | Exact PR head `43c046f14300a52955c11ffcf33c1f23a710bbe1`: Build run [50139139889](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50139139889) and Documentation Governance run [50139139901](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50139139901) passed. Post-merge Build [50168308225](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50168308225) and Documentation Governance [50168308232](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50168308232) also passed on the squash commit. |
+
+PR #85 and #86 validation remains recorded in the preceding snapshot. PR #88 changes implementation documentation only; it does not alter runtime behavior or provider integration.
+
+### Current deferred boundaries
+
+PR #82 remains open, non-Draft and owner-deferred; do not merge or dispatch the FreeLLM scheduler unless the owner explicitly resumes that scope. PR #48 remains open Draft, optional, stale/diverged and untouched. The FreeLLM worker remains dormant; `models.dev` remains the authoritative catalog. Credentialed provider validation, real inference, Auth-Gateway OIDC/BFF browser/session cutover, production migration/deployment, GHCR, HTTPS/DNS, backup/restore and rollback remain deferred. Provider-independent implementation and deterministic tests may continue.
+
+---
+
 # AI-Gateway — Global Repository State
 
 ## Live repository snapshot — 2026-12-17 (after PR #85 and PR #86)
