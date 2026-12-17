@@ -1,0 +1,195 @@
+@page "/offers"
+@using System.Net
+@inject IAiGatewayAdminClient GatewayClient
+@inject AdminSession Session
+<PageTitle>Operational offers</PageTitle>
+@if (_user is null)
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="pa-6">
+        <MudPaper Class="pa-6">
+            <MudText Typo="Typo.h5">Operational offers</MudText>
+            <MudText Class="mb-4">Sign in to inspect persisted provider offers and your account setup.</MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/catalog">Go to sign in</MudButton>
+            @if (!string.IsNullOrWhiteSpace(_message)) { <MudAlert Severity="@_severity" Class="mt-4">@_message</MudAlert> }
+        </MudPaper>
+    </MudContainer>
+}
+else
+{
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="pa-6">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h4">Operational offers</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">Persisted provider/model offers · account-scoped configuration</MudText>
+            </MudStack>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudButton Variant="Variant.Outlined" Href="/">Dashboard</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/models">Models.dev catalog</MudButton>
+                <MudButton Variant="Variant.Outlined" Href="/providers">Providers</MudButton>
+                <MudButton Variant="Variant.Text" OnClick="LogoutAsync">Sign out</MudButton>
+            </MudStack>
+        </MudStack>
+
+        <MudAlert Severity="Severity.Info" Class="mb-4">
+            This page reads the last persisted offer snapshot only. It does not refresh providers or call upstream services.
+            “Setup ready” means the provider is enabled globally and for your account, your credential is active, the model and offer are available,
+            and the stored health state is not blocking. Runtime routing can still reject a candidate because of quota, protocol, capability or later health changes.
+            Unknown prices are not treated as free.
+        </MudAlert>
+
+        @if (!string.IsNullOrWhiteSpace(_message)) { <MudAlert Severity="@_severity" Class="mb-4">@_message</MudAlert> }
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+            <MudTextField T="string" Value="@_query" ValueChanged="OnQueryChanged" Label="Search provider or model" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" DebounceInterval="250" Clearable="true" />
+            <MudSelect T="string" Value="@_pricingFilter" ValueChanged="OnPricingChanged" Label="Pricing" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Style="min-width:180px">
+                <MudSelectItem Value="@("Free")">Free</MudSelectItem>
+                <MudSelectItem Value="@("Cheap")">Cheap</MudSelectItem>
+                <MudSelectItem Value="@("Paid")">Paid</MudSelectItem>
+                <MudSelectItem Value="@("Unknown")">Unknown</MudSelectItem>
+            </MudSelect>
+            <MudSelect T="string" Value="@_accessFilter" ValueChanged="OnAccessChanged" Label="Account setup" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Style="min-width:180px">
+                <MudSelectItem Value="@("Ready")">Setup ready</MudSelectItem>
+                <MudSelectItem Value="@("NotReady")">Not ready</MudSelectItem>
+            </MudSelect>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh" Disabled="_loading" OnClick="LoadAsync">Reload stored data</MudButton>
+        </MudStack>
+
+        @if (_loading)
+        {
+            <MudProgressLinear Indeterminate="true" />
+        }
+        else if (FilteredOffers.Count == 0)
+        {
+            <MudAlert Severity="Severity.Info">No persisted offers match the selected filters.</MudAlert>
+        }
+        else
+        {
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-2">@FilteredOffers.Count offers · @_offers.Count stored records</MudText>
+            <MudTable Items="FilteredOffers" Dense="true" Hover="true" Striped="true" Breakpoint="Breakpoint.Lg">
+                <HeaderContent>
+                    <MudTh>Provider / model</MudTh>
+                    <MudTh>Offer</MudTh>
+                    <MudTh>Pricing</MudTh>
+                    <MudTh>Token prices</MudTh>
+                    <MudTh>Account setup</MudTh>
+                    <MudTh>Observed</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="Provider / model">
+                        <MudText Typo="Typo.subtitle2">@context.ProviderName</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@context.ProviderId</MudText>
+                        <MudText Typo="Typo.body2">@context.ModelId</MudText>
+                        @if (!string.Equals(context.CanonicalModelId, context.ModelId, StringComparison.Ordinal))
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Canonical: @context.CanonicalModelId</MudText>
+                        }
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@context.Capabilities · @context.ModelState</MudText>
+                    </MudTd>
+                    <MudTd DataLabel="Offer">
+                        <MudChip T="string" Size="Size.Small" Color="@(context.OfferState == "Available" ? Color.Success : Color.Default)">@context.OfferState</MudChip>
+                        @if (!string.IsNullOrWhiteSpace(context.PeerId)) { <MudText Typo="Typo.caption">Peer: @context.PeerId</MudText> }
+                        @if (!string.IsNullOrWhiteSpace(context.NetworkId)) { <MudText Typo="Typo.caption">Network: @context.NetworkId</MudText> }
+                        @if (context.TrustScore.HasValue) { <MudText Typo="Typo.caption">Trust: @context.TrustScore/100</MudText> }
+                    </MudTd>
+                    <MudTd DataLabel="Pricing">
+                        <MudText Typo="Typo.body2">@context.PricingClass</MudText>
+                        <MudText Typo="Typo.caption">@context.AllowanceType</MudText>
+                        <MudText Typo="Typo.body2">@FormatPrice(context.Price, context.PriceCurrency, context.PriceUnit)</MudText>
+                    </MudTd>
+                    <MudTd DataLabel="Token prices">
+                        <MudText Typo="Typo.caption">Input: @FormatTokenPrice(context.InputPrice)</MudText>
+                        <MudText Typo="Typo.caption">Output: @FormatTokenPrice(context.OutputPrice)</MudText>
+                        <MudText Typo="Typo.caption">Cached input: @FormatTokenPrice(context.CachedInputPrice)</MudText>
+                    </MudTd>
+                    <MudTd DataLabel="Account setup">
+                        <MudChip T="string" Size="Size.Small" Color="@(context.SetupReady ? Color.Success : Color.Warning)">@(context.SetupReady ? "Setup ready" : "Not ready")</MudChip>
+                        <MudText Typo="Typo.caption">Provider: @(context.ProviderEnabled ? "enabled" : "disabled")</MudText>
+                        <MudText Typo="Typo.caption">Your setting: @(context.AccountProviderEnabled ? "enabled" : "disabled")</MudText>
+                        <MudText Typo="Typo.caption">Credential: @context.CredentialStatus</MudText>
+                        <MudText Typo="Typo.caption">Health: @context.HealthStatus</MudText>
+                    </MudTd>
+                    <MudTd DataLabel="Observed">
+                        <MudText Typo="Typo.caption">Discovered: @context.DiscoveredAt.ToLocalTime().ToString("g")</MudText>
+                        <MudText Typo="Typo.caption">Last seen: @context.LastObservedAt.ToLocalTime().ToString("g")</MudText>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        }
+    </MudContainer>
+}
+@code {
+    private AdminUserInfo? _user;
+    private IReadOnlyList<AccountOfferSummary> _offers = [];
+    private string _query = string.Empty;
+    private string? _pricingFilter;
+    private string? _accessFilter;
+    private bool _loading = true;
+    private string? _message;
+    private Severity _severity = Severity.Info;
+
+    private IReadOnlyList<AccountOfferSummary> FilteredOffers => _offers
+        .Where(item => string.IsNullOrWhiteSpace(_query) ||
+            item.ProviderName.Contains(_query, StringComparison.OrdinalIgnoreCase) ||
+            item.ProviderId.Contains(_query, StringComparison.OrdinalIgnoreCase) ||
+            item.ModelId.Contains(_query, StringComparison.OrdinalIgnoreCase))
+        .Where(item => string.IsNullOrWhiteSpace(_pricingFilter) ||
+            string.Equals(item.PricingClass, _pricingFilter, StringComparison.OrdinalIgnoreCase))
+        .Where(item => string.IsNullOrWhiteSpace(_accessFilter) ||
+            (_accessFilter == "Ready" ? item.SetupReady : !item.SetupReady))
+        .ToArray();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _user = await Session.GetCurrentUserAsync();
+            if (_user is not null)
+                await LoadAsync();
+        }
+        catch (Exception exception) { HandleError(exception); }
+        finally { _loading = false; }
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        try { _offers = await GatewayClient.GetAccountOffersAsync(); }
+        catch (Exception exception) { HandleError(exception); }
+        finally { _loading = false; }
+    }
+
+    private Task OnQueryChanged(string value) { _query = value; return Task.CompletedTask; }
+    private Task OnPricingChanged(string value) { _pricingFilter = value; return Task.CompletedTask; }
+    private Task OnAccessChanged(string value) { _accessFilter = value; return Task.CompletedTask; }
+
+    private static string FormatPrice(decimal? price, string? currency, string? unit)
+    {
+        if (!price.HasValue) return "Price unknown";
+        return $"{price.Value:0.########} {currency ?? string.Empty} {unit ?? string.Empty}".Trim();
+    }
+
+    private static string FormatTokenPrice(decimal? price) =>
+        price.HasValue ? price.Value.ToString("0.########") : "Unknown";
+
+    private async Task LogoutAsync()
+    {
+        try { await Session.LogoutAsync(); }
+        catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.Unauthorized) { }
+        _user = null;
+        _offers = [];
+    }
+
+    private void HandleError(Exception exception)
+    {
+        if (exception is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized })
+        {
+            _user = null;
+            _offers = [];
+            _severity = Severity.Warning;
+            _message = "Your session expired. Sign in again to continue.";
+            return;
+        }
+
+        _severity = Severity.Error;
+        _message = exception.Message;
+    }
+}
