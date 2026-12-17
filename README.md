@@ -1,6 +1,6 @@
 # AI Gateway
 
-> **Current consolidated snapshot — 2026-12-17.** Owning implementation branch: `integration/consolidated`, last implementation-validated SHA `d9954244c990f0e22ff661b76b477ff44e316628`. That exact SHA passed the required `build` and `documentation-contract` checks after PR #77 merged: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982910/job/154352190241) and [Documentation Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982927/job/154352189796). This snapshot supersedes older branch/PR descriptions retained below for historical traceability.
+> **Current consolidated snapshot — 2026-12-17.** Owning implementation branch: `integration/consolidated`, last implementation-validated SHA `1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4`. This exact PR #80 merge commit passed `build`, `documentation-contract` and `validate`: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50115275125/job/154522652173), [Documentation Contract](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50115274635/job/154522649736) and [Validation](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50115274814/job/154522651227). This snapshot supersedes older branch/PR descriptions retained below for historical traceability.
 
 ## Purpose
 
@@ -21,6 +21,7 @@ The consolidated branch includes the catalog/multi-user/Playground baseline, Aut
 - PR #67 and #70 reconciled implementation documentation and agent governance.
 - PR #77 reconciled the consolidated status/handoff documentation and validator; its exact PR head `bf70b916f35f65aa002f27743385712540d29642` passed both required checks, and the post-merge `d9954244c990f0e22ff661b76b477ff44e316628` passed Build and Documentation Governance.
 - PR #79 corrected the last implementation-validated SHA references and Auth-Gateway plan; merged as documentation-only commit `ba18374886a92743c6c58e03572118a29007dd37`.
+- PR #80 merged at `1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4`; it converts the FreeLLM scanner into a reusable `workflow_call` worker and removes direct pushes to the protected implementation branch. No scheduled dispatcher was added to `master`. The owner has deferred FreeLLM discovery/automation; the worker remains dormant and must not be scheduled or invoked unless explicitly resumed.
 - PR #48 remains open as an optional Draft for the GitHub Actions MCP controller. It targets this branch but is stale/diverged (head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`). It has not been synchronized, activated, deployed or merged. Its branch/PR relationship is intentionally preserved.
 
 ## Validation boundaries
@@ -30,7 +31,7 @@ Implemented code and green CI do not establish real external-provider behavior. 
 - Credentialed upstream provider validation and real inference.
 - Integrated shared DEV AppHost/PostgreSQL across AI-Gateway, Auth-Gateway and RockPedia; persistence across container replacement and containerized migration workflows.
 - Production migrations, GHCR publication, HML/PRD deployment, HTTPS/DNS, backup/restore and rollback.
-- Operational validation of Pages and publish-images workflows. The FreeLLM worker is being converted to a reusable `workflow_call` with an issue-backed baseline; its `master` scheduler and first end-to-end manual run remain pending.
+- Operational validation of Pages and publish-images workflows. The FreeLLM worker is integrated as a reusable `workflow_call`, but no dispatcher or schedule exists on `master`; no recurring scan is operational. The owner has deferred this complementary research source to a future phase.
 
 ## Navigation
 
