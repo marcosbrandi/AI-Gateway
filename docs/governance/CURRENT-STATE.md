@@ -1,39 +1,62 @@
 # AI-Gateway — Global Repository State
 
-**Snapshot date:** 2026-12-16 (live GitHub reconciliation)  
+**Snapshot date:** 2026-12-17 (live GitHub reconciliation before PR #81)  
 **Source:** live GitHub branch refs, pull-request metadata, exact-head check runs and repository rulesets queried on this date.  
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
-## Live repository snapshot — 2026-12-17 (after PR #76 and PR #77)
+## Live repository snapshot — 2026-12-17 (after PR #78, #79 and #80)
 
-**Live refs verified:** default branch `master` at `f09094f6b15b5f97ae189ea5aeca47c6542cf394`; consolidated implementation branch `integration/consolidated` at `d9954244c990f0e22ff661b76b477ff44e316628`.
+**Live refs verified before this governance update:** master at 5422f8ce4363691b67430a06e7617c48198445b6; consolidated implementation branch integration/consolidated at 1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4.
 
 ### Pull requests completed in this reconciliation
 
 | PR | Result | Exact validation evidence |
 |---|---|---|
-| #76 — record PR #75 merge in global memory | Merged to `master` at `f09094f6b15b5f97ae189ea5aeca47c6542cf394` | Exact pre-merge head `9cf9aeceadb2f524d2f5531287fd53bb9d3cf882`; CodeQL, Validate global memory and governance, Analyze (actions), and Analyze (csharp) passed. |
-| #77 — reconcile consolidated implementation documentation | Merged to `integration/consolidated` at `d9954244c990f0e22ff661b76b477ff44e316628` | Exact pre-merge head `bf70b916f35f65aa002f27743385712540d29642`; required `build` and `documentation-contract` both completed successfully. Build included restore, build, tests, research-script validation, production Compose validation, API/Admin image builds and Docker-backed Aspire AppHost smoke test. |
+| #76 — record PR #75 merge in global memory | Merged to master at f09094f6b15b5f97ae189ea5aeca47c6542cf394 | Exact pre-merge head 9cf9aeceadb2f524d2f5531287fd53bb9d3cf882; CodeQL, Validate global memory and governance, Analyze (actions), and Analyze (csharp) passed. |
+| #77 — reconcile consolidated implementation documentation | Merged to integration/consolidated at d9954244c990f0e22ff661b76b477ff44e316628 | Exact pre-merge head bf70b916f35f65aa002f27743385712540d29642; required build and documentation-contract passed. Build included restore, build, tests, research-script validation, production Compose validation, API/Admin image builds and Docker-backed Aspire AppHost smoke test. |
+| #78 — record PR #76/#77 results in global memory | Merged to master at 5422f8ce4363691b67430a06e7617c48198445b6 | Exact pre-merge head 2d309aad1f11a9bfab4041d43ac18c1c59054b58; CodeQL, Validate global memory and governance, Analyze (csharp) and Analyze (actions) passed. |
+| #79 — correct implementation-validated SHA references | Merged to integration/consolidated at ba18374886a92743c6c58e03572118a29007dd37 | Exact pre-merge head 65ac6d912300f519cf789f3114fd73f03700e428; build and documentation-contract passed. Documentation-only; no runtime changes. |
+| #80 — repair FreeLLM discovery worker | Merged to integration/consolidated at 1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4 | Exact pre-merge head 405bbee3b9b7c821f64749308a9e123656e4c168; build, documentation-contract and FreeLLM semantic validate passed. Build included research baseline round-trip tests and Docker-backed Aspire AppHost smoke test. |
 
 ### Current PR inventory
 
 | PR | State | Branch / relationship |
 |---|---|---|
-| #48 — optional GitHub Actions MCP controller | Open, Draft, optional; untouched | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; stale/diverged from current implementation branch. No synchronization, retargeting, activation, merge or closure performed. |
+| #48 — optional GitHub Actions MCP controller | Open, Draft, optional; untouched | feature/github-workflow-mcp-2026-12-12 → integration/consolidated; stale/diverged from current implementation branch. No synchronization, retargeting, activation, merge or closure performed. |
 
-PR #77 changes implementation-branch documentation and its documentation-contract validator only; it does not change runtime code, provider configuration, deployment workflows, branch protections or PR #48.
+PR #79 corrected documentation metadata only. PR #80 changes the FreeLLM discovery worker, issue-backed research baseline, tests and documentation; it does not change runtime code, provider configuration, production deployment or PR #48. The only pre-existing open implementation PR remains #48; this governance update adds the default-branch schedule dispatcher described below.
+
+### FreeLLM discovery automation
+
+The reusable worker is in integration/consolidated at 1f78dadb. This governance update adds .github/workflows/freellm-scan-schedule.yml to the default branch master, with a weekly schedule (Monday 09:17 UTC) and manual workflow_dispatch; it calls the reusable worker by the integration/consolidated ref.
+
+The worker reads its authoritative compressed semantic baseline from a machine-managed comment on research issue #2. The repository file tools/research/freellm-latest.json is only the bootstrap baseline. A human-readable issue comment is added only when a meaningful semantic delta is detected; scan and diff artifacts are retained for 30 days. The worker fails closed when the source response/counts cannot be parsed or no normalized candidate cards are found.
+
+**First end-to-end manual run remains pending.** The scheduler has not yet been exercised after this governance update. Discovery is research-only: no provider credentials, provider enablement, provider seed/configuration changes, runtime inference or AUTO eligibility changes.
 
 ### Current implementation and validation boundary
 
-The implementation branch's current documentation reconciliation is at `d9954244c990f0e22ff661b76b477ff44e316628`. Consult that branch's `README.md`, `AGENTS.md`, `docs/project-status.md`, architecture and plans for implementation detail.
+The implementation branch HEAD is 1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4. PR #80's exact pre-merge head 405bbee3b9b7c821f64749308a9e123656e4c168 passed the required Build and documentation-contract checks plus the FreeLLM semantic validation workflow. The post-merge Build check on 1f78dadb was still running when this snapshot was prepared; do not infer its result from the PR-head checks. Consult that branch's README.md, AGENTS.md, docs/project-status.md, architecture and plans for implementation detail.
 
 Credentialed upstream-provider validation, real OAuth/Auth-Gateway OIDC/BFF callback and browser-session cutover, production migrations/deployment, GHCR publication, HTTPS/DNS, backup/restore and rollback remain deferred. These external validations do not block independent structural, documentation, governance, CI or other provider-independent work.
 
 ### Ruleset boundary
 
-The last directly verified ruleset requirements remain: `master protection` requires `Validate global memory and governance`; `integration/consolidated protection` requires `build` and `documentation-contract`. No bypass was used. Re-query rulesets before any future protected action.
+The directly queried master protection ruleset requires Validate global memory and governance; integration/consolidated protection requires build and documentation-contract. Both require PR-based changes and prohibit deletion/non-fast-forward updates; no bypass actor is configured. No bypass was used. Re-query rulesets before any future protected action.
 
+### Next safe work
+
+1. Keep PR #48 optional and stale relative to the current implementation branch. Leave it untouched unless its scope is explicitly resumed; synchronization, retargeting, conversion from Draft, merge or closure are separate owner-authorized actions.
+2. After this scheduler change merges to master, manually dispatch FreeLLM Discovery Schedule once. Verify the workflow run, scan/diff artifacts, machine-managed baseline comment and human-readable semantic-delta comment on issue #2.
+3. If the scan fails closed because the FreeLLM page no longer matches the parser, inspect the page and adjust discovery parsing/tests; do not lower the guard or treat an empty candidate set as a valid baseline.
+4. Continue implementation work from the live integration/consolidated HEAD after reading its current AGENTS.md, README, project status and relevant plans.
+5. Keep credentialed provider runtime validation in issue #8 for the designated later phase. It does not block structural, documentation, CI or provider-independent work.
+6. For Auth-Gateway integration, reconcile the public BFF consumer contract with current Auth-Gateway master before connecting callbacks or switching login.
+
+### Memory synchronization
+
+PR #78 is merged to master; PRs #79 and #80 are merged to integration/consolidated. This governance update adds the default-branch FreeLLM scheduler and records those cross-branch facts. The live master ref changes when this PR merges, so the pre-update SHA above is a dated source reference, not a claim about the post-merge HEAD. The canonical process remains DOCUMENTATION-SYNC.md §5A: material cross-branch changes are propagated through a separate reviewable PR to master; that propagation does not authorize merging, retargeting, rebasing, closing or deleting implementation PRs/branches.
 ---
 
 ## Live repository snapshot — 2026-12-16 (supersedes older snapshots below)
