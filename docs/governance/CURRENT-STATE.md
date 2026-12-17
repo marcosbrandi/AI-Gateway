@@ -19,7 +19,7 @@
 | #79 — correct implementation-validated SHA references | Merged to integration/consolidated at ba18374886a92743c6c58e03572118a29007dd37 | Exact pre-merge head 65ac6d912300f519cf789f3114fd73f03700e428; build and documentation-contract passed. Documentation-only; no runtime changes. |
 | #80 — repair FreeLLM discovery worker | Merged to integration/consolidated at 1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4 | Exact pre-merge head 405bbee3b9b7c821f64749308a9e123656e4c168; build, documentation-contract and FreeLLM semantic validate passed. Build included research baseline round-trip tests and Docker-backed Aspire AppHost smoke test. |
 
-### Current PR inventory
+### Pre-existing implementation PR inventory (excluding this governance update)
 
 | PR | State | Branch / relationship |
 |---|---|---|
