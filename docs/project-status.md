@@ -586,3 +586,16 @@ Root cause found at exact head `a3493436a05006236193addff88b8a696e4b20a0` (Build
 Exact head `3e9f222f61bbfc0e085ff2b6d85280b497b531ff` (Build [49026059246](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026059246)) proved the Nginx fix: API, Admin and same-origin proxy readiness all returned HTTP 200 with `database=ok`, and the Development bypass returned HTTP 302 through Nginx. The smoke test then failed only its PostgreSQL inventory assertion because `docker inspect` reports the image as `docker.io/library/postgres:18.7`, which the `postgres:18.7*` wildcard did not match; the pattern now allows the registry prefix. Exact-head CI result pending.
 
 **Smoke test green:** exact head `61c26e4522d3891c3bc5681ab02896123979ca0a` passed Build [49026663398](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026663398) and [49026670529](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026670529) (restore, Release build, tests, research scripts, Compose validation, both production images, Debug AppHost build and the Docker-backed AppHost smoke test: API/Admin/PostgreSQL containers, readiness with database ok, same-origin Nginx proxy and Development bypass 302) and Documentation Governance [49026663196](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026663196)/[49026670555](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49026670555) on the same SHA. This validates the individual Aspire+Docker DEV topology runtime in CI; persistence across container replacement, integrated shared-PostgreSQL mode, external OAuth callbacks and real provider credentials remain separate/deferred. Merge of PR #29 and synchronization of stacked PR #30 remain owner decisions.
+
+## Operational persisted offers — PR #85
+
+- **PR:** [#85 — account-scoped operational provider offers](https://github.com/marcosbrandi/AI-Gateway/pull/85), targeting `integration/consolidated`.
+- **Implementation status:** code submitted; CI validation in progress.
+- Adds an authenticated read-only `GET /account/offers` query over persisted PostgreSQL provider offers, discovered models, providers, provider health, and only the signed-in user's provider settings and credential status.
+- Adds the Blazor/MudBlazor Operational offers page with search and pricing/account-setup filters.
+- The page is deliberately distinct from the public `models.dev` reference catalog and does not invoke catalog synchronization, provider discovery, or upstream requests.
+- Credential material and other users' account state are never returned.
+- “Setup ready” is a configuration/last-known-state indicator, not a guarantee of runtime eligibility; routing may still reject candidates due to quota, protocol, capability, or changing health.
+- Unknown prices remain unknown and are not treated as free.
+- No real provider credentials or inference are required for this feature. FreeLLM remains deferred.
+
