@@ -20,6 +20,7 @@ The consolidated branch includes the catalog/multi-user/Playground baseline, Aut
 - PR #72 corrected Build workflow path filters so documentation changes (`README.md`, `AGENTS.md`, `docs/**`) run Build as well as documentation-contract validation.
 - PR #67 and #70 reconciled implementation documentation and agent governance.
 - PR #77 reconciled the consolidated status/handoff documentation and validator; its exact PR head `bf70b916f35f65aa002f27743385712540d29642` passed both required checks, and the post-merge `d9954244c990f0e22ff661b76b477ff44e316628` passed Build and Documentation Governance.
+- PR #79 corrected the last implementation-validated SHA references and Auth-Gateway plan; merged as documentation-only commit `ba18374886a92743c6c58e03572118a29007dd37`.
 - PR #48 remains open as an optional Draft for the GitHub Actions MCP controller. It targets this branch but is stale/diverged (head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`). It has not been synchronized, activated, deployed or merged. Its branch/PR relationship is intentionally preserved.
 
 ## Validation boundaries
@@ -29,7 +30,7 @@ Implemented code and green CI do not establish real external-provider behavior. 
 - Credentialed upstream provider validation and real inference.
 - Integrated shared DEV AppHost/PostgreSQL across AI-Gateway, Auth-Gateway and RockPedia; persistence across container replacement and containerized migration workflows.
 - Production migrations, GHCR publication, HML/PRD deployment, HTTPS/DNS, backup/restore and rollback.
-- Operational validation of Pages, publish-images and FreeLLM scan workflows after their Actions updates.
+- Operational validation of Pages and publish-images workflows. The FreeLLM worker is being converted to a reusable `workflow_call` with an issue-backed baseline; its `master` scheduler and first end-to-end manual run remain pending.
 
 ## Navigation
 
