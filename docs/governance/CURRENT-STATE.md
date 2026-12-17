@@ -1,5 +1,31 @@
 # AI-Gateway — Global Repository State
 
+## Live repository snapshot — 2026-12-17 (after PR #85 and PR #86)
+
+**Live refs verified:** `master` was at `9ddc736788cfaa1e3a721e436a658f1beea1da40` when this governance branch was created; `integration/consolidated` is at `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d`.
+
+### Completed implementation-branch PRs
+
+| PR | Result | Exact-head and post-merge validation |
+|---|---|---|
+| #85 — account-scoped operational provider offers | Squash-merged into `integration/consolidated` at `1daa93df214351ea7c6801d243378305e754b22e`. | Exact PR head `74126ff26f350bbacb84ecf530f2585a73921419`: Build and Documentation Governance passed. Post-merge Build and Documentation Governance both passed on the squash commit. |
+| #86 — record operational offers integration | Documentation-only squash-merged into `integration/consolidated` at `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d`. | Exact PR head `0520ef7d9228ffbaa3d07524a86ff430220f37cd`: Build and Documentation Governance passed. Post-merge Documentation Governance passed; post-merge Build run [50137473868](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50137473868) was in progress when this snapshot was prepared. |
+
+PR #85 adds the authenticated, read-only account-scoped `GET /account/offers` endpoint and the Blazor/MudBlazor Operational offers page. It reads persisted offers and only the signed-in user's settings/credential status; it does not trigger discovery or upstream requests, never returns credential material, and treats unknown prices as unknown rather than free. “Setup ready” is not a guarantee of runtime routing eligibility.
+
+### Current open PR inventory and owner decisions
+
+| PR | State | Branch / relationship | Decision |
+|---|---|---|---|
+| #82 — default-branch FreeLLM discovery scheduler | Open, non-Draft, deferred by owner | `governance/add-freellm-default-scheduler-2026-12-17` → `master`; based on the earlier master line and now stale. | Do not merge or dispatch unless the owner explicitly resumes FreeLLM automation. |
+| #48 — optional GitHub Actions MCP controller | Open Draft, optional, stale/diverged | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`. | Leave untouched; do not synchronize, retarget, activate, merge or close without explicit authorization. |
+
+The FreeLLM reusable worker remains dormant and no recurring scan is operational. `models.dev` remains the primary authoritative model/provider catalog. Credentialed provider validation, real inference, Auth-Gateway OIDC/BFF browser/session cutover, production migration/deployment, GHCR publication, HTTPS/DNS, backup/restore and rollback remain deferred. Provider-independent work does not need to wait for those external validations.
+
+Repository rulesets were re-read: `integration/consolidated protection` requires a PR plus `build` and `documentation-contract`; `master protection` requires a PR plus `Validate global memory and governance`. No bypass or ruleset change was used.
+
+---
+
 ## Live repository snapshot — 2026-12-17 (after PR #80, #81, #82 and #83)
 
 **Live refs verified:** default branch `master` at `5901bdb3347490bfda221725ba42c57e55082a52`; implementation branch `integration/consolidated` at `895f8043fe39ad054ab1faddc0268b63644ad24b`. The last implementation-validated commit is `1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4`; PR #83 is documentation-only.
