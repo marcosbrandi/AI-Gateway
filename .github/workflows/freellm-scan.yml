@@ -68,6 +68,9 @@ jobs:
           if ($null -eq $scan.modelCount -or $null -eq $scan.providerCount) {
             throw "FreeLLM catalog counts could not be parsed; refusing to publish an untrusted baseline."
           }
+          if ($scan.visibleCandidateCount -le 0) {
+            throw "No normalized candidate cards were parsed; refusing to overwrite the semantic baseline."
+          }
 
       - name: Validate semantic diff
         shell: pwsh
