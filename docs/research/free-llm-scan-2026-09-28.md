@@ -3,9 +3,11 @@
 **Source:** https://freellm.sh/  
 **Finder:** https://freellm.sh/finder  
 **Scan date:** 2026-09-28  
-**Purpose:** discover free/promotional LLM APIs that may be useful to AI Gateway, with emphasis on coding models and OpenAI-compatible access.
+**Purpose:** historical research record for a possible future complementary source of free/promotional LLM API candidates; this is not part of the active catalog flow.
 
 ## Scope
+
+**Deferred by owner on 2026-12-17.** `models.dev` remains AI-Gateway's primary and authoritative model/provider catalog source. FreeLLM.sh is an optional complementary research source for a future phase only. PR #80 integrated a reusable `workflow_call` worker, but no default-branch dispatcher or schedule was added; the worker is dormant. Do not schedule or invoke it unless the owner explicitly resumes this work.
 
 The FreeLLM catalog is treated as a **discovery source**, not as the final authority.
 
@@ -73,4 +75,4 @@ The initial scan remains documented in the repository's dated research notes. Do
 
 ## Next scan
 
-Recommended cadence: **weekly**. The reusable scanner worker is invoked by a separate scheduled dispatcher on the repository's default branch (`master`), because GitHub scheduled workflows run from the default branch. The worker stores its authoritative baseline in a machine-managed comment on issue #2 and adds a separate human-readable comment only when meaningful semantic changes are detected. The dispatcher PR and first end-to-end manual run remain pending; until then, weekly automation is not operational.
+**No scan is currently scheduled.** The weekly cadence and default-branch dispatcher are deferred. The reusable worker exists only as future preparation; it must not be invoked until the owner explicitly resumes this complementary research source.
