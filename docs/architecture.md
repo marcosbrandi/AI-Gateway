@@ -128,7 +128,7 @@ The development and production foundation uses versioned EF Core migrations. The
 
 Model discovery runs as a background cycle with a configurable interval and can also be triggered explicitly through the internal synchronization endpoint.
 
-## External reference catalog — implemented in PR #15
+## External reference catalog — implemented and integrated via PR #29
 
 The models.dev ingestion workstream is implemented as a separate reference-data catalog. It is not the operational provider/model/offer catalog used for execution or routing.
 
@@ -144,17 +144,17 @@ See [models.dev Catalog Ingestion Plan](plans/models-dev-catalog-ingestion.md) f
 
 
 
-## Multi-user provider access, inference and Dashboard — implemented in PR #15
+## Multi-user provider access, inference and Dashboard — integrated via PR #29
 
-The implementation is delivered in feature/models-dev-catalog-persistence, PR #15 (open Draft, not merged). Implementation CI #1336 passed on commit `9b91357c540f9947e06711d3e911082b1b9b49ea`, including restore, build, 303 automated tests, research scripts, production Compose validation and both production image builds. Real OAuth, upstream credentials and production operations remain unvalidated and deferred.
+The implementation was consolidated into `integration/consolidated` through PR #29 and subsequent security, identity and registration work in PRs #30, #52 and #64. The historical PR #15 CI result below is retained only as source-workstream evidence; it is not validation evidence for the current consolidated HEAD. Current branch status and exact-HEAD CI are recorded in [project-status.md](project-status.md). Real OAuth/BFF cutover, credentialed upstream inference and production operations remain unvalidated and deferred.
 
 ### Product and identity
 
-- Public external sign-in creates an ordinary active user. The configured master email receives Admin privileges; ordinary users do not.
+- The current direct Google/GitHub sign-in path identifies users by the normalized provider/subject pair. The configured master email is used only by that legacy direct-login bootstrap to assign the local Admin role; it is not an identity-linking key. New ordinary accounts start Pending under the approved registration policy; the configured bootstrap administrator is Approved immediately. The prepared Auth-Gateway provisioning path instead uses exact `(Issuer, Subject)` mapping and an explicit `BootstrapIssuer`/`BootstrapSubject` pair, but its OIDC/BFF callback is not connected.
 - External identities are linked by stable (provider, subject) values and require a verified email claim.
 - The Admin cookie is validated against persisted active-user and Admin state. State-changing cookie-authenticated browser requests also pass an Origin/Referer allowlist guard; Staging/Production cookies always use the Secure attribute.
 - No billing, subscriptions, per-user quotas or entitlements are introduced.
-- An Admin user-management/promotion UI is not part of the current implementation.
+- The Admin UI includes the user approval/rejection workflow; a general-purpose Admin promotion UI is not part of the current implementation.
 
 ### Gateway API keys
 
@@ -182,7 +182,7 @@ The same application-level IRoutingEligibilityService is used by the public data
 - GET /v1/models and `/account/playground/models` collapse duplicate public model IDs consistently even when the same ID is discovered through multiple providers. Chat Completions, Responses, direct model IDs, AUTO routing, fallback and provider credential resolution all carry the user identity.
 - Provider credential resolution requires UserId; there is no global credential fallback.
 - Account-specific quota observations are keyed to the same UserId; provider-wide infrastructure health remains a separate shared signal.
-- The browser Playground is available at /playground; it currently supports non-streaming Chat Completions. Streaming remains available through the external API path.
+- The browser Playground is available at `/playground`; it supports multi-turn Chat Completions with browser-side SSE streaming. Tool calls and multimodal content remain deferred.
 
 ### Dashboard and catalog
 
