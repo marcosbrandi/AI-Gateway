@@ -115,20 +115,10 @@ jobs:
           . ./tools/research/freellm-baseline-state.ps1
           $scanJson = Get-Content "artifacts/freellm-scan.json" -Raw
           $stateBody = New-FreeLlmBaselineCommentBody -Json $scanJson
-          $commentsJson = gh api "repos/$repository/issues/2/comments?per_page=100"
-          if ($LASTEXITCODE -ne 0) { throw "Could not read research issue #2 comments." }
-          $comments = @($commentsJson | ConvertFrom-Json)
-          $stateComment = $comments | Where-Object { $_.body -like "*<!-- freellm-baseline-state:v1 -->*" } | Select-Object -First 1
-
-          $statePayloadPath = Join-Path $env:RUNNER_TEMP "freellm-baseline-state.json"
-          @{ body = $stateBody } | ConvertTo-Json -Compress | Set-Content -LiteralPath $statePayloadPath -Encoding utf8
-          if ($null -ne $stateComment) {
-            gh api --method PATCH "repos/$repository/issues/comments/$($stateComment.id)" --input $statePayloadPath
+          $payloadMatch = [regex]::Match($stateBody, '<pre>(?<payload>[A-Za-z0-9+/=]+)</pre>')
+          if (-not $payloadMatch.Success -or $payloadMatch.Groups["payload"].Value.Length -gt 50000) {
+            throw "The compressed FreeLLM baseline is malformed or too large for a GitHub issue comment."
           }
-          else {
-            gh api --method POST "repos/$repository/issues/2/comments" --input $statePayloadPath
-          }
-          if ($LASTEXITCODE -ne 0) { throw "Could not persist the FreeLLM semantic baseline comment." }
 
           $scan = Get-Content "artifacts/freellm-scan.json" -Raw | ConvertFrom-Json
           $issueBody = @"
@@ -153,3 +143,18 @@ jobs:
           Set-Content -LiteralPath $issueBodyPath -Value $issueBody -Encoding utf8
           gh issue comment 2 --repo $repository --body-file $issueBodyPath
           if ($LASTEXITCODE -ne 0) { throw "Could not update the FreeLLM research issue #2." }
+
+          $commentsJson = gh api "repos/$repository/issues/2/comments?per_page=100"
+          if ($LASTEXITCODE -ne 0) { throw "Could not read research issue #2 comments." }
+          $comments = @($commentsJson | ConvertFrom-Json)
+          $stateComment = $comments | Where-Object { $_.body -like "*<!-- freellm-baseline-state:v1 -->*" } | Select-Object -First 1
+
+          $statePayloadPath = Join-Path $env:RUNNER_TEMP "freellm-baseline-state.json"
+          @{ body = $stateBody } | ConvertTo-Json -Compress | Set-Content -LiteralPath $statePayloadPath -Encoding utf8
+          if ($null -ne $stateComment) {
+            gh api --method PATCH "repos/$repository/issues/comments/$($stateComment.id)" --input $statePayloadPath
+          }
+          else {
+            gh api --method POST "repos/$repository/issues/2/comments" --input $statePayloadPath
+          }
+          if ($LASTEXITCODE -ne 0) { throw "Could not persist the FreeLLM semantic baseline comment." }
