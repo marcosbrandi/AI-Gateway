@@ -17,6 +17,7 @@ public interface IAiGatewayAdminClient
     Task<CatalogSyncResult> SynchronizeCatalogAsync(CancellationToken cancellationToken = default);
     Task<OfferSyncResult> SynchronizeOffersAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ProviderCredentialStatus>> GetProviderCredentialsAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<AccountOfferSummary>> GetAccountOffersAsync(CancellationToken cancellationToken = default);
     Task<ModelsDevProviderPage> GetModelsDevProvidersAsync(string? query, int page, int pageSize, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ModelsDevProviderModel>> GetModelsDevProviderModelsAsync(string providerId, CancellationToken cancellationToken = default);
     Task<ModelsDevModelPage> GetModelsDevModelsAsync(string? query, int page, int pageSize, CancellationToken cancellationToken = default);
@@ -65,6 +66,35 @@ public sealed record ModelsDevProviderModel(string ModelId, string Name);
 public sealed record ModelsDevModelPage(IReadOnlyList<ModelsDevModelSummary> Items, int Page, int PageSize, int TotalCount);
 public sealed record ModelsDevModelSummary(string ModelId, string Name, int ProviderCount, IReadOnlyList<ModelsDevProviderReference> Providers);
 public sealed record ModelsDevProviderReference(string ProviderId, string Name);
+
+public sealed record AccountOfferSummary(
+    Guid Id,
+    string ProviderId,
+    string ProviderName,
+    string ModelId,
+    string CanonicalModelId,
+    string ModelState,
+    string Capabilities,
+    string PricingClass,
+    string AllowanceType,
+    decimal? Price,
+    string? PriceCurrency,
+    string? PriceUnit,
+    decimal? InputPrice,
+    decimal? OutputPrice,
+    decimal? CachedInputPrice,
+    int? TrustScore,
+    string? PeerId,
+    string? NetworkId,
+    string OfferState,
+    DateTimeOffset DiscoveredAt,
+    DateTimeOffset LastObservedAt,
+    bool ProviderEnabled,
+    bool AccountProviderEnabled,
+    bool CredentialConfigured,
+    string CredentialStatus,
+    string HealthStatus,
+    bool SetupReady);
 
 public sealed record ProviderCredentialStatus(
     string Id,
