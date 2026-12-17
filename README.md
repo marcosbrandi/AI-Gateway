@@ -1,6 +1,6 @@
 # AI Gateway
 
-> **Current consolidated snapshot — 2026-12-17.** Owning implementation branch: `integration/consolidated`, last implementation-validated SHA `d9954244c990f0e22ff661b76b477ff44e316628`. The exact HEAD passed the required `build` and `documentation-contract` checks after PR #77 merged: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982910/job/154352190241) and [Documentation Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982927/job/154352189796). This snapshot supersedes older branch/PR descriptions retained below for historical traceability.
+> **Current consolidated snapshot — 2026-12-17.** Owning implementation branch: `integration/consolidated`, last implementation-validated SHA `d9954244c990f0e22ff661b76b477ff44e316628`. That exact SHA passed the required `build` and `documentation-contract` checks after PR #77 merged: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982910/job/154352190241) and [Documentation Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982927/job/154352189796). This snapshot supersedes older branch/PR descriptions retained below for historical traceability.
 
 ## Purpose
 
