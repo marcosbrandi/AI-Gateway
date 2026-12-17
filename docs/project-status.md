@@ -27,6 +27,12 @@
 - Exact current-HEAD checks: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49930877197/job/153893812513) and [documentation-contract](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49930877162/job/153893812354) both completed successfully on `aa575d317ac153b2d1a956cd812759ce5ec1c15f`.
 - PR #48 is the only open PR: optional Draft GitHub Actions MCP controller, head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, target `integration/consolidated`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. GitHub comparison against current HEAD reports 80 commits ahead and 475 behind. It remains untouched, unsynchronized, unactivated and unmerged.
 
+
+
+## Documentation contract compatibility
+
+The documentation-contract validator was aligned with the current repository governance: it now recognizes `master` as the canonical global-memory branch and accepts the current `Owning branch` status label. This fixes stale validation assumptions without removing required README/AGENTS/status checks or the implementation-change documentation requirement.
+
 ## Validation boundaries / deferred work
 
 Not yet validated or not performed:
