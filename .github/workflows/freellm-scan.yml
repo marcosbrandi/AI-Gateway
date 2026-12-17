@@ -68,14 +68,14 @@ jobs:
         if: steps.compare.outputs.semantic_changed == 'true'
         shell: pwsh
         env:
-          GH_TOKEN: \${{ github.token }}
-          BASELINE_INITIALIZED: \${{ steps.compare.outputs.baseline_initialized }}
-          ADDED: \${{ steps.compare.outputs.added }}
-          REMOVED: \${{ steps.compare.outputs.removed }}
-          CHANGED: \${{ steps.compare.outputs.changed }}
-          NEWLY_API_ACCESSIBLE: \${{ steps.compare.outputs.newly_api_accessible }}
-          NEWLY_CODING_CAPABLE: \${{ steps.compare.outputs.newly_coding_capable }}
-          EXPIRING: \${{ steps.compare.outputs.expiring }}
+          GH_TOKEN: ${{ github.token }}
+          BASELINE_INITIALIZED: ${{ steps.compare.outputs.baseline_initialized }}
+          ADDED: ${{ steps.compare.outputs.added }}
+          REMOVED: ${{ steps.compare.outputs.removed }}
+          CHANGED: ${{ steps.compare.outputs.changed }}
+          NEWLY_API_ACCESSIBLE: ${{ steps.compare.outputs.newly_api_accessible }}
+          NEWLY_CODING_CAPABLE: ${{ steps.compare.outputs.newly_coding_capable }}
+          EXPIRING: ${{ steps.compare.outputs.expiring }}
         run: |
           $ErrorActionPreference = "Stop"
           $repository = $env:GITHUB_REPOSITORY
