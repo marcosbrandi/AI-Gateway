@@ -5,6 +5,37 @@
 **Purpose:** navigation and governance snapshot only; revalidate live refs before every task.  
 **Authority:** implementation is proven by code/configuration on the owning branch at a verified SHA. This file does not make unmerged PR work part of its base branch.
 
+## Live repository snapshot — 2026-12-17 (after PR #76 and PR #77)
+
+**Live refs verified:** default branch `master` at `f09094f6b15b5f97ae189ea5aeca47c6542cf394`; consolidated implementation branch `integration/consolidated` at `d9954244c990f0e22ff661b76b477ff44e316628`.
+
+### Pull requests completed in this reconciliation
+
+| PR | Result | Exact validation evidence |
+|---|---|---|
+| #76 — record PR #75 merge in global memory | Merged to `master` at `f09094f6b15b5f97ae189ea5aeca47c6542cf394` | Exact pre-merge head `9cf9aeceadb2f524d2f5531287fd53bb9d3cf882`; CodeQL, Validate global memory and governance, Analyze (actions), and Analyze (csharp) passed. |
+| #77 — reconcile consolidated implementation documentation | Merged to `integration/consolidated` at `d9954244c990f0e22ff661b76b477ff44e316628` | Exact pre-merge head `bf70b916f35f65aa002f27743385712540d29642`; required `build` and `documentation-contract` both completed successfully. Build included restore, build, tests, research-script validation, production Compose validation, API/Admin image builds and Docker-backed Aspire AppHost smoke test. |
+
+### Current PR inventory
+
+| PR | State | Branch / relationship |
+|---|---|---|
+| #48 — optional GitHub Actions MCP controller | Open, Draft, optional; untouched | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; stale/diverged from current implementation branch. No synchronization, retargeting, activation, merge or closure performed. |
+
+PR #77 changes implementation-branch documentation and its documentation-contract validator only; it does not change runtime code, provider configuration, deployment workflows, branch protections or PR #48.
+
+### Current implementation and validation boundary
+
+The implementation branch's current documentation reconciliation is at `d9954244c990f0e22ff661b76b477ff44e316628`. Consult that branch's `README.md`, `AGENTS.md`, `docs/project-status.md`, architecture and plans for implementation detail.
+
+Credentialed upstream-provider validation, real OAuth/Auth-Gateway OIDC/BFF callback and browser-session cutover, production migrations/deployment, GHCR publication, HTTPS/DNS, backup/restore and rollback remain deferred. These external validations do not block independent structural, documentation, governance, CI or other provider-independent work.
+
+### Ruleset boundary
+
+The last directly verified ruleset requirements remain: `master protection` requires `Validate global memory and governance`; `integration/consolidated protection` requires `build` and `documentation-contract`. No bypass was used. Re-query rulesets before any future protected action.
+
+---
+
 ## Live repository snapshot — 2026-12-16 (supersedes older snapshots below)
 
 **Live refs verified:** default branch `master` at `c13f71a53a706901b376ed71b3fa4d3b7cd9c487`; consolidated implementation branch `integration/consolidated` at `aa575d317ac153b2d1a956cd812759ce5ec1c15f`.
