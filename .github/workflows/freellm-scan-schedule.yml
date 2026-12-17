@@ -1,0 +1,20 @@
+name: FreeLLM Discovery Schedule
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freellm-discovery-schedule
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    uses: marcosbrandi/AI-Gateway/.github/workflows/freellm-scan.yml@integration/consolidated
+    permissions:
+      contents: read
+      issues: write
