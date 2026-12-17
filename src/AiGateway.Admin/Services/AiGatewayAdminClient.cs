@@ -184,6 +184,9 @@ public sealed class AiGatewayAdminClient(HttpClient httpClient) : IAiGatewayAdmi
                ?? [];
     }
 
+    public async Task<IReadOnlyList<AccountOfferSummary>> GetAccountOffersAsync(CancellationToken cancellationToken = default) =>
+        await httpClient.GetFromJsonAsync<List<AccountOfferSummary>>("account/offers", cancellationToken) ?? [];
+
     public async Task<ModelsDevProviderPage> GetModelsDevProvidersAsync(string? query, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var url = $"internal/external-catalog/providers?page={page}&pageSize={pageSize}";
