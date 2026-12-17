@@ -1,52 +1,45 @@
 # AI Gateway
 
-> **Current consolidated implementation snapshot — 2026-12-16:** this branch is `integration/consolidated`, HEAD `61f52e6c0c9991b60bc497ab3096e4f76509e665`. PR #72 merged the documentation-only Build path correction; README.md, AGENTS.md and docs/** now trigger the required Build workflow. PR #29 (catalog/multi-user/Playground), PR #30 (Auth-Gateway identity mapping/provisioning preparation), PR #52 (security high findings), and PR #64 (approval-gated registration/product decisions) are integrated. The default branch and canonical global memory are `master`, not `main`: [global README](https://github.com/marcosbrandi/AI-Gateway/blob/master/README.md) and [governance](https://github.com/marcosbrandi/AI-Gateway/tree/master/docs/governance). PR #48 is an optional open Draft targeting this branch. The detailed project status below is superseded by the current-state section in `docs/project-status.md`; historical material is retained for traceability.
->
+> **Current consolidated snapshot — 2026-12-17.** Owning implementation branch: `integration/consolidated`, verified HEAD `aa575d317ac153b2d1a956cd812759ce5ec1c15f`. The exact HEAD passed the required `build` and `documentation-contract` checks: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49930877197/job/153893812513) and [Documentation Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49930877162/job/153893812354). This snapshot supersedes older branch/PR descriptions retained below for historical traceability.
+
+## Purpose
+
 AI Gateway is a .NET-hosted, OpenAI-compatible AI gateway that gives clients one stable API while dynamically discovering, classifying, routing, and failing over across upstream AI providers.
 
-## Core principle
-
-> **Stable API for the client; dynamic AI infrastructure behind it.**
-
-A client should not need to know which upstream provider or model is serving a request.
+> **Core principle:** stable API for the client; dynamic AI infrastructure behind it.
 
 ## Repository memory and branch handoff
 
-The canonical global repository memory is [`master/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/master/README.md); global rules are in [`master/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/master/docs/governance). This branch (`feature/auth-gateway-integration`, PR #30) carries the catalog/Playground baseline merged into `integration/consolidated` via PR #29, the PR #52 security fixes, and the Auth-Gateway consumer integration. PR #30 targets `integration/consolidated` and remains open and Draft; its history was synchronized by explicit two-parent merge, never rebased. Before every continuation, verify this branch's exact SHA and all relevant live PR relationships, then read this branch's `AGENTS.md`, README, project status and plans. See the [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/governance/DOCUMENTATION-SYNC.md).
+The canonical global repository memory is [`master/README.md`](https://github.com/marcosbrandi/AI-Gateway/blob/master/README.md), with global rules in [`master/docs/governance/`](https://github.com/marcosbrandi/AI-Gateway/tree/master/docs/governance). This branch owns implementation code, its CI evidence, this README, `AGENTS.md`, `docs/project-status.md` and detailed plans. Follow the live [Documentation Sync Contract](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/governance/DOCUMENTATION-SYNC.md) and [Development Rules](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/governance/DEVELOPMENT-RULES.md) before every continuation.
 
-## Current status
+## Current implementation status
 
-This is the Auth-Gateway consumer integration branch:
+The consolidated branch includes the catalog/multi-user/Playground baseline, Auth-Gateway identity mapping and provisioning preparation, security fixes, approval-gated registration, and the Docker-backed individual Aspire development topology. The authoritative implementation summary and validation boundaries are in [`docs/project-status.md`](docs/project-status.md).
 
-`feature/auth-gateway-integration`
+- PRs #29, #30, #52 and #64 are integrated into this branch.
+- PR #72 corrected Build workflow path filters so documentation changes (`README.md`, `AGENTS.md`, `docs/**`) run Build as well as documentation-contract validation.
+- PR #67 and #70 reconciled implementation documentation and agent governance.
+- PR #48 is the only open PR: an optional Draft for the GitHub Actions MCP controller. It targets this branch but is stale/diverged (head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`; comparison with current HEAD is 80 commits ahead and 475 behind). It has not been synchronized, activated, deployed or merged. Its branch/PR relationship is intentionally preserved.
 
-PR #29 was merged into `integration/consolidated` (`ad9b3cd2`) and PR #52's security fixes followed (`7f602e20`). PR #30 was retargeted from the PR #29 branch to `integration/consolidated` and synchronized with `7f602e20` by an explicit two-parent merge (first parent: PR #30 head `c0114b7f`; second parent: consolidated `7f602e20`), resolving only documentation conflicts in this README and `docs/project-status.md`. PR #30 remains open and Draft and has not been merged.
+## Validation boundaries
 
-The branch contains the reconciled multi-user/catalog/Playground baseline plus Auth-Gateway identity mapping, provisioning and security preparation. Reusable BFF browser/session integration and end-to-end validation remain pending.
+Implemented code and green CI do not establish real external-provider behavior. The following remain separate validation/deployment work:
+- Real Auth-Gateway OIDC/BFF callback, browser session lifecycle and login cutover; current Google/GitHub login remains active.
+- Credentialed upstream provider validation and real inference.
+- Integrated shared DEV AppHost/PostgreSQL across AI-Gateway, Auth-Gateway and RockPedia; persistence across container replacement and containerized migration workflows.
+- Production migrations, GHCR publication, HML/PRD deployment, HTTPS/DNS, backup/restore and rollback.
+- Operational validation of Pages, publish-images and FreeLLM scan workflows after their Actions updates.
 
-### Current validation state
+## Navigation
 
-| Area | Status |
-|---|---|
-| Public models.dev provider/model catalog | Implemented; separate from runtime configuration |
-| Multi-user identity, user-owned Gateway keys and provider credentials | Implemented in code |
-| Shared user-scoped eligibility for Playground and external inference | Implemented in code |
-| Multi-turn Playground chat | Implemented; full conversation history forwarded; browser SSE streaming now implemented; multimodal content and tool calls remain deferred |
-| Catalog bootstrap, synchronization and initialization hardening | Implemented in code |
-| Home Dashboard and detail popups | Implemented in code |
-| Playground response handling | Upstream SSE is proxied directly to the browser response stream; the Admin client consumes deltas incrementally without buffering the full response |
-| Dedicated real-provider validation | Deferred |
-| Production migration, GHCR publication and deployment | Not performed |
+- [Project status and exact validation evidence](docs/project-status.md)
+- [Architecture](docs/architecture.md)
+- [Development environment — Aspire + Docker](docs/development-environment.md)
+- [Auth-Gateway consumer integration plan](docs/plans/auth-gateway-integration.md)
+- [Models.dev catalog ingestion](docs/plans/models-dev-catalog-ingestion.md)
+- [Multi-user provider access](docs/plans/multi-user-provider-access.md)
 
-| Auth-Gateway identity mapping and provisioning preparation (PR #30) | Implemented in code on this branch; OIDC/BFF callback not connected |
-| Security audit high findings (SSRF guard, rate limiting, DEV/AppHost fail-closed) | Merged into `integration/consolidated` via PR #52 (`7f602e20`); numeric limits and registration policy remain owner decisions, defaults are proposals |
-| Merge of PR #30 into `integration/consolidated`, production migration and deployment | Not performed |
-
-PR #29 was merged into `integration/consolidated` on 2026-12-12 (merge commit `ad9b3cd2`), and the security-audit high-findings fixes were merged via PR #52 (merge commit `7f602e20`, current consolidated head). PR #30 has been retargeted to `integration/consolidated` and synchronized with that head by an explicit two-parent merge preserving both histories; it remains open and Draft. Exact-head `build` and `documentation-contract` validation of the synchronized head is recorded in the PR; earlier runs validate only their own SHAs.
-
-The Playground response path copies upstream content directly to `HttpResponse.Body`. Browser Playground requests set `stream=true`; the account-scoped endpoint proxies the upstream `text/event-stream` response and the Blazor client applies OpenAI Chat Completions delta content incrementally. Cancellation remains tied to the browser request token. Multimodal content and tool calls remain deferred.
-
-PR #15 and PR #16 remain open and Draft with their original source branch relationships unchanged. Real upstream authentication and credentials, production migrations, GHCR publication, deployment, HTTPS, backup/restore and rollback remain deferred.
+---
 
 ## Approved M3 mapping contract
 

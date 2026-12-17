@@ -24,7 +24,7 @@ $agents = Get-Content -LiteralPath "AGENTS.md" -Raw
 $status = Get-Content -LiteralPath "docs/project-status.md" -Raw
 
 if ($readme -notmatch "Repository memory and branch handoff" -or
-    $readme -notmatch "main/README\.md" -or
+    $readme -notmatch "master/README\.md" -or
     $readme -notmatch "DOCUMENTATION-SYNC\.md") {
     throw "Branch README must identify the global memory and documentation synchronization contract."
 }
@@ -36,7 +36,8 @@ if ($agents -notmatch "Mandatory preflight before every task or continuation" -o
 }
 
 if ($status -notmatch "(?m)^\*\*Last updated:\*\*" -or
-    $status -notmatch "(?m)^\*\*Active work branch:\*\*") {
+    ($status -notmatch "(?m)^\*\*Active work branch:\*\*" -and
+     $status -notmatch "(?m)^\*\*Owning branch:\*\*")) {
     throw "docs/project-status.md must state its update date and owning branch."
 }
 
