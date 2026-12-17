@@ -1,6 +1,6 @@
 # AI Gateway
 
-> **Current consolidated snapshot — 2026-12-17.** Owning implementation branch: `integration/consolidated`, verified HEAD `aa575d317ac153b2d1a956cd812759ce5ec1c15f`. The exact HEAD passed the required `build` and `documentation-contract` checks: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49930877197/job/153893812513) and [Documentation Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/49930877162/job/153893812354). This snapshot supersedes older branch/PR descriptions retained below for historical traceability.
+> **Current consolidated snapshot — 2026-12-17.** Owning implementation branch: `integration/consolidated`, last implementation-validated SHA `d9954244c990f0e22ff661b76b477ff44e316628`. That exact SHA passed the required `build` and `documentation-contract` checks after PR #77 merged: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982910/job/154352190241) and [Documentation Governance](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982927/job/154352189796). This snapshot supersedes older branch/PR descriptions retained below for historical traceability.
 
 ## Purpose
 
@@ -19,7 +19,8 @@ The consolidated branch includes the catalog/multi-user/Playground baseline, Aut
 - PRs #29, #30, #52 and #64 are integrated into this branch.
 - PR #72 corrected Build workflow path filters so documentation changes (`README.md`, `AGENTS.md`, `docs/**`) run Build as well as documentation-contract validation.
 - PR #67 and #70 reconciled implementation documentation and agent governance.
-- PR #48 is the only open PR: an optional Draft for the GitHub Actions MCP controller. It targets this branch but is stale/diverged (head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`; comparison with current HEAD is 80 commits ahead and 475 behind). It has not been synchronized, activated, deployed or merged. Its branch/PR relationship is intentionally preserved.
+- PR #77 reconciled the consolidated status/handoff documentation and validator; its exact PR head `bf70b916f35f65aa002f27743385712540d29642` passed both required checks, and the post-merge `d9954244c990f0e22ff661b76b477ff44e316628` passed Build and Documentation Governance.
+- PR #48 remains open as an optional Draft for the GitHub Actions MCP controller. It targets this branch but is stale/diverged (head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`). It has not been synchronized, activated, deployed or merged. Its branch/PR relationship is intentionally preserved.
 
 ## Validation boundaries
 
