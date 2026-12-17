@@ -2,8 +2,8 @@
 
 **Last updated:** 2026-12-17  
 **Owning branch:** `integration/consolidated`  
-**Last implementation-validated PR head:** `74126ff26f350bbacb84ecf530f2585a73921419`  
-**Latest integration commit:** `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d` (PR #86 documentation-only squash merge). PR #85 post-merge Build and Documentation Governance passed on `1daa93df214351ea7c6801d243378305e754b22e`; PR #86 post-merge Documentation Governance and Build run [50137473868](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50137473868) both passed on squash commit `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d`; the Build included the Docker-backed Aspire AppHost smoke test.
+**Last implementation-validated PR head:** `74126ff26f350bbacb84ecf530f2585a73921419` (PR #88 is documentation-only)  
+**Latest integration commit:** `710d2d2ed60320cc00cc3b0974ba1252c0e67c12` (PR #88 documentation-only squash merge). PR #85 post-merge Build and Documentation Governance passed on `1daa93df214351ea7c6801d243378305e754b22e`; PR #86 post-merge Documentation Governance and Build run [50137473868](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50137473868) both passed on squash commit `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d`, including the Docker-backed Aspire AppHost smoke test. PR #88 exact-head Build run [50139139889](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50139139889) and Documentation Governance run [50139139901](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50139139901) passed; post-merge Build [50168308225](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50168308225) and Documentation Governance [50168308232](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50168308232) both passed on `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.
 
 > This is the authoritative current snapshot. Older dated sections below are retained as implementation history; statements about branch heads, open PRs, pending decisions or work-package state are historical wherever they conflict with this section.
 
