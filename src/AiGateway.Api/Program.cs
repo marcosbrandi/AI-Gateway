@@ -264,6 +264,7 @@ app.MapHealthEndpoints();
 app.MapAdminAuthentication();
 app.MapGatewayApiKeyEndpoints();
 app.MapUserProviderEndpoints();
+app.MapAccountOffersEndpoints();
 app.MapDashboardEndpoints();
 app.MapPlaygroundEndpoints();
 app.MapPublicApi();
