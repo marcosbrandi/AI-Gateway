@@ -18,6 +18,26 @@
 >
 > **Dependabot treatment — 2026-12-13:** PR #56 (documentation-contract exemption for `dependabot/*`) merged to `integration/consolidated` (`c7e00542`). Dependabot cannot rebase/recreate PR #43/#44 under the all-branches ruleset (force-push and branch deletion blocked), so the 18 NuGet updates from PR #43 were applied on the current consolidated branch by PR #57 and merged (`2fed2c4a`); PR #43 is closed as superseded, branch preserved. PR #44 (Actions majors) stays open for the owner's decision. Open PRs: #13, #27, #44 and #48. See [CURRENT-STATE.md](docs/governance/CURRENT-STATE.md).
 
+## Project progress overview
+
+**Estimated overall progress: 66%.** These are provisional weighted estimates; real provider inference and production readiness are not implied.
+
+| Phase | Progress |
+|---|---:|
+| Governance and architecture | 100% |
+| Core gateway and deterministic routing | 75% |
+| Model/provider catalog | 90% |
+| Accounts, credentials, quotas and offers | 80% |
+| Playground and Control Plane | 75% |
+| Provider execution and real-world validation | 45% |
+| Auth-Gateway integration | 20% |
+| DEV topology, deployment and operations | 55% |
+| Research and optional automation | 15% |
+
+Detailed activities, evidence, priorities and acceptance criteria: [Project roadmap](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/project-roadmap.md) (implementation branch).
+
+---
+
 ## 1. Product purpose
 
 AI-Gateway is an OpenAI-compatible AI gateway that gives clients one stable API while discovering providers and models, evaluating offers, quotas and health, and making deterministic routing/fallback decisions.
