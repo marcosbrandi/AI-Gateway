@@ -601,3 +601,8 @@ Exact head `3e9f222f61bbfc0e085ff2b6d85280b497b531ff` (Build [49026059246](https
 - Unknown prices remain unknown and are not treated as free.
 - No real provider credentials or inference are required for this feature. FreeLLM remains deferred.
 
+
+
+## Roadmap and progress governance
+
+The detailed, activity-level execution plan is maintained in [`docs/project-roadmap.md`](project-roadmap.md), with tracking issue [#94](https://github.com/marcosbrandi/AI-Gateway/issues/94). After each completed activity, update both the roadmap and issue before proceeding. Report percentages as provisional estimates tied to acceptance criteria and exact-SHA evidence; distinguish implementation-branch integration from `master` governance and production readiness. Owner-deferred scopes remain parked unless explicitly resumed.
