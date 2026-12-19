@@ -3,7 +3,7 @@
 **Baseline date:** 2026-12-19  
 **Owning implementation branch:** `integration/consolidated`  
 **Global governance branch:** `master`  
-**Tracking issue:** to be linked when created  
+**Tracking issue:** [#94](https://github.com/marcosbrandi/AI-Gateway/issues/94)  
 **Status:** Initial baseline based on repository governance and consolidated project status; estimates are provisional.
 
 ## Purpose and measurement rules
