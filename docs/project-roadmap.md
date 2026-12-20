@@ -6,6 +6,12 @@
 **Tracking issue:** [#94](https://github.com/marcosbrandi/AI-Gateway/issues/94)  
 **Status:** Initial baseline based on repository governance and consolidated project status; estimates are provisional.
 
+## Project autonomy and README synchronization
+
+This project owns its scope, architecture, priorities, roadmap, acceptance criteria and releases independently. Other projects are integration partners, not governance authorities. Record cross-project dependencies as versioned contracts, risks and integration status; each owner validates its own deliverables with repository evidence. Contract changes require coordination, not unilateral changes to another project's priorities.
+
+After each completed activity, update this roadmap and its tracking issue. Keep the master README's compact phase/percentage table and roadmap link synchronized with this document; do not duplicate task details there. Update the README through a PR, respecting branch protection. Percentages remain estimates, not production-readiness claims.
+
 ## Purpose and measurement rules
 
 AI-Gateway is an OpenAI-compatible AI gateway. It discovers providers/models, evaluates offers, quotas and health, and makes deterministic routing/fallback decisions. It includes a Control Plane, provider/model research and deployment/operations workstreams.
