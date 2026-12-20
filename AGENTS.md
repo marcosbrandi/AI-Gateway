@@ -76,3 +76,13 @@ A task is not complete while its required documentation or global-memory impact 
 
 - If you start a local Aspire stack, development server, debugger-attached process or other long-running process to verify work, stop the processes you started when the verification is complete.
 - Before stopping anything that may already have been running for the user, ask first. Never terminate the user's existing processes as cleanup.
+
+## Mandatory roadmap tracking
+
+The canonical implementation progress document is `docs/project-roadmap.md` on the owning implementation branch (`integration/consolidated`), with tracking issue [#94](https://github.com/marcosbrandi/AI-Gateway/issues/94). After every completed activity, update both before starting the next activity: activity/phase/overall estimates, exact owning branch and SHA, PR/merge evidence, exact-SHA CI, validation level, next queue and decision history. Keep this separate from global governance on `master`. Open/Draft PR work is not integrated. Preserve owner deferrals, especially FreeLLM automation and optional PR #48; do not resume deferred work without explicit authorization.
+
+## Independent project governance
+
+This repository owns its roadmap, priorities, architecture, acceptance and releases. Connected projects retain independent governance. Track dependencies as contracts and integration risks, not authority over another project's backlog. Verify partner delivery against evidence in the owning repository.
+
+After each completed activity, update the detailed roadmap and tracking issue, and synchronize the compact phase/percentage summary and roadmap link in the master README via PR. Do not treat open PRs or unverified runtime work as completed.
