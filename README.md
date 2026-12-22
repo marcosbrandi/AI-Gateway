@@ -25,7 +25,7 @@ The approved baseline is .NET 11 / C#, .NET Aspire 17, ASP.NET Core Minimal APIs
 | [Branch strategy](docs/governance/BRANCH-STRATEGY.md) | Branch ownership and information authority |
 | [Development rules](docs/governance/DEVELOPMENT-RULES.md) | Preflight, remote-only operation and change discipline |
 | [Documentation synchronization](docs/governance/DOCUMENTATION-SYNC.md) | Required documentation updates and closeout |
-| [Architecture](docs/architecture.md) | System architecture and technical boundaries |
+| [Architecture](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/architecture.md) | System architecture and technical boundaries |
 | [Implementation status](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/project-status.md) | Current implementation status on the owning branch |
 | [Project roadmap proposal — PR #95](https://github.com/marcosbrandi/AI-Gateway/pull/95) | Detailed implementation roadmap; open and not yet merged |
 | [README progress summary proposal — PR #96](https://github.com/marcosbrandi/AI-Gateway/pull/96) | Executive progress summary; open and not yet merged |
