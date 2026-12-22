@@ -39,7 +39,7 @@ An ADR may be `Approved` while implementation remains pending. A code implementa
 2. **Branch layer:** exact implementation status, completed/pending work, technical details, validation evidence and next safe step.
 3. **PR layer:** scope, head/base relationship, review state, exact-head CI and deferred validation boundaries.
 
-Do not maintain duplicate detailed implementation memories in multiple branches. Do not use a stale branch README as a substitute for live global memory. A branch README should identify its own role and link to the global README/governance.
+Do not maintain duplicate detailed implementation memories in multiple branches. Do not use a stale branch README as a substitute for live global memory. A branch README should identify its own role and link to `PROJECT_MEMORY.md` and the applicable governance documents.
 
 ## PR and synchronization rules
 
