@@ -1,6 +1,6 @@
 # Repository agent instructions
 
-The canonical global repository memory is this branch's `README.md`. Before every task or continuation, including a short “Siga”, read it and the applicable `docs/governance/` documents.
+The canonical global repository memory is `PROJECT_MEMORY.md` on `master`. The root `README.md` is the product presentation and navigation entry point. Before every task or continuation, including a short “Siga”, read `PROJECT_MEMORY.md`, `README.md` and the applicable `docs/governance/` documents.
 
 ## Mandatory preflight
 
