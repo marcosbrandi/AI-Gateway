@@ -11,6 +11,8 @@ Global ADR IDs are unique and permanent. Never renumber or reuse an ID. Branch-s
 
 ## Governance operating documents
 
+- [PROJECT_MEMORY.md](../../PROJECT_MEMORY.md) — canonical global repository memory and branch/PR navigation; the root README is presentation/navigation only.
+
 These documents implement and operationalize the approved governance. They are policies/procedures, not additional architectural decisions:
 
 - [CURRENT-STATE.md](CURRENT-STATE.md) — dated branch, SHA and PR snapshot.
