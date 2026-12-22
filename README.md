@@ -362,3 +362,29 @@ This section supersedes every earlier branch/PR snapshot above where they confli
 - PR #30 retarget/sync; PR #31 fate (its cross-branch memory-synchronization rule proposal is not absorbed by this refresh — see CURRENT-STATE); research PR #27 and legacy review PR #13 (fate is a separate owner decision); historical/superseded/stale PRs #14/#15/#16/#24/#34/#46/#47 were closed in the 2026-12-12 cleanup with branches preserved; optional MCP PR #48 (activation needs its own security checklist); Dependabot PRs #43/#44 (exact-head `build` green, `documentation-contract` failing at this snapshot).
 - Owner product decisions pending: open registration, rate/creation limit values, local-provider allowlist. Real credential/OAuth/production validation remains deferred (issue #8); FreeLLM rescan tracking is issue #2.
 - This governance refresh (PR #51) does not merge, retarget, close or delete any branch/PR and does not authorize production operations. Its own merge is an owner decision.
+
+## Rockpedia ecosystem membership — owner-confirmed (2026-12-22)
+
+This repository is an active component of the **Rockpedia ecosystem**. The
+complete active component set is:
+
+- **Rockpedia** — central catalog/product.
+- **Auth-Gateway** — shared authentication component.
+- **MusicHub** — reusable music-provider integration and discovery component.
+- **AI-Gateway** — AI gateway component.
+- **Sentinel** — marketplace-monitoring component.
+
+This is an ecosystem-membership statement, not a claim that every component
+has a direct runtime dependency on every other component. Each repository
+retains its own product scope and authoritative project decisions; cross-repo
+dependencies and integration contracts must be explicit and verified.
+
+**Out of scope:** Forge is not part of the Rockpedia ecosystem or this
+ecosystem-governance scope. A possible future adaptation of Forge to shared
+practices would require a separate decision and does not make it a current
+member. Historical/reference repositories RockLibV2, RockLib-V1, RockLibNew
+and RockCatalog are not active ecosystem components.
+
+When consulting or updating cross-repository context, use this exact
+five-repository membership list. Do not infer membership from architectural
+similarity, shared tooling, or historical lineage.
