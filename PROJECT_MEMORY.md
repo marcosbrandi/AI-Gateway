@@ -63,7 +63,7 @@ The repository has two complementary memory layers:
 | Work-in-progress scope and review state | The owning branch's PR and plan |
 | Conversation summaries / assistant memory | Discovery hints only; never authoritative evidence |
 
-**Do not create a second global memory in an implementation branch.** Branch READMEs should be navigation and branch-specific handoff documents that link back to this global memory. They must not redefine global rules or present a stale global branch/PR map as current.
+**Do not create a second global memory in an implementation branch.** Branch READMEs should be navigation and branch-specific handoff documents that link back to `PROJECT_MEMORY.md` and the applicable governance documents. They must not redefine global rules or present a stale global branch/PR map as current.
 
 The separate AI-gateway product research notes (including hosted gateway/provider comparisons) are research material, not the canonical memory of this software repository. Do not confuse those documents with this repository's implementation memory.
 
