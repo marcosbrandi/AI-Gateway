@@ -15,6 +15,21 @@ The gateway owns its routing policy. Upstream providers and third-party gateways
 
 AI-Gateway is an independent service. Rockpedia and other applications are consumers, not owners of its domain, routing rules or provider credentials.
 
+## Project progress overview
+
+**Estimated overall functional progress: 70%.** The figures are provisional scope estimates; real upstream inference, Auth-Gateway session cutover and production operations remain explicit gates.
+
+| Phase | Progress |
+|---|---:|
+| Architecture and repository foundation | 100% |
+| Model/provider catalog and discovery | 100% |
+| Multi-user Control Plane | 90% |
+| Inference API and Playground | 75% |
+| Auth-Gateway integration | 40% |
+| Integrated development and production operations | 25% |
+
+See the [detailed project roadmap](docs/project-roadmap.md) for phase deliverables and acceptance gates.
+
 ## Architecture and technology
 
 The accepted architecture and technology decisions are indexed in [the global ADR index](docs/governance/DECISION-INDEX.md). The current baseline includes:
@@ -84,8 +99,8 @@ During closeout, update branch-specific status and plans, reconcile material glo
 - [Development rules](docs/governance/DEVELOPMENT-RULES.md) — mandatory preflight and closeout.
 - [Documentation synchronization](docs/governance/DOCUMENTATION-SYNC.md) — global/branch documentation contract.
 - [Global ADR index](docs/governance/DECISION-INDEX.md) — accepted global decisions.
-- [Product architecture](docs/architecture.md) — consolidated product architecture; read from the owning implementation branch.
-- [Implementation status](docs/project-status.md) — consolidated status; read from `integration/consolidated` and verify its current SHA.
+- [Product architecture](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/architecture.md) — consolidated product architecture; read from the owning implementation branch.
+- [Implementation status](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/project-status.md) — consolidated status; read from `integration/consolidated` and verify its current SHA.
 - [Security model](docs/security.md) — security boundaries and validation requirements.
 - [Project memory](PROJECT_MEMORY.md) — repository-wide working context and navigation.
 
