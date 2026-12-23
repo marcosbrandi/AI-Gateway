@@ -101,8 +101,7 @@ During closeout, update branch-specific status and plans, reconcile material glo
 - [Global ADR index](docs/governance/DECISION-INDEX.md) — accepted global decisions.
 - [Product architecture](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/architecture.md) — consolidated product architecture; read from the owning implementation branch.
 - [Implementation status](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/project-status.md) — consolidated status; read from `integration/consolidated` and verify its current SHA.
-- [Security model](docs/security.md) — security boundaries and validation requirements.
-- [Project memory](PROJECT_MEMORY.md) — repository-wide working context and navigation.
+- [Security policy](SECURITY.md) — repository security reporting and handling policy.
 
 ## License
 
