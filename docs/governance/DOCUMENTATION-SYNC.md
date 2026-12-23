@@ -99,7 +99,7 @@ This section is the canonical statement of the cross-branch synchronization rule
 
 Ordinary commits, work-in-progress pushes and micro-tasks that change none of the above do not trigger a governance PR.
 
-**Propagation.** When triggered, update global memory through a separate reviewable PR to `master`: `PROJECT_MEMORY.md` for repository-wide context and cross-branch memory, `README.md` for product presentation/navigation, and `docs/governance/CURRENT-STATE.md` for the dated branch/PR/SHA/CI snapshot. for the dated branch/PR/SHA/CI snapshot. Propagation may be grouped at the milestone or handoff that completes the material change; it is not required inside every micro-task, but it must not be deferred to a future conversation or left for the owner to request.
+**Propagation.** When triggered, update global memory through a separate reviewable PR to `master`: `PROJECT_MEMORY.md` for repository-wide context and cross-branch memory, `README.md` for product presentation/navigation, and `docs/governance/CURRENT-STATE.md` for the dated branch/PR/SHA/CI snapshot. Propagation may be grouped at the milestone or handoff that completes the material change; it is not required inside every micro-task, but it must not be deferred to a future conversation or left for the owner to request.
 
 **Placement and evidence.** Implementation detail stays on the owning branch; global memory is a concise index/snapshot that links to it, records exact SHAs, and cites CI evidence only for the exact SHA tested. Unmerged work is labelled in progress and never implied to be in its base branch.
 
