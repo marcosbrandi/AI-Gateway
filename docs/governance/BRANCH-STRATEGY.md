@@ -4,7 +4,7 @@
 
 ### `master` — canonical global memory and governance
 
-`master/README.md` is the canonical global repository memory. It owns the repository purpose, cross-branch map, current PR lineage snapshot, global workflow rules, and links to authoritative branch documentation. `master/docs/governance/` contains the detailed policies and dated global state.
+`master/PROJECT_MEMORY.md` is the canonical global repository memory. It owns the repository purpose, cross-branch map, current PR lineage snapshot and links to authoritative branch documentation. `master/README.md` is the product presentation and navigation entry point. `master/docs/governance/` contains the detailed policies and dated global state.
 
 `master` is not automatically the implementation branch. Global memory must not claim that work is implemented merely because a feature branch or PR contains it.
 
@@ -22,7 +22,7 @@ A dedicated branch is authoritative only for its assigned initiative and scope. 
 
 | Information | Authoritative source |
 |---|---|
-| Global repository memory and cross-branch map | Live `master/README.md` |
+| Global repository memory and cross-branch map | Live `master/PROJECT_MEMORY.md` |
 | Global workflow and conflict rules | Live `master/docs/governance/` |
 | Approved global decisions | Global ADR with explicit approval, indexed in `DECISION-INDEX.md` |
 | What a branch actually implements | Code/configuration on that branch at a verified SHA |
@@ -39,7 +39,7 @@ An ADR may be `Approved` while implementation remains pending. A code implementa
 2. **Branch layer:** exact implementation status, completed/pending work, technical details, validation evidence and next safe step.
 3. **PR layer:** scope, head/base relationship, review state, exact-head CI and deferred validation boundaries.
 
-Do not maintain duplicate detailed implementation memories in multiple branches. Do not use a stale branch README as a substitute for live global memory. A branch README should identify its own role and link to the global README/governance.
+Do not maintain duplicate detailed implementation memories in multiple branches. Do not use a stale branch README as a substitute for live global memory. A branch README should identify its own role and link to `PROJECT_MEMORY.md` and the applicable governance documents.
 
 ## PR and synchronization rules
 
@@ -57,7 +57,7 @@ Do not maintain duplicate detailed implementation memories in multiple branches.
 ## Documentation lifecycle
 
 ### Before work
-- Read live `master/README.md` and all applicable global governance documents.
+- Read live `master/PROJECT_MEMORY.md`, the navigation/presentation `master/README.md`, and all applicable global governance documents.
 - Identify the task-owning branch from live refs, PR lineage and task scope.
 - Read the owning branch's `AGENTS.md`, README, project status and relevant plans.
 - Verify the remote SHA and exact-head CI/review state.

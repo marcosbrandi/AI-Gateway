@@ -1,7 +1,7 @@
 # Documentation and Persistent-Memory Synchronization Contract
 
 **Applies to:** every branch and every task in this repository.  
-**Global authority:** live `master/README.md` and `master/docs/governance/`.  
+**Global authority:** live `master/PROJECT_MEMORY.md` and `master/docs/governance/`; `master/README.md` is presentation/navigation only.  
 **Implementation authority:** the owning branch's code/configuration and branch-specific documentation at a verified remote SHA.
 
 This contract operationalizes ADR-002. It prevents global memory, branch status and PR history from drifting apart.
@@ -11,7 +11,8 @@ This contract operationalizes ADR-002. It prevents global memory, branch status 
 ### Global layer — `master`
 
 Maintain:
-- `README.md`: concise project purpose, authority model, branch responsibilities, workflow and links to detailed sources.
+- `PROJECT_MEMORY.md`: canonical global repository memory, purpose, branch map, PR lineage, cross-branch context and links to authoritative sources.
+- `README.md`: concise product presentation and navigation; it links to `PROJECT_MEMORY.md` and detailed governance without duplicating global memory.
 - `docs/governance/CURRENT-STATE.md`: dated snapshot of relevant branch SHAs, active PRs, head/base relationships, merged governance PRs and known validation boundaries.
 - `docs/governance/BRANCH-STRATEGY.md`: which information belongs globally or to a branch, and how changes propagate.
 - `docs/governance/DEVELOPMENT-RULES.md`: mandatory preflight, change discipline and closeout.
@@ -32,7 +33,7 @@ A branch must not claim another branch's work as implemented. A feature PR being
 
 ## 2. Preflight — before every task or continuation
 
-1. Read live `master/README.md` and the applicable global governance/ADRs.
+1. Read live `master/PROJECT_MEMORY.md`, the navigation/presentation `master/README.md`, and the applicable global governance/ADRs.
 2. Read the live remote HEAD SHA of the proposed task branch.
 3. Inspect all open PRs involving that branch and preserve each actual head/base relationship.
 4. Read the branch's `AGENTS.md`, README, project status and relevant plans.
@@ -98,7 +99,7 @@ This section is the canonical statement of the cross-branch synchronization rule
 
 Ordinary commits, work-in-progress pushes and micro-tasks that change none of the above do not trigger a governance PR.
 
-**Propagation.** When triggered, update global memory through a separate reviewable PR to `master`: `README.md` for navigation and rules, `docs/governance/CURRENT-STATE.md` for the dated branch/PR/SHA/CI snapshot. Propagation may be grouped at the milestone or handoff that completes the material change; it is not required inside every micro-task, but it must not be deferred to a future conversation or left for the owner to request.
+**Propagation.** When triggered, update global memory through a separate reviewable PR to `master`: `PROJECT_MEMORY.md` for repository-wide context and cross-branch memory, `README.md` for product presentation/navigation, and `docs/governance/CURRENT-STATE.md` for the dated branch/PR/SHA/CI snapshot. Propagation may be grouped at the milestone or handoff that completes the material change; it is not required inside every micro-task, but it must not be deferred to a future conversation or left for the owner to request.
 
 **Placement and evidence.** Implementation detail stays on the owning branch; global memory is a concise index/snapshot that links to it, records exact SHAs, and cites CI evidence only for the exact SHA tested. Unmerged work is labelled in progress and never implied to be in its base branch.
 

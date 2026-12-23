@@ -1,3 +1,19 @@
+## Live repository snapshot — 2026-12-22 (memory-file migration proposal)
+
+**Live refs verified:** `master` at `5006bfedc4d74b3b6393db5f1af10496b50462be`; `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.
+
+### Open roadmap / README proposals
+
+| PR | State | Branch relationship | Exact-head validation / handling |
+|---|---|---|---|
+| #95 — consolidated project roadmap | Open, non-Draft | `docs/roadmap-2026-12-19` → `integration/consolidated`; head `13740fb3719d72e9b71f8d655d2c739420de3874` | Build [50633482038](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50633482038) and Documentation Governance [50633482057](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50633482057) passed on exact head. Keep separate from global memory migration. |
+| #96 — README phase progress overview | Open, non-Draft | `docs/readme-roadmap-summary-2026-12-19` → `master`; head `d6045a911029f6371c456168784bbaffc0784401`; recorded base `3de2ad5bb0447e30c2088b2df0d07a94880cd03f` | Global Governance [50500296022](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50500296022) passed on exact head. Its base differs from the live `master` head. Preserve the PR and branch untouched; do not retarget, rebase, close or merge as part of the migration. |
+| Project memory separation | Proposed in this branch | `governance/project-memory-separation-2026-12-22` → `master` | This PR moves canonical global memory from `README.md` to `PROJECT_MEMORY.md`; README becomes presentation/navigation. Validation pending. |
+
+PR #95 and PR #96 remain independent proposals. No merge, retarget, rebase or closure is performed by this snapshot.
+
+---
+
 ## Live repository snapshot — 2026-12-17 (after PR #87 and PR #88)
 
 **Live refs verified:** `master` at `761051b8fcb6d63163697da96e8b23b6097330c0`; `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.

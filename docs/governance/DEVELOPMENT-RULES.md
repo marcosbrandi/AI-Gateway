@@ -5,7 +5,7 @@ These rules apply before every task or continuation, including short instruction
 ## Mandatory preflight
 
 1. Confirm repository identity and the requested task.
-2. Read the live `master/README.md` and the global governance documents:
+2. Read the live `master/PROJECT_MEMORY.md`, the navigation/presentation `master/README.md`, and the global governance documents:
    - `docs/governance/CURRENT-STATE.md`
    - `docs/governance/BRANCH-STRATEGY.md`
    - `docs/governance/DEVELOPMENT-RULES.md`
@@ -50,7 +50,7 @@ These rules apply before every task or continuation, including short instruction
 - Branch-specific implementation details remain in the owning branch; global docs link to them rather than duplicating them.
 - If a material cross-branch fact changes, update global memory through a separate reviewable PR to `master`, per the canonical materiality rule in `DOCUMENTATION-SYNC.md` §5A (adopted 2026-12-12): triggered by materiality (merge; PR opened/closed/retargeted/Draft↔ready; active head/base change; CI verdict on a cited SHA; decision or owner change; branch created/retired), not by commits; groupable at the milestone/handoff; no-change conclusions go in the task report only.
 - Before declaring a task complete, perform the documentation synchronization closeout in `DOCUMENTATION-SYNC.md`.
-- Conversation summaries and assistant memory are discovery hints, not authoritative project state.
+- Conversation summaries and assistant memory are discovery hints, not authoritative project state. `PROJECT_MEMORY.md` is the canonical global memory; `README.md` is presentation/navigation only.
 
 ## Conflict and retry protocol
 
