@@ -65,6 +65,6 @@ FreeLLM remains an optional research source. Its reusable worker must remain dor
 
 ## Evidence and authority
 
-- Global governance and ADR index: [docs/governance](governance/README.md).
+- Global governance and ADR index: [governance and ADR index](governance/DECISION-INDEX.md).
 - Product architecture and implementation status are maintained on `integration/consolidated`: [architecture](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/architecture.md) and [project status](https://github.com/marcosbrandi/AI-Gateway/blob/integration/consolidated/docs/project-status.md).
 - Validate the live branch, open PRs and exact-SHA CI before treating any status in this roadmap as current.
