@@ -8,7 +8,7 @@ Global ADR IDs are unique and permanent. Never renumber or reuse an ID. Branch-s
 |---|---|---|---|---|
 | [ADR-001](../decisions/ADR-001-dotnet11-aspire17.md) | .NET 11 and Aspire 17 technology baseline | Implemented | 2026-11-25 | Global technology baseline |
 | [ADR-002](../decisions/ADR-002-repository-governance.md) | Two-layer repository governance and mandatory preflight | Approved | 2026-11-30 | Global governance and agent workflow |
-| [ADR-003](../decisions/ADR-003-live-ui-updates-sse.md) | SSE-only server-to-browser live updates; HTTP remains authoritative | Approved | 2026-12-25 | Active Rockpedia ecosystem architecture |
+| [ADR-003](../decisions/ADR-003-live-ui-updates-sse.md) | AI-Gateway adoption of SSE-only server-to-browser live updates; HTTP remains authoritative | Approved | 2026-12-25 | AI-Gateway architecture adoption |
 
 ## Governance operating documents
 
