@@ -601,3 +601,15 @@ Exact head `3e9f222f61bbfc0e085ff2b6d85280b497b531ff` (Build [49026059246](https
 - Unknown prices remain unknown and are not treated as free.
 - No real provider credentials or inference are required for this feature. FreeLLM remains deferred.
 
+## Dependency security patch — PR #117
+
+**Last updated:** 2026-12-25  
+**Change branch:** `security/fix-yamldotnet-ghsa-r5w3-c3gf-w53h-2026-12-25`  
+**Status:** Implemented on the PR branch; exact-head validation pending.
+
+- Centrally pins the transitive `YamlDotNet` dependency to patched version `18.1.2` because the consolidated dependency graph restored affected version `18.1.0` through `Aspire.Hosting.AppHost`.
+- The GitHub Advisory `GHSA-r5w3-c3gf-w53h` identifies versions before `18.1.2` as affected by uncontrolled recursion in YAML node hashing, with potential unauthenticated denial of service when crafted YAML is processed.
+- The existing `CentralPackageTransitivePinningEnabled` setting applies the pin without introducing a direct runtime package reference.
+- Build run [#51858842538](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51858842538) passed on exact PR head `5894b4ec392f39448dbc375d895ff3687e49bf63`, including restore, Release build, automated tests, research-script validation, production Compose validation, API/Admin production image builds, Aspire AppHost build and Docker-backed AppHost smoke test.
+- Documentation Governance run [#51858842653](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51858842653) initially failed because the implementation/configuration diff changed `Directory.Packages.props` without updating this status snapshot. This entry closes that documentation-sync gap; the workflow must be rerun on the resulting exact head before merge.
+- No deployment, production migration, credentialed provider call or runtime service behavior change is part of this security patch.
