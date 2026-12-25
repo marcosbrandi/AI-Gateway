@@ -2,17 +2,17 @@
 
 **Last updated:** 2026-12-25  
 **Owning branch:** `integration/consolidated`  
-**Last implementation-validated PR head:** `74126ff26f350bbacb84ecf530f2585a73921419`  
-**Latest integration commit:** `52903abd26eff215ec2aa013ce574083cece7b15` (PR #117 security fix; YamlDotNet 18.1.2 pin). PR #85 post-merge Build and Documentation Governance passed on `1daa93df214351ea7c6801d243378305e754b22e`; PR #86 post-merge Documentation Governance and Build run [50137473868](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50137473868) both passed on squash commit `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d`; the Build included the Docker-backed Aspire AppHost smoke test.
+**Latest integration commit:** `9a8f482f30166364ccdadc7a79868d30a93f8014` (PR #118, documentation-only squash merge). Exact PR head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build run [#51860278483](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51860278483) and Documentation Governance run [#51860278509](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51860278509). Post-merge Documentation Governance run [#51861270082](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861270082) passed on this commit; post-merge Build run [#51861269944](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861269944) is in progress.
 
 > This is the authoritative current snapshot. Older dated sections below are retained as implementation history; statements about branch heads, open PRs, pending decisions or work-package state are historical wherever they conflict with this section.
 
-## Ecosystem SSE-only architecture adoption — documentation branch
+## Ecosystem SSE-only architecture adoption
 
 - Owner decision: SSE is the exclusive approved transport for server-to-browser live updates across the active Rockpedia ecosystem; HTTP remains authoritative for commands and reads. SignalR is rejected.
-- The project-specific adoption is documented in [AI-Gateway ADR-003](https://github.com/marcosbrandi/AI-Gateway/pull/115) and the [architecture guide](architecture.md#live-ui-update-transport).
-- The existing Playground already uses SSE for token-by-token response streaming. This decision also governs future one-way dashboard and operational notifications, but does not require adding endpoints without a concrete product need.
-- Documentation-only branch work; no runtime code or dependencies changed. The implementation branch now includes the YamlDotNet security fix at `52903abd26eff215ec2aa013ce574083cece7b15`; this documentation branch is proposed and unmerged. No production validation is implied.
+- AI-Gateway ADR-003 was integrated into `master` by PR #115 at `0404f632edd87c3ed426d761f22907a743732198`.
+- The implementation-branch documentation was integrated by PR #118 at `9a8f482f30166364ccdadc7a79868d30a93f8014`. Exact PR head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build and Documentation Governance; the post-merge Documentation Governance check passed, and the post-merge Build is still running.
+- The existing Playground already uses SSE for token-by-token response streaming. Future one-way dashboard and operational notifications use SSE only when there is a concrete product need. HTTP remains authoritative for commands and reads.
+- PR #118 changed documentation only; no runtime code or dependencies changed. No production-readiness claim is implied.
 
 ## Implemented baseline
 
@@ -28,17 +28,12 @@
 
 ## Current branch, PRs and CI
 
-- Owning branch: `integration/consolidated`; latest integration commit `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d` (PR #86 documentation-only squash merge). PR #85's exact head `74126ff26f350bbacb84ecf530f2585a73921419` passed required `build` and `documentation-contract`; both post-merge push checks passed on `1daa93df214351ea7c6801d243378305e754b22e`. PR #86's exact head `0520ef7d9228ffbaa3d07524a86ff430220f37cd` also passed both required checks; its post-merge Documentation Governance and Build both passed on the exact squash commit `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d` (Build run [50137473868](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50137473868), including the Docker-backed Aspire AppHost smoke test).
-- PRs #29, #30, #52 and #64 are merged into this branch.
-- PR #72 is merged at `61f52e6c0c9991b60bc497ab3096e4f76509e665`; `.github/workflows/build.yml` includes `README.md`, `AGENTS.md` and `docs/**` in both pull-request and push path filters.
-- PR #67 and PR #70 are merged. PR #77 reconciled the branch README, project status, architecture, Auth-Gateway plan and documentation-contract validator; its exact PR head `bf70b916f35f65aa002f27743385712540d29642` passed both required checks. The PR #77 merge commit is `d9954244c990f0e22ff661b76b477ff44e316628`.
-- PR #79 corrected the implementation-validated SHA references and Auth-Gateway plan; merged as documentation-only commit `ba18374886a92743c6c58e03572118a29007dd37`.
-- PR #80 merged at `1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4` (exact PR head `405bbee3b9b7c821f64749308a9e123656e4c168`). Build, `documentation-contract` and `validate` passed on the exact merge commit. It converts the scanner to a reusable `workflow_call` worker; no scheduled dispatcher was added to `master`. The owner deferred FreeLLM discovery/automation, so the worker remains dormant.
-- `docs/architecture.md` was reconciled with the consolidated implementation: PR #15 is historical source-workstream evidence, the identity/registration behavior reflects PRs #30/#64, and Playground SSE streaming is documented accurately.
-- Exact post-merge checks on the PR #77 merge commit: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982910/job/154352190241) and [documentation-contract](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50066982927/job/154352189796) both completed successfully on exact SHA `d9954244c990f0e22ff661b76b477ff44e316628`.
-- PR #48 remains open as an optional Draft GitHub Actions MCP controller, head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, target `integration/consolidated`, recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b`. It remains stale/diverged and untouched, unsynchronized, unactivated and unmerged.
-
-
+- Owning branch: `integration/consolidated`; latest integration commit `9a8f482f30166364ccdadc7a79868d30a93f8014` (PR #118, documentation-only squash merge).
+- PR #118 exact head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build and Documentation Governance. Post-merge Documentation Governance passed on the merge commit; post-merge Build is in progress.
+- PR #117 merged the YamlDotNet security fix at `52903abd26eff215ec2aa013ce574083cece7b15`; the transitive dependency is pinned to patched version `18.1.2`.
+- PRs #29, #30, #52 and #64 are merged into this branch. PRs #72, #67, #70, #77, #79 and #80 retain the historical implementation/governance changes recorded below.
+- PR #48 remains open as an optional Draft GitHub Actions MCP controller, head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, target `integration/consolidated`; it is stale/diverged and intentionally untouched.
+- PR #82 remains open and owner-deferred on `master`; do not schedule or invoke the FreeLLM worker unless explicitly resumed.
 
 ## Documentation contract compatibility
 

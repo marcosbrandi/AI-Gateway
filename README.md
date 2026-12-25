@@ -1,6 +1,6 @@
 # AI Gateway
 
-> **Current consolidated snapshot — 2026-12-17.** Owning implementation branch: `integration/consolidated`, last implementation-validated SHA `1f78dadb917cabe8eff897ec95d71cbc1cc6fcd4`. This exact PR #80 merge commit passed `build`, `documentation-contract` and `validate`: [Build](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50115275125/job/154522652173), [Documentation Contract](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50115274635/job/154522649736) and [Validation](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50115274814/job/154522651227). This snapshot supersedes older branch/PR descriptions retained below for historical traceability.
+> **Current consolidated snapshot — 2026-12-25.** Owning implementation branch: `integration/consolidated`, latest integration commit `9a8f482f30166364ccdadc7a79868d30a93f8014` (PR #118, documentation-only). The exact PR head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build and Documentation Governance; post-merge Documentation Governance passed on the merge commit (run [#51861270082](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861270082)); post-merge Build [#51861269944](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861269944) is still running. Older branch/PR descriptions below are retained for historical traceability.
 
 ## Purpose
 
@@ -35,7 +35,7 @@ Implemented code and green CI do not establish real external-provider behavior. 
 
 ## Live UI update architecture
 
-SSE is the exclusive approved transport for server-to-browser live updates; HTTP remains authoritative for commands and reads. The existing Playground token stream already uses SSE. SignalR is rejected. See [AI-Gateway ADR-003](https://github.com/marcosbrandi/AI-Gateway/pull/115) and the [architecture guide](docs/architecture.md#live-ui-update-transport).
+SSE is the exclusive approved transport for server-to-browser live updates; HTTP remains authoritative for commands and reads. The existing Playground token stream already uses SSE. SignalR is rejected. AI-Gateway ADR-003 was integrated into `master` by PR #115; the implementation-branch documentation was integrated by PR #118 at `9a8f482f30166364ccdadc7a79868d30a93f8014`. See [AI-Gateway ADR-003](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/decisions/ADR-003-live-ui-updates-sse.md) and the [architecture guide](docs/architecture.md#live-ui-update-transport).
 
 ## Navigation
 
