@@ -47,7 +47,7 @@ Avoid unnecessary JavaScript, large startup files, generic abstractions without 
 
 ## Ecosystem live-update architecture
 
-The owner-approved ecosystem decision is **SSE-only for server-to-browser live updates**; HTTP remains authoritative for commands and reads, and SignalR is rejected. This is a project architecture decision, not a Repo-Governance rule. See [ADR-003](docs/decisions/ADR-003-live-ui-updates-sse.md). AI-Gateway's implementation-branch documentation adoption is proposed in [PR #114](https://github.com/marcosbrandi/AI-Gateway/pull/114) and is not yet integrated.
+The owner-approved ecosystem decision is **SSE-only for server-to-browser live updates**; HTTP remains authoritative for commands and reads, and SignalR is rejected. This is a project architecture decision, not a Repo-Governance rule. See [ADR-003](docs/decisions/ADR-003-live-ui-updates-sse.md). AI-Gateway's implementation-branch adoption is proposed in [PR #114](https://github.com/marcosbrandi/AI-Gateway/pull/114), while the global ADR/index update is proposed in [PR #115](https://github.com/marcosbrandi/AI-Gateway/pull/115); neither PR is merged.
 
 ## Repository and branch model
 
