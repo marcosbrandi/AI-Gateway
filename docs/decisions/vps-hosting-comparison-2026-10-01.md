@@ -721,3 +721,37 @@ Official provider and Oracle sources checked for this update:
 **Review date:** 2026-12-02  
 **Repository:** marcosbrandi/AI-Gateway  
 **Document:** `docs/decisions/vps-hosting-comparison-2026-10-01.md`
+
+
+---
+
+## Additional candidates — 2026-12-25
+
+Research only; no change to the provisional production preference or purchase authorization. Prices are provider-displayed, not verified checkout or renewal quotes. Revalidate taxes, term, renewal, location and performance before purchase.
+
+### SSD Nodes
+
+Source: https://www.ssdnodes.com/
+
+| Plan | vCPU | RAM | Storage | Outbound | Advertised price |
+|---|---:|---:|---:|---:|---:|
+| KVM Small | 2 | 8 GB | 160 GB SSD | 4 TB/month | US$66/year equivalent (US$5.50/month) |
+| KVM Medium | 4 | 16 GB | 320 GB SSD | 8 TB/month | US$113/year equivalent (US$9.42/month) |
+| KVM 2X-Large | 8 | 32 GB | 480 GB SSD | 16 TB/month | US$133/year equivalent (US$11.08/month) |
+
+The provider labels these prices as three-year billing cycles; the annual figures are displayed annual amounts, not month-to-month prices. Confirm total upfront cost, renewal, monthly option and location surcharge in checkout. Larger plans advertise NVMe; storage choice may affect price. Brazil (João Pessoa) is listed among locations; confirm plan availability there. The Medium is a candidate for the preferred resource target; verify CPU allocation, Docker compatibility, backups, SLA and traffic policy. Provider describes proprietary Vippy virtualization; do not assume all plans use the same hypervisor.
+
+### SmarterASP.NET
+
+Sources: https://www.smarterasp.net/hosting_plans ; https://www.smarterasp.net/vps_linux ; https://www.smarterasp.net/vps
+
+The supplied link is shared Windows ASP.NET hosting, not a like-for-like VPS. The separate Linux VPS page is more relevant to Docker Compose and PostgreSQL.
+
+| Linux plan | Cores | RAM | Disk | Displayed monthly fee |
+|---|---:|---:|---:|---:|
+| V61A | 4 | 8 GB | 200 GB | US$49.95 |
+| V61B | 6 | 12 GB | 400 GB | US$69.95 |
+| V61C | 8 | 24 GB | 600 GB | US$89.95 |
+| V61D | 12 | 48 GB | 800 GB | US$129.95 |
+
+Linux page advertises root, snapshots, static IP and selectable SSD/NVMe; verify NVMe surcharge, billing term, renewal, region, CPU allocation, backup retention and actual checkout. Windows VPS is also offered, but is not the preferred Linux container baseline. Shared hosting advertises .NET and PostgreSQL with application-pool and database limits; assess separately only if the deployment architecture changes. The Linux VPS is materially more expensive at displayed prices than the low-cost shortlist; no final ranking until normalized checkout and performance evidence.
