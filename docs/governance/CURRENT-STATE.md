@@ -1,3 +1,20 @@
+## Live repository snapshot — 2026-12-25 (SSE-only ecosystem decision)
+
+**Live refs verified:** `master` at `8c1c34b83212ade3461209cb26a1315199233745`; `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.
+
+### Cross-branch architecture adoption
+
+| PR | State | Branch relationship | Scope |
+|---|---|---|---|
+| [#114](https://github.com/marcosbrandi/AI-Gateway/pull/114) | Open, unmerged | `docs/adopt-sse-only-live-updates-2026-12-25` → `integration/consolidated`; exact head `0bc97a9d46b9a302566d9f21afe885ee9290cc1f` | Latest documentation head `0bc97a9d46b9a302566d9f21afe885ee9290cc1f` passed documentation-contract but Build failed during restore with NU1903 for transitive `YamlDotNet 18.1.0` on the current base (run `51856597895`). Existing Dependabot PR #98 proposes Aspire 17.0.2 and has green exact-head CI; it remains unmerged. |
+| [#115](https://github.com/marcosbrandi/AI-Gateway/pull/115) | Open, unmerged | `governance/adopt-sse-only-live-updates-2026-12-25` → `master`; exact head `bef980f9a6f986980c9bdb80ba81054952723867` | Adds AI-Gateway project ADR-003 adopting the Rockpedia ADR-006 decision, updates the local decision index and README, and records implementation-branch PR #114. |
+
+The owner-approved ecosystem decision remains sourced in Rockpedia ADR-006. AI-Gateway's ADR-003 records only the local adoption; HTTP remains authoritative for commands and reads; SignalR is rejected. AI-Gateway's existing Playground token stream already uses SSE. Neither PR changes runtime code or implies production readiness. The project-specific implementation branch and its PR #114 adoption remain unmerged.
+
+No changes were made to the existing open/deferred PRs, including PR #82 (owner-deferred FreeLLM scheduler) and PR #48 (optional stale Draft MCP controller). Preserve their existing head/base relationships and owner decisions.
+
+---
+
 ## Live repository snapshot — 2026-12-17 (after PR #87 and PR #88)
 
 **Live refs verified:** `master` at `761051b8fcb6d63163697da96e8b23b6097330c0`; `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.
