@@ -103,7 +103,7 @@ Unit, integration and routing-policy tests.
 
 ## Live UI update transport
 
-The ecosystem-wide owner decision is recorded in [AI-Gateway global ADR-003 — SSE-only live updates](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/decisions/ADR-003-live-ui-updates-sse.md).
+The ecosystem-wide owner decision is recorded in [AI-Gateway global ADR-003 — SSE-only live updates](https://github.com/marcosbrandi/AI-Gateway/pull/115).
 
 **SSE is the exclusive approved transport for server-to-browser live updates. HTTP remains authoritative for client commands and authoritative reads. SignalR is rejected and is not an approved fallback, adapter or rollback path.**
 
