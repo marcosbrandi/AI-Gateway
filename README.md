@@ -33,6 +33,10 @@ Implemented code and green CI do not establish real external-provider behavior. 
 - Production migrations, GHCR publication, HML/PRD deployment, HTTPS/DNS, backup/restore and rollback.
 - Operational validation of Pages and publish-images workflows. The FreeLLM worker is integrated as a reusable `workflow_call`, but no dispatcher or schedule exists on `master`; no recurring scan is operational. The owner has deferred this complementary research source to a future phase.
 
+## Live UI update architecture
+
+SSE is the exclusive approved transport for server-to-browser live updates; HTTP remains authoritative for commands and reads. The existing Playground token stream already uses SSE. SignalR is rejected. See [AI-Gateway ADR-003](https://github.com/marcosbrandi/AI-Gateway/pull/115) and the [architecture guide](docs/architecture.md#live-ui-update-transport).
+
 ## Navigation
 
 - [Project status and exact validation evidence](docs/project-status.md)
