@@ -35,7 +35,7 @@ Implemented code and green CI do not establish real external-provider behavior. 
 
 ## Live UI update architecture
 
-SSE is the exclusive approved transport for server-to-browser live updates; HTTP remains authoritative for commands and reads. The existing Playground token stream already uses SSE. SignalR is rejected. See [global ADR-003](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/decisions/ADR-003-live-ui-updates-sse.md) and the [architecture guide](docs/architecture.md#live-ui-update-transport).
+SSE is the exclusive approved transport for server-to-browser live updates; HTTP remains authoritative for commands and reads. The existing Playground token stream already uses SSE. SignalR is rejected. See [global ADR-003](https://github.com/marcosbrandi/AI-Gateway/pull/115) and the [architecture guide](docs/architecture.md#live-ui-update-transport).
 
 ## Navigation
 
