@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-25  
 **Owning branch:** `integration/consolidated`  
-**Latest integration commit:** `9a8f482f30166364ccdadc7a79868d30a93f8014` (PR #118, documentation-only squash merge). Exact PR head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build run [#51860278483](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51860278483) and Documentation Governance run [#51860278509](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51860278509). Post-merge Documentation Governance run [#51861270082](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861270082) passed on this commit; post-merge Build run [#51861269944](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861269944) is in progress.
+**Latest integration commit:** `670c341eb4465a9d7e00964295a952c078d28eb4` (PR [#119](https://github.com/marcosbrandi/AI-Gateway/pull/119), documentation-only squash merge). Exact PR head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` passed Build [#51861415711](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415711) and Documentation Governance [#51861415733](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415733). Both post-merge checks passed on this exact merge commit: Build [#51862011083](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011083) and Documentation Governance [#51862011049](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011049).
 
 > This is the authoritative current snapshot. Older dated sections below are retained as implementation history; statements about branch heads, open PRs, pending decisions or work-package state are historical wherever they conflict with this section.
 
@@ -10,7 +10,8 @@
 
 - Owner decision: SSE is the exclusive approved transport for server-to-browser live updates across the active Rockpedia ecosystem; HTTP remains authoritative for commands and reads. SignalR is rejected.
 - AI-Gateway ADR-003 was integrated into `master` by PR #115 at `0404f632edd87c3ed426d761f22907a743732198`.
-- The implementation-branch documentation was integrated by PR #118 at `9a8f482f30166364ccdadc7a79868d30a93f8014`. Exact PR head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build and Documentation Governance; the post-merge Documentation Governance check passed, and the post-merge Build is still running.
+- The implementation-branch documentation was integrated by PR #118 at `9a8f482f30166364ccdadc7a79868d30a93f8014`. Exact PR head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build and Documentation Governance; both post-merge checks passed (Build [#51861269944](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861269944), Documentation Governance [#51861270082](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861270082)).
+- PR #119 reconciled the implementation snapshot and was squash-merged at `670c341eb4465a9d7e00964295a952c078d28eb4`. Its exact head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` passed Build and Documentation Governance; both post-merge checks also passed. This follow-up changed documentation only and did not alter runtime behavior.
 - The existing Playground already uses SSE for token-by-token response streaming. Future one-way dashboard and operational notifications use SSE only when there is a concrete product need. HTTP remains authoritative for commands and reads.
 - PR #118 changed documentation only; no runtime code or dependencies changed. No production-readiness claim is implied.
 
@@ -28,8 +29,9 @@
 
 ## Current branch, PRs and CI
 
-- Owning branch: `integration/consolidated`; latest integration commit `9a8f482f30166364ccdadc7a79868d30a93f8014` (PR #118, documentation-only squash merge).
-- PR #118 exact head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build and Documentation Governance. Post-merge Documentation Governance passed on the merge commit; post-merge Build is in progress.
+- Owning branch: `integration/consolidated`; latest integration commit `670c341eb4465a9d7e00964295a952c078d28eb4` (PR #119, documentation-only squash merge).
+- PR #119 exact head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` passed Build [#51861415711](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415711) and Documentation Governance [#51861415733](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415733). Post-merge Build [#51862011083](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011083) and Documentation Governance [#51862011049](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011049) both passed on the exact merge commit.
+- PR #118 remains merged at `9a8f482f30166364ccdadc7a79868d30a93f8014`; its exact-head and post-merge Build/Documentation Governance checks all passed.
 - PR #117 merged the YamlDotNet security fix at `52903abd26eff215ec2aa013ce574083cece7b15`; the transitive dependency is pinned to patched version `18.1.2`.
 - PRs #29, #30, #52 and #64 are merged into this branch. PRs #72, #67, #70, #77, #79 and #80 retain the historical implementation/governance changes recorded below.
 - PR #48 remains open as an optional Draft GitHub Actions MCP controller, head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`, target `integration/consolidated`; it is stale/diverged and intentionally untouched.
