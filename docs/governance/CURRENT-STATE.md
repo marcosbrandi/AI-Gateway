@@ -1,18 +1,26 @@
-## Live repository snapshot — 2026-12-25 (SSE-only ecosystem decision)
+## Live repository snapshot — 2026-12-25 (SSE-only adoption integrated)
 
-**Live refs verified:** `master` at `8c1c34b83212ade3461209cb26a1315199233745`; `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.
+**Live refs verified before this governance update:** `master` at `1a355084feae3a03f7442a7bedadb42c99c3caf3`; `integration/consolidated` at `9a8f482f30166364ccdadc7a79868d30a93f8014`.
 
 ### Cross-branch architecture adoption
 
 | PR | State | Branch relationship | Scope |
 |---|---|---|---|
-| [#114](https://github.com/marcosbrandi/AI-Gateway/pull/114) | Open, unmerged | `docs/adopt-sse-only-live-updates-2026-12-25` → `integration/consolidated`; exact head `0bc97a9d46b9a302566d9f21afe885ee9290cc1f` | Latest documentation head `0bc97a9d46b9a302566d9f21afe885ee9290cc1f` passed documentation-contract but Build failed during restore with NU1903 for transitive `YamlDotNet 18.1.0` on the current base (run `51856597895`). Existing Dependabot PR #98 proposes Aspire 17.0.2 and has green exact-head CI; it remains unmerged. |
-| [#115](https://github.com/marcosbrandi/AI-Gateway/pull/115) | Open, unmerged | `governance/adopt-sse-only-live-updates-2026-12-25` → `master`; exact head `bef980f9a6f986980c9bdb80ba81054952723867` | Adds AI-Gateway project ADR-003 adopting the Rockpedia ADR-006 decision, updates the local decision index and README, and records implementation-branch PR #114. |
+| [#115](https://github.com/marcosbrandi/AI-Gateway/pull/115) | Merged | `governance/adopt-sse-only-live-updates-2026-12-25` → `master`; merge commit `0404f632edd87c3ed426d761f22907a743732198` | Integrates AI-Gateway ADR-003 and the local decision index. |
+| [#114](https://github.com/marcosbrandi/AI-Gateway/pull/114) | Closed, unmerged | `docs/adopt-sse-only-live-updates-2026-12-25` → `integration/consolidated`; head `06ec401a29d19dc03839425731e8169e6a04ef7f` | Superseded by PR #118; no merge. |
+| [#118](https://github.com/marcosbrandi/AI-Gateway/pull/118) | Merged | `docs/adopt-sse-only-live-updates-rebased-2026-12-25` → `integration/consolidated`; merge commit `9a8f482f30166364ccdadc7a79868d30a93f8014` | Updates implementation README, architecture and project status for the SSE-only decision. Exact PR head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build run [#51860278483](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51860278483) and Documentation Governance run [#51860278509](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51860278509). Post-merge Documentation Governance [#51861270082](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861270082) passed; post-merge Build [#51861269944](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861269944) was in progress when this snapshot was prepared. |
+| [#119](https://github.com/marcosbrandi/AI-Gateway/pull/119) | Open | `docs/reconcile-sse-merge-status-2026-12-25` → `integration/consolidated`; head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` | Follow-up to reconcile the implementation README and project-status record after PR #118. Documentation only. |
 
-The owner-approved ecosystem decision remains sourced in Rockpedia ADR-006. AI-Gateway's ADR-003 records only the local adoption; HTTP remains authoritative for commands and reads; SignalR is rejected. AI-Gateway's existing Playground token stream already uses SSE. Neither PR changes runtime code or implies production readiness. The project-specific implementation branch and its PR #114 adoption remain unmerged.
+The owner-approved ecosystem decision remains sourced in Rockpedia ADR-006. AI-Gateway ADR-003 records the local adoption; HTTP remains authoritative for commands and reads; SignalR is rejected. The existing Playground token stream already uses SSE. PR #118 changes documentation only; it does not add runtime endpoints or imply production readiness.
 
-No changes were made to the existing open/deferred PRs, including PR #82 (owner-deferred FreeLLM scheduler) and PR #48 (optional stale Draft MCP controller). Preserve their existing head/base relationships and owner decisions.
+### Other active and deferred work
 
+- PR #117 merged the YamlDotNet security fix into `integration/consolidated` at `52903abd26eff215ec2aa013ce574083cece7b15`; the transitive dependency is pinned to patched version `18.1.2`.
+- PR #82 remains open and owner-deferred on `master`; do not add a dispatcher, schedule or invoke the FreeLLM worker unless the owner explicitly resumes that scope.
+- PR #48 remains open Draft and stale/diverged against `integration/consolidated`; preserve its head/base relationship and do not synchronize or activate it without explicit authorization.
+- Dependabot PR #98 is closed and unmerged; it is not an active PR.
+
+No changes were made to the existing deferred workstreams. Preserve their current head/base relationships and owner decisions.
 ---
 
 ## Live repository snapshot — 2026-12-17 (after PR #87 and PR #88)
