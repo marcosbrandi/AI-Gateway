@@ -101,6 +101,20 @@ Unit, integration and routing-policy tests.
 11. Streaming fallback should prefer pre-output failures to avoid duplicate side effects.
 12. Program startup remains small; feature and infrastructure registration uses extension classes.
 
+## Live UI update transport
+
+The ecosystem-wide owner decision is recorded in [AI-Gateway ADR-003 — SSE-only live updates](https://github.com/marcosbrandi/AI-Gateway/pull/115).
+
+**SSE is the exclusive approved transport for server-to-browser live updates. HTTP remains authoritative for client commands and authoritative reads. SignalR is rejected and is not an approved fallback, adapter or rollback path.**
+
+- The existing Playground's token-by-token response streaming already uses SSE; this remains the streaming contract for that feature.
+- Future dashboard, account, catalog and operational-status notifications must use SSE when a concrete live-update requirement exists. Do not add a stream merely because the architecture permits it.
+- Keep event payloads minimal and non-sensitive. The browser refetches authoritative state through the authenticated HTTP API.
+- Authorize each stream independently, scope events to the validated user/account, bound subscriber queues, coalesce replaceable invalidations, emit heartbeats and configure proxies to flush responses.
+- Prefer .NET streaming APIs in Blazor. Do not introduce custom JavaScript or SignalR packages, hubs, negotiation endpoints or backplanes.
+
+This adoption is architectural documentation. It does not claim that every future live-update feature or production topology is implemented or validated.
+
 ## Runtime startup sequence
 
 The API startup sequence now establishes the persistence and discovery foundation in this order:
