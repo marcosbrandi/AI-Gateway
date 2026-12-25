@@ -36,5 +36,6 @@ AI-Gateway exposes a browser Playground and operational UI. The Playground alrea
 ## Implementation status
 
 - The existing Playground token stream uses SSE, as documented in the implementation branch's project status.
-- The implementation-branch documentation adoption is proposed in [PR #114](https://github.com/marcosbrandi/AI-Gateway/pull/114); the local ADR/index adoption is proposed in [PR #115](https://github.com/marcosbrandi/AI-Gateway/pull/115).
-- Both PRs are open and unmerged. No production-readiness or deployment claim is made.
+- The local ADR/index adoption was integrated into `master` by [PR #115](https://github.com/marcosbrandi/AI-Gateway/pull/115), merge commit `0404f632edd87c3ed426d761f22907a743732198`; post-merge Global Governance run [#51857726909](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51857726909) passed and automated branch cleanup [#51857766690](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51857766690) succeeded.
+- The implementation-branch documentation adoption remains proposed in [PR #114](https://github.com/marcosbrandi/AI-Gateway/pull/114) against `integration/consolidated`. Documentation Governance passed on exact head `06ec401a29d19dc03839425731e8169e6a04ef7f` (run [#51857330092](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51857330092)); Build failed during restore because YamlDotNet 18.1.0 triggers NU1903 for high-severity advisory GHSA-r5w3-c3gf-w53h (run [#51857330084](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51857330084)). Do not merge until the dependency audit blocker is resolved and exact-head Build passes.
+- No production-readiness or deployment claim is made.
