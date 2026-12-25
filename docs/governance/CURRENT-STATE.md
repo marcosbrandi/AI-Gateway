@@ -1,3 +1,20 @@
+## Live repository snapshot — 2026-12-25 (SSE-only ecosystem decision)
+
+**Live refs verified:** `master` at `8c1c34b83212ade3461209cb26a1315199233745`; `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.
+
+### Cross-branch architecture adoption
+
+| PR | State | Branch relationship | Scope |
+|---|---|---|---|
+| [#114](https://github.com/marcosbrandi/AI-Gateway/pull/114) | Open, unmerged | `docs/adopt-sse-only-live-updates-2026-12-25` → `integration/consolidated`; exact head `cdb56a1687c25b3276339ce40e466eec6d83d426` | Records the SSE-only ecosystem decision in implementation architecture, README and project status. Documentation-only. |
+| This global-memory PR | Open, unmerged | `governance/adopt-sse-only-live-updates-2026-12-25` → `master` | Adds approved global ADR-003 and records PR #114 in the global index and current-state map. |
+
+The owner-approved decision is SSE-exclusive for one-way server-to-browser live updates across the active ecosystem; HTTP remains authoritative for commands and reads; SignalR is rejected. AI-Gateway's existing Playground token stream already uses SSE. Neither PR changes runtime code or implies production readiness. The project-specific implementation branch and its PR #114 adoption remain unmerged.
+
+No changes were made to the existing open/deferred PRs, including PR #82 (owner-deferred FreeLLM scheduler) and PR #48 (optional stale Draft MCP controller). Preserve their existing head/base relationships and owner decisions.
+
+---
+
 ## Live repository snapshot — 2026-12-17 (after PR #87 and PR #88)
 
 **Live refs verified:** `master` at `761051b8fcb6d63163697da96e8b23b6097330c0`; `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.
