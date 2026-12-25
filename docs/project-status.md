@@ -10,7 +10,7 @@
 ## Ecosystem SSE-only architecture adoption — documentation branch
 
 - Owner decision: SSE is the exclusive approved transport for server-to-browser live updates across the active Rockpedia ecosystem; HTTP remains authoritative for commands and reads. SignalR is rejected.
-- The project-specific adoption is documented in [global ADR-003](https://github.com/marcosbrandi/AI-Gateway/blob/master/docs/decisions/ADR-003-live-ui-updates-sse.md) and the [architecture guide](architecture.md#live-ui-update-transport).
+- The project-specific adoption is documented in [global ADR-003](https://github.com/marcosbrandi/AI-Gateway/pull/115) and the [architecture guide](architecture.md#live-ui-update-transport).
 - The existing Playground already uses SSE for token-by-token response streaming. This decision also governs future one-way dashboard and operational notifications, but does not require adding endpoints without a concrete product need.
 - Documentation-only branch work; no runtime code or dependencies changed. The current implementation branch remains `710d2d2ed60320cc00cc3b0974ba1252c0e67c12` as its starting point; this branch is proposed and unmerged. No production validation is implied.
 
