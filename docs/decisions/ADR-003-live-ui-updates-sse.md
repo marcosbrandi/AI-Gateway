@@ -4,7 +4,7 @@
 - **Decision date:** 2026-12-25
 - **Scope:** Active Rockpedia ecosystem repositories: Rockpedia, Auth-Gateway, MusicHub, AI-Gateway and Sentinel, plus future active components
 - **Decision owner:** Repository/project owner
-- **Origin:** Explicit ecosystem-wide owner decision, first recorded in [Rockpedia ADR-006](https://github.com/marcosbrandi/Rockpedia/blob/feat/dashboard-outbox-operations/docs/decisions/ADR-006-live-ui-updates-sse.md)
+- **Origin:** Explicit ecosystem-wide owner decision, first recorded in [Rockpedia ADR-006](https://github.com/marcosbrandi/Rockpedia/blob/517d04823e95cb273717c06bc1007176239eee6d/docs/decisions/ADR-006-live-ui-updates-sse.md)
 - **Implementation status:** Project-specific adoption and migration are tracked independently. Approval does not mean every repository has completed migration or is production-ready.
 
 ## Context
