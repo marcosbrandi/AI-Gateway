@@ -1,26 +1,40 @@
-## Live repository snapshot — 2026-12-25 (SSE-only adoption integrated)
+## Live repository snapshot — 2026-12-25 (after PR #119 and post-merge validation)
 
-**Live refs verified before this governance update:** `master` at `1a355084feae3a03f7442a7bedadb42c99c3caf3`; `integration/consolidated` at `9a8f482f30166364ccdadc7a79868d30a93f8014`.
+**Live refs verified:** `master` at `d64f46f133c2d6376796b5a3f89f8bf38f2512d1`; `integration/consolidated` at `670c341eb4465a9d7e00964295a952c078d28eb4`.
 
-### Cross-branch architecture adoption
+### Completed SSE-only adoption and validation
 
-| PR | State | Branch relationship | Scope |
+| PR | State | Branch relationship | Exact validation |
 |---|---|---|---|
-| [#115](https://github.com/marcosbrandi/AI-Gateway/pull/115) | Merged | `governance/adopt-sse-only-live-updates-2026-12-25` → `master`; merge commit `0404f632edd87c3ed426d761f22907a743732198` | Integrates AI-Gateway ADR-003 and the local decision index. |
+| [#115](https://github.com/marcosbrandi/AI-Gateway/pull/115) | Merged | Governance adoption → `master`; merge commit `0404f632edd87c3ed426d761f22907a743732198` | Integrates AI-Gateway ADR-003 and the local decision index. |
 | [#114](https://github.com/marcosbrandi/AI-Gateway/pull/114) | Closed, unmerged | `docs/adopt-sse-only-live-updates-2026-12-25` → `integration/consolidated`; head `06ec401a29d19dc03839425731e8169e6a04ef7f` | Superseded by PR #118; no merge. |
-| [#118](https://github.com/marcosbrandi/AI-Gateway/pull/118) | Merged | `docs/adopt-sse-only-live-updates-rebased-2026-12-25` → `integration/consolidated`; merge commit `9a8f482f30166364ccdadc7a79868d30a93f8014` | Updates implementation README, architecture and project status for the SSE-only decision. Exact PR head `c000e219fe5708a1eedfee0bdf3a10bc8c04130b` passed Build run [#51860278483](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51860278483) and Documentation Governance run [#51860278509](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51860278509). Post-merge Documentation Governance [#51861270082](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861270082) passed; post-merge Build [#51861269944](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861269944) was in progress when this snapshot was prepared. |
-| [#119](https://github.com/marcosbrandi/AI-Gateway/pull/119) | Open | `docs/reconcile-sse-merge-status-2026-12-25` → `integration/consolidated`; head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` | Follow-up to reconcile the implementation README and project-status record after PR #118. Documentation only. |
+| [#118](https://github.com/marcosbrandi/AI-Gateway/pull/118) | Merged | `docs/adopt-sse-only-live-updates-rebased-2026-12-25` → `integration/consolidated`; merge commit `9a8f482f30166364ccdadc7a79868d30a93f8014` | Exact head passed Build #51860278483 and Documentation Governance #51860278509. Post-merge Build #51861269944 and Documentation Governance #51861270082 both passed. |
+| [#119](https://github.com/marcosbrandi/AI-Gateway/pull/119) | Merged | `docs/reconcile-sse-merge-status-2026-12-25` → `integration/consolidated`; merge commit `670c341eb4465a9d7e00964295a952c078d28eb4` | Exact head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` passed Build #51861415711 and Documentation Governance #51861415733. Post-merge Build #51862011083 and Documentation Governance #51862011049 both passed on the merge commit. |
+| [#121](https://github.com/marcosbrandi/AI-Gateway/pull/121) | Open | `docs/record-pr119-post-merge-validation-2026-12-25` → `integration/consolidated`; head `af724ff09cfc6914f64cac4e5846f7b937c33e3a`; base `670c341eb4465a9d7e00964295a952c078d28eb4` | Documentation-only follow-up recording the exact post-merge evidence. Required checks are running; do not treat it as merged. |
 
-The owner-approved ecosystem decision remains sourced in Rockpedia ADR-006. AI-Gateway ADR-003 records the local adoption; HTTP remains authoritative for commands and reads; SignalR is rejected. The existing Playground token stream already uses SSE. PR #118 changes documentation only; it does not add runtime endpoints or imply production readiness.
+The owner-approved ecosystem decision remains sourced in Rockpedia ADR-006. AI-Gateway ADR-003 records the local adoption; HTTP remains authoritative for commands and reads; SignalR is rejected. The existing Playground token stream already uses SSE. PRs #118, #119 and #121 are documentation-only and do not add runtime endpoints or imply production readiness.
 
-### Other active and deferred work
+### Other active and deferred work — preserved
 
-- PR #117 merged the YamlDotNet security fix into `integration/consolidated` at `52903abd26eff215ec2aa013ce574083cece7b15`; the transitive dependency is pinned to patched version `18.1.2`.
-- PR #82 remains open and owner-deferred on `master`; do not add a dispatcher, schedule or invoke the FreeLLM worker unless the owner explicitly resumes that scope.
-- PR #48 remains open Draft and stale/diverged against `integration/consolidated`; preserve its head/base relationship and do not synchronize or activate it without explicit authorization.
-- Dependabot PR #98 is closed and unmerged; it is not an active PR.
+| PR | State | Branch relationship / head | Handling |
+|---|---|---|---|
+| #90 | Open | `docs/record-pr88-validation-in-project-status-2026-12-17` → `integration/consolidated`; head `17b2e4dbee565a1b61c2c44c8ea9dfa27be2e704`; recorded base `710d2d2ed60320cc00cc3b0974ba1252c0e67c12` | Existing branch relationship preserved; not retargeted or rebased. |
+| #95 | Open | `docs/roadmap-2026-12-19` → `integration/consolidated`; head `13740fb3719d72e9b71f8d655d2c739420de3874`; recorded base `710d2d2ed60320cc00cc3b0974ba1252c0e67c12` | Existing roadmap proposal preserved; not retargeted or rebased. |
+| #97 | Open | Dependabot branch → `integration/consolidated`; head `3b6776377ac4e8aa30676a1e8d6e71d4cd343fda`; recorded base `710d2d2ed60320cc00cc3b0974ba1252c0e67c12` | Dependency PR preserved unchanged. |
+| #48 | Open Draft | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`; recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Optional, stale/diverged; leave untouched. |
+| #82 | Open, owner-deferred | Governance scheduler branch → `master`; head `a2c92bd6b5744b0c7450c63f118ee0b268f67e6a`; recorded base `5901bdb3347490bfda221725ba42c57e55082a52` | Do not merge or dispatch unless the owner explicitly resumes this scope. |
+| #103 | Open | `governance/project-memory-separation-2026-12-22` → `master`; head `473b69786fcc3c4a4563578ff8df6505625cf045`; recorded base `5006bfedc4d74b3b6393db5f1af10496b50462be` | Existing governance proposal preserved; it overlaps global README and CURRENT-STATE. |
+| #96 | Open | `docs/readme-roadmap-summary-2026-12-19` → `master`; head `d6045a911029f6371c456168784bbaffc0784401`; recorded base `3de2ad5bb0447e30c2088b2df0d07a94880cd03f` | Existing README proposal preserved; no retarget/rebase/merge. |
+| #113 | Open | Independent documentation branch → `master`; head `be4012b597135cb8ebbae8b0ce76b7909b2c7634` | Separate workstream; unchanged by this reconciliation. |
 
-No changes were made to the existing deferred workstreams. Preserve their current head/base relationships and owner decisions.
+PR #117 merged the YamlDotNet security fix into `integration/consolidated` at `52903abd26eff215ec2aa013ce574083cece7b15`; the transitive dependency is pinned to patched version `18.1.2`.
+
+### Documentation propagation boundary
+
+The global README still contains an earlier PR #118 pending-validation sentence. Its reconciliation is intentionally deferred because open PRs #103 and #96 both modify that README; do not silently synchronize or rewrite either branch. The live branch/PR/SHA and exact validation facts are recorded here. Reconcile the README after those overlapping proposals are reviewed or explicitly superseded.
+
+No existing PR was retargeted, rebased, merged, closed or deleted by this snapshot. Preserve all listed head/base relationships and owner decisions.
+
 ---
 
 ## Live repository snapshot — 2026-12-17 (after PR #87 and PR #88)
