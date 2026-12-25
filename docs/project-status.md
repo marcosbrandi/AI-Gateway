@@ -1,6 +1,6 @@
 # AI-Gateway — Consolidated Implementation Status
 
-**Last updated:** 2026-12-17  
+**Last updated:** 2026-12-25  
 **Owning branch:** `integration/consolidated`  
 **Last implementation-validated PR head:** `74126ff26f350bbacb84ecf530f2585a73921419`  
 **Latest integration commit:** `52903abd26eff215ec2aa013ce574083cece7b15` (PR #117 security fix; YamlDotNet 18.1.2 pin). PR #85 post-merge Build and Documentation Governance passed on `1daa93df214351ea7c6801d243378305e754b22e`; PR #86 post-merge Documentation Governance and Build run [50137473868](https://github.com/marcosbrandi/AI-Gateway/actions/runs/50137473868) both passed on squash commit `59c01b335e0e8e2a6fe43c67a0772c3f8c9ecf3d`; the Build included the Docker-backed Aspire AppHost smoke test.
@@ -618,5 +618,5 @@ Exact head `3e9f222f61bbfc0e085ff2b6d85280b497b531ff` (Build [49026059246](https
 - The GitHub Advisory `GHSA-r5w3-c3gf-w53h` identifies versions before `18.1.2` as affected by uncontrolled recursion in YAML node hashing, with potential unauthenticated denial of service when crafted YAML is processed.
 - The existing `CentralPackageTransitivePinningEnabled` setting applies the pin without introducing a direct runtime package reference.
 - Build run [#51858842538](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51858842538) passed on exact PR head `5894b4ec392f39448dbc375d895ff3687e49bf63`, including restore, Release build, automated tests, research-script validation, production Compose validation, API/Admin production image builds, Aspire AppHost build and Docker-backed AppHost smoke test.
-- Documentation Governance run [#51858842653](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51858842653) initially failed because the implementation/configuration diff changed `Directory.Packages.props` without updating this status snapshot. This entry closes that documentation-sync gap; the workflow must be rerun on the resulting exact head before merge.
+- Build run [#51859464623](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51859464623) passed on the exact PR head, including restore, Release build, automated tests, research-script validation, production Compose validation, API/Admin production image builds, Aspire AppHost build and Docker-backed AppHost smoke test. Documentation Governance run [#51859469962](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51859469962) also passed on the exact PR head.
 - PR #117 was squash-merged on 2026-12-25. No deployment, production migration, credentialed provider call or runtime service behavior change is part of this security patch.
