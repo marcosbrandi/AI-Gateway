@@ -1,8 +1,8 @@
 # AI-Gateway — Consolidated Implementation Status
 
-**Last updated:** 2026-12-25  
+**Last updated:** 2026-12-26  
 **Owning branch:** `integration/consolidated`  
-**Latest integration commit:** `670c341eb4465a9d7e00964295a952c078d28eb4` (PR [#119](https://github.com/marcosbrandi/AI-Gateway/pull/119), documentation-only squash merge). Exact PR head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` passed Build [#51861415711](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415711) and Documentation Governance [#51861415733](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415733). Both post-merge checks passed on this exact merge commit: Build [#51862011083](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011083) and Documentation Governance [#51862011049](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011049).
+**Latest integration commit:** `02ea4b0c0676c3053e89df116177a0fd1b3981d9` (PR [#121](https://github.com/marcosbrandi/AI-Gateway/pull/121), documentation-only squash merge). Post-merge Build [#51865980413](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51865980413) and Documentation Governance [#51865980443](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51865980443) passed on this exact commit.
 
 > This is the authoritative current snapshot. Older dated sections below are retained as implementation history; statements about branch heads, open PRs, pending decisions or work-package state are historical wherever they conflict with this section.
 
@@ -29,7 +29,9 @@
 
 ## Current branch, PRs and CI
 
-- Owning branch: `integration/consolidated`; latest integration commit `670c341eb4465a9d7e00964295a952c078d28eb4` (PR #119, documentation-only squash merge).
+- PR #121 reconciled the consolidated documentation at `02ea4b0c0676c3053e89df116177a0fd1b3981d9`. Both required post-merge workflows passed on this exact SHA (Build #51865980413; Documentation Governance #51865980443).
+
+- Earlier integration: PR #119, documentation-only squash merge at `670c341eb4465a9d7e00964295a952c078d28eb4`.
 - PR #119 exact head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` passed Build [#51861415711](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415711) and Documentation Governance [#51861415733](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415733). Post-merge Build [#51862011083](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011083) and Documentation Governance [#51862011049](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011049) both passed on the exact merge commit.
 - PR #118 remains merged at `9a8f482f30166364ccdadc7a79868d30a93f8014`; its exact-head and post-merge Build/Documentation Governance checks all passed.
 - PR #117 merged the YamlDotNet security fix at `52903abd26eff215ec2aa013ce574083cece7b15`; the transitive dependency is pinned to patched version `18.1.2`.
