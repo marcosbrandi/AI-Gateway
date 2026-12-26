@@ -1,6 +1,6 @@
 # AI Gateway
 
-> **Current consolidated snapshot — 2026-12-25.** Owning implementation branch: `integration/consolidated`, latest integration commit `670c341eb4465a9d7e00964295a952c078d28eb4` (PR [#119](https://github.com/marcosbrandi/AI-Gateway/pull/119), documentation-only squash merge). Exact PR head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` passed Build [#51861415711](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415711) and Documentation Governance [#51861415733](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861415733). Both post-merge checks also passed on the merge commit: Build [#51862011083](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011083) and Documentation Governance [#51862011049](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51862011049). Older branch/PR descriptions below are retained for historical traceability.
+> **Current consolidated snapshot — 2026-12-26.** Owning implementation branch: `integration/consolidated`, latest integration commit `02ea4b0c0676c3053e89df116177a0fd1b3981d9` (PR [#121](https://github.com/marcosbrandi/AI-Gateway/pull/121), documentation-only squash merge). Post-merge Build [#51865980413](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51865980413) and Documentation Governance [#51865980443](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51865980443) passed on that exact commit. Older branch/PR descriptions below are retained for historical traceability.
 
 ## Purpose
 
