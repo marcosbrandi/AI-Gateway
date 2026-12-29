@@ -780,3 +780,8 @@ Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both 
 - `.github/CODEOWNERS` is ownership routing only. It does not, by itself, require code-owner review; any required-review rule remains a separate repository-settings decision.
 - This proposal does not change application code, workflows, branch protection, Actions settings or the stacked implementation PR relationships. It is not merged or approved merely because the branch or Draft PR exists.
 
+
+
+## Branch cleanup workflow proposal — 2026-12-29
+
+A proposal is open on `governance/validated-branch-cleanup-2026-12-29` to align master-target cleanup with the shared validated branch lifecycle. It validates successful exact-SHA push runs of Global Governance, requires exactly one merged same-repository PR targeting master, and preserves open-PR heads, protected/retained branches, and moved source refs. The proposal does not cover merges into `integration/consolidated`; those require a separately designed validation mapping and remain untouched.
