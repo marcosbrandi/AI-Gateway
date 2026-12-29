@@ -794,6 +794,6 @@ The open proposal on `governance/validated-branch-cleanup-2026-12-29` now suppor
 
 ## Branch cleanup PR validation — 2026-12-29
 
-- PR #125 is open against `master`; current proposed head: `e1c893e81dcf4870bdd40a9e4bc760016850e79c`.
-- Exact-head GitHub Actions validation run [52579538510](https://github.com/marcosbrandi/AI-Gateway/actions/runs/52579538510) completed successfully.
-- This confirms the repository's configured CI for the PR head only. The cleanup workflow has not yet been merged or executed; no branch deletion is claimed.
+- PR #125 is open against `master`; current proposed head: `bbdc8b29fff068311cfa7f112f58602284e13759`.
+- Exact-head GitHub Actions validation runs [52581079163](https://github.com/marcosbrandi/AI-Gateway/actions/runs/52581079163) and [52581072528](https://github.com/marcosbrandi/AI-Gateway/actions/runs/52581072528) completed successfully, including Global Governance, CodeQL, and both Actions/C# analysis jobs.
+- This confirms the repository's configured CI for the current PR head only. The cleanup workflow has not yet been merged or executed; no branch deletion is claimed.
