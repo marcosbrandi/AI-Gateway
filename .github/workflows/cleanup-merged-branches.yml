@@ -162,7 +162,13 @@ jobs:
                   continue;
                 }
 
-                const associated = await github.paginate(
+                const comparison = await github.rest.repos.compareCommitsWithBasehead({ owner, repo, basehead: `${target}...${sha}` });
+              if (!["identical", "behind"].includes(comparison.data.status)) {
+                core.info(`Preserving branches for ${sha}: validated SHA is not contained in ${target} (compare status: ${comparison.data.status}).`);
+                continue;
+              }
+              core.info(`Validated SHA ${sha} is contained in ${target}; authorizing validation run IDs: ${matching.map((run) => run.id).join(", ")}.`);
+              const associated = await github.paginate(
                   github.rest.repos.listPullRequestsAssociatedWithCommit,
                   { owner, repo, commit_sha: sha, per_page: 100 }
                 );
@@ -211,10 +217,10 @@ jobs:
                 }
 
                 core.info(`Eligible: ${branch} (PR #${pr.number}, target ${target}, exact merge SHA ${sha}).`);
-                const currentBranch = await github.rest.repos.getBranch({ owner, repo, branch: branchName });
-              const openPulls = await github.paginate(github.rest.pulls.list, { owner, repo, state: "open", head: `${owner}:${branchName}`, per_page: 100 });
-              if (currentBranch.data.protected || currentBranch.data.commit.sha !== candidate.head.sha || openPulls.length > 0) {
-                core.info(`Preserving ${branchName}: revalidation before deletion failed (protected, tip changed, or open pull request).`);
+                const currentBranch = await github.rest.repos.getBranch({ owner, repo, branch: branch });
+              const openPulls = await github.paginate(github.rest.pulls.list, { owner, repo, state: "open", head: `${owner}:${branch}`, per_page: 100 });
+              if (currentBranch.data.protected || currentBranch.data.commit.sha !== pr.head.sha || openPulls.length > 0) {
+                core.info(`Preserving ${branch}: revalidation before deletion failed (protected, tip changed, or open pull request).`);
                 continue;
               }
               if (dryRun) {
