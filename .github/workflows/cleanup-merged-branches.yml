@@ -63,21 +63,10 @@ jobs:
               return;
             }
 
-            const workflows = await github.paginate(github.rest.actions.listWorkflows, {
-              owner, repo, per_page: 100
-            });
-            const workflowByName = new Map(workflows
-              .filter(workflow => workflow.state === "active")
-              .map(workflow => [workflow.name, workflow]));
-            const workflowIds = {};
-            for (const [target, names] of Object.entries(policies)) {
-              workflowIds[target] = names.map(name => workflowByName.get(name)?.id);
-              if (workflowIds[target].some(id => !id)) {
-                core.setFailed(`A required validation workflow for '${target}' is missing or disabled: ${names.join(", ")}.`);
-                return;
-              }
-            }
-
+            // Query runs repository-wide by target branch, then match the
+            // explicitly approved workflow names. This also supports workflows
+            // that intentionally exist only on integration/consolidated and
+            // are therefore absent from the default-branch workflow catalogue.
             const dryRun = context.eventName === "workflow_dispatch" &&
               context.payload.inputs.dry_run === "true";
             core.info(`Cleanup mode: ${dryRun ? "DRY RUN (no branch deletion)" : "LIVE"}.`);
@@ -98,21 +87,19 @@ jobs:
             const successfulRunsByTarget = {};
             for (const [target, names] of Object.entries(policies)) {
               successfulRunsByTarget[target] = [];
-              for (const workflowId of workflowIds[target]) {
-                const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
-                  owner, repo, workflow_id: workflowId,
-                  branch: target, event: "push", status: "completed", per_page: 100
-                });
-                successfulRunsByTarget[target].push(...runs.filter(run =>
-                  run.conclusion === "success" &&
-                  run.status === "completed" &&
-                  run.event === "push" &&
-                  run.workflow_id === workflowId &&
-                  run.head_branch === target &&
-                  run.head_repository?.full_name === fullName &&
-                  /^[0-9a-f]{40}$/.test(run.head_sha || "")
-                ));
-              }
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                owner, repo, branch: target, event: "push",
+                status: "completed", per_page: 100
+              });
+              successfulRunsByTarget[target].push(...runs.filter(run =>
+                names.includes(run.name) &&
+                run.conclusion === "success" &&
+                run.status === "completed" &&
+                run.event === "push" &&
+                run.head_branch === target &&
+                run.head_repository?.full_name === fullName &&
+                /^[0-9a-f]{40}$/.test(run.head_sha || "")
+              ));
             }
 
             let targetsToScan = Object.keys(policies);
@@ -124,7 +111,7 @@ jobs:
                   requestedRun.conclusion !== "success" ||
                   requestedRun.event !== "push" ||
                   requestedRun.head_repository?.full_name !== fullName ||
-                  !workflowIds[target].includes(requestedRun.workflow_id) ||
+                  !policies[target].includes(requestedRun.name) ||
                   !/^[0-9a-f]{40}$/.test(requestedRun.head_sha || "")) {
                 core.info(`Run ${requestedRun.id} is not an accepted successful validation for a supported target; preserving all branches.`);
                 return;
@@ -152,7 +139,7 @@ jobs:
               .map(pr => pr.head.ref));
 
             for (const target of targetsToScan) {
-              const requiredIds = workflowIds[target];
+              const requiredNames = policies[target];
               const runs = successfulRunsByTarget[target];
               const shas = requestedSha
                 ? [requestedSha]
@@ -160,8 +147,8 @@ jobs:
 
               for (const sha of shas) {
                 const matching = runs.filter(run => run.head_sha === sha);
-                const validatedIds = new Set(matching.map(run => run.workflow_id));
-                if (!requiredIds.every(id => validatedIds.has(id))) {
+                const validatedNames = new Set(matching.map(run => run.name));
+                if (!requiredNames.every(name => validatedNames.has(name))) {
                   continue;
                 }
 
