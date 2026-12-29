@@ -87,7 +87,7 @@ jobs:
             const successfulRunsByTarget = {};
             for (const [target, names] of Object.entries(policies)) {
               successfulRunsByTarget[target] = [];
-              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
                 owner, repo, branch: target, event: "push",
                 status: "completed", per_page: 100
               });
