@@ -790,3 +790,10 @@ A proposal is open on `governance/validated-branch-cleanup-2026-12-29` to align 
 ## Branch cleanup workflow proposal — target-specific validation update (2026-12-29)
 
 The open proposal on `governance/validated-branch-cleanup-2026-12-29` now supports two explicitly mapped merge targets: `master` requires a successful exact-SHA `Global Governance` run; `integration/consolidated` requires successful exact-SHA runs from both `Build` and `Documentation Governance`. Merges into `main` and other historical/stacked targets remain outside scope. The workflow preserves protected branches, and the current API inventory reports all 79 live branches as protected; no existing branch is eligible for automated deletion until protection is reviewed under the shared lifecycle policy. No branch has been deleted by this proposal.
+
+
+## Branch cleanup PR validation — 2026-12-29
+
+- PR #125 is open against `master`; current proposed head: `e1c893e81dcf4870bdd40a9e4bc760016850e79c`.
+- Exact-head GitHub Actions validation run [52579538510](https://github.com/marcosbrandi/AI-Gateway/actions/runs/52579538510) completed successfully.
+- This confirms the repository's configured CI for the PR head only. The cleanup workflow has not yet been merged or executed; no branch deletion is claimed.
