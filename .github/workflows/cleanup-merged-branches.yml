@@ -1,29 +1,32 @@
 name: Cleanup merged source branches
 
 on:
-  workflow_run:
-    workflows:
-      - "Global Governance"
-      - "Build"
-      - "Documentation Governance"
-    types:
-      - completed
-    branches:
-      - master
-      - integration/consolidated
+  # Automatic triggers are temporarily suspended until the owner reviews a
+  # complete dry-run inventory and explicitly authorizes reactivation in a
+  # follow-up pull request. Only manual workflow_dispatch runs are enabled.
+  # workflow_run:
+  #   workflows:
+  #     - "Global Governance"
+  #     - "Build"
+  #     - "Documentation Governance"
+  #   types:
+  #     - completed
+  #   branches:
+  #     - master
+  #     - integration/consolidated
   workflow_dispatch:
     inputs:
       validation_run_id:
-        description: "Successful post-merge validation run ID to verify"
-        required: true
+        description: "Successful post-merge validation run ID to verify; leave empty only for a complete dry-run inventory"
+        required: false
         type: string
       dry_run:
         description: "Log eligible deletions without deleting branches (manual runs default to safe mode)"
         required: true
         default: true
         type: boolean
-  schedule:
-    - cron: "17 * * * *"
+  # schedule:
+  #   - cron: "17 * * * *"
 
 permissions:
   actions: read
@@ -72,9 +75,16 @@ jobs:
             core.info(`Cleanup mode: ${dryRun ? "DRY RUN (no branch deletion)" : "LIVE"}.`);
 
             let requestedRun = null;
+            if (context.eventName === "workflow_dispatch" && !inputs.validation_run_id && !dryRun) {
+              core.setFailed("validation_run_id is required unless dry_run is true for a complete dry-run inventory.");
+              return;
+            }
+            if (context.eventName === "workflow_dispatch" && !inputs.validation_run_id) {
+              core.info("Complete dry-run inventory: scanning all validated SHAs for both targets; no branch will be deleted.");
+            }
             if (context.eventName === "workflow_run") {
               requestedRun = context.payload.workflow_run;
-            } else if (context.eventName === "workflow_dispatch") {
+            } else if (context.eventName === "workflow_dispatch" && inputs.validation_run_id) {
               const runId = Number(context.payload.inputs.validation_run_id);
               if (!Number.isSafeInteger(runId) || runId <= 0) {
                 core.setFailed("A valid validation_run_id is required.");
@@ -201,7 +211,13 @@ jobs:
                 }
 
                 core.info(`Eligible: ${branch} (PR #${pr.number}, target ${target}, exact merge SHA ${sha}).`);
-                if (dryRun) {
+                const currentBranch = await github.rest.repos.getBranch({ owner, repo, branch: branchName });
+              const openPulls = await github.paginate(github.rest.pulls.list, { owner, repo, state: "open", head: `${owner}:${branchName}`, per_page: 100 });
+              if (currentBranch.data.protected || currentBranch.data.commit.sha !== candidate.head.sha || openPulls.length > 0) {
+                core.info(`Preserving ${branchName}: revalidation before deletion failed (protected, tip changed, or open pull request).`);
+                continue;
+              }
+              if (dryRun) {
                   core.notice(`DRY RUN: would delete '${branch}' for merged PR #${pr.number}; no deletion performed.`);
                   continue;
                 }
