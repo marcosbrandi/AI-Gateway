@@ -780,3 +780,20 @@ Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both 
 - `.github/CODEOWNERS` is ownership routing only. It does not, by itself, require code-owner review; any required-review rule remains a separate repository-settings decision.
 - This proposal does not change application code, workflows, branch protection, Actions settings or the stacked implementation PR relationships. It is not merged or approved merely because the branch or Draft PR exists.
 
+
+
+## Branch cleanup workflow proposal — 2026-12-29
+
+A proposal is open on `governance/validated-branch-cleanup-2026-12-29` to align master-target cleanup with the shared validated branch lifecycle. It validates successful exact-SHA push runs of Global Governance, requires exactly one merged same-repository PR targeting master, and preserves open-PR heads, protected/retained branches, and moved source refs. The proposal does not cover merges into `integration/consolidated`; those require a separately designed validation mapping and remain untouched.
+
+
+## Branch cleanup workflow proposal — target-specific validation update (2026-12-29)
+
+The open proposal on `governance/validated-branch-cleanup-2026-12-29` now supports two explicitly mapped merge targets: `master` requires a successful exact-SHA `Global Governance` run; `integration/consolidated` requires successful exact-SHA runs from both `Build` and `Documentation Governance`. Merges into `main` and other historical/stacked targets remain outside scope. The workflow preserves protected branches, and the current API inventory reports all 79 live branches as protected; no existing branch is eligible for automated deletion until protection is reviewed under the shared lifecycle policy. No branch has been deleted by this proposal.
+
+
+## Branch cleanup PR validation — 2026-12-29
+
+- PR #125 is open against `master`; current proposed head: `bbdc8b29fff068311cfa7f112f58602284e13759`.
+- Exact-head GitHub Actions validation runs [52581079163](https://github.com/marcosbrandi/AI-Gateway/actions/runs/52581079163) and [52581072528](https://github.com/marcosbrandi/AI-Gateway/actions/runs/52581072528) completed successfully, including Global Governance, CodeQL, and both Actions/C# analysis jobs.
+- This confirms the repository's configured CI for the current PR head only. The cleanup workflow has not yet been merged or executed; no branch deletion is claimed.
