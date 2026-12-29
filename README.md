@@ -110,3 +110,11 @@ During closeout, update branch-specific status and plans, reconcile material glo
 ## License
 
 See [LICENSE](LICENSE).
+
+
+## Validated merged-branch cleanup harmonization — 2026-12-29
+
+- Proposed on branch `governance/validated-branch-cleanup-2026-12-29`; this work is not integrated until its pull request is merged.
+- The cleanup workflow now supports immediate post-merge validation, scheduled backfill of successful exact-SHA push validations, and controlled manual verification by validation run ID (manual mode defaults to dry-run).
+- Deletion is limited to one confirmed merged same-repository PR for the exact validated merge SHA. Open-PR heads, protected/retained branches, and source branches whose current head differs from the merged PR head are preserved.
+- No branch was deleted by this change. The workflow change itself requires review and exact-SHA CI before merge.
