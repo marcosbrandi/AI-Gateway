@@ -1,3 +1,39 @@
+## Live repository snapshot — 2027-01-02 (AWS hosting assessments)
+
+**Live refs verified:** `master` at `f6b52e8cf88e7c7e6ed9da255ac31e05a7f26f38`; `integration/consolidated` at `02ea4b0c0676c3053e89df116177a0fd1b3981d9`. This snapshot records the hosting-documentation workstream only; older snapshots below are retained as historical records.
+
+### Hosting decision documentation
+
+| PR | State | Branch relationship / exact head | Validation and handling |
+|---|---|---|---|
+| [#131](https://github.com/marcosbrandi/AI-Gateway/pull/131) | Merged | `docs/aws-amplify-gen3-assessment` → `master`; head `c52de6955008634e4c166dd0f4ae00d78695a549`; merge commit `f6b52e8cf88e7c7e6ed9da255ac31e05a7f26f38` | Adds AWS Amplify Gen 3 and AWS Lightsail assessments to `docs/decisions/vps-hosting-comparison-2026-10-01.md`. Exact-head checks passed: Global Governance, Analyze (actions), Analyze (csharp), and CodeQL. Post-merge Global Governance push run #162 (53231002704) passed on the merge SHA. |
+| [#113](https://github.com/marcosbrandi/AI-Gateway/pull/113) | Open, unmerged; mergeable | `docs/vps-additional-candidates-20261225` → `master`; reconciled head `16a603e8ba1812348f66119eb70057de20b8bc92`; base `f6b52e8cf88e7c7e6ed9da255ac31e05a7f26f38` | Reconciled against the post-#131 document. PR diff is limited to the 34-line SSD Nodes and SmarterASP.NET section. Exact-head Global Governance, Analyze (actions), Analyze (csharp), and CodeQL all passed. No merge performed. |
+
+PR #131 preserves the provisional hosting positions: Oracle Always Free for development/homologation and Contabo as provisional production preference. Lightsail is documented as a credible alternative, not selected. Neither AWS assessment authorizes account creation, provisioning, purchase or migration.
+
+### Post-merge branch cleanup
+
+The post-merge Global Governance validation succeeded, but the triggered `Cleanup merged source branches` run #53231021454 failed before candidate evaluation. Its log shows a 404 from the malformed Actions API route `/actions/workflows//runs`: the local script called the workflow-scoped `listWorkflowRuns` method without a workflow ID.
+
+Two existing cleanup proposals address this workstream and remain unmerged:
+
+| PR | State | Branch relationship / exact head | Scope and validation |
+|---|---|---|---|
+| [#128](https://github.com/marcosbrandi/AI-Gateway/pull/128) | Open, unmerged | `fix/cleanup-list-workflow-runs-for-repo` → `master`; head `9191195a2e20233406b5b2ed5bcf6961f4e277f2`; recorded base `81d1d78f8865c2986f605cca1e032d1936a7ac49` | Replaces the incorrect API method with `listWorkflowRunsForRepo`. Exact-head Global Governance, Analyze (actions), Analyze (csharp), and CodeQL passed. |
+| [#129](https://github.com/marcosbrandi/AI-Gateway/pull/129) | Open, unmerged; stacked on #128 | `fix/cleanup-suspend-automatic-triggers` → #128 branch; head `9d9302c7c3a344aefe5764edf760100941e5b82a`; base `9191195a2e20233406b5b2ed5bcf6961f4e277f2` | Temporarily comments out `workflow_run` and `schedule`, leaving manual dispatch, and adds ancestry/pre-deletion checks plus a dry-run inventory path. Exact-head checks passed. No cleanup simulation or deletion has been run for this proposal. |
+
+AI-Gateway's adopted shared-governance baseline is Repo-Governance v1.5.0 at `40defd73fb4fbb11e5aa0f53969fd5989dab745b`; its pinned [Branch Lifecycle](https://github.com/marcosbrandi/Repo-Governance/blob/40defd73fb4fbb11e5aa0f53969fd5989dab745b/docs/governance/BRANCH-LIFECYCLE.md) recommends cleanup after successful exact-SHA post-merge validation and requires repository-local authorization. Newer changes on Repo-Governance `master` are not silently treated as adopted requirements.
+
+The PR #131 source ref is absent; repository setting `delete_branch_on_merge=true` confirms GitHub's automatic-on-merge setting removed it, not the failed cleanup workflow. No manual branch deletion was performed. PRs #128 and #129 remain proposals; neither was merged, rebased, retargeted or closed.
+
+### Documentation propagation boundary
+
+The current README remains untouched because open PRs #96 and #103 already modify it; preserve those proposals and reconcile README navigation after their overlap is reviewed or explicitly superseded.
+
+No runtime code, infrastructure, repository ruleset or production hosting decision was changed by this workstream.
+
+---
+
 ## Live repository snapshot — 2026-12-25 (after PR #121 integration)
 
 **Live refs verified:** `master` at `d64f46f133c2d6376796b5a3f89f8bf38f2512d1`; `integration/consolidated` at `02ea4b0c0676c3053e89df116177a0fd1b3981d9`.
