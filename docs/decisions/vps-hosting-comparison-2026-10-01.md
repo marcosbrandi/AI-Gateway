@@ -758,3 +758,64 @@ Before any decision, compare the complete workload and total recurring cost agai
 - AWS Amplify console: https://us-east-2.console.aws.amazon.com/amplifygen3/landing?region=us-east-2
 - AWS Amplify pricing: https://aws.amazon.com/amplify/pricing/
 - AWS Lightsail: https://aws.amazon.com/lightsail/
+
+
+---
+
+## AWS Lightsail — VPS assessment (2027-01-01)
+
+### Scope and classification
+
+Amazon Lightsail is AWS's simplified VPS offering. Unlike Amplify Gen 3, it provides a conventional Linux virtual server with operating-system access and is therefore directly comparable to the existing VPS shortlist.
+
+This assessment considers a public-IPv4 Linux/Unix instance in the South America (São Paulo) region, because that is the relevant AWS region for a Brazil-hosted deployment. Prices below are AWS's published USD monthly bundle prices checked on 2027-01-01; they are not converted to BRL and do not include any applicable taxes, currency conversion or payment fees. Recheck the live regional checkout before purchase.
+
+### Instance plans relevant to AI-Gateway
+
+| Linux/Unix plan | Monthly price | vCPU | RAM | SSD | Published transfer allowance | São Paulo allowance* |
+|---|---:|---:|---:|---:|---:|---:|
+| Medium | USD 24 | 2 | 4 GB | 80 GB | 4 TB | 2 TB |
+| Large | USD 44 | 2 | 8 GB | 160 GB | 5 TB | 2.5 TB |
+| Xlarge | USD 84 | 4 | 16 GB | 320 GB | 6 TB | 3 TB |
+
+*São Paulo receives half the standard instance data-transfer allowance. Both inbound and outbound traffic count toward the allowance; only outbound traffic beyond the allowance is charged. The documented excess-transfer price for São Paulo is USD 0.15/GB.
+
+The plans include a public IPv4 address, SSD storage, static IP capability, DNS management, monitoring and SSH access. Lightsail supports ordinary Linux server administration, so Docker and Docker Compose can be installed and managed on the instance.
+
+### CPU performance model
+
+Lightsail's general-purpose instance plans use burstable CPU performance. The published sustainable CPU baselines are 20% per vCPU for the USD 24 plan, 30% for the USD 44 plan and 40% for the USD 84 plan. Instances can temporarily exceed the baseline by consuming accrued burst capacity; sustained CPU demand above the baseline is therefore not equivalent to having dedicated, continuously available CPU capacity.
+
+This is a material consideration for AI-Gateway workloads, especially when API processing, database activity, background jobs, builds or multiple applications compete for CPU. CPU burst metrics would need to be monitored during a real workload test.
+
+### Database and additional service costs
+
+Lightsail also offers managed databases as a separate service. Published standard database bundles start at USD 15/month (1 GB RAM, 1 processor core, 40 GB SSD and 100 GB transfer); larger standard tiers are USD 30, USD 60 and USD 115/month. High-availability variants are priced separately, starting at USD 30/month.
+
+A managed database is therefore an additional recurring cost rather than something included in the VPS bundle. The smallest database tier is not a like-for-like substitute for the memory and storage capacity of a self-managed PostgreSQL instance. A complete comparison must include the database tier appropriate to the actual workload, backups, storage, transfer and availability requirements.
+
+### Fit against the current AI-Gateway target
+
+- The USD 24 plan meets the minimum 4 GB RAM / 80 GB storage level, but provides only 2 vCPU and would leave little headroom for the complete multi-container target.
+- The USD 44 plan provides 8 GB RAM and 160 GB SSD, but still has only 2 vCPU. Its burstable CPU model is less attractive for sustained workloads than a VPS with comparable dedicated or less-constrained CPU resources.
+- The USD 84 plan provides 4 vCPU and 16 GB RAM, but its USD-denominated monthly cost is materially above the historical Contabo Cloud VPS 4 quote already recorded in this document. That Contabo quote is historical and must be revalidated before any current price comparison.
+- São Paulo's reduced transfer allowance and USD 0.15/GB excess rate must be included in any realistic total-cost estimate.
+- A separate managed PostgreSQL service may improve operational convenience, but increases the monthly total. Self-hosting PostgreSQL on the VPS keeps the architecture closer to the existing Docker/Compose model but leaves backup, restore, patching and database operations under our responsibility.
+
+### Decision impact
+
+**AWS Lightsail is a credible conventional-VPS alternative, but it is not selected as the current production preference.** The USD 44 / 8 GB plan has only 2 vCPU and burstable CPU capacity; the USD 84 / 4-vCPU plan raises the recurring cost substantially. The São Paulo transfer allowance is also lower than the headline global bundle allowance.
+
+Contabo therefore remains the provisional production preference already recorded in this document, subject to a fresh quote and the existing final validation gates. Lightsail should remain in the comparison as a documented alternative, not be treated as rejected for all future use. It may be reconsidered if AWS integration, managed database convenience, measured latency, operational simplicity or a future price change materially alters the trade-off.
+
+No AWS account creation, instance provisioning, database creation, purchase or migration is implied by this assessment.
+
+### References
+
+- AWS Lightsail pricing and instance bundles: https://aws.amazon.com/lightsail/pricing/
+- AWS Lightsail Linux/Unix bundle specifications: https://docs.aws.amazon.com/pt_br/lightsail/latest/userguide/amazon-lightsail-bundles.html
+- AWS Lightsail regional transfer allowances and excess charges: https://docs.aws.amazon.com/pt_br/lightsail/latest/userguide/amazon-lightsail-faq-data-transfer-allowance.html
+- AWS Lightsail CPU baseline and burst capacity: https://docs.aws.amazon.com/lightsail/latest/userguide/baseline-cpu-performance.html
+- AWS Lightsail instance performance FAQ: https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-faq-instances.html
+
+**Review date:** 2027-01-01
