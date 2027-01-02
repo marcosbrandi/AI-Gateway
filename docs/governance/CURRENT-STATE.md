@@ -13,7 +13,7 @@ PR #131 preserves the provisional hosting positions: Oracle Always Free for deve
 
 ### Post-merge branch cleanup
 
-The post-merge Global Governance validation succeeded, but the triggered `Cleanup merged source branches` run #53231021454 failed before candidate evaluation. Its log shows a 404 from a malformed Actions API route (`/actions/workflows//runs`) caused by calling the workflow-scoped list-runs endpoint without a workflow ID. No branch was deleted. The source branch remains preserved; do not delete it manually. The cleanup workflow defect requires a separate governed fix and successful validation before automated cleanup can be relied on.
+The post-merge Global Governance validation succeeded, but the triggered `Cleanup merged source branches` run #53231021454 failed before candidate evaluation. Its log shows a 404 from a malformed Actions API route (`/actions/workflows//runs`) caused by calling the workflow-scoped list-runs endpoint without a workflow ID. The cleanup workflow did not delete the source branch. Separately, the repository setting `delete_branch_on_merge` is enabled and GitHub's branch endpoint confirms the PR #131 source ref is now absent; therefore the ref was removed by GitHub's automatic-on-merge setting, not by the cleanup workflow. The cleanup workflow defect still requires a separate governed fix and successful validation before relying on it for lifecycle-controlled cleanup.
 
 ### Documentation propagation boundary
 
