@@ -1,21 +1,26 @@
 ## Live repository snapshot — 2027-01-02 (AWS hosting assessments)
 
-**Live refs verified:** `master` at `81d1d78f8865c2986f605cca1e032d1936a7ac49`; `integration/consolidated` at `02ea4b0c0676c3053e89df116177a0fd1b3981d9`. This snapshot records the hosting-documentation workstream only; older snapshots below are retained as historical records.
+**Live refs verified:** `master` at `f6b52e8cf88e7c7e6ed9da255ac31e05a7f26f38`; `integration/consolidated` at `02ea4b0c0676c3053e89df116177a0fd1b3981d9`. This snapshot records the hosting-documentation workstream only; older snapshots below are retained as historical records.
 
 ### Hosting decision documentation
 
 | PR | State | Branch relationship / exact head | Validation and handling |
 |---|---|---|---|
-| [#131](https://github.com/marcosbrandi/AI-Gateway/pull/131) | Open, unmerged | `docs/aws-amplify-gen3-assessment` → `master`; head `c52de6955008634e4c166dd0f4ae00d78695a549`; base `81d1d78f8865c2986f605cca1e032d1936a7ac49` | Adds AWS Amplify Gen 3 and AWS Lightsail assessments to `docs/decisions/vps-hosting-comparison-2026-10-01.md`. Exact-head checks `Validate global memory and governance`, `Analyze (actions)`, `Analyze (csharp)` and CodeQL all passed. No review submission is present. No merge or infrastructure action was performed. |
-| [#113](https://github.com/marcosbrandi/AI-Gateway/pull/113) | Open, unmerged; mergeability reports conflict | `docs/vps-additional-candidates-20261225` → `master`; head `be4012b597135cb8ebbae8b0ce76b7909b2c7634`; recorded base `8c1c34b83212ade3461209cb26a1315199233745` | Adds SSD Nodes and SmarterASP candidates to the same hosting comparison document. It is an independent earlier-base proposal and must be reconciled with PR #131 before either is integrated. Do not retarget, rebase, merge or close either PR without explicit owner authorization. |
+| [#131](https://github.com/marcosbrandi/AI-Gateway/pull/131) | Merged | `docs/aws-amplify-gen3-assessment` → `master`; head `c52de6955008634e4c166dd0f4ae00d78695a549`; merge commit `f6b52e8cf88e7c7e6ed9da255ac31e05a7f26f38` | Adds AWS Amplify Gen 3 and AWS Lightsail assessments to `docs/decisions/vps-hosting-comparison-2026-10-01.md`. Exact-head checks passed: Global Governance, Analyze (actions), Analyze (csharp), and CodeQL. Post-merge Global Governance push run #162 (53231002704) passed on the merge SHA. |
+| [#113](https://github.com/marcosbrandi/AI-Gateway/pull/113) | Open, unmerged; mergeable, awaiting required checks/review state | `docs/vps-additional-candidates-20261225` → `master`; reconciled head `16a603e8ba1812348f66119eb70057de20b8bc92`; base `f6b52e8cf88e7c7e6ed9da255ac31e05a7f26f38` | Reconciled the SSD Nodes and SmarterASP.NET append against the post-#131 document. The branch now contains the current master as a merge parent; PR diff is limited to the 34-line additional-candidates section. Exact-head checks were still running at snapshot time. No merge performed. |
 
-PR #131 is documentation-only and preserves the existing provisional hosting positions: Oracle Always Free for development/homologation and Contabo as provisional production preference. Lightsail is recorded as a credible alternative, not selected. The AWS assessment does not authorize account creation, provisioning, purchase or migration.
+PR #131 preserves the provisional hosting positions: Oracle Always Free for development/homologation and Contabo as provisional production preference. Lightsail is documented as a credible alternative, not selected. Neither AWS assessment authorizes account creation, provisioning, purchase or migration.
+
+### Post-merge branch cleanup
+
+The post-merge Global Governance validation succeeded, but the triggered `Cleanup merged source branches` run #53231021454 failed before candidate evaluation. Its log shows a 404 from a malformed Actions API route (`/actions/workflows//runs`) caused by calling the workflow-scoped list-runs endpoint without a workflow ID. No branch was deleted. The source branch remains preserved; do not delete it manually. The cleanup workflow defect requires a separate governed fix and successful validation before automated cleanup can be relied on.
 
 ### Documentation propagation boundary
 
-The current README is not modified in this snapshot because open PRs #96 and #103 already modify the global README and their branch relationships must be preserved. This snapshot is recorded in the canonical CURRENT-STATE document without silently synchronizing or rewriting those proposals. Reconcile README navigation after those overlapping proposals are reviewed or explicitly superseded.
+The current README remains untouched because open PRs #96 and #103 already modify it; preserve those proposals and reconcile README navigation after their overlap is reviewed or explicitly superseded.
 
-No implementation branch, runtime code, infrastructure, repository ruleset or cleanup workflow was changed by this hosting documentation work.
+No runtime code, infrastructure, repository ruleset or production hosting decision was changed by this workstream.
+
 ---
 
 ## Live repository snapshot — 2026-12-25 (after PR #121 integration)
