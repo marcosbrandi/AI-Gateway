@@ -7,13 +7,24 @@
 | PR | State | Branch relationship / exact head | Validation and handling |
 |---|---|---|---|
 | [#131](https://github.com/marcosbrandi/AI-Gateway/pull/131) | Merged | `docs/aws-amplify-gen3-assessment` → `master`; head `c52de6955008634e4c166dd0f4ae00d78695a549`; merge commit `f6b52e8cf88e7c7e6ed9da255ac31e05a7f26f38` | Adds AWS Amplify Gen 3 and AWS Lightsail assessments to `docs/decisions/vps-hosting-comparison-2026-10-01.md`. Exact-head checks passed: Global Governance, Analyze (actions), Analyze (csharp), and CodeQL. Post-merge Global Governance push run #162 (53231002704) passed on the merge SHA. |
-| [#113](https://github.com/marcosbrandi/AI-Gateway/pull/113) | Open, unmerged; mergeable, awaiting required checks/review state | `docs/vps-additional-candidates-20261225` → `master`; reconciled head `16a603e8ba1812348f66119eb70057de20b8bc92`; base `f6b52e8cf88e7c7e6ed9da255ac31e05a7f26f38` | Reconciled the SSD Nodes and SmarterASP.NET append against the post-#131 document. The branch now contains the current master as a merge parent; PR diff is limited to the 34-line additional-candidates section. Exact-head checks were still running at snapshot time. No merge performed. |
+| [#113](https://github.com/marcosbrandi/AI-Gateway/pull/113) | Open, unmerged; mergeable | `docs/vps-additional-candidates-20261225` → `master`; reconciled head `16a603e8ba1812348f66119eb70057de20b8bc92`; base `f6b52e8cf88e7c7e6ed9da255ac31e05a7f26f38` | Reconciled against the post-#131 document. PR diff is limited to the 34-line SSD Nodes and SmarterASP.NET section. Exact-head Global Governance, Analyze (actions), Analyze (csharp), and CodeQL all passed. No merge performed. |
 
 PR #131 preserves the provisional hosting positions: Oracle Always Free for development/homologation and Contabo as provisional production preference. Lightsail is documented as a credible alternative, not selected. Neither AWS assessment authorizes account creation, provisioning, purchase or migration.
 
 ### Post-merge branch cleanup
 
-The post-merge Global Governance validation succeeded, but the triggered `Cleanup merged source branches` run #53231021454 failed before candidate evaluation. Its log shows a 404 from a malformed Actions API route (`/actions/workflows//runs`) caused by calling the workflow-scoped list-runs endpoint without a workflow ID. The cleanup workflow did not delete the source branch. Separately, the repository setting `delete_branch_on_merge` is enabled and GitHub's branch endpoint confirms the PR #131 source ref is now absent; therefore the ref was removed by GitHub's automatic-on-merge setting, not by the cleanup workflow. The cleanup workflow defect still requires a separate governed fix and successful validation before relying on it for lifecycle-controlled cleanup.
+The post-merge Global Governance validation succeeded, but the triggered `Cleanup merged source branches` run #53231021454 failed before candidate evaluation. Its log shows a 404 from the malformed Actions API route `/actions/workflows//runs`: the local script called the workflow-scoped `listWorkflowRuns` method without a workflow ID.
+
+Two existing cleanup proposals address this workstream and remain unmerged:
+
+| PR | State | Branch relationship / exact head | Scope and validation |
+|---|---|---|---|
+| [#128](https://github.com/marcosbrandi/AI-Gateway/pull/128) | Open, unmerged | `fix/cleanup-list-workflow-runs-for-repo` → `master`; head `9191195a2e20233406b5b2ed5bcf6961f4e277f2`; recorded base `81d1d78f8865c2986f605cca1e032d1936a7ac49` | Replaces the incorrect API method with `listWorkflowRunsForRepo`. Exact-head Global Governance, Analyze (actions), Analyze (csharp), and CodeQL passed. |
+| [#129](https://github.com/marcosbrandi/AI-Gateway/pull/129) | Open, unmerged; stacked on #128 | `fix/cleanup-suspend-automatic-triggers` → #128 branch; head `9d9302c7c3a344aefe5764edf760100941e5b82a`; base `9191195a2e20233406b5b2ed5bcf6961f4e277f2` | Temporarily comments out `workflow_run` and `schedule`, leaving manual dispatch, and adds ancestry/pre-deletion checks plus a dry-run inventory path. Exact-head checks passed. No cleanup simulation or deletion has been run for this proposal. |
+
+AI-Gateway's adopted shared-governance baseline is Repo-Governance v1.5.0 at `40defd73fb4fbb11e5aa0f53969fd5989dab745b`; its pinned [Branch Lifecycle](https://github.com/marcosbrandi/Repo-Governance/blob/40defd73fb4fbb11e5aa0f53969fd5989dab745b/docs/governance/BRANCH-LIFECYCLE.md) recommends cleanup after successful exact-SHA post-merge validation and requires repository-local authorization. Newer changes on Repo-Governance `master` are not silently treated as adopted requirements.
+
+The PR #131 source ref is absent; repository setting `delete_branch_on_merge=true` confirms GitHub's automatic-on-merge setting removed it, not the failed cleanup workflow. No manual branch deletion was performed. PRs #128 and #129 remain proposals; neither was merged, rebased, retargeted or closed.
 
 ### Documentation propagation boundary
 
