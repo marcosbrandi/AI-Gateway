@@ -1,3 +1,23 @@
+## Live repository snapshot — 2027-01-02 (AWS hosting assessments)
+
+**Live refs verified:** `master` at `81d1d78f8865c2986f605cca1e032d1936a7ac49`; `integration/consolidated` at `02ea4b0c0676c3053e89df116177a0fd1b3981d9`. This snapshot records the hosting-documentation workstream only; older snapshots below are retained as historical records.
+
+### Hosting decision documentation
+
+| PR | State | Branch relationship / exact head | Validation and handling |
+|---|---|---|---|
+| [#131](https://github.com/marcosbrandi/AI-Gateway/pull/131) | Open, unmerged | `docs/aws-amplify-gen3-assessment` → `master`; head `c52de6955008634e4c166dd0f4ae00d78695a549`; base `81d1d78f8865c2986f605cca1e032d1936a7ac49` | Adds AWS Amplify Gen 3 and AWS Lightsail assessments to `docs/decisions/vps-hosting-comparison-2026-10-01.md`. Exact-head checks `Validate global memory and governance`, `Analyze (actions)`, `Analyze (csharp)` and CodeQL all passed. No review submission is present. No merge or infrastructure action was performed. |
+| [#113](https://github.com/marcosbrandi/AI-Gateway/pull/113) | Open, unmerged; mergeability reports conflict | `docs/vps-additional-candidates-20261225` → `master`; head `be4012b597135cb8ebbae8b0ce76b7909b2c7634`; recorded base `8c1c34b83212ade3461209cb26a1315199233745` | Adds SSD Nodes and SmarterASP candidates to the same hosting comparison document. It is an independent earlier-base proposal and must be reconciled with PR #131 before either is integrated. Do not retarget, rebase, merge or close either PR without explicit owner authorization. |
+
+PR #131 is documentation-only and preserves the existing provisional hosting positions: Oracle Always Free for development/homologation and Contabo as provisional production preference. Lightsail is recorded as a credible alternative, not selected. The AWS assessment does not authorize account creation, provisioning, purchase or migration.
+
+### Documentation propagation boundary
+
+The current README is not modified in this snapshot because open PRs #96 and #103 already modify the global README and their branch relationships must be preserved. This snapshot is recorded in the canonical CURRENT-STATE document without silently synchronizing or rewriting those proposals. Reconcile README navigation after those overlapping proposals are reviewed or explicitly superseded.
+
+No implementation branch, runtime code, infrastructure, repository ruleset or cleanup workflow was changed by this hosting documentation work.
+---
+
 ## Live repository snapshot — 2026-12-25 (after PR #121 integration)
 
 **Live refs verified:** `master` at `d64f46f133c2d6376796b5a3f89f8bf38f2512d1`; `integration/consolidated` at `02ea4b0c0676c3053e89df116177a0fd1b3981d9`.
