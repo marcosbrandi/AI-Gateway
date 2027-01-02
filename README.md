@@ -45,6 +45,10 @@ The accepted architecture and technology decisions are indexed in [the global AD
 
 Avoid unnecessary JavaScript, large startup files, generic abstractions without demonstrated value, and browser-visible secrets.
 
+## Ecosystem live-update architecture
+
+The owner-approved ecosystem decision is **SSE-only for server-to-browser live updates**; HTTP remains authoritative for commands and reads, and SignalR is rejected. This is a project architecture decision, not a Repo-Governance rule. See [ADR-003](docs/decisions/ADR-003-live-ui-updates-sse.md). The master-branch ADR/index adoption was integrated by [PR #115](https://github.com/marcosbrandi/AI-Gateway/pull/115) at `0404f632edd87c3ed426d761f22907a743732198`. The implementation-branch documentation was integrated by [PR #118](https://github.com/marcosbrandi/AI-Gateway/pull/118) at `9a8f482f30166364ccdadc7a79868d30a93f8014`; exact PR-head Build and Documentation Governance both passed, and post-merge Documentation Governance passed. Post-merge Build run [#51861269944](https://github.com/marcosbrandi/AI-Gateway/actions/runs/51861269944) is the remaining validation item at the time of this snapshot. The earlier implementation-branch PR #114 was closed unmerged as superseded by PR #118.
+
 ## Repository and branch model
 
 This repository deliberately separates global repository governance from product implementation:
@@ -106,3 +110,11 @@ During closeout, update branch-specific status and plans, reconcile material glo
 ## License
 
 See [LICENSE](LICENSE).
+
+
+## Validated merged-branch cleanup harmonization — 2026-12-29
+
+- Proposed on branch `governance/validated-branch-cleanup-2026-12-29`; this work is not integrated until its pull request is merged.
+- The cleanup workflow now supports target-specific exact-SHA validation: `Global Governance` for PRs merged into `master`, and both `Build` and `Documentation Governance` for PRs merged into `integration/consolidated`. It also supports scheduled backfill and controlled manual verification by validation run ID (manual runs default to dry-run).
+- Deletion requires exactly one merged same-repository PR for the exact merge SHA, successful required validation on that SHA, no open PR using the source branch, an unprotected/non-retained source branch, and an unchanged source head. Merges into `main` and other historical/stacked targets remain outside the cleanup scope.
+- No branch was deleted by this change. The workflow change itself requires review and exact-SHA CI before merge.

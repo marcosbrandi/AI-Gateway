@@ -3,82 +3,209 @@ name: Cleanup merged source branches
 on:
   workflow_run:
     workflows:
-      - Global Governance
+      - "Global Governance"
+      - "Build"
+      - "Documentation Governance"
     types:
       - completed
     branches:
       - master
+      - integration/consolidated
   workflow_dispatch:
+    inputs:
+      validation_run_id:
+        description: "Successful post-merge validation run ID to verify"
+        required: true
+        type: string
+      dry_run:
+        description: "Log eligible deletions without deleting branches (manual runs default to safe mode)"
+        required: true
+        default: true
+        type: boolean
+  schedule:
+    - cron: "17 * * * *"
 
 permissions:
   actions: read
   contents: write
   pull-requests: read
 
+concurrency:
+  group: cleanup-merged-branches
+  cancel-in-progress: false
+
 jobs:
   cleanup:
+    name: Delete only validated merged source branches
     if: >-
+      github.event_name == 'schedule' ||
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.head_branch == 'master')
+       contains(fromJSON('["master","integration/consolidated"]'), github.event.workflow_run.head_branch))
     runs-on: ubuntu-latest
     steps:
-      - name: Delete finalized merged source branches
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          EVENT_NAME: ${{ github.event_name }}
-          MERGE_SHA: ${{ github.event.workflow_run.head_sha }}
-          VALIDATION_WORKFLOW: "Global Governance"
-        shell: bash
-        run: |
-          set -euo pipefail
+      - name: Verify target-specific exact-SHA validation and clean up eligible branches
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const fullName = `${owner}/${repo}`;
+            const defaultBranch = "master";
+            const policies = {
+              master: ["Global Governance"],
+              "integration/consolidated": ["Build", "Documentation Governance"]
+            };
 
-          cleanup_branch() {
-            local branch="$1"
-            local expected_sha="$2"
-            local pr_number="$3"
-            local merge_sha="$4"
+            const repository = await github.rest.repos.get({ owner, repo });
+            if (repository.data.default_branch !== defaultBranch) {
+              core.setFailed(`Expected default branch ${defaultBranch}, found ${repository.data.default_branch}; no branches were changed.`);
+              return;
+            }
 
-            if [[ "$branch" == "master" || "$branch" == "integration/consolidated" || -z "$branch" || -z "$expected_sha" ]]; then
-              echo "Skipping ineligible branch for PR #$pr_number."
-              return
-            fi
+            // Query runs repository-wide by target branch, then match the
+            // explicitly approved workflow names. This also supports workflows
+            // that intentionally exist only on integration/consolidated and
+            // are therefore absent from the default-branch workflow catalogue.
+            const dryRun = context.eventName === "workflow_dispatch" &&
+              context.payload.inputs.dry_run === "true";
+            core.info(`Cleanup mode: ${dryRun ? "DRY RUN (no branch deletion)" : "LIVE"}.`);
 
-            if [[ -z "$merge_sha" ]]; then
-              echo "PR #$pr_number has no merge commit SHA; preserving $branch."
-              return
-            fi
+            let requestedRun = null;
+            if (context.eventName === "workflow_run") {
+              requestedRun = context.payload.workflow_run;
+            } else if (context.eventName === "workflow_dispatch") {
+              const runId = Number(context.payload.inputs.validation_run_id);
+              if (!Number.isSafeInteger(runId) || runId <= 0) {
+                core.setFailed("A valid validation_run_id is required.");
+                return;
+              }
+              const response = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: runId });
+              requestedRun = response.data;
+            }
 
-            local validated
-            validated="$(gh run list --repo "$REPOSITORY" --commit "$merge_sha" --event push --branch master --limit 100 --json name,conclusion,event,headSha,headBranch --jq "any(.[]; .name == \"$VALIDATION_WORKFLOW\" and .conclusion == \"success\" and .event == \"push\" and .headSha == \"$merge_sha\" and .headBranch == \"master\")")"
-            if [[ "$validated" != "true" ]]; then
-              echo "No successful $VALIDATION_WORKFLOW run found for merge $merge_sha (PR #$pr_number); preserving $branch."
-              return
-            fi
+            const successfulRunsByTarget = {};
+            for (const [target, names] of Object.entries(policies)) {
+              successfulRunsByTarget[target] = [];
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                owner, repo, branch: target, event: "push",
+                status: "completed", per_page: 100
+              });
+              successfulRunsByTarget[target].push(...runs.filter(run =>
+                names.includes(run.name) &&
+                run.conclusion === "success" &&
+                run.status === "completed" &&
+                run.event === "push" &&
+                run.head_branch === target &&
+                run.head_repository?.full_name === fullName &&
+                /^[0-9a-f]{40}$/.test(run.head_sha || "")
+              ));
+            }
 
-            local encoded_branch="${branch//\//%2F}"
-            local current_sha
-            current_sha="$(gh api "repos/${REPOSITORY}/git/ref/heads/${encoded_branch}" --jq '.object.sha' 2>/dev/null || true)"
+            let targetsToScan = Object.keys(policies);
+            let requestedSha = null;
+            if (requestedRun) {
+              const target = requestedRun.head_branch;
+              if (!policies[target] ||
+                  requestedRun.status !== "completed" ||
+                  requestedRun.conclusion !== "success" ||
+                  requestedRun.event !== "push" ||
+                  requestedRun.head_repository?.full_name !== fullName ||
+                  !policies[target].includes(requestedRun.name) ||
+                  !/^[0-9a-f]{40}$/.test(requestedRun.head_sha || "")) {
+                core.info(`Run ${requestedRun.id} is not an accepted successful validation for a supported target; preserving all branches.`);
+                return;
+              }
+              targetsToScan = [target];
+              requestedSha = requestedRun.head_sha;
+            }
 
-            if [[ -z "$current_sha" ]]; then
-              echo "Branch $branch for PR #$pr_number is already absent; skipping."
-              return
-            fi
+            const retainedPatterns = [
+              "master", "main", "develop", "development",
+              "production", "staging", "integration/consolidated",
+              "release/*", "support/*", "maintenance/*"
+            ];
+            const isRetained = branch => retainedPatterns.some(pattern =>
+              pattern.endsWith("/*")
+                ? branch.startsWith(pattern.slice(0, -1))
+                : branch === pattern
+            );
 
-            if [[ "$current_sha" != "$expected_sha" ]]; then
-              echo "Branch $branch for PR #$pr_number has advanced since merge; preserving it."
-              return
-            fi
+            const openPullRequests = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: "open", per_page: 100
+            });
+            const openHeads = new Set(openPullRequests
+              .filter(pr => pr.head?.repo?.full_name === fullName)
+              .map(pr => pr.head.ref));
 
-            gh api --method DELETE "repos/${REPOSITORY}/git/refs/heads/${encoded_branch}"
-            echo "Deleted finalized branch $branch (PR #$pr_number)."
-          }
+            for (const target of targetsToScan) {
+              const requiredNames = policies[target];
+              const runs = successfulRunsByTarget[target];
+              const shas = requestedSha
+                ? [requestedSha]
+                : [...new Set(runs.map(run => run.head_sha))];
 
-          gh api --paginate "repos/${REPOSITORY}/pulls?state=closed&per_page=100" \
-            --jq '.[] | select(.merged_at != null and .base.ref == "master" and .head.repo.full_name == env.REPOSITORY and .head.ref != "master" and .head.ref != "integration/consolidated") | [.head.ref, .head.sha, (.number | tostring), .merge_commit_sha] | @tsv' |
-          while IFS=$'\t' read -r branch expected_sha pr_number merge_sha; do
-            [[ -n "$branch" ]] || continue
-            cleanup_branch "$branch" "$expected_sha" "$pr_number" "$merge_sha"
-          done
+              for (const sha of shas) {
+                const matching = runs.filter(run => run.head_sha === sha);
+                const validatedNames = new Set(matching.map(run => run.name));
+                if (!requiredNames.every(name => validatedNames.has(name))) {
+                  continue;
+                }
+
+                const associated = await github.paginate(
+                  github.rest.repos.listPullRequestsAssociatedWithCommit,
+                  { owner, repo, commit_sha: sha, per_page: 100 }
+                );
+                const candidates = associated.filter(pr =>
+                  pr.merged_at &&
+                  pr.merge_commit_sha === sha &&
+                  pr.base?.ref === target &&
+                  pr.head?.repo?.full_name === fullName &&
+                  pr.head?.ref
+                );
+
+                if (candidates.length !== 1) {
+                  if (candidates.length > 0) {
+                    core.info(`Target ${target}, SHA ${sha}: expected exactly one merged same-repository PR; found ${candidates.length}. Preserving all candidate branches.`);
+                  }
+                  continue;
+                }
+
+                const pr = candidates[0];
+                const branch = pr.head.ref;
+                if (isRetained(branch)) {
+                  core.info(`PR #${pr.number}: '${branch}' is a retained branch; skipped.`);
+                  continue;
+                }
+                if (openHeads.has(branch)) {
+                  core.info(`PR #${pr.number}: '${branch}' has another open PR; skipped.`);
+                  continue;
+                }
+
+                const branchResponse = await github.rest.repos.getBranch({ owner, repo, branch })
+                  .catch(error => {
+                    if (error.status === 404) return null;
+                    throw error;
+                  });
+                if (!branchResponse) {
+                  core.info(`PR #${pr.number}: source branch '${branch}' is already absent.`);
+                  continue;
+                }
+                if (branchResponse.data.protected) {
+                  core.info(`PR #${pr.number}: source branch '${branch}' is protected by GitHub; skipped.`);
+                  continue;
+                }
+                if (branchResponse.data.commit.sha !== pr.head.sha) {
+                  core.info(`PR #${pr.number}: source branch '${branch}' moved from merged PR head ${pr.head.sha}; current ${branchResponse.data.commit.sha}; skipped.`);
+                  continue;
+                }
+
+                core.info(`Eligible: ${branch} (PR #${pr.number}, target ${target}, exact merge SHA ${sha}).`);
+                if (dryRun) {
+                  core.notice(`DRY RUN: would delete '${branch}' for merged PR #${pr.number}; no deletion performed.`);
+                  continue;
+                }
+                await github.rest.git.deleteRef({ owner, repo, ref: `heads/${branch}` });
+                core.notice(`Deleted '${branch}' for merged PR #${pr.number}; target ${target}, exact merge SHA ${sha}.`);
+              }
+            }

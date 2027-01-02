@@ -1,3 +1,44 @@
+## Live repository snapshot — 2026-12-25 (after PR #121 integration)
+
+**Live refs verified:** `master` at `d64f46f133c2d6376796b5a3f89f8bf38f2512d1`; `integration/consolidated` at `02ea4b0c0676c3053e89df116177a0fd1b3981d9`.
+
+### Completed SSE-only adoption and validation
+
+| PR | State | Branch relationship | Exact validation |
+|---|---|---|---|
+| [#115](https://github.com/marcosbrandi/AI-Gateway/pull/115) | Merged | Governance adoption → `master`; merge commit `0404f632edd87c3ed426d761f22907a743732198` | Integrates AI-Gateway ADR-003 and the local decision index. |
+| [#114](https://github.com/marcosbrandi/AI-Gateway/pull/114) | Closed, unmerged | `docs/adopt-sse-only-live-updates-2026-12-25` → `integration/consolidated`; head `06ec401a29d19dc03839425731e8169e6a04ef7f` | Superseded by PR #118; no merge. |
+| [#118](https://github.com/marcosbrandi/AI-Gateway/pull/118) | Merged | `docs/adopt-sse-only-live-updates-rebased-2026-12-25` → `integration/consolidated`; merge commit `9a8f482f30166364ccdadc7a79868d30a93f8014` | Exact head passed Build #51860278483 and Documentation Governance #51860278509. Post-merge Build #51861269944 and Documentation Governance #51861270082 both passed. |
+| [#119](https://github.com/marcosbrandi/AI-Gateway/pull/119) | Merged | `docs/reconcile-sse-merge-status-2026-12-25` → `integration/consolidated`; merge commit `670c341eb4465a9d7e00964295a952c078d28eb4` | Exact head `9d20b6435e0438cdbe10c4035ac84ba079ab4204` passed Build #51861415711 and Documentation Governance #51861415733. Post-merge Build #51862011083 and Documentation Governance #51862011049 both passed on the merge commit. |
+| [#121](https://github.com/marcosbrandi/AI-Gateway/pull/121) | Merged | `docs/record-pr119-post-merge-validation-2026-12-25` → `integration/consolidated`; merge commit `02ea4b0c0676c3053e89df116177a0fd1b3981d9` | Exact head `af724ff09cfc6914f64cac4e5846f7b937c33e3a` passed Build #51862787471 and Documentation Governance #51862787475. Post-merge Build #51865980413 and Documentation Governance #51865980443 both passed on the merge commit. |
+
+The owner-approved ecosystem decision remains sourced in Rockpedia ADR-006. AI-Gateway ADR-003 records the local adoption; HTTP remains authoritative for commands and reads; SignalR is rejected. The existing Playground token stream already uses SSE. PRs #118, #119 and #121 are documentation-only and do not add runtime endpoints or imply production readiness.
+
+### Other active and deferred work — preserved
+
+| PR | State | Branch relationship / head | Handling |
+|---|---|---|---|
+| #90 | Open | `docs/record-pr88-validation-in-project-status-2026-12-17` → `integration/consolidated`; head `17b2e4dbee565a1b61c2c44c8ea9dfa27be2e704`; recorded base `710d2d2ed60320cc00cc3b0974ba1252c0e67c12` | Existing branch relationship preserved; not retargeted or rebased. |
+| #95 | Open | `docs/roadmap-2026-12-19` → `integration/consolidated`; head `13740fb3719d72e9b71f8d655d2c739420de3874`; recorded base `710d2d2ed60320cc00cc3b0974ba1252c0e67c12` | Existing roadmap proposal preserved; not retargeted or rebased. |
+| #97 | Open | Dependabot branch → `integration/consolidated`; head `3b6776377ac4e8aa30676a1e8d6e71d4cd343fda`; recorded base `710d2d2ed60320cc00cc3b0974ba1252c0e67c12` | Dependency PR preserved unchanged. |
+| #48 | Open Draft | `feature/github-workflow-mcp-2026-12-12` → `integration/consolidated`; head `cc7f3d4dc8075955148ad8c302b5a96ac9b99fc3`; recorded base `ab3a55e019b727b59159267cefe3ef7cecbeff5b` | Optional, stale/diverged; leave untouched. |
+| #82 | Open, owner-deferred | Governance scheduler branch → `master`; head `a2c92bd6b5744b0c7450c63f118ee0b268f67e6a`; recorded base `5901bdb3347490bfda221725ba42c57e55082a52` | Do not merge or dispatch unless the owner explicitly resumes this scope. |
+| #103 | Open | `governance/project-memory-separation-2026-12-22` → `master`; head `473b69786fcc3c4a4563578ff8df6505625cf045`; recorded base `5006bfedc4d74b3b6393db5f1af10496b50462be` | Existing governance proposal preserved; it overlaps global README and CURRENT-STATE. |
+| #96 | Open | `docs/readme-roadmap-summary-2026-12-19` → `master`; head `d6045a911029f6371c456168784bbaffc0784401`; recorded base `3de2ad5bb0447e30c2088b2df0d07a94880cd03f` | Existing README proposal preserved; no retarget/rebase/merge. |
+| #113 | Open | Independent documentation branch → `master`; head `be4012b597135cb8ebbae8b0ce76b7909b2c7634` | Separate workstream; unchanged by this reconciliation. |
+| [#122](https://github.com/marcosbrandi/AI-Gateway/pull/122) | Open | `governance/reconcile-pr119-global-state-2026-12-25` → `master`; current head is being updated by this reconciliation | This PR carries the global CURRENT-STATE snapshot; rerun Global Governance on the resulting exact head before considering merge. |
+
+PR #117 merged the YamlDotNet security fix into `integration/consolidated` at `52903abd26eff215ec2aa013ce574083cece7b15`; the transitive dependency is pinned to patched version `18.1.2`.
+
+### Documentation propagation boundary
+
+The global README still contains an earlier PR #118 pending-validation sentence. Its reconciliation is intentionally deferred because open PRs #103 and #96 both modify that README; do not silently synchronize or rewrite either branch. The live branch/PR/SHA and exact validation facts are recorded here. Reconcile the README after those overlapping proposals are reviewed or explicitly superseded.
+
+PR #121 targets `integration/consolidated`. The current `cleanup-merged-branches.yml` automation is triggered only by successful Global Governance push validation on `master`; it does not cover PRs merged into `integration/consolidated`. The PR #121 source branch is therefore retained; do not delete it manually. Any future cleanup support for this target must follow the adopted Branch Lifecycle conditions.
+
+All other listed PR head/base relationships and owner decisions remain preserved.
+---
+
 ## Live repository snapshot — 2026-12-17 (after PR #87 and PR #88)
 
 **Live refs verified:** `master` at `761051b8fcb6d63163697da96e8b23b6097330c0`; `integration/consolidated` at `710d2d2ed60320cc00cc3b0974ba1252c0e67c12`.
@@ -739,3 +780,20 @@ Implementation stack remains unchanged: PR #37 Stage 2 → PR #39 Stage 3. Both 
 - `.github/CODEOWNERS` is ownership routing only. It does not, by itself, require code-owner review; any required-review rule remains a separate repository-settings decision.
 - This proposal does not change application code, workflows, branch protection, Actions settings or the stacked implementation PR relationships. It is not merged or approved merely because the branch or Draft PR exists.
 
+
+
+## Branch cleanup workflow proposal — 2026-12-29
+
+A proposal is open on `governance/validated-branch-cleanup-2026-12-29` to align master-target cleanup with the shared validated branch lifecycle. It validates successful exact-SHA push runs of Global Governance, requires exactly one merged same-repository PR targeting master, and preserves open-PR heads, protected/retained branches, and moved source refs. The proposal does not cover merges into `integration/consolidated`; those require a separately designed validation mapping and remain untouched.
+
+
+## Branch cleanup workflow proposal — target-specific validation update (2026-12-29)
+
+The open proposal on `governance/validated-branch-cleanup-2026-12-29` now supports two explicitly mapped merge targets: `master` requires a successful exact-SHA `Global Governance` run; `integration/consolidated` requires successful exact-SHA runs from both `Build` and `Documentation Governance`. Merges into `main` and other historical/stacked targets remain outside scope. The workflow preserves protected branches, and the current API inventory reports all 79 live branches as protected; no existing branch is eligible for automated deletion until protection is reviewed under the shared lifecycle policy. No branch has been deleted by this proposal.
+
+
+## Branch cleanup PR validation — 2026-12-29
+
+- PR #125 is open against `master`; current proposed head: `bbdc8b29fff068311cfa7f112f58602284e13759`.
+- Exact-head GitHub Actions validation runs [52581079163](https://github.com/marcosbrandi/AI-Gateway/actions/runs/52581079163) and [52581072528](https://github.com/marcosbrandi/AI-Gateway/actions/runs/52581072528) completed successfully, including Global Governance, CodeQL, and both Actions/C# analysis jobs.
+- This confirms the repository's configured CI for the current PR head only. The cleanup workflow has not yet been merged or executed; no branch deletion is claimed.
