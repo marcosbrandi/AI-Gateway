@@ -721,3 +721,40 @@ Official provider and Oracle sources checked for this update:
 **Review date:** 2026-12-02  
 **Repository:** marcosbrandi/AI-Gateway  
 **Document:** `docs/decisions/vps-hosting-comparison-2026-10-01.md`
+
+
+---
+
+## AWS Amplify Gen 3 — managed hosting assessment (2027-01-01)
+
+### Scope and classification
+
+AWS Amplify Gen 3 is a managed application hosting platform, not a general-purpose VPS. It is relevant as an alternative deployment model, rather than a directly comparable replacement for a root-access Docker/Compose server.
+
+Reference: https://us-east-2.console.aws.amazon.com/amplifygen3/landing?region=us-east-2
+
+### Capabilities and fit
+
+- Managed frontend hosting and deployment can reduce infrastructure administration.
+- Backend integration, authentication and managed PostgreSQL capabilities can simplify application delivery, subject to the supported architecture and service limits.
+- The managed model does not provide the same operating-system control or unrestricted Docker Compose topology as a VPS.
+- AI-Gateway requires evaluation of its .NET API, Blazor UI, PostgreSQL, reverse proxy and multi-application deployment needs before adopting this model.
+- Existing authentication architecture must remain compatible with Auth-Gateway; managed authentication is not a reason to replace the established authentication boundary.
+
+### Cost and operational considerations
+
+The reviewed Amplify offering includes Basic, Pro and Pro Plus tiers. Tier prices alone are not a complete hosting cost: verify usage allowances, build and hosting consumption, database charges, data transfer and other AWS resources before comparing with VPS monthly costs. Do not treat managed hosting as a fixed-price VPS.
+
+The AWS console link is region-specific. Verify service availability and pricing in the intended deployment region, as well as database backup and restore, operational limits, and deployment portability.
+
+### Decision impact
+
+Amplify is a candidate for a managed-hosting evaluation, not the selected production infrastructure. It does not supersede the provisional Contabo preference or the Oracle Always Free development/homologation plan. A conventional AWS VPS option such as Lightsail is a closer comparison to the existing VPS shortlist.
+
+Before any decision, compare the complete workload and total recurring cost against the current VPS candidates using a dated quote and the same requirements. Validate .NET deployment, PostgreSQL persistence, Auth-Gateway integration, backups, and operational control. No account creation, purchase or provisioning is implied by this assessment.
+
+### References
+
+- AWS Amplify console: https://us-east-2.console.aws.amazon.com/amplifygen3/landing?region=us-east-2
+- AWS Amplify pricing: https://aws.amazon.com/amplify/pricing/
+- AWS Lightsail: https://aws.amazon.com/lightsail/
